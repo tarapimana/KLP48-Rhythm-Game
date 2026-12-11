@@ -115,7 +115,6 @@ window.KLP48 = window.KLP48 || {};
     const img = art.querySelector("img");
     requestAnimationFrame(function () { img.classList.add("on"); });
     $("heroName").textContent = card.name.toUpperCase();
-    $("heroGen").textContent = shortGen(card.gen).toUpperCase();
     $("heroFlavor").textContent = '"' + card.flavor + '"';
     const dots = $("heroDots");
     dots.innerHTML = featured.map(function (c, i) {
