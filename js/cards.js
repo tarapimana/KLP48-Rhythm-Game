@@ -61,7 +61,7 @@ KLP48.Cards = (function () {
         name: member,
         gen: theme.gen,
         rarity: rarity,
-        art: ART_DIR + slug(member) + ".jpg",
+        art: ART_DIR + slug(member) + ".webp",
         colors: theme.colors,
         flavor: theme.flavor,
         appeal: appealOf(rarity, i)
