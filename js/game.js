@@ -25,7 +25,10 @@ KLP48.Game = (function () {
     maxCombo: 0,
     counts: { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 },
     judged: 0,
-    accuracyPoints: 0
+    accuracyPoints: 0,
+    // How many fingers/keys are currently down on each lane. A long note latches
+    // as soon as its head arrives while the lane is already held.
+    laneHeld: [0, 0, 0, 0]
   };
 
   function init() {
@@ -46,6 +49,7 @@ KLP48.Game = (function () {
     function pressLane(lane, e, onPad) {
       e.preventDefault();
       activePointers.set(e.pointerId, lane);
+      state.laneHeld[lane]++;
       if (onPad) {
         const b = padFor(lane);
         if (b) b.classList.add("pressed");
@@ -59,6 +63,7 @@ KLP48.Game = (function () {
       const lane = activePointers.get(pointerId);
       if (lane === undefined) return;
       activePointers.delete(pointerId);
+      state.laneHeld[lane] = Math.max(0, state.laneHeld[lane] - 1);
       let stillHeld = false;
       activePointers.forEach(function (l) { if (l === lane) stillHeld = true; });
       if (stillHeld) return;
@@ -77,18 +82,27 @@ KLP48.Game = (function () {
     // pad or the browser interrupted the touch (pointercancel on iOS/Android).
     document.addEventListener("pointerup", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("pointercancel", function (e) { liftPointer(e.pointerId); });
+    // A long press must not open the OS context menu or selection menu: that
+    // cancels the touch and would break a long note in the middle of a hold.
+    document.addEventListener("contextmenu", function (e) {
+      if (state.running && e.target && e.target.closest && e.target.closest(".stage")) e.preventDefault();
+    });
     document.addEventListener("keydown", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
       if (i >= 0 && !e.repeat && state.running) {
         e.preventDefault();
+        state.laneHeld[i]++;
         hit(i);
       }
     });
     document.addEventListener("keyup", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
-      if (i >= 0) release(i);
+      if (i >= 0) {
+        state.laneHeld[i] = Math.max(0, state.laneHeld[i] - 1);
+        release(i);
+      }
     });
     // mobile: keep the screen awake while a live is running, and re-acquire
     // the lock if the tab is backgrounded and brought back mid-song
@@ -137,6 +151,7 @@ KLP48.Game = (function () {
   function resetState() {
     state.score = state.combo = state.maxCombo = state.judged = state.accuracyPoints = 0;
     state.counts = { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 };
+    state.laneHeld = [0, 0, 0, 0];
     setProgress(0);
     feedbackEl.textContent = "";
     render();
@@ -259,11 +274,23 @@ KLP48.Game = (function () {
       const y = laneH - ((n.time - now) / travel) * laneH;
       if (n.type === "hold") {
         // Long note: the head sits on the judgement line at `time`; the body
-        // trails behind it for `duration`.
-        n.el.style.top = (y - NOTE_H / 2) + "px";
-        n.el.style.height = Math.max(NOTE_H, (n.duration / travel) * laneH) + "px";
+        // trails behind it for `duration`. The element grows upward from the
+        // head (::before is the head at the bottom edge), so the head lands on
+        // the line exactly when `time` arrives.
+        const height = Math.max(NOTE_H, (n.duration / travel) * laneH);
+        n.el.style.height = height + "px";
+        n.el.style.top = (y + NOTE_H / 2 - height) + "px";
         if (n.holding) {
           if (now >= n.time + n.duration) judgeHeld(n);
+          continue;
+        }
+        // If the lane is already held down as the head arrives, latch the note.
+        // Long notes are usually pressed a little early and held, so requiring
+        // a fresh press inside the judgement window made them always miss.
+        if (state.laneHeld[n.lane] > 0 && now >= n.time - JUDGE.good && now <= n.time + JUDGE.good) {
+          n.holding = true;
+          n.pressDiff = Math.min(Math.abs(now - n.time), JUDGE.perfect);
+          n.el.classList.add("holding");
           continue;
         }
         if (now > n.time + JUDGE.good) {
@@ -370,6 +397,7 @@ KLP48.Game = (function () {
 
   function stop() {
     state.running = false;
+    state.laneHeld = [0, 0, 0, 0];
     cancelAnimationFrame(state.raf);
     audio.pause();
     laneEls.forEach(function (l) { l.replaceChildren(); });

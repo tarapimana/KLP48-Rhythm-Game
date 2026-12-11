@@ -1167,6 +1167,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .stage-bg {
   position: absolute;
@@ -1368,6 +1369,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   border-radius: 10px;
   box-shadow: 0 0 18px rgba(143, 199, 238, 0.28), inset 0 0 24px rgba(143, 199, 238, 0.14);
   touch-action: none;
+  -webkit-touch-callout: none;
 }
 /* invisible, gap-free hit area: extends each pad over the gap to its neighbour,
    up into the dead band below the judgement line and down to the screen edge,
