@@ -275,6 +275,20 @@
       <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
       <div class="hint">Adjust if notes feel early or late compared to the music.</div>
     </div>
+    <div class="option-row">
+      <label>TOUCH CALIBRATION</label>
+      <div class="hint">Tap or press each pad (or D F J K) to check every lane responds. Hold two pads at once to test multi-touch. The readout shows how long the tap takes to paint.</div>
+      <div class="calib-grid" id="calibGrid">
+        <button type="button" class="calib-pad" data-calib="0"><span>D</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="1"><span>F</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="2"><span>J</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="3"><span>K</span><em>0</em></button>
+      </div>
+      <div class="calib-readout" id="calibReadout" role="status" aria-live="polite">NO TAPS YET</div>
+      <div class="actions">
+        <button class="btn ghost" id="calibResetBtn">RESET COUNTERS</button>
+      </div>
+    </div>
     <div class="option-row switch-row">
       <div>
         <label for="vibrationToggle">VIBRATION</label>

@@ -505,6 +505,7 @@ window.KLP48 = window.KLP48 || {};
     $("audioOffset").value = s.audioOffset || 0;
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     $("saveStatus").textContent = "";
+    resetCalib();
     $("optionModal").classList.add("show");
   }
 
@@ -563,7 +564,97 @@ window.KLP48 = window.KLP48 || {};
     });
   }
 
+  /* ---------- touch calibration test ---------- */
+  // Each pad counts taps so dead spots show up. The readout measures how long
+  // the tap takes to reach the next paint (input latency) and flags multi-touch.
+  const CALIB_LANES = ["D", "F", "J", "K"];
+  const calibPointers = new Map();
+
+  function calibPad(lane) {
+    return document.querySelector('#calibGrid [data-calib="' + lane + '"]');
+  }
+
+  function updateCalibReadout(lane, ms) {
+    const el = $("calibReadout");
+    if (!el) return;
+    const active = new Set(calibPointers.values());
+    let text;
+    if (active.size >= 2) {
+      text = "MULTI-TOUCH OK \u00b7 " + active.size + " PADS";
+    } else if (typeof lane === "number") {
+      text = "LANE " + CALIB_LANES[lane] + " OK";
+      if (typeof ms === "number") text += " \u00b7 " + Math.round(ms) + " MS TO PAINT";
+    } else {
+      text = "NO TAPS YET";
+    }
+    el.textContent = text;
+    el.classList.toggle("ok", text.indexOf("OK") !== -1);
+  }
+
+  function calibHit(lane) {
+    const pad = calibPad(lane);
+    if (!pad) return;
+    const hits = (Number(pad.dataset.hits) || 0) + 1;
+    pad.dataset.hits = String(hits);
+    const count = pad.querySelector("em");
+    if (count) count.textContent = String(hits);
+    pad.classList.add("tested");
+  }
+
+  function resetCalib() {
+    calibPointers.clear();
+    document.querySelectorAll("#calibGrid .calib-pad").forEach(function (pad) {
+      pad.dataset.hits = "0";
+      const count = pad.querySelector("em");
+      if (count) count.textContent = "0";
+      pad.classList.remove("tested", "pressed");
+    });
+    updateCalibReadout();
+  }
+
+  function bindCalibration() {
+    const grid = $("calibGrid");
+    if (!grid) return;
+    grid.querySelectorAll(".calib-pad").forEach(function (pad) {
+      const lane = Number(pad.dataset.calib);
+      pad.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        calibPointers.set(e.pointerId, lane);
+        pad.classList.add("pressed");
+        calibHit(lane);
+        const t0 = performance.now();
+        requestAnimationFrame(function () {
+          if (calibPointers.has(e.pointerId)) updateCalibReadout(lane, performance.now() - t0);
+        });
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+        pad.addEventListener(ev, function (e) {
+          calibPointers.delete(e.pointerId);
+          pad.classList.remove("pressed");
+          if (calibPointers.size >= 2) updateCalibReadout();
+        });
+      });
+    });
+    $("calibResetBtn").addEventListener("click", resetCalib);
+    document.addEventListener("keydown", function (e) {
+      if (!$("optionModal").classList.contains("show")) return;
+      if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const lane = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
+      if (lane < 0 || e.repeat) return;
+      e.preventDefault();
+      calibHit(lane);
+      updateCalibReadout(lane);
+      const pad = calibPad(lane);
+      if (pad) {
+        pad.classList.add("pressed");
+        setTimeout(function () { pad.classList.remove("pressed"); }, 140);
+      }
+    });
+    resetCalib();
+  }
+
   function bindOptions() {
+    bindCalibration();
     $("noteSpeed").addEventListener("input", function () {
       KLP48.Save.data.settings.noteSpeed = Number(this.value);
       $("noteSpeedValue").textContent = this.value;

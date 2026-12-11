@@ -1582,6 +1582,43 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .switch-row input[type="checkbox"] { width: 30px; height: 30px; accent-color: var(--heart); }
 
+/* touch calibration test pads */
+.calib-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.calib-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 6px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--letter);
+  color: var(--denim-deep);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 1px;
+  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.3);
+  touch-action: none;
+  transition: transform .1s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+.calib-pad span { line-height: 1; }
+.calib-pad em { font-family: var(--body); font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .8px; color: var(--ink-2); }
+.calib-pad.tested { box-shadow: var(--shadow), inset 0 0 0 2px var(--heart); }
+.calib-pad.tested em { color: var(--heart-deep); }
+.calib-pad.pressed {
+  transform: translateY(1px) scale(.97);
+  background: var(--heart);
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(224, 53, 100, 0.45);
+}
+.calib-pad.pressed em { color: rgba(255, 255, 255, 0.85); }
+.calib-readout { margin-top: 10px; font-size: 10px; font-weight: 900; letter-spacing: 1px; color: var(--ink-2); text-transform: uppercase; }
+.calib-readout.ok { color: #178f6c; }
+
 /* credits */
 .credit-list { display: grid; gap: 12px; margin-top: 14px; }
 .credit-item { border-top: 2px dashed var(--ink-3); padding-top: 12px; }
