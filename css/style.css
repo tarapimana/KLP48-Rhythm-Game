@@ -853,7 +853,7 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 .detail-actions .btn { flex: 1; }
 
 /* ---------- card rail: photo prints on a shelf ---------- */
-.rail-head { display: flex; align-items: center; gap: 10px; margin: 26px 2px 0; flex-wrap: wrap; }
+.rail-head { display: flex; align-items: center; gap: 10px; margin: 16px 2px 0; flex-wrap: wrap; }
 .rail-head .eyebrow { color: var(--heart-deep); }
 .rail-head b { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .rail-head small { font-size: 9.5px; color: var(--ink-2); }
