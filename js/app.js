@@ -4,11 +4,12 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "menu", "library", "credits", "game"];
-  const BACK_TARGET = { library: "menu", credits: "menu", game: "library" };
+  const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "game"];
+  const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", game: "library" };
   let currentScreen = "title";
   let selectedSongId = null;
   let selectedDifficulty = "normal";
+  let cardFilter = "all";
 
   /* ---------- navigation ---------- */
 
@@ -23,7 +24,9 @@ window.KLP48 = window.KLP48 || {};
     $("backBtn").hidden = !BACK_TARGET[name];
     $("optionBtn").hidden = name === "game";
     if (name === "library") renderLibrary();
-    if (name === "menu" || name === "library") refreshHeader();
+    if (name === "cards") renderCards();
+    if (name === "daily") updateDaily();
+    if (name === "menu" || name === "library" || name === "cards") refreshHeader();
     window.scrollTo(0, 0);
   }
 
@@ -41,6 +44,11 @@ window.KLP48 = window.KLP48 || {};
     }
     const playsEl = $("menuPlays");
     if (playsEl) playsEl.textContent = KLP48.Save.data.stats.totalPlays;
+    const cardsEl = $("menuCards");
+    if (cardsEl) {
+      const owned = KLP48.Cards.POOL.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; }).length;
+      cardsEl.textContent = owned + "/" + KLP48.Cards.POOL.length;
+    }
   }
   KLP48.refreshHeader = refreshHeader;
 
@@ -152,6 +160,110 @@ window.KLP48 = window.KLP48 || {};
     $("songModal").classList.add("show");
   }
 
+  /* ---------- my cards ---------- */
+
+  function cardVisual(card, count, locked) {
+    const rarity = KLP48.Cards.RARITIES[card.rarity];
+    const stars = "★".repeat(rarity.stars);
+    return (
+      '<span class="card-art" style="background-image:url(' + card.art + ')"></span>' +
+      '<span class="card-glow" style="background:linear-gradient(160deg,' + card.colors[0] + '33,' + card.colors[1] + '55)"></span>' +
+      '<span class="card-rarity" style="color:' + rarity.color + '">' + card.rarity + "</span>" +
+      '<span class="card-stars" style="color:' + rarity.color + '">' + stars + "</span>" +
+      '<span class="card-mono" style="background:linear-gradient(140deg,' + card.colors[0] + ',' + card.colors[1] + ')">' +
+        (locked ? "?" : card.name.slice(0, 1)) +
+      "</span>" +
+      '<span class="card-name">' + (locked ? "???" : escapeHtml(card.name)) + "</span>" +
+      (locked
+        ? '<span class="card-lock">&#128274;</span>'
+        : count > 1 ? '<span class="card-count">x' + count + "</span>" : "")
+    );
+  }
+
+  function renderCards() {
+    const pool = KLP48.Cards.POOL;
+    const ownedIds = pool.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; });
+    const totalCopies = ownedIds.reduce(function (sum, c) { return sum + KLP48.Cards.owned(c.id); }, 0);
+    $("cardsOwned").textContent = ownedIds.length;
+    $("cardsTotal").textContent = pool.length;
+    $("cardsDupes").textContent = Math.max(0, totalCopies - ownedIds.length);
+
+    const order = { SSR: 0, SR: 1, R: 2 };
+    const cards = pool
+      .filter(function (c) { return cardFilter === "all" || c.rarity === cardFilter; })
+      .slice()
+      .sort(function (a, b) {
+        return order[a.rarity] - order[b.rarity] || a.name.localeCompare(b.name);
+      });
+
+    $("cardGrid").innerHTML = cards.map(function (c) {
+      const count = KLP48.Cards.owned(c.id);
+      return (
+        '<button class="card rarity-' + c.rarity + (count ? "" : " locked") + '" data-card="' + c.id + '">' +
+          cardVisual(c, count, count === 0) +
+        "</button>"
+      );
+    }).join("");
+
+    $("cardGrid").querySelectorAll(".card").forEach(function (el) {
+      el.addEventListener("click", function () { openCardModal(el.dataset.card); });
+    });
+
+    $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
+      chip.classList.toggle("selected", chip.dataset.filter === cardFilter);
+    });
+  }
+
+  function openCardModal(cardId) {
+    const card = KLP48.Cards.get(cardId);
+    if (!card) return;
+    const count = KLP48.Cards.owned(card.id);
+    const rarity = KLP48.Cards.RARITIES[card.rarity];
+    $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (count ? "" : " locked");
+    $("cardModalVisual").innerHTML = cardVisual(card, count, count === 0);
+    $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars);
+    $("cardModalRarity").style.color = rarity.color;
+    $("cardModalName").textContent = count ? card.name : "???";
+    $("cardModalFlavor").textContent = count ? '"' + card.flavor + '"' : "Not collected yet. Open daily packs and clear songs to find it.";
+    $("cardModalAppeal").textContent = count ? card.appeal : "—";
+    $("cardModalCount").textContent = count;
+    $("cardModal").classList.add("show");
+  }
+
+  /* ---------- daily rewards ---------- */
+
+  function updateDaily() {
+    const daily = KLP48.Save.data.daily;
+    const claimable = KLP48.Cards.canClaim();
+    $("dailyStreak").textContent = daily.streak;
+    $("dailyClaims").textContent = daily.totalClaims;
+    $("dailyNext").textContent = claimable ? "READY!" : KLP48.Cards.timeUntilNextClaim();
+    $("dailyClaimBtn").disabled = !claimable;
+    $("dailyClaimBtn").textContent = claimable ? "CLAIM DAILY PACK" : "CLAIMED — COME BACK TOMORROW";
+  }
+
+  function openRewardModal(result) {
+    $("rewardTitle").textContent = "+" + result.points + " POINTS · " + result.cards.length + " CARDS";
+    $("rewardSub").textContent = result.streak > 1 ? result.streak + "-day streak! Bonus points included." : "Daily pack opened.";
+    $("rewardCards").innerHTML = result.cards.map(function (r) {
+      return (
+        '<button class="flip-card" aria-label="Reveal card">' +
+          '<span class="flip-inner">' +
+            '<span class="flip-face flip-back"><span class="flip-logo">KLP48</span></span>' +
+            '<span class="flip-face flip-front">' +
+              '<span class="card rarity-' + r.card.rarity + '">' + cardVisual(r.card, 1, false) + "</span>" +
+              (r.isNew ? '<span class="new-tag">NEW!</span>' : "") +
+            "</span>" +
+          "</span>" +
+        "</button>"
+      );
+    }).join("");
+    $("rewardCards").querySelectorAll(".flip-card").forEach(function (el) {
+      el.addEventListener("click", function () { el.classList.add("flipped"); });
+    });
+    $("rewardModal").classList.add("show");
+  }
+
   /* ---------- options ---------- */
 
   function openOptions() {
@@ -213,8 +325,24 @@ window.KLP48 = window.KLP48 || {};
 
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
     $("tileCredits").addEventListener("click", function () { showScreen("credits"); });
-    $("tileDaily").addEventListener("click", function () { openSoonModal("DAILY rewards", "Daily login rewards arrive in Phase 3 of development."); });
-    $("tileCards").addEventListener("click", function () { openSoonModal("MY CARDS", "The card collection arrives in Phase 3 of development."); });
+    $("tileDaily").addEventListener("click", function () { showScreen("daily"); });
+    $("tileCards").addEventListener("click", function () { showScreen("cards"); });
+
+    $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        cardFilter = chip.dataset.filter;
+        renderCards();
+      });
+    });
+
+    $("dailyClaimBtn").addEventListener("click", function () {
+      const result = KLP48.Cards.claimDaily();
+      if (!result.ok) return;
+      refreshHeader();
+      updateDaily();
+      openRewardModal(result);
+    });
+    setInterval(updateDaily, 1000);
 
     $("songSearch").addEventListener("input", renderLibrary);
     $("songSort").addEventListener("change", renderLibrary);
@@ -248,10 +376,4 @@ window.KLP48 = window.KLP48 || {};
     refreshHeader();
     showScreen("title");
   });
-
-  function openSoonModal(title, message) {
-    $("soonTitle").textContent = title;
-    $("soonMessage").textContent = message;
-    $("soonModal").classList.add("show");
-  }
 })();

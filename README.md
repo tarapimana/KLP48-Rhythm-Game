@@ -8,11 +8,13 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - `css/style.css` — mobile-first UI and animations.
 - `js/data.js` — song registry, difficulty meta and shared helpers.
 - `js/charts.js` — static chart note data (no runtime note generation).
-- `js/save.js` — versioned local save system (best scores, settings, stats).
+- `js/cards.js` — card pool (separate from song data), rarity meta, grant and daily logic.
+- `js/save.js` — versioned local save system (points, best scores, cards, daily, settings).
 - `js/game.js` — four-lane rhythm gameplay engine.
-- `js/app.js` — navigation, song library, options and modals.
+- `js/app.js` — navigation, song library, cards, daily, options and modals.
 - `audio/kerana-ku-suka.mp3` — built-in playtest audio (existing repository asset).
 - `assets/covers/` — original cover artwork created for this game.
+- `assets/cards/` — original card artwork created for this game.
 - `superstar_klp48_github_pages_v03.zip` — preserved earlier project archive.
 
 ## Features (current phase)
@@ -26,7 +28,10 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - SUPER PERFECT, PERFECT, GOOD and MISS judgements; score, combo, accuracy and progress display.
 - AUDIO OFFSET setting (ms) to compensate for device audio latency.
 - Results screen with best-score tracking per song and difficulty.
-- Best scores, play counts and settings saved locally in the browser.
+- Points wallet earned from plays, first clears and daily packs (legacy best scores migrate into it).
+- Daily rewards: once-a-day pack of points + 3 cards with streak bonuses and a tap-to-flip reveal.
+- My Cards: 30-card pool (10 members x R/SR/SSR) with rarity filters, locked silhouettes and card details.
+- Best scores, cards, points and settings saved locally in the browser.
 
 ## Charts
 
@@ -35,7 +40,6 @@ Charts live in `js/charts.js` as literal `[timeSeconds, lane]` note arrays — t
 ## Roadmap
 
 - Phase 2 remaining: human playtest pass to verify chart timing and patterns.
-- Phase 3: My Cards collection and Daily rewards.
 - Phase 4: Export / Import progress and UI polish.
 - Phase 5: mobile, desktop and GitHub Pages testing pass.
 

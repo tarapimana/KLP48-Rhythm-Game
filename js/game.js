@@ -231,19 +231,29 @@ KLP48.Game = (function () {
   // finish() is only reached when the chart is played to the end.
   function finish() {
     const accuracy = state.judged ? state.accuracyPoints / state.judged : 100;
-    const isNewBest = KLP48.Save.recordResult(state.song.id, state.difficulty, {
+    const result = KLP48.Save.recordResult(state.song.id, state.difficulty, {
       score: state.score,
       combo: state.maxCombo,
       accuracy: accuracy,
       plays: 1,
       cleared: true
     });
+
+    // Rewards: points from score, plus a card on the first clear of this chart.
+    KLP48.Save.earn(state.score / 1000);
+    let reward = "+" + Math.round(state.score / 1000) + " PTS";
+    if (result.firstClear) {
+      const grant = KLP48.Cards.grantRandom();
+      reward += " · FIRST CLEAR: " + (grant.isNew ? "NEW " : "") + grant.card.name + " [" + grant.card.rarity + "]";
+    }
+    document.getElementById("resultReward").textContent = reward;
+
     stop();
     render();
 
     const counts = state.counts;
     document.getElementById("resultTitle").textContent = counts[LABELS.M] === 0 ? "FULL COMBO!" : "STAGE CLEAR";
-    document.getElementById("newRecord").hidden = !isNewBest;
+    document.getElementById("newRecord").hidden = !result.isNewBest;
     document.getElementById("finalScore").textContent = state.score.toLocaleString();
     document.getElementById("finalCombo").textContent = state.maxCombo;
     document.getElementById("finalAccuracy").textContent = accuracy.toFixed(1) + "%";

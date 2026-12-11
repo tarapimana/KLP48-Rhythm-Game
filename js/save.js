@@ -10,13 +10,26 @@ KLP48.Save = (function () {
   function defaults() {
     return {
       version: 1,
+      points: 0,        // wallet: earned from plays, first clears and daily packs
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
+      cards: {},        // { cardId: copyCount }
+      daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
       stats: { totalPlays: 0 }
     };
   }
 
   let data = defaults();
+
+  function sumOfBest() {
+    let total = 0;
+    for (const songId in data.bestScores) {
+      for (const diff in data.bestScores[songId]) {
+        total += data.bestScores[songId][diff].score || 0;
+      }
+    }
+    return total;
+  }
 
   function load() {
     try {
@@ -27,7 +40,11 @@ KLP48.Save = (function () {
           data = Object.assign(defaults(), parsed);
           data.settings = Object.assign(defaults().settings, parsed.settings || {});
           data.stats = Object.assign(defaults().stats, parsed.stats || {});
+          data.daily = Object.assign(defaults().daily, parsed.daily || {});
+          data.cards = parsed.cards && typeof parsed.cards === "object" ? parsed.cards : {};
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
+          // Saves from Phase 1/2 had no points wallet: seed it from best scores.
+          if (typeof parsed.points !== "number") data.points = sumOfBest();
         }
       } else {
         migrateLegacy();
@@ -65,10 +82,12 @@ KLP48.Save = (function () {
   }
 
   // Keeps the best result per song/difficulty and accumulates play stats.
+  // Returns { isNewBest, firstClear }.
   function recordResult(songId, diff, result) {
     if (!data.bestScores[songId]) data.bestScores[songId] = {};
     const prev = data.bestScores[songId][diff] || { score: 0, combo: 0, accuracy: 0, plays: 0, cleared: false };
     const isNewBest = result.score > prev.score;
+    const firstClear = !!result.cleared && !prev.cleared;
     data.bestScores[songId][diff] = {
       score: Math.max(prev.score, result.score || 0),
       combo: Math.max(prev.combo, result.combo || 0),
@@ -78,18 +97,14 @@ KLP48.Save = (function () {
     };
     data.stats.totalPlays += result.plays || 1;
     save();
-    return isNewBest;
+    return { isNewBest: isNewBest, firstClear: firstClear };
   }
 
-  // Points = total of all best scores.
-  function points() {
-    let total = 0;
-    for (const songId in data.bestScores) {
-      for (const diff in data.bestScores[songId]) {
-        total += data.bestScores[songId][diff].score || 0;
-      }
-    }
-    return total;
+  // Adds points to the wallet (plays, first clears, daily packs).
+  function earn(amount) {
+    data.points += Math.max(0, Math.round(amount || 0));
+    save();
+    return data.points;
   }
 
   load();
@@ -100,6 +115,7 @@ KLP48.Save = (function () {
     save: save,
     entry: entry,
     recordResult: recordResult,
-    points: points
+    earn: earn,
+    points: function () { return data.points; }
   };
 })();

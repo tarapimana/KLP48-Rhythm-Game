@@ -45,6 +45,7 @@
         <div class="stat"><b id="menuBestScore">0</b><small>BEST SCORE</small></div>
         <div class="stat"><b id="menuPlays">0</b><small>PLAYS</small></div>
         <div class="stat"><b id="pointsValueMenu">0</b><small>POINTS</small></div>
+        <div class="stat"><b id="menuCards">0</b><small>CARDS</small></div>
       </div>
     </div>
     <div class="tile-grid">
@@ -54,16 +55,14 @@
         <small>Choose a song and difficulty, then play.</small>
       </button>
       <button class="tile" id="tileDaily">
-        <span class="soon-badge">PHASE 3</span>
         <span class="tile-icon">&#127873;</span>
         <b>DAILY</b>
-        <small>Daily login rewards.</small>
+        <small>Claim your daily pack of points and cards.</small>
       </button>
       <button class="tile" id="tileCards">
-        <span class="soon-badge">PHASE 3</span>
         <span class="tile-icon">&#127183;</span>
         <b>MY CARDS</b>
-        <small>Your KLP48 card collection.</small>
+        <small>Browse your KLP48 card collection.</small>
       </button>
       <button class="tile" id="tileCredits">
         <span class="tile-icon">&#9733;</span>
@@ -96,9 +95,48 @@
         <div class="credit-item"><b>INDEPENDENCE</b><p>This project is separate from Arkib KLP48. It shares no backend, accounts or data with it.</p></div>
         <div class="credit-item"><b>ASSETS</b><p>Only original or permission-cleared artwork, audio and charts are used. Cover art and card art are original creations for this game.</p></div>
         <div class="credit-item"><b>CONTROLS</b><p>Touch the four lane pads on mobile. On desktop use D, F, J and K. Open OPTION for note speed, vibration and audio offset settings.</p></div>
-        <div class="credit-item"><b>IN DEVELOPMENT</b><p>Daily rewards, My Cards and Export / Import progress are planned next phases of this project.</p></div>
+        <div class="credit-item"><b>IN DEVELOPMENT</b><p>Export / Import progress is the next phase of this project. Daily rewards and My Cards are playable now.</p></div>
       </div>
     </div>
+  </section>
+
+  <!-- DAILY -->
+  <section class="screen" id="screen-daily">
+    <div class="panel">
+      <div class="eyebrow">DAILY REWARDS</div>
+      <h2>Come back every day</h2>
+      <p class="muted">Claim a daily pack of points and KLP48 cards. Consecutive days grow the bonus.</p>
+      <div class="stats">
+        <div class="stat"><b id="dailyStreak">0</b><small>DAY STREAK</small></div>
+        <div class="stat"><b id="dailyClaims">0</b><small>TOTAL CLAIMS</small></div>
+        <div class="stat"><b id="dailyNext">--:--:--</b><small>NEXT PACK IN</small></div>
+      </div>
+      <div class="actions">
+        <button id="dailyClaimBtn">CLAIM DAILY PACK</button>
+      </div>
+      <div class="notice">Each pack contains 50+ points and 3 cards. Streaks add up to +60 bonus points. First clears of any song difficulty also award a card.</div>
+    </div>
+  </section>
+
+  <!-- MY CARDS -->
+  <section class="screen" id="screen-cards">
+    <div class="panel">
+      <div class="eyebrow">MY CARDS</div>
+      <h2>Collection</h2>
+      <div class="stats">
+        <div class="stat"><b id="cardsOwned">0</b><small>OWNED</small></div>
+        <div class="stat"><b id="cardsTotal">0</b><small>IN POOL</small></div>
+        <div class="stat"><b id="cardsDupes">0</b><small>EXTRA COPIES</small></div>
+      </div>
+      <div class="filter-chips" id="cardFilters">
+        <button class="chip selected" data-filter="all">ALL</button>
+        <button class="chip" data-filter="R">R</button>
+        <button class="chip" data-filter="SR">SR</button>
+        <button class="chip" data-filter="SSR">SSR</button>
+      </div>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+    <div class="notice">Tap a card for details. Unowned cards stay locked until you find them in daily packs or first-clear rewards.</div>
   </section>
 
   <!-- GAME -->
@@ -205,6 +243,7 @@
     <div class="row"><span>MAX COMBO</span><b id="finalCombo">0</b></div>
     <div class="row"><span>ACCURACY</span><b id="finalAccuracy">100%</b></div>
     <div class="row"><span>JUDGEMENTS</span><b id="finalJudgement">&mdash;</b></div>
+    <div class="row"><span>REWARDS</span><b id="resultReward">&mdash;</b></div>
     <div class="actions">
       <button id="retryButton">PLAY AGAIN</button>
       <button class="secondary" id="closeResults">BACK TO LIBRARY</button>
@@ -212,15 +251,38 @@
   </div>
 </div>
 
-<!-- COMING SOON MODAL -->
-<div class="modal-backdrop" id="soonModal" role="dialog" aria-modal="true" aria-labelledby="soonTitle">
+<!-- CARD DETAIL MODAL -->
+<div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalName">
   <div class="modal">
     <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <div class="eyebrow">IN DEVELOPMENT</div>
-    <h2 id="soonTitle"></h2>
-    <p class="muted" id="soonMessage"></p>
+    <div class="card-detail">
+      <div class="card card-big" id="cardModalVisual"></div>
+      <div>
+        <div class="eyebrow" id="cardModalRarity"></div>
+        <h2 id="cardModalName"></h2>
+        <p class="muted" id="cardModalFlavor"></p>
+        <div class="stats">
+          <div class="stat"><b id="cardModalAppeal">0</b><small>APPEAL</small></div>
+          <div class="stat"><b id="cardModalCount">0</b><small>COPIES</small></div>
+        </div>
+      </div>
+    </div>
     <div class="actions">
-      <button class="secondary" data-close-modal>GOT IT</button>
+      <button class="secondary" data-close-modal>CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY REWARD MODAL -->
+<div class="modal-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+  <div class="modal">
+    <div class="eyebrow">DAILY PACK OPENED</div>
+    <h2 id="rewardTitle"></h2>
+    <p class="muted" id="rewardSub"></p>
+    <div class="reward-cards" id="rewardCards"></div>
+    <p class="muted">Tap each card to reveal it.</p>
+    <div class="actions">
+      <button class="secondary" data-close-modal>AWESOME</button>
     </div>
   </div>
 </div>
@@ -228,6 +290,7 @@
 <script src="js/data.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/save.js"></script>
+<script src="js/cards.js"></script>
 <script src="js/game.js"></script>
 <script src="js/app.js"></script>
 </body>
