@@ -6,16 +6,6 @@ window.KLP48 = window.KLP48 || {};
   const $ = function (id) { return document.getElementById(id); };
   const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "game"];
   const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", game: "library" };
-  // Top bar plate per screen: decorative kana + screen title.
-  const SCREEN_PLATE = {
-    title: ["", ""],
-    menu: ["ステージ", "STAGE MENU"],
-    library: ["選曲", "SONG SELECT"],
-    cards: ["カード", "MY CARDS"],
-    daily: ["ログイン", "DAILY PACK"],
-    credits: ["クレジット", "CREDITS"],
-    game: ["ライブ", "LIVE"]
-  };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   let currentScreen = "title";
   let selectedSongId = null;
@@ -38,9 +28,6 @@ window.KLP48 = window.KLP48 || {};
       const el = $("screen-" + s);
       if (el) el.classList.toggle("active", s === name);
     });
-    const plate = SCREEN_PLATE[name] || ["", ""];
-    $("tbKana").textContent = plate[0];
-    $("tbTitle").textContent = plate[1];
     $("backBtn").hidden = !BACK_TARGET[name];
     $("optionBtn").hidden = name === "game";
     if (name === "library") renderLibrary();

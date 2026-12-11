@@ -182,26 +182,6 @@ svg { display: block; }
 .chip-btn:active { transform: translateY(1px); box-shadow: 0 1px 4px rgba(29, 63, 110, 0.2), inset 0 0 0 1.5px rgba(22, 48, 79, 0.35); }
 .chip-btn svg { width: 18px; height: 18px; }
 .chip-btn.sm { width: auto; padding: 0 16px; font-family: var(--display); font-style: italic; font-size: 10px; font-weight: 900; letter-spacing: 1.4px; }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
-.brand b {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 13px;
-  letter-spacing: 1.6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #fff;
-  background: linear-gradient(160deg, var(--denim), var(--denim-deep));
-  padding: 8px 18px 8px 14px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-}
 .pill {
   display: flex;
   align-items: center;
@@ -1501,9 +1481,6 @@ footer { color: var(--ink-2); font-size: 9.5px; line-height: 1.75; text-align: c
   .topbar { padding-block: 8px; padding-inline: 8px; gap: 6px; }
   .chip-btn { width: 36px; height: 36px; }
   .head-actions { gap: 6px; }
-  .brand { gap: 6px; }
-  .brand b { padding: 6px 14px 6px 10px; font-size: 11px; letter-spacing: 1px; }
-  .brand .kana { padding: 2px 7px; font-size: 9px; letter-spacing: 1px; }
   .pill .unit, .hide-sm { display: none; }
   .pill { padding: 4px 9px 4px 4px; gap: 5px; }
   .pill b { font-size: 11px; }
@@ -1541,7 +1518,6 @@ footer { color: var(--ink-2); font-size: 9.5px; line-height: 1.75; text-align: c
 }
 @media (max-width: 400px) {
   main { padding-inline: 10px; }
-  .brand .kana { display: none; }
   #gameDiff { display: none; }
   .panel { padding: 20px 14px 16px; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 10px; }
