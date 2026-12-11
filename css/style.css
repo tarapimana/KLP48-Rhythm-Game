@@ -452,8 +452,8 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: bottom center;
   opacity: 0;
   transform: translateY(14px);
   transition: opacity .6s ease, transform .6s ease;
@@ -579,8 +579,8 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 }
 .live-diamond svg {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: calc(var(--hw) * 0.16);
+  height: calc(var(--hw) * 0.16);
   color: #fff;
   filter: drop-shadow(0 2px 3px rgba(128, 18, 48, 0.35));
 }
@@ -589,9 +589,11 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: 29px;
-  letter-spacing: 4px;
-  margin-left: 4px;
+  font-size: calc(var(--hw) * 0.19);
+  letter-spacing: calc(var(--hw) * 0.024);
+  margin-left: calc(var(--hw) * 0.024);
+  max-width: 100%;
+  white-space: nowrap;
   color: #fff;
   text-shadow: 0 2px 6px rgba(128, 18, 48, 0.45);
 }
@@ -1557,7 +1559,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .lobby-live { position: relative; order: 5; margin: 14px auto 20px; }
   .lobby-live small { display: none; }
   .lobby-live { --hw: 126px; --hh: 114px; }
-  .live-diamond b { font-size: 25px; }
   .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jacket { grid-template-columns: 110px minmax(0, 1fr); }
   .stage { --road-inset: 12%; --road-s: .45; --road-top: 112px; --road-bottom: 100px; }
@@ -1606,7 +1607,8 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .judgement-list b { font-size: 10px; }
   .song-list { max-height: 240px; }
   /* song select has to fit above the fold on a short landscape phone */
-  main { padding-block: 10px 16px; }
+  main { padding-block: 6px 10px; }
+  .topbar { padding-block: 6px; }
   .lib { gap: 12px; }
   .lib-detail { gap: 8px; }
   .jacket { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 12px 12px 10px; }
@@ -1616,7 +1618,7 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .song-row { padding: 8px 16px 8px 10px; }
   .detail-actions .btn.big { min-height: 46px; padding: 12px 24px; font-size: 15px; }
   /* title screen has to fit a landscape phone in one view */
-  .title-wrap { padding: 1.5vh 0 0; }
+  .title-wrap { padding: 0; }
   .title-logo span { font-size: clamp(14px, 4.6vh, 24px); }
   .title-logo b { font-size: clamp(44px, 17vh, 110px); }
   .title-logo b { text-shadow:
@@ -1625,22 +1627,25 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
     5px 7px 0 var(--sky), 10px 13px 0 rgba(255, 95, 138, 0.28); }
   .title-script { margin-top: 5px; font-size: clamp(15px, 4.8vh, 24px); }
   .title-tag { margin-top: 5px; }
-  .lineup { margin: 2vh 0 4px; gap: 10px; }
+  .lineup { margin: 1vh 0 4px; gap: 10px; }
   .lineup img { width: clamp(44px, 15vh, 72px); }
   .title-actions { margin-top: 10px; gap: 10px; }
   .title-actions .btn { min-width: 150px; }
   .title-actions .btn.big { min-height: 44px; }
   .title-hint { display: none; }
-  /* lobby fits the remaining height; stats row stays in view */
-  .lobby { min-height: clamp(280px, calc(100svh - 118px), 480px); }
-  .lobby-copy { top: 18px; left: 20px; }
-  .lobby-hero { width: min(40%, 340px); }
+  /* lobby fits the remaining height in one view, no scrolling */
+  .lobby { min-height: calc(100svh - 88px); }
+  .lobby-copy { top: 12px; left: 18px; }
+  .lobby-copy h2 { font-size: clamp(24px, 7.6vh, 38px); }
+  .lobby-copy .muted { font-size: 11px; padding: 4px 9px; }
+  .lobby-copy .btn { margin-top: 8px; padding: 10px 20px; font-size: 13px; }
+  .hero-dots { margin-top: 8px; }
+  .lobby-hero { width: min(38%, 320px); }
   .side-btn { padding: 6px 16px 6px 10px; }
   .lobby-live { --hw: 102px; --hh: 92px; }
-  .live-diamond b { font-size: 22px; }
-  .lobby-live { right: 18px; bottom: 16px; gap: 6px; }
-  .lobby-banner { left: 16px; bottom: 16px; padding: 10px 14px 9px; }
-  .banner-script { font-size: 21px; margin-top: 4px; }
+  .lobby-live { right: 18px; bottom: 12px; gap: 6px; }
+  .lobby-banner { left: 16px; bottom: 12px; padding: 10px 12px 8px; min-width: 176px; }
+  .banner-script { font-size: 18px; margin-top: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
