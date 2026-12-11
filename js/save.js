@@ -31,6 +31,18 @@ KLP48.Save = (function () {
     return total;
   }
 
+  // Card ids renamed when the roster was rebuilt from the member photo set
+  // ("Yi Shyan" -> "Yishyan"). Applies to saves and imported progress files.
+  // Card ids are slug(member)-rarity and member slugs may contain dashes,
+  // so split at the LAST dash.
+  const CARD_ID_RENAMES = { "yi-shyan": "yishyan" };
+  function canonicalCardId(id) {
+    const dash = id.lastIndexOf("-");
+    if (dash < 0) return id;
+    const base = id.slice(0, dash);
+    return (CARD_ID_RENAMES[base] || base) + id.slice(dash);
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -42,6 +54,13 @@ KLP48.Save = (function () {
           data.stats = Object.assign(defaults().stats, parsed.stats || {});
           data.daily = Object.assign(defaults().daily, parsed.daily || {});
           data.cards = parsed.cards && typeof parsed.cards === "object" ? parsed.cards : {};
+          // Fold renamed card ids into their canonical id (merging copies).
+          const renamed = {};
+          for (const rawId of Object.keys(data.cards)) {
+            const id = canonicalCardId(rawId);
+            renamed[id] = (renamed[id] || 0) + (Number(data.cards[rawId]) || 0);
+          }
+          data.cards = renamed;
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
           // Saves from Phase 1/2 had no points wallet: seed it from best scores.
           if (typeof parsed.points !== "number") data.points = sumOfBest();
@@ -182,15 +201,16 @@ KLP48.Save = (function () {
     if (!isObj(src.cards)) {
       errors.push('"cards" is missing or invalid.');
     } else {
-      for (const id of Object.keys(src.cards)) {
-        const count = src.cards[id];
-        if (!safeKey(id) || typeof count !== "number" || !isFinite(count) || count < 1) {
+      for (const rawId of Object.keys(src.cards)) {
+        const count = src.cards[rawId];
+        if (!safeKey(rawId) || typeof count !== "number" || !isFinite(count) || count < 1) {
           errors.push('"cards" contains an invalid entry.');
           continue;
         }
         // Unknown ids (e.g. from a future version) are ignored, not applied.
+        const id = canonicalCardId(rawId);
         if (!KLP48.Cards || !KLP48.Cards.get(id)) { dropped++; continue; }
-        clean.cards[id] = clampInt(count, 1, 999);
+        clean.cards[id] = clampInt((clean.cards[id] || 0) + count, 1, 999);
       }
     }
 

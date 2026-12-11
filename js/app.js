@@ -10,6 +10,7 @@ window.KLP48 = window.KLP48 || {};
   let selectedSongId = null;
   let selectedDifficulty = "normal";
   let cardFilter = "all";
+  let cardGenFilter = "all";
 
   /* ---------- navigation ---------- */
 
@@ -190,7 +191,10 @@ window.KLP48 = window.KLP48 || {};
 
     const order = { SSR: 0, SR: 1, R: 2 };
     const cards = pool
-      .filter(function (c) { return cardFilter === "all" || c.rarity === cardFilter; })
+      .filter(function (c) {
+        return (cardFilter === "all" || c.rarity === cardFilter) &&
+          (cardGenFilter === "all" || c.gen === cardGenFilter);
+      })
       .slice()
       .sort(function (a, b) {
         return order[a.rarity] - order[b.rarity] || a.name.localeCompare(b.name);
@@ -212,6 +216,9 @@ window.KLP48 = window.KLP48 || {};
     $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.classList.toggle("selected", chip.dataset.filter === cardFilter);
     });
+    $("cardGenFilters").querySelectorAll(".chip").forEach(function (chip) {
+      chip.classList.toggle("selected", chip.dataset.gen === cardGenFilter);
+    });
   }
 
   function openCardModal(cardId) {
@@ -221,7 +228,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (count ? "" : " locked");
     $("cardModalVisual").innerHTML = cardVisual(card, count, count === 0);
-    $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars);
+    $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + card.gen;
     $("cardModalRarity").style.color = rarity.color;
     $("cardModalName").textContent = count ? card.name : "???";
     $("cardModalFlavor").textContent = count ? '"' + card.flavor + '"' : "Not collected yet. Open daily packs and clear songs to find it.";
@@ -394,6 +401,12 @@ window.KLP48 = window.KLP48 || {};
     $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
         cardFilter = chip.dataset.filter;
+        renderCards();
+      });
+    });
+    $("cardGenFilters").querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        cardGenFilter = chip.dataset.gen;
         renderCards();
       });
     });

@@ -11,7 +11,13 @@ KLP48.DIFFICULTY_META = {
   hard: { id: "hard", label: "HARD", color: "#f2a0c4" }
 };
 
-KLP48.MEMBERS = ["Yi Shyan", "Devi", "Amanda", "Ann'Drea", "Hillary", "Khalies", "Salwa", "Tiffany", "Maia", "Mashiro"];
+// Member roster (from the "Member Kabesha" photo set, grouped by generation).
+// Card themes/artwork live in js/cards.js so card data stays separate from songs.
+KLP48.MEMBERS = [
+  "Cocoa", "Haruka", "Lucine", "Suzuha", "Yurina",
+  "Aisha", "Alice", "Cindy", "Diva", "Hana", "Isabel", "Joo", "Kei", "Maia", "Mashiro", "Sharleez", "Shu Zhen", "Tara",
+  "Amanda", "Ann Drea", "Devi", "Hillary", "Khalies", "Salwa", "Tiffany", "Yishyan"
+];
 
 // Song registry. Each entry is self-contained: audio path, cover art and the
 // chart ids it maps to in KLP48.CHARTS. Add new songs here + charts.js.

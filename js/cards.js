@@ -12,25 +12,40 @@ KLP48.Cards = (function () {
     SSR: { id: "SSR", label: "SPECIAL RARE", stars: 3, color: "#f2a0c4", weight: 5,  appeal: [500, 599] }
   };
 
-  // Per-member card theme (monogram colors + flavour line). Original text/art.
+  // Per-member card theme: generation (from the "Member Kabesha" photo set
+  // folder structure), monogram colors + flavour line. Original text.
   const MEMBER_THEMES = {
-    "Yi Shyan":  { colors: ["#8be7d2", "#2b6f77"], flavor: "Graceful leader of every beat." },
-    "Devi":      { colors: ["#f2a0c4", "#8a3f6d"], flavor: "Turns every stage into a celebration." },
-    "Amanda":    { colors: ["#f3d18b", "#9c6b2f"], flavor: "Sunshine pressed between the notes." },
-    "Ann'Drea":  { colors: ["#a8a2ef", "#4b3f8f"], flavor: "A dreamer who never drops the rhythm." },
-    "Hillary":   { colors: ["#8bd3f7", "#2c5f8a"], flavor: "Cool waves in a summer melody." },
-    "Khalies":   { colors: ["#ffb3c1", "#8f3f52"], flavor: "Sweet voice, sharper choreography." },
-    "Salwa":     { colors: ["#c5f4df", "#2f7759"], flavor: "Quiet sparkle, unstoppable groove." },
-    "Tiffany":   { colors: ["#ffd9a0", "#8a5a2b"], flavor: "Golden hour in human form." },
-    "Maia":      { colors: ["#d7c9ff", "#5a4b8f"], flavor: "Stardust follows her footwork." },
-    "Mashiro":   { colors: ["#bfe8ff", "#37708f"], flavor: "A pocket-sized burst of energy." }
+    "Cocoa":    { gen: "1st Generation", colors: ["#61e584", "#206e34"], flavor: "Sweet as her name, sharp on the beat." },
+    "Haruka":   { gen: "1st Generation", colors: ["#b3e561", "#506e20"], flavor: "Spring energy in every step she takes." },
+    "Lucine":   { gen: "1st Generation", colors: ["#61e589", "#206e37"], flavor: "Moonlight grace, quietly owning the stage." },
+    "Suzuha":   { gen: "1st Generation", colors: ["#e56196", "#6e2040"], flavor: "Cool breeze with a sudden smile." },
+    "Yurina":   { gen: "1st Generation", colors: ["#e5a061", "#6e4520"], flavor: "Elegant lines, glowing center presence." },
+    "Aisha":    { gen: "2nd Generation", colors: ["#e5a061", "#6e4520"], flavor: "Bright spark who lights up the room." },
+    "Alice":    { gen: "2nd Generation", colors: ["#e5b061", "#6e4f20"], flavor: "Curious heart falling into new songs." },
+    "Cindy":    { gen: "2nd Generation", colors: ["#e56183", "#6e2034"], flavor: "Steady rhythm wrapped in a warm laugh." },
+    "Diva":     { gen: "2nd Generation", colors: ["#e5618b", "#6e2039"], flavor: "Born for the spotlight, never blinks." },
+    "Hana":     { gen: "2nd Generation", colors: ["#61a8e5", "#204a6e"], flavor: "Gentle petals hiding powerhouse vocals." },
+    "Isabel":   { gen: "2nd Generation", colors: ["#a261e5", "#47206e"], flavor: "Mystery eyes, meticulous footwork." },
+    "Joo":      { gen: "2nd Generation", colors: ["#61e5a7", "#206e4a"], flavor: "Playful energy that never runs out." },
+    "Kei":      { gen: "2nd Generation", colors: ["#e58461", "#6e3520"], flavor: "Sharp moves, softer than she looks." },
+    "Maia":     { gen: "2nd Generation", colors: ["#e56161", "#6e2020"], flavor: "Stardust follows her footwork." },
+    "Mashiro":  { gen: "2nd Generation", colors: ["#e59761", "#6e4020"], flavor: "A pocket-sized burst of energy." },
+    "Sharleez": { gen: "2nd Generation", colors: ["#e5617e", "#6e2031"], flavor: "Confidence in steps, kindness in notes." },
+    "Shu Zhen": { gen: "2nd Generation", colors: ["#6178e5", "#202e6e"], flavor: "Quiet focus, then the stage explodes." },
+    "Tara":     { gen: "2nd Generation", colors: ["#e5c961", "#6e5e20"], flavor: "The wild card of every performance." },
+    "Amanda":   { gen: "Graduated",      colors: ["#61d9e5", "#20676e"], flavor: "Sunshine pressed between the notes." },
+    "Ann Drea": { gen: "Graduated",      colors: ["#61e5e2", "#206e6c"], flavor: "A dreamer who never drops the rhythm." },
+    "Devi":     { gen: "Graduated",      colors: ["#61e5d3", "#206e63"], flavor: "Turns every stage into a celebration." },
+    "Hillary":  { gen: "Graduated",      colors: ["#61e5c4", "#206e5b"], flavor: "Cool waves in a summer melody." },
+    "Khalies":  { gen: "Graduated",      colors: ["#61e5b9", "#206e54"], flavor: "Sweet voice, sharper choreography." },
+    "Salwa":    { gen: "Graduated",      colors: ["#61e5a5", "#206e48"], flavor: "Quiet sparkle, unstoppable groove." },
+    "Tiffany":  { gen: "Graduated",      colors: ["#61e5a3", "#206e47"], flavor: "Golden hour in human form." },
+    "Yishyan":  { gen: "Graduated",      colors: ["#61e589", "#206e37"], flavor: "Graceful leader of every beat." }
   };
 
-  const ART = {
-    R:   ["assets/cards/art-r1.png", "assets/cards/art-r2.png"],
-    SR:  ["assets/cards/art-sr.png"],
-    SSR: ["assets/cards/art-ssr.png"]
-  };
+  // Card artwork: the member portrait from the photo set, shared across the
+  // member's rarities (rarity styling comes from the frame and glow).
+  const ART_DIR = "assets/cards/members/";
 
   // Deterministic appeal per card (no randomness in the pool itself).
   function appealOf(rarity, memberIndex) {
@@ -46,12 +61,13 @@ KLP48.Cards = (function () {
   const POOL = [];
   KLP48.MEMBERS.forEach(function (member, i) {
     ["R", "SR", "SSR"].forEach(function (rarity) {
-      const theme = MEMBER_THEMES[member] || { colors: ["#8be7d2", "#2b6f77"], flavor: "" };
+      const theme = MEMBER_THEMES[member] || { gen: "2nd Generation", colors: ["#8be7d2", "#2b6f77"], flavor: "" };
       POOL.push({
         id: slug(member) + "-" + rarity.toLowerCase(),
         name: member,
+        gen: theme.gen,
         rarity: rarity,
-        art: ART[rarity][i % ART[rarity].length],
+        art: ART_DIR + slug(member) + ".jpg",
         colors: theme.colors,
         flavor: theme.flavor,
         appeal: appealOf(rarity, i)

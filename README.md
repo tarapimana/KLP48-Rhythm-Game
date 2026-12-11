@@ -14,7 +14,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - `js/app.js` — navigation, song library, cards, daily, options and modals.
 - `audio/kerana-ku-suka.mp3` — built-in playtest audio (existing repository asset).
 - `assets/covers/` — original cover artwork created for this game.
-- `assets/cards/` — original card artwork created for this game.
+- `assets/cards/` — card artwork: member portraits in `members/` (from the project owner's "Member Kabesha" photo set) plus original rarity art.
 - `superstar_klp48_github_pages_v03.zip` — preserved earlier project archive.
 
 ## Features (current phase)
@@ -30,7 +30,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - Results screen with best-score tracking per song and difficulty.
 - Points wallet earned from plays, first clears and daily packs (legacy best scores migrate into it).
 - Daily rewards: once-a-day pack of points + 3 cards with streak bonuses and a tap-to-flip reveal.
-- My Cards: 30-card pool (10 members x R/SR/SSR) with rarity filters, locked silhouettes and card details.
+- My Cards: 78-card pool (26 members x R/SR/SSR) using member portrait art, with rarity and generation (1st / 2nd / Graduated) filters, locked silhouettes and card details.
 - EXPORT / IMPORT PROGRESS in OPTION: move best scores, cards, points, daily streak and settings between devices, with strict validation before import.
 - Best scores, cards, points and settings saved locally in the browser.
 
