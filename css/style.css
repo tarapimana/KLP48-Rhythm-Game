@@ -1606,6 +1606,18 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .card-big { width: 132px; }
   .detail-stats .stat b { font-size: 14px; }
 }
+/* short laptop windows: tighten song select so the card shelf and START LIVE
+   stay above the fold without scrolling */
+@media (min-height: 601px) and (max-height: 760px) {
+  .lib { gap: 14px; }
+  .lib-detail { gap: 10px; }
+  .jacket { grid-template-columns: minmax(90px, 140px) minmax(0, 1fr); padding: 14px 16px 12px; }
+  .detail-stats .stat { padding: 8px 12px 7px; }
+  .rail-head { margin-top: 8px; }
+  .member-rail { padding: 10px; margin-top: 6px; }
+  .slot { width: clamp(52px, 12.5vh, 74px); }
+  .detail-actions .btn.big { min-height: 50px; padding: 12px 28px; font-size: 16px; }
+}
 /* landscape phones: the whole stage must stay on one screen */
 @media (max-height: 600px) {
   .stage { --stage-h: max(100svh, 300px); --road-top: 56px; --road-bottom: 66px; --road-inset: 16%; --road-s: .45; }
@@ -1628,14 +1640,32 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   /* song select has to fit above the fold on a short landscape phone */
   main { padding-block: 6px 10px; }
   .topbar { padding-block: 6px; }
-  .lib { gap: 12px; }
-  .lib-detail { gap: 8px; }
-  .jacket { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 12px 12px 10px; }
-  .detail-title { font-size: 17px; }
-  .detail-sub, .detail-stage { margin-top: 4px; }
-  .detail-level { margin-top: 6px; }
+  .lib { gap: 10px; }
+  .lib-detail { gap: 4px; }
+  .diff-tab { padding: 5px 8px 4px; font-size: 11px; letter-spacing: 1px; }
+  .diff-tab small { font-size: 8px; margin-top: 1px; }
+  .jacket { grid-template-columns: min(64px, 19.5vh) minmax(0, 1fr); gap: 9px; padding: 7px 10px 6px; }
+  .jacket::before { height: 5px; }
+  .detail-title { font-size: clamp(13px, 2.6vh, 18px); }
+  .detail-sub, .detail-stage { margin-top: 3px; font-size: 9.5px; }
+  .detail-stage img { width: 21px; height: 21px; }
+  .detail-level { margin-top: 4px; gap: 6px; }
+  .detail-level .tag-pill { padding: 3px 8px; font-size: 9px; }
+  .stars { font-size: 9px; }
+  .detail-stats { gap: 6px; }
+  .detail-stats .stat { padding: 4px 9px 3px; }
+  .detail-stats .stat b { font-size: 13px; }
+  .detail-stats .stat small { font-size: 8px; letter-spacing: .6px; }
+  .rail-head { margin: 2px 2px 0; }
+  .rail-head b { font-size: 10px; }
+  .rail-head small { font-size: 8.5px; }
+  .member-rail { margin-top: 2px; padding: 4px 6px; gap: 6px; border-radius: 10px; }
+  .slot { width: clamp(36px, 11vh, 58px); }
+  .slot .slot-tag { font-size: 6.5px; padding: 5px 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .slot-r { font-size: 6.5px; padding: 1px 4px; top: 3px; left: 3px; }
   .song-row { padding: 8px 16px 8px 10px; }
-  .detail-actions .btn.big { min-height: 46px; padding: 12px 24px; font-size: 15px; }
+  .detail-actions .btn.big { min-height: 30px; padding: 5px 18px; font-size: 13px; }
+  .detail-actions .btn.big svg { width: 15px; height: 15px; }
   /* title screen has to fit a landscape phone in one view */
   .title-wrap { padding: 0; }
   .title-logo span { font-size: clamp(14px, 4.6vh, 24px); }
