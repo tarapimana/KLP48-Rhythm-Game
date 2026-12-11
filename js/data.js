@@ -15,8 +15,7 @@ KLP48.DIFFICULTY_META = {
 // Card themes/artwork live in js/cards.js so card data stays separate from songs.
 KLP48.MEMBERS = [
   "Cocoa", "Haruka", "Lucine", "Suzuha", "Yurina",
-  "Aisha", "Alice", "Cindy", "Diva", "Hana", "Isabel", "Joo", "Kei", "Maia", "Mashiro", "Sharleez", "Shu Zhen", "Tara",
-  "Amanda", "Ann Drea", "Devi", "Hillary", "Khalies", "Salwa", "Tiffany", "Yishyan"
+  "Aisha", "Alice", "Diva", "Hana", "Isabel", "Joo", "Kei", "Maia", "Mashiro", "Sharleez", "Shu Zhen", "Tara"
 ];
 
 // Song registry. Each entry is self-contained: audio path, cover art and the

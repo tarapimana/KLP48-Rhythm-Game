@@ -22,7 +22,6 @@ KLP48.Cards = (function () {
     "Yurina":   { gen: "1st Generation", colors: ["#e5a061", "#6e4520"], flavor: "Elegant lines, glowing center presence." },
     "Aisha":    { gen: "2nd Generation", colors: ["#e5a061", "#6e4520"], flavor: "Bright spark who lights up the room." },
     "Alice":    { gen: "2nd Generation", colors: ["#e5b061", "#6e4f20"], flavor: "Curious heart falling into new songs." },
-    "Cindy":    { gen: "2nd Generation", colors: ["#e56183", "#6e2034"], flavor: "Steady rhythm wrapped in a warm laugh." },
     "Diva":     { gen: "2nd Generation", colors: ["#e5618b", "#6e2039"], flavor: "Born for the spotlight, never blinks." },
     "Hana":     { gen: "2nd Generation", colors: ["#61a8e5", "#204a6e"], flavor: "Gentle petals hiding powerhouse vocals." },
     "Isabel":   { gen: "2nd Generation", colors: ["#a261e5", "#47206e"], flavor: "Mystery eyes, meticulous footwork." },
@@ -32,15 +31,7 @@ KLP48.Cards = (function () {
     "Mashiro":  { gen: "2nd Generation", colors: ["#e59761", "#6e4020"], flavor: "A pocket-sized burst of energy." },
     "Sharleez": { gen: "2nd Generation", colors: ["#e5617e", "#6e2031"], flavor: "Confidence in steps, kindness in notes." },
     "Shu Zhen": { gen: "2nd Generation", colors: ["#6178e5", "#202e6e"], flavor: "Quiet focus, then the stage explodes." },
-    "Tara":     { gen: "2nd Generation", colors: ["#e5c961", "#6e5e20"], flavor: "The wild card of every performance." },
-    "Amanda":   { gen: "Graduated",      colors: ["#61d9e5", "#20676e"], flavor: "Sunshine pressed between the notes." },
-    "Ann Drea": { gen: "Graduated",      colors: ["#61e5e2", "#206e6c"], flavor: "A dreamer who never drops the rhythm." },
-    "Devi":     { gen: "Graduated",      colors: ["#61e5d3", "#206e63"], flavor: "Turns every stage into a celebration." },
-    "Hillary":  { gen: "Graduated",      colors: ["#61e5c4", "#206e5b"], flavor: "Cool waves in a summer melody." },
-    "Khalies":  { gen: "Graduated",      colors: ["#61e5b9", "#206e54"], flavor: "Sweet voice, sharper choreography." },
-    "Salwa":    { gen: "Graduated",      colors: ["#61e5a5", "#206e48"], flavor: "Quiet sparkle, unstoppable groove." },
-    "Tiffany":  { gen: "Graduated",      colors: ["#61e5a3", "#206e47"], flavor: "Golden hour in human form." },
-    "Yishyan":  { gen: "Graduated",      colors: ["#61e589", "#206e37"], flavor: "Graceful leader of every beat." }
+    "Tara":     { gen: "2nd Generation", colors: ["#e5c961", "#6e5e20"], flavor: "The wild card of every performance." }
   };
 
   // Card artwork: the member portrait from the photo set, shared across the

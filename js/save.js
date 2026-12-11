@@ -31,16 +31,16 @@ KLP48.Save = (function () {
     return total;
   }
 
-  // Card ids renamed when the roster was rebuilt from the member photo set
-  // ("Yi Shyan" -> "Yishyan"). Applies to saves and imported progress files.
-  // Card ids are slug(member)-rarity and member slugs may contain dashes,
-  // so split at the LAST dash.
-  const CARD_ID_RENAMES = { "yi-shyan": "yishyan" };
-  function canonicalCardId(id) {
-    const dash = id.lastIndexOf("-");
-    if (dash < 0) return id;
-    const base = id.slice(0, dash);
-    return (CARD_ID_RENAMES[base] || base) + id.slice(dash);
+  // Cards whose member left the roster (graduated members and Cindy were
+  // removed) no longer exist in the pool; saved copies of them are dropped so
+  // the save matches what the game can show. Import drops unknown ids too.
+  function knownCards(map) {
+    const out = {};
+    for (const id of Object.keys(map)) {
+      if (KLP48.Cards && !KLP48.Cards.get(id)) continue;
+      out[id] = map[id];
+    }
+    return out;
   }
 
   function load() {
@@ -53,14 +53,7 @@ KLP48.Save = (function () {
           data.settings = Object.assign(defaults().settings, parsed.settings || {});
           data.stats = Object.assign(defaults().stats, parsed.stats || {});
           data.daily = Object.assign(defaults().daily, parsed.daily || {});
-          data.cards = parsed.cards && typeof parsed.cards === "object" ? parsed.cards : {};
-          // Fold renamed card ids into their canonical id (merging copies).
-          const renamed = {};
-          for (const rawId of Object.keys(data.cards)) {
-            const id = canonicalCardId(rawId);
-            renamed[id] = (renamed[id] || 0) + (Number(data.cards[rawId]) || 0);
-          }
-          data.cards = renamed;
+          data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
           // Saves from Phase 1/2 had no points wallet: seed it from best scores.
           if (typeof parsed.points !== "number") data.points = sumOfBest();
@@ -207,8 +200,8 @@ KLP48.Save = (function () {
           errors.push('"cards" contains an invalid entry.');
           continue;
         }
-        // Unknown ids (e.g. from a future version) are ignored, not applied.
-        const id = canonicalCardId(rawId);
+        // Unknown ids (e.g. removed members or a future version) are ignored.
+        const id = rawId;
         if (!KLP48.Cards || !KLP48.Cards.get(id)) { dropped++; continue; }
         clean.cards[id] = clampInt((clean.cards[id] || 0) + count, 1, 999);
       }
