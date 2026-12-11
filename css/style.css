@@ -202,7 +202,6 @@ svg { display: block; }
   padding: 8px 18px 8px 14px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
-.head-stats { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pill {
   display: flex;
   align-items: center;
@@ -246,7 +245,7 @@ svg { display: block; }
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
 }
 .coin.alt { color: #fff; background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
-.head-actions { display: flex; align-items: center; gap: 8px; }
+.head-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 /* during play the chrome steps away */
 body[data-screen="game"] .topbar,
@@ -657,7 +656,7 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 .lobby-banner .badge.on { display: block; animation: blink 1.8s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: .35; } }
 
-.lobby-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.lobby-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .lobby-stats .stat { transform: skewX(-8deg); border-radius: 6px; padding: 8px 20px 7px 16px; }
 .lobby-stats .stat > * { transform: skewX(8deg); }
 .lobby-stats .stat::after { display: none; }
@@ -1502,11 +1501,11 @@ footer { color: var(--ink-2); font-size: 9.5px; line-height: 1.75; text-align: c
 @media (max-width: 760px) {
   .topbar { padding-block: 8px; padding-inline: 8px; gap: 6px; }
   .chip-btn { width: 36px; height: 36px; }
-  .head-actions, .head-stats { gap: 6px; }
+  .head-actions { gap: 6px; }
   .brand { gap: 6px; }
   .brand b { padding: 6px 14px 6px 10px; font-size: 11px; letter-spacing: 1px; }
   .brand .kana { padding: 2px 7px; font-size: 9px; letter-spacing: 1px; }
-  .pill-meta, .pill .unit, .hide-sm { display: none; }
+  .pill .unit, .hide-sm { display: none; }
   .pill { padding: 4px 9px 4px 4px; gap: 5px; }
   .pill b { font-size: 11px; }
   .coin { width: 18px; height: 18px; font-size: 9px; }

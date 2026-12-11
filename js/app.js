@@ -68,8 +68,6 @@ window.KLP48 = window.KLP48 || {};
   function refreshHeader() {
     const points = KLP48.Save.points();
     $("pointsValue").textContent = points.toLocaleString();
-    const menuPoints = $("pointsValueMenu");
-    if (menuPoints) menuPoints.textContent = points.toLocaleString();
     const bestEl = $("menuBestScore");
     if (bestEl) {
       let best = 0;
@@ -81,8 +79,6 @@ window.KLP48 = window.KLP48 || {};
     if (playsEl) playsEl.textContent = KLP48.Save.data.stats.totalPlays;
     const owned = ownedCardCount();
     const total = KLP48.Cards.POOL.length;
-    const cardsEl = $("menuCards");
-    if (cardsEl) cardsEl.textContent = owned + "/" + total;
     const headerCards = $("headerCards");
     if (headerCards) headerCards.textContent = owned + "/" + total;
     const lv = fanLevel();

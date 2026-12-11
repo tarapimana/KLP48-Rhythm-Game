@@ -27,14 +27,6 @@
 <header class="topbar">
   <button class="chip-btn" id="backBtn" hidden aria-label="Back"><svg><use href="#i-back"/></svg></button>
   <div class="brand"><span class="kana" id="tbKana" aria-hidden="true">ステージ</span><b id="tbTitle">STAGE MENU</b></div>
-  <div class="head-stats">
-    <div class="pill" title="Fan level grows with plays, points and cards">
-      <span class="avatar" id="playerAvatar">K</span>
-      <span class="pill-meta"><em id="playerLevel">LV 1</em><i class="lv-bar"><u id="levelBar"></u></i></span>
-    </div>
-    <div class="pill" title="Points"><span class="coin">P</span><b id="pointsValue">0</b><em class="unit">PTS</em></div>
-    <div class="pill hide-sm" title="Cards collected"><span class="coin alt">C</span><b id="headerCards">0/0</b></div>
-  </div>
   <div class="head-actions">
     <button class="chip-btn" id="optionBtn" aria-label="Options"><svg><use href="#i-gear"/></svg></button>
     <button class="chip-btn" id="fullscreenBtn" aria-label="Fullscreen"><svg><use href="#i-fs"/></svg></button>
@@ -103,10 +95,14 @@
     </div>
 
     <div class="lobby-stats">
+      <div class="pill" title="Fan level grows with plays, points and cards">
+        <span class="avatar" id="playerAvatar">K</span>
+        <span class="pill-meta"><em id="playerLevel">LV 1</em><i class="lv-bar"><u id="levelBar"></u></i></span>
+      </div>
+      <div class="pill" title="Points"><span class="coin">P</span><b id="pointsValue">0</b><em class="unit">PTS</em></div>
+      <div class="pill" title="Cards collected"><span class="coin alt">C</span><b id="headerCards">0/0</b></div>
       <div class="stat"><b id="menuBestScore">0</b><small>BEST SCORE</small></div>
       <div class="stat"><b id="menuPlays">0</b><small>PLAYS</small></div>
-      <div class="stat"><b id="pointsValueMenu">0</b><small>POINTS</small></div>
-      <div class="stat"><b id="menuCards">0/0</b><small>CARDS</small></div>
     </div>
   </section>
 
