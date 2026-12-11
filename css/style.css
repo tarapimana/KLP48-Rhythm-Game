@@ -630,7 +630,8 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 .lobby-stats {
   display: flex;
   align-items: stretch;
-  margin-top: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
   transform: skewX(-8deg);
   background: var(--letter);
   border-radius: 8px;
@@ -643,7 +644,7 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 18px 9px 14px;
+  padding: 7px 16px 7px 12px;
   transform: skewX(8deg);
   position: relative;
   white-space: nowrap;
