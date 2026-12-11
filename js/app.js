@@ -15,6 +15,8 @@ window.KLP48 = window.KLP48 || {};
   let heroIndex = 0;
   let heroTimer = 0;
   let weekSig = "";
+  let shelfActive = 0;
+  let shelfSongs = [];
 
   /* ---------- navigation ---------- */
 
@@ -182,13 +184,17 @@ window.KLP48 = window.KLP48 || {};
     songs = songs.slice().sort(function (a, b) {
       return sort === "za" ? b.title.localeCompare(a.title) : a.title.localeCompare(b.title);
     });
+    shelfSongs = songs;
 
     const list = $("songList");
     if (!songs.length) {
       list.innerHTML = '<div class="empty-state">No songs match "' + escapeHtml(query) + '".</div>';
+      $("shelfDots").innerHTML = "";
+      updateSetlist();
+      renderRail();
       return;
     }
-    list.innerHTML = songs.map(function (s) {
+    list.innerHTML = songs.map(function (s, i) {
       const sum = bestSummary(s);
       const badges = s.difficulties.map(function (d) {
         return '<span class="diff-badge" data-diff="' + d + '">' + KLP48.DIFFICULTY_META[d].label + "</span>";
@@ -199,7 +205,7 @@ window.KLP48 = window.KLP48 || {};
         if (chart) topLevel = Math.max(topLevel, chart.level);
       });
       return (
-        '<button class="song-row" data-song="' + s.id + '">' +
+        '<button class="song-row' + (i === shelfActive ? " on" : "") + '" data-song="' + s.id + '" data-pos="' + i + '">' +
           '<span class="song-cover-wrap">' +
             '<img class="song-cover" src="' + s.cover + '" alt="' + escapeHtml(s.title) + ' cover" loading="lazy">' +
             '<span class="lv-chip">LV ' + (topLevel || "?") + "</span>" +
@@ -219,9 +225,175 @@ window.KLP48 = window.KLP48 || {};
     }).join("");
 
     list.querySelectorAll(".song-row").forEach(function (row) {
-      row.addEventListener("click", function () { openSongModal(row.dataset.song); });
+      row.addEventListener("click", function () {
+        const pos = Number(row.dataset.pos);
+        // Off-centre prints just slide into focus; the focused print opens the sheet.
+        if (pos === shelfActive) openSongModal(row.dataset.song);
+        else centerShelf(pos, true);
+      });
+    });
+
+    const dots = $("shelfDots");
+    dots.innerHTML = songs.map(function (s, i) {
+      return '<button data-shelf="' + i + '" class="' + (i === shelfActive ? "on" : "") + '" aria-label="Show ' + escapeHtml(s.title) + '"></button>';
+    }).join("");
+    dots.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { centerShelf(Number(b.dataset.shelf), true); });
+    });
+
+    shelfActive = Math.min(shelfActive, songs.length - 1);
+    centerShelf(shelfActive, false);
+    renderRail();
+  }
+
+  /* ---------- shelf focus (taped polaroid carousel) ---------- */
+
+  function shelfItems() {
+    return Array.prototype.slice.call($("songList").querySelectorAll(".song-row"));
+  }
+
+  function centerShelf(i, smooth) {
+    const items = shelfItems();
+    if (!items.length) return;
+    shelfActive = Math.max(0, Math.min(items.length - 1, i));
+    const el = items[shelfActive];
+    $("songList").scrollTo({
+      left: el.offsetLeft - ($("songList").clientWidth - el.clientWidth) / 2,
+      behavior: smooth ? "smooth" : "auto"
+    });
+    setShelfActive(shelfActive);
+  }
+
+  function setShelfActive(i) {
+    shelfActive = i;
+    shelfItems().forEach(function (el, n) { el.classList.toggle("on", n === i); });
+    $("shelfDots").querySelectorAll("button").forEach(function (b, n) { b.classList.toggle("on", n === i); });
+    const prev = $("shelfPrev");
+    const next = $("shelfNext");
+    prev.disabled = i <= 0;
+    next.disabled = i >= shelfSongs.length - 1;
+    updateSetlist();
+  }
+
+  let shelfRaf = 0;
+  function onShelfScroll() {
+    if (shelfRaf) return;
+    shelfRaf = requestAnimationFrame(function () {
+      shelfRaf = 0;
+      const list = $("songList");
+      const items = shelfItems();
+      if (!items.length) return;
+      const mid = list.scrollLeft + list.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      items.forEach(function (el, n) {
+        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+        if (d < bestDist) { bestDist = d; best = n; }
+      });
+      if (best !== shelfActive) setShelfActive(best);
     });
   }
+
+  // The setlist ticket shows the focused print's record card.
+  function updateSetlist() {
+    const song = shelfSongs[shelfActive];
+    if (!song) {
+      $("shelfBest").textContent = "\u2014";
+      $("shelfAcc").textContent = "\u2014";
+      $("shelfCombo").textContent = "\u2014";
+      $("shelfPlays").textContent = "0";
+      $("shelfStatus").textContent = "NOTHING ON THE SHELF";
+      $("shelfStatus").classList.remove("cleared");
+      $("shelfCount").textContent = "0 prints from the rehearsal folder";
+      return;
+    }
+    let best = null;
+    let cleared = false;
+    let plays = 0;
+    song.difficulties.forEach(function (d) {
+      const e = KLP48.Save.entry(song.id, d);
+      if (!e) return;
+      plays += e.plays || 0;
+      if (e.cleared) cleared = true;
+      if (!best || e.score > best.score) best = e;
+    });
+    $("shelfBest").textContent = best ? best.score.toLocaleString() : "\u2014";
+    $("shelfAcc").textContent = best && best.accuracy ? best.accuracy.toFixed(1) + "%" : "\u2014";
+    $("shelfCombo").textContent = best && best.combo ? best.combo : "\u2014";
+    $("shelfPlays").textContent = plays;
+    const status = $("shelfStatus");
+    status.textContent = cleared ? "\u2713 CLEARED" : plays ? plays + " PLAY" + (plays > 1 ? "S" : "") + " \u00b7 NOT CLEARED" : "NOT PLAYED YET";
+    status.classList.toggle("cleared", cleared);
+    const count = $("shelfCount");
+    if (count) count.textContent = shelfSongs.length + (shelfSongs.length === 1 ? " print" : " prints") + " from the rehearsal folder";
+  }
+
+  // Gold-trimmed rail: your strongest owned cards, padlocked slots for the rest.
+  function renderRail() {
+    const rail = $("shelfRail");
+    if (!rail) return;
+    const order = { SSR: 0, SR: 1, R: 2 };
+    const owned = KLP48.Cards.POOL
+      .filter(function (c) { return KLP48.Cards.owned(c.id) > 0; })
+      .sort(function (a, b) {
+        return order[a.rarity] - order[b.rarity] || b.appeal - a.appeal || a.name.localeCompare(b.name);
+      });
+    const SLOTS = 12;
+    let sparkle = 0;
+    const shown = owned.slice(0, SLOTS);
+    shown.forEach(function (c) { sparkle += c.appeal || 0; });
+    const cells = shown.map(function (c) {
+      return (
+        '<button class="slot r-' + c.rarity + '" data-card="' + c.id + '" title="' + escapeHtml(c.name + " [" + c.rarity + "]") + '">' +
+          '<img src="' + c.art + '" alt="' + escapeHtml(c.name) + ' card" loading="lazy">' +
+          '<span class="slot-r">' + c.rarity + "</span>" +
+          '<span class="slot-tag">' + escapeHtml(c.name) + "</span>" +
+        "</button>"
+      );
+    }).join("");
+    const empties = new Array(Math.max(0, SLOTS - shown.length)).fill(
+      '<span class="slot locked"><span class="slot-lock">&#128274;</span></span>'
+    ).join("");
+    rail.innerHTML = cells + empties;
+    rail.querySelectorAll(".slot[data-card]").forEach(function (el) {
+      el.addEventListener("click", function () { openCardModal(el.dataset.card); });
+    });
+    $("railCount").textContent = owned.length + "/" + KLP48.Cards.POOL.length;
+    $("railSparkle").textContent = "sparkle " + sparkle.toLocaleString() + " \u00b7 display only";
+  }
+
+  /* ---------- cut-paper rainbow lettering ---------- */
+
+  const STICKER_COLORS = ["#ff6fa5", "#2fd3a3", "#ffc53d", "#4fb2ff", "#9d78ff", "#ff7a5c"];
+  const STICKER_TILTS = [-4, 3, -2, 4, -3, 2];
+  function stickerize(root) {
+    (root || document).querySelectorAll(".sticker").forEach(function (el) {
+      if (el.dataset.stickerized) return;
+      const text = el.textContent.trim();
+      if (!text) return;
+      el.dataset.stickerized = "1";
+      el.setAttribute("aria-label", text);
+      el.textContent = "";
+      let letters = 0;
+      text.split("").forEach(function (ch) {
+        if (ch === " ") {
+          const gap = document.createElement("i");
+          gap.className = "sp";
+          gap.setAttribute("aria-hidden", "true");
+          el.appendChild(gap);
+          return;
+        }
+        const sp = document.createElement("i");
+        sp.textContent = ch;
+        sp.setAttribute("aria-hidden", "true");
+        sp.style.setProperty("--c", STICKER_COLORS[letters % STICKER_COLORS.length]);
+        sp.style.setProperty("--r", STICKER_TILTS[letters % STICKER_TILTS.length] + "deg");
+        sp.style.setProperty("--y", (letters % 2 ? 1 : -1) + "px");
+        el.appendChild(sp);
+        letters++;
+      });
+    });
+  }
+
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
@@ -517,13 +689,33 @@ window.KLP48 = window.KLP48 || {};
   document.addEventListener("DOMContentLoaded", function () {
     KLP48.Save.load();
     KLP48.Game.init();
+    stickerize();
     bindOptions();
     bindSaveData();
+
+    // shelf: swipe/scroll moves focus, arrows + Enter work from the keyboard
+    $("songList").addEventListener("scroll", onShelfScroll);
+    $("shelfPrev").addEventListener("click", function () { centerShelf(shelfActive - 1, true); });
+    $("shelfNext").addEventListener("click", function () { centerShelf(shelfActive + 1, true); });
+    $("shelfGo").addEventListener("click", function () {
+      const song = shelfSongs[shelfActive];
+      if (song) openSongModal(song.id);
+    });
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       const open = document.querySelector(".modal-backdrop.show");
       if (open && open.id !== "resultModal") open.classList.remove("show");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (currentScreen !== "library" || document.querySelector(".modal-backdrop.show")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); centerShelf(shelfActive + 1, true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); centerShelf(shelfActive - 1, true); }
+      else if (e.key === "Enter") {
+        const song = shelfSongs[shelfActive];
+        if (song && document.activeElement === document.body) openSongModal(song.id);
+      }
     });
 
     $("startBtn").addEventListener("click", function () { showScreen("menu"); });

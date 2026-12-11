@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0320">
+<meta name="theme-color" content="#3f6f9c">
 <title>SUPERSTAR KLP48</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -33,7 +33,7 @@
   </div>
   <div class="logo">SUPERSTAR <span>KLP48</span></div>
   <div class="tb-right">
-    <div class="points-chip" title="Points">&#9733; <span id="pointsValue">0</span></div>
+    <div class="points-chip" title="Points"><span class="coin">P</span><span id="pointsValue">0</span><em>PTS</em></div>
     <button class="icon-btn" id="optionBtn" aria-label="Options"><svg><use href="#i-gear"/></svg><span>OPTION</span></button>
     <button class="icon-btn round" id="fullscreenBtn" aria-label="Fullscreen"><svg><use href="#i-fs"/></svg></button>
   </div>
@@ -45,7 +45,7 @@
   <!-- TITLE -->
   <section class="screen active" id="screen-title">
     <div class="title-wrap">
-      <div class="title-logo">SUPERSTAR<span class="klp">KLP48</span></div>
+      <div class="title-logo"><span class="sticker">SUPERSTAR</span><span class="klp sticker">KLP48</span></div>
       <div class="title-tag">RHYTHM GAME &middot; FAN PROJECT</div>
       <div class="lineup" id="titleLineup" aria-hidden="true"></div>
       <div class="title-actions">
@@ -77,7 +77,7 @@
       <div class="stat"><b id="menuCards">0/0</b><small>CARDS</small></div>
     </div>
 
-    <div class="section-title"><h3>STAGE MENU</h3><span>everything you can do today</span></div>
+    <div class="section-title"><h3 class="sticker">STAGE MENU</h3><span>everything you can do today</span></div>
     <div class="tile-grid">
       <button class="tile" id="tileLibrary" data-accent="music">
         <span class="tile-icon"><svg><use href="#i-music"/></svg></span>
@@ -103,9 +103,12 @@
     </div>
   </section>
 
-  <!-- SONG LIBRARY -->
+  <!-- SONG SHELF -->
   <section class="screen" id="screen-library">
-    <div class="section-title" style="margin-top:2px"><h3>SONG LIBRARY</h3><span>tap a song to choose difficulty</span></div>
+    <div class="section-title" style="margin-top:2px">
+      <h3 class="sticker">SONG SHELF</h3>
+      <span id="shelfCount">prints from the rehearsal folder</span>
+    </div>
     <div class="library-toolbar">
       <input id="songSearch" type="search" placeholder="Search songs..." aria-label="Search songs">
       <select id="songSort" aria-label="Sort songs">
@@ -113,7 +116,32 @@
         <option value="za">TITLE Z&rarr;A</option>
       </select>
     </div>
-    <div class="song-list" id="songList"></div>
+    <div class="shelf-stage">
+      <button class="shelf-arrow left" id="shelfPrev" aria-label="Previous song">&#8249;</button>
+      <div class="song-list shelf" id="songList"></div>
+      <button class="shelf-arrow right" id="shelfNext" aria-label="Next song">&#8250;</button>
+      <div class="shelf-mascot" aria-hidden="true"><img src="assets/ui/mascot.png" alt=""></div>
+    </div>
+    <div class="shelf-dots" id="shelfDots"></div>
+    <div class="setlist">
+      <div class="setlist-score">
+        <span class="eyebrow">BEST SCORE</span>
+        <b id="shelfBest">&mdash;</b>
+        <small id="shelfStatus">NOT PLAYED YET</small>
+      </div>
+      <div class="setlist-meta">
+        <div><span>ACCURACY</span><b id="shelfAcc">&mdash;</b></div>
+        <div><span>MAX COMBO</span><b id="shelfCombo">&mdash;</b></div>
+        <div><span>PLAYS</span><b id="shelfPlays">0</b></div>
+      </div>
+      <button class="cta shelf-go" id="shelfGo">CHOOSE DIFFICULTY</button>
+    </div>
+    <div class="rail-head">
+      <span class="eyebrow">TOP CARDS ON THE SHELF</span>
+      <b id="railCount">0/0</b>
+      <small id="railSparkle">sparkle 0 &middot; display only</small>
+    </div>
+    <div class="member-rail" id="shelfRail"></div>
   </section>
 
   <!-- CREDITS -->
@@ -185,6 +213,7 @@
   <!-- GAME -->
   <section class="screen" id="screen-game">
     <div class="game-wrap">
+      <div class="stage-frame">
       <div class="stage" id="stage">
         <div class="stage-bg" id="stageBg"></div>
         <div class="stage-lights"></div>
@@ -207,6 +236,7 @@
           <button data-lane="2" aria-label="Lane 3, J">J</button>
           <button data-lane="3" aria-label="Lane 4, K">K</button>
         </div>
+      </div>
       </div>
       <aside class="hud">
         <div class="panel">
