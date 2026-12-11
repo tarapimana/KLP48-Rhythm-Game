@@ -1580,6 +1580,33 @@ footer { color: var(--ink-2); font-size: 9.5px; line-height: 1.75; text-align: c
   .detail-level { margin-top: 6px; }
   .song-row { padding: 8px 16px 8px 10px; }
   .detail-actions .btn.big { min-height: 46px; padding: 12px 24px; font-size: 15px; }
+  /* title screen has to fit a landscape phone in one view */
+  .title-wrap { padding: 1.5vh 0 0; }
+  .title-kana { margin-bottom: 7px; }
+  .title-logo span { font-size: clamp(14px, 4.6vh, 24px); }
+  .title-logo b { font-size: clamp(44px, 17vh, 110px); }
+  .title-logo b { text-shadow:
+    0 2px 0 var(--letter), 0 -2px 0 var(--letter), 2px 0 0 var(--letter), -2px 0 0 var(--letter),
+    2px 2px 0 var(--letter), -2px 2px 0 var(--letter), 2px -2px 0 var(--letter), -2px -2px 0 var(--letter),
+    5px 7px 0 var(--sky), 10px 13px 0 rgba(255, 95, 138, 0.28); }
+  .title-script { margin-top: 5px; font-size: clamp(15px, 4.8vh, 24px); }
+  .title-tag { margin-top: 5px; }
+  .lineup { margin: 2vh 0 4px; gap: 10px; }
+  .lineup img { width: clamp(44px, 15vh, 72px); }
+  .title-actions { margin-top: 10px; gap: 10px; }
+  .title-actions .btn { min-width: 150px; }
+  .title-actions .btn.big { min-height: 44px; }
+  .title-hint { display: none; }
+  /* lobby fits the remaining height; stats row stays in view */
+  .lobby { min-height: clamp(280px, calc(100svh - 118px), 480px); }
+  .lobby-copy { top: 18px; left: 20px; }
+  .lobby-hero { width: min(40%, 340px); }
+  .side-btn { padding: 6px 16px 6px 10px; }
+  .live-diamond { width: 104px; height: 104px; }
+  .live-diamond b { font-size: 24px; }
+  .lobby-live { right: 18px; bottom: 16px; gap: 6px; }
+  .lobby-banner { left: 16px; bottom: 16px; padding: 10px 14px 9px; }
+  .banner-script { font-size: 21px; margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
