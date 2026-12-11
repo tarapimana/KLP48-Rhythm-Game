@@ -7,6 +7,9 @@ window.KLP48 = window.KLP48 || {};
 KLP48.Game = (function () {
   const JUDGE = { superPerfect: 0.045, perfect: 0.09, good: 0.19 }; // seconds
   const LABELS = { SP: "SUPER PERFECT", P: "PERFECT", G: "GOOD", M: "MISS" };
+  // Note height in road-plane pixels; keep in step with --note-h in css/style.css
+  // so a note is centred on the judgement line exactly when it is judged.
+  const NOTE_H = 64;
 
   let audio, lanesEl, feedbackEl;
   let laneEls = [];
@@ -192,7 +195,7 @@ KLP48.Game = (function () {
     for (const n of state.notes) {
       if (n.done) continue;
       const y = laneH - ((n.time - now) / travel) * laneH;
-      n.el.style.top = (y - 7) + "px";
+      n.el.style.top = (y - NOTE_H / 2) + "px";
       if (now > n.time + JUDGE.good) {
         n.done = true;
         n.el.remove();
