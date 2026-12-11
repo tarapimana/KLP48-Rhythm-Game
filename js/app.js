@@ -135,8 +135,13 @@ window.KLP48 = window.KLP48 || {};
   function renderLineup() {
     const wrap = $("titleLineup");
     if (!wrap) return;
-    const members = heroSlots().slice(0, 5);
-    wrap.innerHTML = members.map(function (c) {
+    // reshuffle the portraits once per page load / new session
+    const members = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
+    for (let i = members.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = members[i]; members[i] = members[j]; members[j] = t;
+    }
+    wrap.innerHTML = members.slice(0, 5).map(function (c) {
       return '<img src="' + c.art + '" alt="" loading="lazy">';
     }).join("");
   }
