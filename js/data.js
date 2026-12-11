@@ -6,9 +6,9 @@ window.KLP48 = window.KLP48 || {};
 KLP48.DIFFICULTIES = ["easy", "normal", "hard"];
 
 KLP48.DIFFICULTY_META = {
-  easy: { id: "easy", label: "EASY", color: "#18b98a" },
-  normal: { id: "normal", label: "NORMAL", color: "#22c3e8" },
-  hard: { id: "hard", label: "HARD", color: "#ff4d88" }
+  easy: { id: "easy", label: "EASY", color: "#178f6c" },
+  normal: { id: "normal", label: "NORMAL", color: "#1f7ac2" },
+  hard: { id: "hard", label: "HARD", color: "#e03564" }
 };
 
 // Member roster (from the "Member Kabesha" photo set, grouped by generation).
