@@ -13,6 +13,7 @@ KLP48.Game = (function () {
 
   let audio, lanesEl, feedbackEl;
   let laneEls = [];
+  let wakeLock = null;
   const state = {
     running: false,
     raf: 0,
@@ -57,7 +58,22 @@ KLP48.Game = (function () {
         hit(i);
       }
     });
+    // mobile: keep the screen awake while a live is running, and re-acquire
+    // the lock if the tab is backgrounded and brought back mid-song
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && state.running) requestWakeLock();
+    });
     window.addEventListener("pagehide", function () { if (state.running) stop(); });
+  }
+
+  // Screen Wake Lock (where supported); harmless no-op elsewhere.
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+    } catch (err) { /* screen lock is optional — play continues regardless */ }
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
   }
 
   // NOTE SPEED setting: higher = notes fall faster, timing unchanged.
@@ -190,6 +206,7 @@ KLP48.Game = (function () {
       return;
     }
     state.raf = requestAnimationFrame(loop);
+    requestWakeLock();
   }
 
   function loop() {
@@ -266,6 +283,7 @@ KLP48.Game = (function () {
     cancelAnimationFrame(state.raf);
     audio.pause();
     laneEls.forEach(function (l) { l.replaceChildren(); });
+    releaseWakeLock();
   }
 
   // finish() is only reached when the chart is played to the end.

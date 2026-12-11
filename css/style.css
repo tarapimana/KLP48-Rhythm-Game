@@ -48,11 +48,14 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; min-height: 100%; }
+/* mobile: keep landscape text inflation and double-tap zoom out of the game */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   color: var(--ink);
   font-family: var(--body);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+  touch-action: manipulation;
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* sky paper: blue wash with a soft woven plaid */
@@ -1495,6 +1498,11 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 @media (max-width: 900px) and (orientation: portrait) {
   .lib { grid-template-columns: 1fr; }
   .song-list { max-height: 320px; }
+}
+/* touch devices: 16px+ form controls so iOS Safari does not zoom the page
+   when the search box or sort select is focused */
+@media (pointer: coarse) {
+  .lib-toolbar input, .lib-toolbar select { font-size: 16px; }
 }
 @media (max-width: 760px) {
   .topbar { padding-block: 8px; padding-inline: 8px; gap: 6px; }
