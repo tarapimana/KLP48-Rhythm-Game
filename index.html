@@ -61,49 +61,52 @@
     </div>
   </section>
 
-  <!-- HOME -->
+  <!-- HOME: live-show lobby -->
   <section class="screen" id="screen-menu">
-    <div class="hero">
-      <div class="hero-copy">
+    <div class="lobby">
+      <div class="lobby-backdrop" aria-hidden="true">
+        <span class="lobby-script">music&hearts;</span>
+        <span class="lobby-notes">&#9834; &#9835; &#9839; &#9834; &#9836; &#9835; &#9834;</span>
+      </div>
+
+      <div class="lobby-copy">
         <div class="hero-tagrow"><span class="eyebrow">ON STAGE NOW</span><span class="kana" aria-hidden="true">ライブ中</span><span class="tag-pill" id="heroGen">2ND GEN</span></div>
         <h2 id="heroName">&mdash;</h2>
         <p class="muted" id="heroFlavor"></p>
         <div class="hero-dots" id="heroDots"></div>
         <button class="btn primary" id="heroPlayBtn"><svg><use href="#i-play"/></svg>PLAY NOW</button>
       </div>
-      <div class="hero-art" id="heroArt"></div>
+
+      <div class="lobby-hero" id="heroArt"></div>
+
+      <div class="lobby-side">
+        <button class="side-btn" id="tileCards">
+          <span class="side-ico"><svg><use href="#i-cards"/></svg></span>
+          <span class="side-txt"><b>MY CARDS</b><small>Photo card collection</small></span>
+        </button>
+        <button class="side-btn" id="tileCredits">
+          <span class="side-ico"><svg><use href="#i-info"/></svg></span>
+          <span class="side-txt"><b>CREDITS</b><small>About this fan project</small></span>
+        </button>
+      </div>
+
+      <button class="lobby-live" id="tileLibrary" aria-label="Song select — start a live">
+        <span class="live-diamond"><svg><use href="#i-music"/></svg><b>LIVE</b></span>
+        <small>SONG SELECT</small>
+      </button>
+
+      <button class="lobby-banner" id="tileDaily">
+        <i class="badge" id="dailyBadge">READY</i>
+        <span class="banner-script">Daily Pack</span>
+        <small>Free points and 3 cards, once a day.</small>
+      </button>
     </div>
 
-    <div class="stats">
+    <div class="lobby-stats">
       <div class="stat"><b id="menuBestScore">0</b><small>BEST SCORE</small></div>
       <div class="stat"><b id="menuPlays">0</b><small>PLAYS</small></div>
       <div class="stat"><b id="pointsValueMenu">0</b><small>POINTS</small></div>
       <div class="stat"><b id="menuCards">0/0</b><small>CARDS</small></div>
-    </div>
-
-    <div class="section-title"><h3>STAGE MENU</h3><span class="kana" aria-hidden="true">ステージ</span><span>everything you can do today</span></div>
-    <div class="tile-grid">
-      <button class="tile" id="tileLibrary" data-accent="music">
-        <span class="tile-icon"><svg><use href="#i-music"/></svg></span>
-        <b>SONG SELECT</b>
-        <small>Pick a song and difficulty, then hit the stage.</small>
-      </button>
-      <button class="tile" id="tileDaily" data-accent="daily">
-        <span class="tile-icon"><svg><use href="#i-gift"/></svg></span>
-        <i class="badge" id="dailyBadge">READY</i>
-        <b>DAILY PACK</b>
-        <small>Free points and 3 cards, once a day.</small>
-      </button>
-      <button class="tile" id="tileCards" data-accent="cards">
-        <span class="tile-icon"><svg><use href="#i-cards"/></svg></span>
-        <b>MY CARDS</b>
-        <small>Browse the KLP48 photo card collection.</small>
-      </button>
-      <button class="tile" id="tileCredits" data-accent="info">
-        <span class="tile-icon"><svg><use href="#i-info"/></svg></span>
-        <b>CREDITS</b>
-        <small>About this fan-made project.</small>
-      </button>
     </div>
   </section>
 
