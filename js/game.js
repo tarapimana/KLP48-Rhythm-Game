@@ -1,0 +1,240 @@
+"use strict";
+// SUPERSTAR KLP48 — four-lane rhythm gameplay engine.
+// Preserves the v03 playtest behaviour (judgement windows, scoring, combo) but
+// is driven by the song registry + static chart data instead of a built-in chart.
+window.KLP48 = window.KLP48 || {};
+
+KLP48.Game = (function () {
+  const JUDGE = { superPerfect: 0.045, perfect: 0.09, good: 0.19 }; // seconds
+  const LABELS = { SP: "SUPER PERFECT", P: "PERFECT", G: "GOOD", M: "MISS" };
+
+  let audio, lanesEl, feedbackEl;
+  let laneEls = [];
+  const state = {
+    running: false,
+    raf: 0,
+    song: null,
+    difficulty: "normal",
+    notes: [],
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    counts: { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 },
+    judged: 0,
+    accuracyPoints: 0
+  };
+
+  function init() {
+    audio = document.getElementById("songAudio");
+    lanesEl = document.getElementById("lanes");
+    feedbackEl = document.getElementById("feedback");
+    laneEls = [...lanesEl.querySelectorAll(".lane")];
+
+    laneEls.forEach(function (lane, i) {
+      lane.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        hit(i);
+      });
+    });
+    document.querySelectorAll("[data-lane]").forEach(function (b) {
+      b.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        hit(Number(b.dataset.lane));
+        b.classList.add("pressed");
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+        b.addEventListener(ev, function () { b.classList.remove("pressed"); });
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
+      if (i >= 0 && !e.repeat && state.running) {
+        e.preventDefault();
+        hit(i);
+      }
+    });
+    window.addEventListener("pagehide", function () { if (state.running) stop(); });
+  }
+
+  // NOTE SPEED setting: higher = notes fall faster, timing unchanged.
+  function travelTime() {
+    const speed = KLP48.Save.data.settings.noteSpeed || 5;
+    return 2.4 - 0.15 * speed;
+  }
+
+  function resetState() {
+    state.score = state.combo = state.maxCombo = state.judged = state.accuracyPoints = 0;
+    state.counts = { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 };
+    document.getElementById("progressBar").style.width = "0%";
+    document.getElementById("progressText").textContent = "0%";
+    feedbackEl.textContent = "";
+    render();
+  }
+
+  function render() {
+    document.getElementById("score").textContent = String(state.score).padStart(6, "0");
+    document.getElementById("combo").textContent = state.combo;
+    document.getElementById("accuracy").textContent =
+      (state.judged ? (state.accuracyPoints / state.judged) : 100).toFixed(1) + "%";
+    ["SUPER PERFECT", "PERFECT", "GOOD", "MISS"].forEach(function (k) {
+      const id = { "SUPER PERFECT": "superPerfect", "PERFECT": "perfect", "GOOD": "good", "MISS": "miss" }[k];
+      document.getElementById(id).textContent = state.counts[k];
+    });
+    if (typeof KLP48.refreshHeader === "function") KLP48.refreshHeader();
+  }
+
+  function vibrate(pattern) {
+    if (KLP48.Save.data.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
+  }
+
+  function showFeedback(label) {
+    feedbackEl.textContent = label;
+    feedbackEl.style.color = label === LABELS.SP ? "var(--mint)" : label === LABELS.P ? "var(--gold)" : "var(--pink)";
+    feedbackEl.classList.remove("pop");
+    void feedbackEl.offsetWidth; // restart animation
+    feedbackEl.classList.add("pop");
+  }
+
+  async function start(song, difficulty) {
+    if (state.running) return;
+    const chart = KLP48.getChart(song.id, difficulty);
+    if (!chart || !chart.notes.length) return;
+
+    state.song = song;
+    state.difficulty = difficulty;
+    resetState();
+    state.notes = chart.notes.map(function (n) { return { time: n[0], lane: n[1], done: false, el: null }; });
+
+    laneEls.forEach(function (l) { l.replaceChildren(); });
+    state.notes.forEach(function (n) {
+      const el = document.createElement("div");
+      el.className = "note";
+      laneEls[n.lane].appendChild(el);
+      n.el = el;
+    });
+
+    audio.src = song.audio;
+    audio.currentTime = 0;
+    document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
+    document.getElementById("timer").textContent = "STARTING";
+    state.running = true;
+
+    try {
+      await audio.play();
+    } catch (err) {
+      stop();
+      document.getElementById("timer").textContent = "ERROR";
+      return;
+    }
+    state.raf = requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    if (!state.running) return;
+    const now = audio.currentTime;
+    const travel = travelTime();
+    const laneH = lanesEl.clientHeight;
+
+    for (const n of state.notes) {
+      if (n.done) continue;
+      const y = laneH - ((n.time - now) / travel) * laneH;
+      n.el.style.top = (y - 7) + "px";
+      if (now > n.time + JUDGE.good) {
+        n.done = true;
+        n.el.remove();
+        registerMiss();
+      }
+    }
+
+    const completed = state.notes.filter(function (n) { return n.done; }).length;
+    const pct = completed / state.notes.length * 100;
+    document.getElementById("progressBar").style.width = pct + "%";
+    document.getElementById("progressText").textContent = Math.round(pct) + "%";
+    const lastTime = state.notes[state.notes.length - 1].time;
+    document.getElementById("timer").textContent = Math.max(0, lastTime + 2 - now).toFixed(1) + "s";
+
+    if (completed === state.notes.length || now > lastTime + 2) {
+      finish();
+      return;
+    }
+    state.raf = requestAnimationFrame(loop);
+  }
+
+  function registerMiss() {
+    state.counts[LABELS.M]++;
+    state.combo = 0;
+    state.judged++;
+    showFeedback(LABELS.M);
+    vibrate(30);
+    render();
+  }
+
+  function hit(lane) {
+    if (!state.running) return;
+    const now = audio.currentTime;
+    let target = null;
+    let diff = Infinity;
+    for (const n of state.notes) {
+      if (n.done || n.lane !== lane) continue;
+      const d = Math.abs(n.time - now);
+      if (d < diff) { diff = d; target = n; }
+    }
+    if (!target || diff > JUDGE.good) return;
+
+    target.done = true;
+    target.el.remove();
+    let label, points;
+    if (diff <= JUDGE.superPerfect) { label = LABELS.SP; points = 100; }
+    else if (diff <= JUDGE.perfect) { label = LABELS.P; points = 90; }
+    else { label = LABELS.G; points = 55; }
+
+    state.counts[label]++;
+    state.judged++;
+    state.accuracyPoints += points;
+    state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    state.score += Math.round(points * (1 + Math.min(state.combo, 100) / 100));
+    showFeedback(label);
+    vibrate(10);
+    render();
+  }
+
+  function stop() {
+    state.running = false;
+    cancelAnimationFrame(state.raf);
+    audio.pause();
+    laneEls.forEach(function (l) { l.replaceChildren(); });
+  }
+
+  // finish() is only reached when the chart is played to the end.
+  function finish() {
+    const accuracy = state.judged ? state.accuracyPoints / state.judged : 100;
+    const isNewBest = KLP48.Save.recordResult(state.song.id, state.difficulty, {
+      score: state.score,
+      combo: state.maxCombo,
+      accuracy: accuracy,
+      plays: 1,
+      cleared: true
+    });
+    stop();
+    render();
+
+    const counts = state.counts;
+    document.getElementById("resultTitle").textContent = counts[LABELS.M] === 0 ? "FULL COMBO!" : "STAGE CLEAR";
+    document.getElementById("newRecord").hidden = !isNewBest;
+    document.getElementById("finalScore").textContent = state.score.toLocaleString();
+    document.getElementById("finalCombo").textContent = state.maxCombo;
+    document.getElementById("finalAccuracy").textContent = accuracy.toFixed(1) + "%";
+    document.getElementById("finalJudgement").textContent =
+      counts[LABELS.SP] + " SP · " + counts[LABELS.P] + " P · " + counts[LABELS.G] + " G · " + counts[LABELS.M] + " M";
+    document.getElementById("resultModal").classList.add("show");
+  }
+
+  return {
+    init: init,
+    start: start,
+    stop: stop,
+    isRunning: function () { return state.running; }
+  };
+})();

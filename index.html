@@ -5,52 +5,225 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07152f">
 <title>SUPERSTAR KLP48</title>
-<style>
-:root{color-scheme:dark;--bg:#071329;--panel:#12284b;--panel2:#172f57;--line:#ffffff20;--text:#f7f9ff;--muted:#a9bad8;--mint:#8be7d2;--pink:#f2a0c4;--gold:#f3d18b}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -12%,#294d7b 0,#0d2141 42%,var(--bg) 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{padding-bottom:env(safe-area-inset-bottom)}
-button,select{font:inherit}button{border:0;border-radius:12px;padding:12px 16px;font-weight:850;background:linear-gradient(110deg,var(--mint),#c5f4df);color:#08182d;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:not-allowed}button.secondary{background:#ffffff10;color:var(--text);border:1px solid var(--line)}
-header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#06152be8;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}.logo{font-weight:950;letter-spacing:1.7px;font-size:18px}.logo span{color:var(--mint)}.tag{font-size:9px;letter-spacing:1.5px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:30px}
-main{width:min(1060px,100%);margin:auto;padding:19px 14px 32px}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}.panel{background:linear-gradient(145deg,#1a385fef,#0d2040f2);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 15px 38px #0003}.eyebrow{font-size:9px;color:var(--mint);font-weight:900;letter-spacing:1.8px}h1{font-size:clamp(29px,5.8vw,46px);line-height:1.03;margin:9px 0;letter-spacing:-1.2px}.muted{color:var(--muted);font-size:12px;line-height:1.55}.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.stat{background:#06152b99;border:1px solid var(--line);border-radius:11px;padding:9px 12px;min-width:80px}.stat b{display:block;font-size:18px}.stat small{font-size:8px;letter-spacing:1px;color:var(--muted)}.song-title{font-size:19px;font-weight:900;margin:11px 0 2px}.field{display:block;color:#c6d5ec;font-size:10px;letter-spacing:1px;font-weight:800;margin-top:12px}select{width:100%;margin-top:6px;background:#081a35;color:white;border:1px solid #526e93;border-radius:10px;padding:10px}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}.notice{font-size:10px;line-height:1.45;color:#b8c9e4;background:#06152c99;border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:10px}
-.game{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:13px;margin-top:14px}.stage{position:relative;overflow:hidden;border:1px solid #ffffff28;border-radius:18px;background:linear-gradient(#091831ee,#12284a);height:570px;max-height:72svh;min-height:455px;touch-action:pan-y}.stage-head{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;color:#c4d5ee;font-size:10px;z-index:2}.lanes{position:absolute;inset:42px 10px 72px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.lane{position:relative;overflow:hidden;border-left:1px solid #ffffff1c;background:linear-gradient(180deg,#ffffff03,#8be7d20a)}.lane:last-child{border-right:1px solid #ffffff1c}.note{position:absolute;left:8%;width:84%;height:14px;border-radius:8px;background:linear-gradient(90deg,#8be7d2,#fff,#f2a0c4);box-shadow:0 0 14px #8be7d2aa;top:-22px}.hitline{position:absolute;left:10px;right:10px;bottom:71px;height:4px;background:linear-gradient(90deg,var(--mint),white,var(--pink));box-shadow:0 0 14px #8be7d2}.lane-buttons{position:absolute;left:10px;right:10px;bottom:11px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.lane-buttons button{padding:13px 3px;border-radius:9px;background:#203e64;border:1px solid #8be7d2;color:#efffff;box-shadow:none;user-select:none;-webkit-user-select:none}.lane-buttons button:active,.lane-buttons button.pressed{background:var(--mint);color:#07152f}.feedback{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:22px;font-weight:950;pointer-events:none;text-shadow:0 2px 15px #0009}.sidebar{display:flex;flex-direction:column;gap:11px}.score{font-size:29px;font-weight:950;font-variant-numeric:tabular-nums;margin:5px 0}.row{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:5px}.progress{height:7px;background:#ffffff20;border-radius:20px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--pink))}.judgement-list{display:grid;gap:8px;margin-top:11px}.judgement-list div{font-size:11px;color:#c2d2eb}.judgement-list b{float:right;color:white}.members{margin-top:14px}.member-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:11px}.member{background:#07172e99;border:1px solid var(--line);border-radius:10px;padding:7px 3px;text-align:center;font-size:9px;color:#dce9ff;min-width:0}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;margin:0 auto 5px;background:linear-gradient(135deg,#8be7d2,#a8a2ef,#f2a0c4);color:#07162d;font-weight:950}footer{color:#8197bb;font-size:9px;line-height:1.6;text-align:center;padding:19px 8px}.modal-backdrop{position:fixed;inset:0;background:#020817c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.show{display:flex}.modal{width:min(380px,100%);background:#12294b;border:1px solid #ffffff30;border-radius:19px;padding:21px;box-shadow:0 20px 80px #0009}.modal h2{margin:7px 0}.result-score{font-size:36px;font-weight:950;color:var(--mint);margin:11px 0}
-@media(max-width:720px){header{height:57px}.hero,.game{grid-template-columns:1fr}.stage{height:min(66svh,570px);min-height:440px;max-height:none}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar .panel:first-child{grid-column:1/-1}.member-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:380px){main{padding-inline:10px}.panel{padding:14px}.stage{min-height:420px}.member-grid{gap:5px}.member{font-size:8px}}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header><div class="logo">SUPERSTAR <span>KLP48</span></div><div class="tag">RHYTHM PLAYTEST · 01</div></header>
+<header>
+  <button class="icon-btn" id="backBtn" hidden>&#8592; BACK</button>
+  <div class="logo">SUPERSTAR <span>KLP48</span></div>
+  <div class="top-actions">
+    <div class="points-chip" title="Points">&#9733; <span id="pointsValue">0</span></div>
+    <button class="icon-btn" id="optionBtn">OPTION</button>
+    <button class="icon-btn" id="fullscreenBtn" aria-label="Fullscreen">&#x26F6;</button>
+  </div>
+</header>
+
+<audio id="songAudio" preload="auto" playsinline></audio>
+
 <main>
-<audio id="songAudio" src="audio/kerana-ku-suka.mp3" preload="auto" playsinline></audio>
-<section class="hero">
- <div class="panel"><div class="eyebrow">WELCOME TO THE STAGE</div><h1>Your rhythm.<br><span style="color:var(--mint)">Your KLP48.</span></h1><p class="muted">A mobile-first KLP48 rhythm game prototype. Choose a chart, play four lanes, build your combo and beat your personal best.</p><div class="stats"><div class="stat"><b id="bestScore">0</b><small>BEST SCORE</small></div><div class="stat"><b id="playCount">0</b><small>PLAYS</small></div><div class="stat"><b>4</b><small>LANES</small></div></div></div>
- <div class="panel"><div class="eyebrow">SONG SELECTED</div><div class="song-title">Kerana Ku Suka</div><div class="muted">Kimi no Koto ga Suki Dakara</div><div class="stats"><div class="stat"><b>108</b><small>BPM</small></div><div class="stat"><b>4:05</b><small>TRACK</small></div></div><label class="field" for="difficulty">CHART DIFFICULTY</label><select id="difficulty"><option value="easy">EASY · Lv. 1</option><option value="normal" selected>NORMAL · Lv. 3</option><option value="hard">HARD · Lv. 5</option></select><div class="actions"><button id="playButton">▶ PLAY</button><button class="secondary" id="stopButton" disabled>END</button></div><div class="notice" id="status" role="status">Ready. Tap Play to start the built-in playtest track.</div></div>
-</section>
-<section class="game">
- <div class="stage"><div class="stage-head"><span>KERANA KU SUKA</span><span id="timer">READY</span></div><div class="lanes" id="lanes"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div></div><div class="hitline"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="lane-buttons"><button data-lane="0" aria-label="Lane 1, D">D</button><button data-lane="1" aria-label="Lane 2, F">F</button><button data-lane="2" aria-label="Lane 3, J">J</button><button data-lane="3" aria-label="Lane 4, K">K</button></div></div>
- <aside class="sidebar"><div class="panel"><div class="eyebrow">LIVE SCORE</div><div class="score" id="score">000000</div><div class="row"><span>COMBO <b id="combo">0</b></span><span>ACCURACY <b id="accuracy">100%</b></span></div><div class="progress"><i id="progressBar"></i></div><div class="row"><span>CHART PROGRESS</span><span id="progressText">0%</span></div></div>
- <div class="panel"><div class="eyebrow">JUDGEMENTS</div><div class="judgement-list"><div>SUPER PERFECT <b id="superPerfect">0</b></div><div>PERFECT <b id="perfect">0</b></div><div>GOOD <b id="good">0</b></div><div>MISS <b id="miss">0</b></div></div></div></aside>
-</section>
-<section class="panel members"><div class="eyebrow">MEMBER CARD PREVIEW</div><div class="member-grid" id="members"></div><div class="notice">Prototype roster only. Confirm the current active-member list and add approved card artwork before release.</div></section>
-<footer>Independent KLP48 fan-made game prototype. Use only audio, charts, logos and artwork that you have permission to host and distribute.</footer>
+  <!-- TITLE -->
+  <section class="screen active" id="screen-title">
+    <div class="title-wrap">
+      <div class="title-logo">SUPERSTAR<span class="klp">KLP48</span></div>
+      <div class="title-tag">RHYTHM GAME &middot; FAN PROJECT</div>
+      <div class="title-actions">
+        <button id="startBtn">&#9654; START</button>
+        <button class="secondary" id="titleFullscreenBtn">TAP FOR FULLSCREEN</button>
+      </div>
+      <div class="title-hint">FOR THE BEST EXPERIENCE PLAY FULLSCREEN AND IN LANDSCAPE.<br>ON IPHONE / IPAD: SHARE &rarr; ADD TO HOME SCREEN, THEN ROTATE YOUR DEVICE.</div>
+      <div class="rotate-hint">ROTATE YOUR DEVICE TO LANDSCAPE FOR THE BEST PLAY EXPERIENCE.</div>
+    </div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section class="screen" id="screen-menu">
+    <div class="panel">
+      <div class="eyebrow">WELCOME TO THE STAGE</div>
+      <h1>Your rhythm.<br><span style="color:var(--mint)">Your KLP48.</span></h1>
+      <p class="muted">Pick a song, play four lanes, build your combo and beat your personal best.</p>
+      <div class="stats">
+        <div class="stat"><b id="menuBestScore">0</b><small>BEST SCORE</small></div>
+        <div class="stat"><b id="menuPlays">0</b><small>PLAYS</small></div>
+        <div class="stat"><b id="pointsValueMenu">0</b><small>POINTS</small></div>
+      </div>
+    </div>
+    <div class="tile-grid">
+      <button class="tile" id="tileLibrary">
+        <span class="tile-icon">&#127925;</span>
+        <b>SONG LIBRARY</b>
+        <small>Choose a song and difficulty, then play.</small>
+      </button>
+      <button class="tile" id="tileDaily">
+        <span class="soon-badge">PHASE 3</span>
+        <span class="tile-icon">&#127873;</span>
+        <b>DAILY</b>
+        <small>Daily login rewards.</small>
+      </button>
+      <button class="tile" id="tileCards">
+        <span class="soon-badge">PHASE 3</span>
+        <span class="tile-icon">&#127183;</span>
+        <b>MY CARDS</b>
+        <small>Your KLP48 card collection.</small>
+      </button>
+      <button class="tile" id="tileCredits">
+        <span class="tile-icon">&#9733;</span>
+        <b>CREDITS</b>
+        <small>About this fan-made project.</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- SONG LIBRARY -->
+  <section class="screen" id="screen-library">
+    <div class="library-toolbar">
+      <input id="songSearch" type="search" placeholder="Search songs..." aria-label="Search songs">
+      <select id="songSort" aria-label="Sort songs">
+        <option value="az">TITLE A&rarr;Z</option>
+        <option value="za">TITLE Z&rarr;A</option>
+      </select>
+    </div>
+    <div class="song-list" id="songList"></div>
+  </section>
+
+  <!-- CREDITS -->
+  <section class="screen" id="screen-credits">
+    <div class="panel">
+      <div class="eyebrow">CREDITS</div>
+      <h2>About SUPERSTAR KLP48</h2>
+      <p class="muted">An independent, fan-made KLP48 rhythm game that runs entirely in the browser. Built as a static site on GitHub Pages with original KLP48-themed branding and design.</p>
+      <div class="credit-list">
+        <div class="credit-item"><b>PROJECT</b><p>Design, UI and code created for this project. Not affiliated with or endorsed by KLP48.</p></div>
+        <div class="credit-item"><b>INDEPENDENCE</b><p>This project is separate from Arkib KLP48. It shares no backend, accounts or data with it.</p></div>
+        <div class="credit-item"><b>ASSETS</b><p>Only original or permission-cleared artwork, audio and charts are used. Cover art and card art are original creations for this game.</p></div>
+        <div class="credit-item"><b>CONTROLS</b><p>Touch the four lane pads on mobile. On desktop use D, F, J and K. Open OPTION for note speed and vibration settings.</p></div>
+        <div class="credit-item"><b>IN DEVELOPMENT</b><p>Daily rewards, My Cards and Export / Import progress are planned next phases of this project.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="game-wrap">
+      <div class="stage" id="stage">
+        <div class="stage-head"><span id="gameSongTitle">KERANA KU SUKA</span><span id="timer">READY</span></div>
+        <div class="lanes" id="lanes">
+          <div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div>
+        </div>
+        <div class="hitline"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="lane-buttons">
+          <button data-lane="0" aria-label="Lane 1, D">D</button>
+          <button data-lane="1" aria-label="Lane 2, F">F</button>
+          <button data-lane="2" aria-label="Lane 3, J">J</button>
+          <button data-lane="3" aria-label="Lane 4, K">K</button>
+        </div>
+      </div>
+      <aside class="hud">
+        <div class="panel">
+          <div class="eyebrow">LIVE SCORE</div>
+          <div class="score" id="score">000000</div>
+          <div class="row"><span>COMBO <b id="combo">0</b></span><span>ACCURACY <b id="accuracy">100%</b></span></div>
+          <div class="progress"><i id="progressBar"></i></div>
+          <div class="row"><span>CHART PROGRESS</span><span id="progressText">0%</span></div>
+          <button class="secondary" id="endGameBtn" style="width:100%;margin-top:12px">END SONG</button>
+        </div>
+        <div class="panel">
+          <div class="eyebrow">JUDGEMENTS</div>
+          <div class="judgement-list">
+            <div>SUPER PERFECT <b id="superPerfect">0</b></div>
+            <div>PERFECT <b id="perfect">0</b></div>
+            <div>GOOD <b id="good">0</b></div>
+            <div>MISS <b id="miss">0</b></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
 </main>
-<div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">STAGE RESULTS</div><h2 id="resultTitle">STAGE CLEAR</h2><div class="result-score" id="finalScore">0</div><div class="row"><span>MAX COMBO</span><b id="finalCombo">0</b></div><div class="row"><span>ACCURACY</span><b id="finalAccuracy">100%</b></div><div class="row"><span>JUDGEMENTS</span><b id="finalJudgement">—</b></div><div class="actions"><button id="retryButton">PLAY AGAIN</button><button class="secondary" id="closeResults">CLOSE</button></div></div></div>
-<script>
-"use strict";
-const chartTimes=[1.9273,2.4845,3.0418,3.6223,4.1796,4.6904,5.2013,5.7353,6.3158,6.8731,7.4536,8.0109,8.5682,9.1487,9.7059,10.2864,10.8437,11.4242,12.0047,12.5388,13.0961,13.6998,14.2803,14.8376,15.418,15.9753,16.5558,17.1131,17.6936,18.2741,18.8546,19.4119,19.9692,20.5264,21.0141,21.5017,22.059,22.6395,23.1967,23.7772,24.3577,24.8918,25.4723,26.0528,26.6101,27.1906,27.7711,28.3283,28.9088,29.4661,30.0234,30.5807,31.1612,31.7417,32.299,32.8795,33.46,34.0172,34.5977,35.155,35.7355,36.316,36.8733,37.4306,38.0343,38.5916,39.1488,39.7293,40.2866,40.8671,41.4244,41.9817,42.5622,43.1427,43.7,44.2805,44.8377,45.4182,45.9755,46.556,47.1365,47.6938,48.2743,48.8316,49.4121,49.9926,50.5498,51.1071,51.6876,52.2449,52.8022,53.3827,53.9632,54.5437,55.101,55.6582,56.2387,56.796,57.3765,57.9106,58.4214,58.909,59.4431,60.0468,60.6041,61.1614,61.7186,62.3224,62.8564,63.3905,63.9245,64.4354,64.9694,65.5499,66.1072,66.6877,67.245,67.8023,68.406,68.9633,69.5205,70.101,70.6815,71.2388,71.7961,72.3766,72.9571,73.5144,74.0717,74.6522,75.2327,75.7899,76.3704,76.9277,77.5082,78.0887,78.646,79.2033,79.7838,80.341,80.8983,81.3859,81.8736,82.4308,83.0113,83.5918,84.1259,84.7064,85.2869,85.8674,86.4247,86.982,87.5624,88.1429,88.7002,89.2575,89.7451,90.2327,90.79,91.3705,91.9278,92.5083,93.0656,93.6229,94.2266,94.7606,95.3411,95.8752,96.386,96.8737,97.4309,98.0114,98.5919,99.1492,99.7065,100.287,100.8443,101.4248,101.982,102.5625,103.143,103.8629,104.4666,105.0239,105.5811,106.1384,106.7421,107.3226,107.8799,108.4372,109.0177,109.5982,110.3412,110.9217,111.479,112.0595,112.6168,113.1973,113.7778,114.3118,114.8923,115.4728,116.0301,116.6106,117.1911,117.7484,118.3289,118.8862,119.4667,120.0472,120.6044,121.1617,121.6726,122.1602,122.6942,123.2515,123.832,124.4125,124.9698,125.5503,126.1076,126.6881,127.2454,127.8259,128.3831,128.9636,129.5209,130.0782,130.6587,131.2392,131.7965,132.377,132.9575,133.5147,134.072,134.6525,135.233,135.7903,136.3476,136.9049,137.4854,138.0659,138.6231,139.1804,139.7841,140.3646,140.9219,141.4792,142.0597,142.6402,143.1975,143.7547,144.3352,144.9157,145.473,146.0535,146.6108,147.1913,147.7254,148.3291,148.9096,149.4436,150.0241,150.6046,151.1851,151.7424,152.3229,152.8802,153.4607,154.018,154.5985,155.1557,155.7362,156.2935,156.874,157.4313,158.0118,158.5923,159.1496,159.7068,160.2641,160.8678,161.4251,162.0056,162.5861,163.1434,163.7007,164.2812,164.8385,165.419,165.9762,166.5567,167.114,167.6945,168.2518,168.8091,169.3896,169.9701,170.5273,171.1078,171.6651,172.2456,172.8261,173.3834,173.9639,174.5444,175.1481,175.6822,176.2395,176.7967,177.354,177.8184,178.3293,178.8865,179.4438,180.0243,180.6048,181.1621,181.7426,182.3231,182.8804,183.4376,184.0181,184.5754,185.1559,185.7364,186.3169,186.8742,187.4315,188.012,188.5693,189.1265,189.707,190.2875,190.868,191.4253,192.0058,192.5631,193.1436,193.7009,194.2814,194.8386,195.3959,195.9764,196.5569,197.1142,197.6715,198.252,198.8325,199.3433,199.8541,200.365,200.899,201.3867,201.8743,202.4316,203.0121,203.5926,204.1498,204.7071,205.2876,205.8449,206.4254,207.0059,207.5632,208.1437,208.701,209.2582,209.8387,210.396,210.9765,211.557,212.1143,212.6948,213.2753,213.8326,214.4131,214.9703,215.5508,216.1081,216.6886,217.2459,217.8264,218.4069,218.9642,219.5215,220.102,220.6592,221.2397,221.797,222.3078,222.8187,223.3295,223.8868,224.4441,225.0478,225.5819,226.1624,226.7196,227.2537,227.8806,228.4379,229.0184,229.5989,230.133,230.6902,231.294,231.8512,232.4317,233.0122,233.5927,234.15,234.6609,235.1485,235.6825,236.2398,236.7971,237.3776,237.9349,238.5154,239.0727,239.6532,240.2337];
-const memberNames=["Yi Shyan","Devi","Amanda","Ann’Drea","Hillary","Khalies","Salwa","Tiffany","Maia","Mashiro"];
-const $=id=>document.getElementById(id),audio=$("songAudio"),lanes=[...document.querySelectorAll(".lane")];
-const state={running:false,raf:0,notes:[],score:0,combo:0,maxCombo:0,counts:{"SUPER PERFECT":0,PERFECT:0,GOOD:0,MISS:0},judged:0,accuracyPoints:0,best:Number(localStorage.getItem("klp48-best-score")||0),plays:Number(localStorage.getItem("klp48-play-count")||0)};
-$("members").innerHTML=memberNames.map(n=>'<div class="member"><div class="avatar">'+n[0]+'</div>'+n+'</div>').join("");
-function render(){ $("score").textContent=String(state.score).padStart(6,"0");$("combo").textContent=state.combo;$("accuracy").textContent=(state.judged?state.accuracyPoints/state.judged:100).toFixed(1)+"%";$("bestScore").textContent=state.best.toLocaleString();$("playCount").textContent=state.plays;for(const [k,id] of [["SUPER PERFECT","superPerfect"],["PERFECT","perfect"],["GOOD","good"],["MISS","miss"]])$(id).textContent=state.counts[k];}
-function reset(){state.score=state.combo=state.maxCombo=state.judged=state.accuracyPoints=0;state.counts={"SUPER PERFECT":0,PERFECT:0,GOOD:0,MISS:0};render();$("progressBar").style.width="0%";$("progressText").textContent="0%";$("feedback").textContent="";}
-function makeChart(){const mode=$("difficulty").value;let times=chartTimes;if(mode==="easy")times=chartTimes.filter((_,i)=>i%2===0);if(mode==="hard"){times=[];for(let i=0;i<chartTimes.length;i++){times.push(chartTimes[i]);if(i%3===1&&i<chartTimes.length-1)times.push((chartTimes[i]+chartTimes[i+1])/2);}}return times.map((t,i)=>({time:t,lane:(i*7+Math.floor(i/3)*2+(i%11===5?1:0))%4,done:false,el:null}));}
-function cleanup(){state.running=false;cancelAnimationFrame(state.raf);audio.pause();$("playButton").disabled=false;$("stopButton").disabled=true;}
-async function start(){if(state.running)return;reset();audio.pause();audio.currentTime=0;state.notes=makeChart();lanes.forEach(l=>l.replaceChildren());state.notes.forEach(n=>{const el=document.createElement("div");el.className="note";lanes[n.lane].appendChild(el);n.el=el;});$("resultModal").classList.remove("show");$("playButton").disabled=true;$("stopButton").disabled=false;$("timer").textContent="STARTING";$("status").textContent="Starting audio. Use D F J K or tap the four lane buttons.";state.running=true;try{await audio.play();}catch(err){cleanup();$("status").textContent="Audio could not start. Check that audio/kerana-ku-suka.mp3 exists and tap Play again.";return;}state.plays++;localStorage.setItem("klp48-play-count",String(state.plays));render();state.raf=requestAnimationFrame(loop);}
-function loop(){if(!state.running)return;const now=audio.currentTime,travel=1.65;for(const n of state.notes){if(n.done)continue;const y=410-((n.time-now)/travel)*410;n.el.style.top=y+"px";if(now>n.time+.19){n.done=true;n.el.remove();registerMiss();}}
-const finished=state.notes.every(n=>n.done);const completed=state.notes.filter(n=>n.done).length;$("progressBar").style.width=(completed/state.notes.length*100)+"%";$("progressText").textContent=Math.round(completed/state.notes.length*100)+"%";$("timer").textContent=Math.max(0,(state.notes.at(-1)?.time+2||0)-now).toFixed(1)+"s";if(finished||now>(state.notes.at(-1)?.time||0)+2){finish();return;}state.raf=requestAnimationFrame(loop);}
-function registerMiss(){state.counts.MISS++;state.combo=0;state.judged++;state.accuracyPoints+=0;render();}
-function hit(lane){if(!state.running)return;const now=audio.currentTime;let target=null,diff=Infinity;for(const n of state.notes){if(n.done||n.lane!==lane)continue;const d=Math.abs(n.time-now);if(d<diff){diff=d;target=n;}}if(!target||diff>.19)return;target.done=true;target.el.remove();let label,points;if(diff<=.045){label="SUPER PERFECT";points=100;}else if(diff<=.09){label="PERFECT";points=90;}else{label="GOOD";points=55;}state.counts[label]++;state.judged++;state.accuracyPoints+=points;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.score+=Math.round(points*(1+Math.min(state.combo,100)/100));$("feedback").textContent=label;$("feedback").style.color=label==="SUPER PERFECT"?"var(--mint)":label==="PERFECT"?"var(--gold)":"var(--pink)";render();}
-function finish(){cleanup();$("timer").textContent="CLEAR";const accuracy=state.judged?state.accuracyPoints/state.judged:100;if(state.score>state.best){state.best=state.score;localStorage.setItem("klp48-best-score",String(state.best));}render();$("finalScore").textContent=state.score.toLocaleString();$("finalCombo").textContent=state.maxCombo;$("finalAccuracy").textContent=accuracy.toFixed(1)+"%";$("finalJudgement").textContent=state.counts["SUPER PERFECT"]+" SP · "+state.counts.PERFECT+" P · "+state.counts.GOOD+" G · "+state.counts.MISS+" M";$("resultTitle").textContent=state.counts.MISS===0?"FULL COMBO!":"STAGE CLEAR";$("resultModal").classList.add("show");$("status").textContent="Stage complete. Your best score is saved on this device.";}
-$("playButton").addEventListener("click",start);$("stopButton").addEventListener("click",()=>{cleanup();$("timer").textContent="ENDED";$("status").textContent="Playtest ended early.";});$("retryButton").addEventListener("click",start);$("closeResults").addEventListener("click",()=>$("resultModal").classList.remove("show"));document.querySelectorAll("[data-lane]").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();hit(Number(b.dataset.lane));b.classList.add("pressed");});for(const ev of ["pointerup","pointercancel","pointerleave"])b.addEventListener(ev,()=>b.classList.remove("pressed"));});const keys=["d","f","j","k"];document.addEventListener("keydown",e=>{const i=keys.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat)hit(i);});window.addEventListener("pagehide",()=>{if(state.running)cleanup();});render();
-</script>
+
+<footer>Independent KLP48 fan-made game project. Use only audio, charts, logos and artwork that you have permission to host and distribute.</footer>
+
+<!-- SONG + DIFFICULTY MODAL -->
+<div class="modal-backdrop" id="songModal" role="dialog" aria-modal="true" aria-labelledby="songModalTitle">
+  <div class="modal">
+    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
+    <div class="song-modal-top">
+      <img id="songModalCover" alt="">
+      <div>
+        <div class="song-modal-title" id="songModalTitle"></div>
+        <div class="song-modal-sub" id="songModalSubtitle"></div>
+        <div class="song-modal-meta" id="songModalMeta"></div>
+      </div>
+    </div>
+    <div class="diff-grid" id="songModalDiffs"></div>
+    <div class="actions">
+      <button id="playSongBtn">&#9654; PLAY THIS SONG</button>
+      <button class="secondary" data-close-modal>CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION MODAL -->
+<div class="modal-backdrop" id="optionModal" role="dialog" aria-modal="true" aria-labelledby="optionTitle">
+  <div class="modal">
+    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
+    <div class="eyebrow">SETTINGS</div>
+    <h2 id="optionTitle">OPTION</h2>
+    <div class="option-row">
+      <label for="noteSpeed">NOTE SPEED <b id="noteSpeedValue">5</b></label>
+      <input type="range" id="noteSpeed" min="1" max="10" step="1" value="5">
+      <div class="hint">Higher = notes fall faster (timing and score stay the same).</div>
+    </div>
+    <div class="option-row switch-row">
+      <div>
+        <label for="vibrationToggle">VIBRATION</label>
+        <div class="hint">Short vibration on hits and misses (supported devices).</div>
+      </div>
+      <input type="checkbox" id="vibrationToggle" checked>
+    </div>
+    <div class="option-row">
+      <label>DISPLAY</label>
+      <div class="actions">
+        <button class="secondary" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="modal">
+    <div class="eyebrow">STAGE RESULTS</div>
+    <h2 id="resultTitle">STAGE CLEAR</h2>
+    <div class="new-record" id="newRecord" hidden>NEW RECORD!</div>
+    <div class="result-score" id="finalScore">0</div>
+    <div class="row"><span>MAX COMBO</span><b id="finalCombo">0</b></div>
+    <div class="row"><span>ACCURACY</span><b id="finalAccuracy">100%</b></div>
+    <div class="row"><span>JUDGEMENTS</span><b id="finalJudgement">&mdash;</b></div>
+    <div class="actions">
+      <button id="retryButton">PLAY AGAIN</button>
+      <button class="secondary" id="closeResults">BACK TO LIBRARY</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMING SOON MODAL -->
+<div class="modal-backdrop" id="soonModal" role="dialog" aria-modal="true" aria-labelledby="soonTitle">
+  <div class="modal">
+    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
+    <div class="eyebrow">IN DEVELOPMENT</div>
+    <h2 id="soonTitle"></h2>
+    <p class="muted" id="soonMessage"></p>
+    <div class="actions">
+      <button class="secondary" data-close-modal>GOT IT</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/save.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
