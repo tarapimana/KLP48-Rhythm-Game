@@ -15,11 +15,6 @@ KLP48.Cards = (function () {
   // Per-member card theme: generation (from the "Member Kabesha" photo set
   // folder structure), monogram colors + flavour line. Original text.
   const MEMBER_THEMES = {
-    "Cocoa":    { gen: "1st Generation", colors: ["#61e584", "#206e34"], flavor: "Sweet as her name, sharp on the beat." },
-    "Haruka":   { gen: "1st Generation", colors: ["#b3e561", "#506e20"], flavor: "Spring energy in every step she takes." },
-    "Lucine":   { gen: "1st Generation", colors: ["#61e589", "#206e37"], flavor: "Moonlight grace, quietly owning the stage." },
-    "Suzuha":   { gen: "1st Generation", colors: ["#e56196", "#6e2040"], flavor: "Cool breeze with a sudden smile." },
-    "Yurina":   { gen: "1st Generation", colors: ["#e5a061", "#6e4520"], flavor: "Elegant lines, glowing center presence." },
     "Aisha":    { gen: "2nd Generation", colors: ["#e5a061", "#6e4520"], flavor: "Bright spark who lights up the room." },
     "Alice":    { gen: "2nd Generation", colors: ["#e5b061", "#6e4f20"], flavor: "Curious heart falling into new songs." },
     "Diva":     { gen: "2nd Generation", colors: ["#e5618b", "#6e2039"], flavor: "Born for the spotlight, never blinks." },

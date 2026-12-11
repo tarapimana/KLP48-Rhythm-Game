@@ -31,7 +31,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - Results screen with best-score tracking per song and difficulty.
 - Points wallet earned from plays, first clears and daily packs (legacy best scores migrate into it).
 - Daily rewards: once-a-day pack of points + 3 cards with streak bonuses and a tap-to-flip reveal.
-- My Cards: 51-card pool (17 members x R/SR/SSR) using member portrait art, with rarity and generation (1st / 2nd) filters, locked silhouettes and card details.
+- My Cards: 36-card pool (12 members x R/SR/SSR) using member portrait art, with rarity and generation (2nd) filters, locked silhouettes and card details.
 - EXPORT / IMPORT PROGRESS in OPTION: move best scores, cards, points, daily streak and settings between devices, with strict validation before import.
 - Best scores, cards, points and settings saved locally in the browser.
 
