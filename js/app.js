@@ -276,13 +276,12 @@ window.KLP48 = window.KLP48 || {};
     const chart = KLP48.getChart(song.id, selectedDifficulty);
 
     $("diffTabs").innerHTML = song.difficulties.map(function (d) {
-      const c = KLP48.getChart(song.id, d);
       const meta = KLP48.DIFFICULTY_META[d];
       const on = d === selectedDifficulty;
       return (
         '<button class="diff-tab' + (on ? " selected" : "") + '" role="tab" aria-selected="' + (on ? "true" : "false") + '"' +
           ' data-diff="' + d + '" style="--diff-color:' + meta.color + '">' +
-          meta.label + "<small>" + (c ? "LV " + c.level : "LV ?") + "</small>" +
+          meta.label +
         "</button>"
       );
     }).join("");

@@ -840,16 +840,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.3);
   transition: transform .12s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.diff-tab small {
-  display: block;
-  font-family: var(--body);
-  font-style: normal;
-  font-size: 9px;
-  letter-spacing: 1px;
-  font-weight: 900;
-  color: var(--ink-2);
-  margin-top: 3px;
-}
 .diff-tab:hover { transform: translateY(-1px); }
 .diff-tab.selected {
   background: var(--diff-color);
@@ -857,7 +847,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   transform: none;
   box-shadow: 0 5px 12px rgba(29, 63, 110, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-.diff-tab.selected small { color: rgba(255, 255, 255, 0.85); }
 
 .jacket {
   display: grid;
@@ -1643,7 +1632,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .lib { gap: 10px; }
   .lib-detail { gap: 4px; }
   .diff-tab { padding: 5px 8px 4px; font-size: 11px; letter-spacing: 1px; }
-  .diff-tab small { font-size: 8px; margin-top: 1px; }
   .jacket { grid-template-columns: min(64px, 19.5vh) minmax(0, 1fr); gap: 9px; padding: 7px 10px 6px; }
   .jacket::before { height: 5px; }
   .detail-title { font-size: clamp(13px, 2.6vh, 18px); }
