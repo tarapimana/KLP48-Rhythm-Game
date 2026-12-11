@@ -19,12 +19,13 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 
 ## Features (current phase)
 
-- Title screen with fullscreen and landscape guidance.
+- Title screen with a fanned member lineup, fullscreen and landscape guidance.
+- Home screen with a rotating featured-member hero (deterministic sample of the SSR card pool) and player level bar.
 - Main menu with points display, OPTION settings and navigation.
-- Song library with cover art, title, artist, search and title sort.
+- Song library as album tiles with cover art, title, artist, difficulty level, best score, clear status, search and title sort.
 - Song selection with Easy / Normal / Hard difficulty cards showing level, best score and clear status.
 - Hand-designed phrase-based charts (intro / verse / chorus / bridge structure) stored as static note data.
-- Four-lane gameplay with touch lane pads and D/F/J/K keyboard input.
+- Four-lane gameplay with touch lane pads and D/F/J/K keyboard input, on a stage layout with note gauge, combo states and judgement feedback.
 - SUPER PERFECT, PERFECT, GOOD and MISS judgements; score, combo, accuracy and progress display.
 - AUDIO OFFSET setting (ms) to compensate for device audio latency.
 - Results screen with best-score tracking per song and difficulty.

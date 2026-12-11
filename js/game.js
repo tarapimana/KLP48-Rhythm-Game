@@ -86,15 +86,29 @@ KLP48.Game = (function () {
   function resetState() {
     state.score = state.combo = state.maxCombo = state.judged = state.accuracyPoints = 0;
     state.counts = { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 };
-    document.getElementById("progressBar").style.width = "0%";
-    document.getElementById("progressText").textContent = "0%";
+    setProgress(0);
     feedbackEl.textContent = "";
     render();
+  }
+
+  // The gauge across the top of the stage and the HUD bar are the same value.
+  function setProgress(pct) {
+    document.getElementById("progressBar").style.width = pct + "%";
+    const side = document.getElementById("progressBarSide");
+    if (side) side.style.width = pct + "%";
+    document.getElementById("progressText").textContent = Math.round(pct) + "%";
   }
 
   function render() {
     document.getElementById("score").textContent = String(state.score).padStart(6, "0");
     document.getElementById("combo").textContent = state.combo;
+    const maxEl = document.getElementById("maxCombo");
+    if (maxEl) maxEl.textContent = state.maxCombo;
+    const comboWrap = document.getElementById("comboWrap");
+    if (comboWrap) {
+      comboWrap.classList.toggle("on", state.combo >= 4);
+      comboWrap.classList.toggle("hot", state.combo >= 50);
+    }
     document.getElementById("accuracy").textContent =
       (state.judged ? (state.accuracyPoints / state.judged) : 100).toFixed(1) + "%";
     ["SUPER PERFECT", "PERFECT", "GOOD", "MISS"].forEach(function (k) {
@@ -110,10 +124,23 @@ KLP48.Game = (function () {
 
   function showFeedback(label) {
     feedbackEl.textContent = label;
-    feedbackEl.style.color = label === LABELS.SP ? "var(--mint)" : label === LABELS.P ? "var(--gold)" : "var(--pink)";
-    feedbackEl.classList.remove("pop");
+    feedbackEl.className = "feedback f-" + (label === LABELS.SP ? "SP" : label === LABELS.P ? "P" : label === LABELS.G ? "G" : "M");
     void feedbackEl.offsetWidth; // restart animation
     feedbackEl.classList.add("pop");
+  }
+
+  // Stage backdrop: a member portrait chosen deterministically from the song +
+  // difficulty so the same chart always stages the same member (no reshuffle).
+  function stageBackdrop(song, difficulty) {
+    const bg = document.getElementById("stageBg");
+    if (!bg) return;
+    const pool = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
+    if (!pool.length) return;
+    let hash = difficulty.length;
+    for (const ch of song.id) hash += ch.charCodeAt(0);
+    const card = pool[hash % pool.length];
+    bg.style.backgroundImage = "url(" + card.art + ")";
+    bg.dataset.member = card.name;
   }
 
   async function start(song, difficulty) {
@@ -134,6 +161,12 @@ KLP48.Game = (function () {
       n.el = el;
     });
 
+    stageBackdrop(song, difficulty);
+    const diffEl = document.getElementById("gameDiff");
+    if (diffEl) {
+      diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label + " · LV " + chart.level;
+      diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
+    }
     audio.src = song.audio;
     audio.currentTime = 0;
     document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
@@ -168,9 +201,7 @@ KLP48.Game = (function () {
     }
 
     const completed = state.notes.filter(function (n) { return n.done; }).length;
-    const pct = completed / state.notes.length * 100;
-    document.getElementById("progressBar").style.width = pct + "%";
-    document.getElementById("progressText").textContent = Math.round(pct) + "%";
+    setProgress(completed / state.notes.length * 100);
     const lastTime = state.notes[state.notes.length - 1].time;
     document.getElementById("timer").textContent = Math.max(0, lastTime + 2 - now).toFixed(1) + "s";
 
@@ -259,6 +290,17 @@ KLP48.Game = (function () {
     document.getElementById("finalAccuracy").textContent = accuracy.toFixed(1) + "%";
     document.getElementById("finalJudgement").textContent =
       counts[LABELS.SP] + " SP · " + counts[LABELS.P] + " P · " + counts[LABELS.G] + " G · " + counts[LABELS.M] + " M";
+
+    // Rank badge, graded on accuracy the way the SuperStar-style results screen reads.
+    const rank = accuracy >= 95 ? "S" : accuracy >= 88 ? "A" : accuracy >= 78 ? "B" : accuracy >= 65 ? "C" : "D";
+    const badge = document.getElementById("resultRank");
+    if (badge) {
+      badge.className = "rank-badge rank-" + rank;
+      badge.textContent = rank;
+      const tag = document.createElement("small");
+      tag.textContent = "RANK";
+      badge.appendChild(tag);
+    }
     document.getElementById("resultModal").classList.add("show");
   }
 

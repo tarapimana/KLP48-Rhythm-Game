@@ -5,12 +5,16 @@ window.KLP48 = window.KLP48 || {};
 (function () {
   const $ = function (id) { return document.getElementById(id); };
   const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "game"];
+  const NAV_TABS = ["menu", "library", "cards", "daily", "credits"];
   const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", game: "library" };
   let currentScreen = "title";
   let selectedSongId = null;
   let selectedDifficulty = "normal";
   let cardFilter = "all";
   let cardGenFilter = "all";
+  let heroIndex = 0;
+  let heroTimer = 0;
+  let weekSig = "";
 
   /* ---------- navigation ---------- */
 
@@ -18,17 +22,34 @@ window.KLP48 = window.KLP48 || {};
     if (!SCREENS.includes(name)) return;
     if (currentScreen === "game" && name !== "game" && KLP48.Game.isRunning()) KLP48.Game.stop();
     currentScreen = name;
+    document.body.dataset.screen = name;
     SCREENS.forEach(function (s) {
       const el = $("screen-" + s);
       if (el) el.classList.toggle("active", s === name);
+    });
+    NAV_TABS.forEach(function (s) {
+      const tab = document.querySelector('.tab[data-nav="' + s + '"]');
+      if (tab) tab.classList.toggle("selected", s === name);
     });
     $("backBtn").hidden = !BACK_TARGET[name];
     $("optionBtn").hidden = name === "game";
     if (name === "library") renderLibrary();
     if (name === "cards") renderCards();
     if (name === "daily") updateDaily();
-    if (name === "menu" || name === "library" || name === "cards") refreshHeader();
+    if (name === "menu") startHero();
+    else stopHero();
+    if (name !== "game") refreshHeader();
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- fan level (cosmic XP from plays, points and cards) ---------- */
+
+  function fanLevel() {
+    const s = KLP48.Save.data;
+    const owned = KLP48.Cards.POOL.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; }).length;
+    const xp = s.stats.totalPlays * 30 + Math.floor(s.points / 10) + owned * 40;
+    const NEED = 300;
+    return { level: 1 + Math.floor(xp / NEED), pct: Math.round((xp % NEED) / NEED * 100) };
   }
 
   function refreshHeader() {
@@ -46,12 +67,85 @@ window.KLP48 = window.KLP48 || {};
     const playsEl = $("menuPlays");
     if (playsEl) playsEl.textContent = KLP48.Save.data.stats.totalPlays;
     const cardsEl = $("menuCards");
+    const lv = fanLevel();
+    const lvEl = $("playerLevel");
+    if (lvEl) lvEl.textContent = "LV " + lv.level;
+    const lvBar = $("levelBar");
+    if (lvBar) lvBar.style.width = lv.pct + "%";
+    const claimable = KLP48.Cards.canClaim();
+    const dot = $("dailyDot");
+    if (dot) dot.classList.toggle("on", claimable);
+    const badge = $("dailyBadge");
+    if (badge) badge.classList.toggle("on", claimable);
     if (cardsEl) {
       const owned = KLP48.Cards.POOL.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; }).length;
       cardsEl.textContent = owned + "/" + KLP48.Cards.POOL.length;
     }
+    const avatar = $("playerAvatar");
+    if (avatar) {
+      const featured = heroSlots();
+      avatar.textContent = featured.length ? featured[heroIndex % featured.length].name.slice(0, 1) : "K";
+    }
   }
   KLP48.refreshHeader = refreshHeader;
+
+  /* ---------- home hero (rotating featured member from the photo set) ---------- */
+
+  // Featured slots are a fixed deterministic sample of the card pool: every 3rd
+  // member's SSR card (pool order is member-major, so SSR sits at index %3 === 2).
+  // The banner therefore changes only when the roster changes — no randomness.
+  function heroSlots() {
+    return KLP48.Cards.POOL.filter(function (c, i) { return c.rarity === "SSR" && i % 9 === 2; });
+  }
+
+  function paintHero() {
+    const featured = heroSlots();
+    if (!featured.length) return;
+    const card = featured[heroIndex % featured.length];
+    const art = $("heroArt");
+    art.innerHTML = '<img src="' + card.art + '" alt="' + escapeHtml(card.name) + ' photo">';
+    const img = art.querySelector("img");
+    requestAnimationFrame(function () { img.classList.add("on"); });
+    $("heroName").textContent = card.name.toUpperCase();
+    $("heroGen").textContent = shortGen(card.gen).toUpperCase();
+    $("heroFlavor").textContent = '"' + card.flavor + '"';
+    const dots = $("heroDots");
+    dots.innerHTML = featured.map(function (c, i) {
+      return '<button data-hero="' + i + '" aria-label="Show ' + escapeHtml(c.name) + '"' + (i === heroIndex % featured.length ? ' class="on"' : "") + "></button>";
+    }).join("");
+    dots.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { heroIndex = Number(b.dataset.hero); paintHero(); });
+    });
+    const avatar = $("playerAvatar");
+    if (avatar) avatar.textContent = card.name.slice(0, 1);
+  }
+
+  function startHero() {
+    paintHero();
+    if (heroTimer) return;
+    heroTimer = setInterval(function () {
+      heroIndex = (heroIndex + 1) % Math.max(1, heroSlots().length);
+      paintHero();
+    }, 5200);
+  }
+
+  function stopHero() {
+    if (!heroTimer) return;
+    clearInterval(heroTimer);
+    heroTimer = 0;
+  }
+
+  /* ---------- title lineup ---------- */
+
+  function renderLineup() {
+    const wrap = $("titleLineup");
+    if (!wrap) return;
+    const members = heroSlots().slice(0, 5);
+    wrap.innerHTML = members.map(function (c) {
+      return '<img src="' + c.art + '" alt="" loading="lazy">';
+    }).join("");
+  }
+
 
   /* ---------- song library ---------- */
 
@@ -67,6 +161,16 @@ window.KLP48 = window.KLP48 || {};
       if (!best || e.score > best.score) best = e;
     });
     return { best: best, cleared: cleared, plays: plays };
+  }
+
+  function shortGen(gen) {
+    return gen === "1st Generation" ? "1ST GEN" : gen === "2nd Generation" ? "2ND GEN" : gen;
+  }
+
+  function stars(level, max) {
+    const slots = max || 5;
+    const filled = Math.max(0, Math.min(slots, Math.round(level)));
+    return '<span class="stars">' + "\u2605".repeat(filled) + "\u2606".repeat(slots - filled) + "</span>";
   }
 
   function renderLibrary() {
@@ -89,17 +193,26 @@ window.KLP48 = window.KLP48 || {};
       const badges = s.difficulties.map(function (d) {
         return '<span class="diff-badge" data-diff="' + d + '">' + KLP48.DIFFICULTY_META[d].label + "</span>";
       }).join("");
+      let topLevel = 0;
+      s.difficulties.forEach(function (d) {
+        const chart = KLP48.getChart(s.id, d);
+        if (chart) topLevel = Math.max(topLevel, chart.level);
+      });
       return (
         '<button class="song-row" data-song="' + s.id + '">' +
-          '<img class="song-cover" src="' + s.cover + '" alt="' + escapeHtml(s.title) + ' cover" loading="lazy">' +
+          '<span class="song-cover-wrap">' +
+            '<img class="song-cover" src="' + s.cover + '" alt="' + escapeHtml(s.title) + ' cover" loading="lazy">' +
+            '<span class="lv-chip">LV ' + (topLevel || "?") + "</span>" +
+            '<span class="play-fab"><svg><use href="#i-play"/></svg></span>' +
+          "</span>" +
           '<span class="song-info">' +
             '<span class="song-name">' + escapeHtml(s.title) + "</span>" +
-            '<span class="song-artist">' + escapeHtml(s.artist) + " · " + KLP48.formatDuration(s.duration) + "</span>" +
+            '<span class="song-artist">' + escapeHtml(s.artist) + " \u00b7 " + KLP48.formatDuration(s.duration) + "</span>" +
             '<span class="song-badges">' + badges + "</span>" +
           "</span>" +
           '<span class="song-score">' +
-            '<small>BEST</small><b>' + (sum.best ? sum.best.score.toLocaleString() : "—") + "</b>" +
-            '<small>' + (sum.cleared ? "CLEARED" : sum.plays ? sum.plays + " PLAY" + (sum.plays > 1 ? "S" : "") : "NOT PLAYED") + "</small>" +
+            "<small>BEST</small><b>" + (sum.best ? sum.best.score.toLocaleString() : "\u2014") + "</b>" +
+            '<small class="' + (sum.cleared ? "cleared" : "") + '">' + (sum.cleared ? "\u2713 CLEARED" : sum.plays ? sum.plays + " PLAY" + (sum.plays > 1 ? "S" : "") : "NOT PLAYED") + "</small>" +
           "</span>" +
         "</button>"
       );
@@ -136,8 +249,9 @@ window.KLP48 = window.KLP48 || {};
       return (
         '<button class="diff-card" data-diff="' + d + '" style="--diff-color:' + KLP48.DIFFICULTY_META[d].color + '">' +
           "<b>" + KLP48.DIFFICULTY_META[d].label + "</b>" +
-          "<span>LV. " + (chart ? chart.level : "?") + "</span>" +
-          "<small>BEST " + (e ? e.score.toLocaleString() : "—") + (e && e.cleared ? " · CLEAR" : "") + "</small>" +
+          "<span>" + (chart ? chart.level : "?") + "</span>" +
+          stars(chart ? chart.level : 0) +
+          "<small>" + (e ? e.score.toLocaleString() : "NO SCORE") + (e && e.cleared ? " \u00b7 CLEAR" : "") + "</small>" +
         "</button>"
       );
     }).join("");
@@ -165,15 +279,19 @@ window.KLP48 = window.KLP48 || {};
 
   function cardVisual(card, count, locked) {
     const rarity = KLP48.Cards.RARITIES[card.rarity];
-    const stars = "★".repeat(rarity.stars);
+    const stars = "\u2605".repeat(rarity.stars);
+    // Locked cards keep a neutral dark wash instead of the member theme colour.
+    const glow = locked
+      ? '<span class="card-glow"></span>'
+      : '<span class="card-glow" style="background:linear-gradient(160deg,' + card.colors[0] + '33,' + card.colors[1] + '55)"></span>';
     return (
       '<span class="card-art" style="background-image:url(' + card.art + ')"></span>' +
-      '<span class="card-glow" style="background:linear-gradient(160deg,' + card.colors[0] + '33,' + card.colors[1] + '55)"></span>' +
-      '<span class="card-rarity" style="color:' + rarity.color + '">' + card.rarity + "</span>" +
-      '<span class="card-stars" style="color:' + rarity.color + '">' + stars + "</span>" +
-      '<span class="card-mono" style="background:linear-gradient(140deg,' + card.colors[0] + ',' + card.colors[1] + ')">' +
-        (locked ? "?" : card.name.slice(0, 1)) +
-      "</span>" +
+      glow +
+      '<span class="card-rarity" style="color:' + (locked ? "#ffffff8c" : rarity.color) + '">' + card.rarity + "</span>" +
+      '<span class="card-stars" style="color:' + (locked ? "#ffffff8c" : rarity.color) + '">' + stars + "</span>" +
+      '<span class="card-mono" style="background:' +
+        (locked ? "linear-gradient(140deg,#4b3a68,#241536)" : "linear-gradient(140deg," + card.colors[0] + "," + card.colors[1] + ")") +
+      '">' + (locked ? "?" : card.name.slice(0, 1)) + "</span>" +
       '<span class="card-name">' + (locked ? "???" : escapeHtml(card.name)) + "</span>" +
       (locked
         ? '<span class="card-lock">&#128274;</span>'
@@ -188,6 +306,8 @@ window.KLP48 = window.KLP48 || {};
     $("cardsOwned").textContent = ownedIds.length;
     $("cardsTotal").textContent = pool.length;
     $("cardsDupes").textContent = Math.max(0, totalCopies - ownedIds.length);
+    const bar = $("cardsProgress");
+    if (bar) bar.style.width = (pool.length ? ownedIds.length / pool.length * 100 : 0) + "%";
 
     const order = { SSR: 0, SR: 1, R: 2 };
     const cards = pool
@@ -228,7 +348,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (count ? "" : " locked");
     $("cardModalVisual").innerHTML = cardVisual(card, count, count === 0);
-    $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + card.gen;
+    $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + shortGen(card.gen);
     $("cardModalRarity").style.color = rarity.color;
     $("cardModalName").textContent = count ? card.name : "???";
     $("cardModalFlavor").textContent = count ? '"' + card.flavor + '"' : "Not collected yet. Open daily packs and clear songs to find it.";
@@ -247,6 +367,26 @@ window.KLP48 = window.KLP48 || {};
     $("dailyNext").textContent = claimable ? "READY!" : KLP48.Cards.timeUntilNextClaim();
     $("dailyClaimBtn").disabled = !claimable;
     $("dailyClaimBtn").textContent = claimable ? "CLAIM DAILY PACK" : "CLAIMED — COME BACK TOMORROW";
+
+    // Streak track: 7-day cycle, same bonus curve as Cards.claimDaily().
+    const week = $("dailyWeek");
+    const doneCount = Math.max(0, Math.min(7, daily.lastClaim ? daily.streak : 0));
+    const sig = doneCount + "|" + claimable;
+    if (week && sig !== weekSig) {
+      weekSig = sig;
+      let cells = "";
+      for (let i = 0; i < 7; i++) {
+        const bonus = 50 + Math.min(i * 10, 60);
+        const cls = i < doneCount ? "done" : i === doneCount ? "next" : "";
+        cells += '<div class="week-cell ' + cls + '"><b>' + (i < doneCount ? "\u2713" : "+" + bonus) + "</b><small>DAY " + (i + 1) + "</small></div>";
+      }
+      week.innerHTML = cells;
+    }
+
+    const dot = $("dailyDot");
+    if (dot) dot.classList.toggle("on", claimable);
+    const badge = $("dailyBadge");
+    if (badge) badge.classList.toggle("on", claimable);
   }
 
   function openRewardModal(result) {
@@ -387,6 +527,10 @@ window.KLP48 = window.KLP48 || {};
     });
 
     $("startBtn").addEventListener("click", function () { showScreen("menu"); });
+    document.querySelectorAll(".tab").forEach(function (tab) {
+      tab.addEventListener("click", function () { showScreen(tab.dataset.nav); });
+    });
+    $("heroPlayBtn").addEventListener("click", function () { showScreen("library"); });
     $("backBtn").addEventListener("click", function () {
       const target = BACK_TARGET[currentScreen];
       if (target) showScreen(target);
@@ -450,6 +594,7 @@ window.KLP48 = window.KLP48 || {};
     });
 
     refreshHeader();
+    renderLineup();
     showScreen("title");
   });
 })();
