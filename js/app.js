@@ -273,7 +273,63 @@ window.KLP48 = window.KLP48 || {};
     $("vibrationToggle").checked = !!s.vibration;
     $("audioOffset").value = s.audioOffset || 0;
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
+    $("saveStatus").textContent = "";
     $("optionModal").classList.add("show");
+  }
+
+  /* ---------- save data: export / import ---------- */
+
+  function setSaveStatus(message, isError) {
+    const el = $("saveStatus");
+    el.textContent = message;
+    el.classList.toggle("error", !!isError);
+  }
+
+  function bindSaveData() {
+    $("exportBtn").addEventListener("click", function () {
+      const blob = new Blob([KLP48.Save.exportJSON()], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = "superstar-klp48-progress-" + date + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setSaveStatus("Progress exported. Keep the file somewhere safe.", false);
+    });
+
+    $("importBtn").addEventListener("click", function () {
+      $("importFile").click();
+    });
+
+    $("importFile").addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      this.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        const result = KLP48.Save.importJSON(String(reader.result));
+        if (!result.ok) {
+          setSaveStatus("Import failed: " + result.errors.join(" "), true);
+          return;
+        }
+        const s = result.summary;
+        let message = "Progress imported: " + s.points.toLocaleString() + " points, " +
+          s.bestEntries + " best score" + (s.bestEntries === 1 ? "" : "s") + ", " +
+          s.cards + " card type" + (s.cards === 1 ? "" : "s") + ".";
+        if (s.dropped > 0) message += " " + s.dropped + " unknown card entry ignored.";
+        setSaveStatus(message, false);
+        refreshHeader();
+        renderCards();
+        updateDaily();
+      };
+      reader.onerror = function () {
+        setSaveStatus("Import failed: the file could not be read.", true);
+      };
+      reader.readAsText(file);
+    });
   }
 
   function bindOptions() {
@@ -315,6 +371,13 @@ window.KLP48 = window.KLP48 || {};
     KLP48.Save.load();
     KLP48.Game.init();
     bindOptions();
+    bindSaveData();
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      const open = document.querySelector(".modal-backdrop.show");
+      if (open && open.id !== "resultModal") open.classList.remove("show");
+    });
 
     $("startBtn").addEventListener("click", function () { showScreen("menu"); });
     $("backBtn").addEventListener("click", function () {

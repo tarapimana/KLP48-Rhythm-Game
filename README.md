@@ -31,6 +31,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - Points wallet earned from plays, first clears and daily packs (legacy best scores migrate into it).
 - Daily rewards: once-a-day pack of points + 3 cards with streak bonuses and a tap-to-flip reveal.
 - My Cards: 30-card pool (10 members x R/SR/SSR) with rarity filters, locked silhouettes and card details.
+- EXPORT / IMPORT PROGRESS in OPTION: move best scores, cards, points, daily streak and settings between devices, with strict validation before import.
 - Best scores, cards, points and settings saved locally in the browser.
 
 ## Charts
@@ -40,7 +41,6 @@ Charts live in `js/charts.js` as literal `[timeSeconds, lane]` note arrays — t
 ## Roadmap
 
 - Phase 2 remaining: human playtest pass to verify chart timing and patterns.
-- Phase 4: Export / Import progress and UI polish.
 - Phase 5: mobile, desktop and GitHub Pages testing pass.
 
 ## Run locally

@@ -95,7 +95,7 @@
         <div class="credit-item"><b>INDEPENDENCE</b><p>This project is separate from Arkib KLP48. It shares no backend, accounts or data with it.</p></div>
         <div class="credit-item"><b>ASSETS</b><p>Only original or permission-cleared artwork, audio and charts are used. Cover art and card art are original creations for this game.</p></div>
         <div class="credit-item"><b>CONTROLS</b><p>Touch the four lane pads on mobile. On desktop use D, F, J and K. Open OPTION for note speed, vibration and audio offset settings.</p></div>
-        <div class="credit-item"><b>IN DEVELOPMENT</b><p>Export / Import progress is the next phase of this project. Daily rewards and My Cards are playable now.</p></div>
+        <div class="credit-item"><b>SAVE DATA</b><p>Your progress is stored locally in this browser. Use OPTION &rarr; EXPORT / IMPORT PROGRESS to move it between devices.</p></div>
       </div>
     </div>
   </section>
@@ -229,6 +229,16 @@
       <div class="actions">
         <button class="secondary" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
       </div>
+    </div>
+    <div class="option-row">
+      <label>SAVE DATA</label>
+      <div class="hint">Move your progress to another device: best scores, cards, points, daily streak and settings. Importing replaces the progress on this device.</div>
+      <div class="actions">
+        <button class="secondary" id="exportBtn">EXPORT PROGRESS</button>
+        <button class="secondary" id="importBtn">IMPORT PROGRESS</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="notice" id="saveStatus" role="status"></div>
     </div>
   </div>
 </div>
