@@ -116,7 +116,6 @@ svg { display: block; }
   transform: rotate(-1.5deg);
   box-shadow: var(--shadow);
 }
-.title-kana { display: block; width: fit-content; margin: 0 auto 16px; font-size: 12px; letter-spacing: 5px; transform: rotate(0deg); }
 
 /* ---------- ribbon buttons ---------- */
 .btn {
@@ -1586,7 +1585,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .detail-actions .btn.big { min-height: 46px; padding: 12px 24px; font-size: 15px; }
   /* title screen has to fit a landscape phone in one view */
   .title-wrap { padding: 1.5vh 0 0; }
-  .title-kana { margin-bottom: 7px; }
   .title-logo span { font-size: clamp(14px, 4.6vh, 24px); }
   .title-logo b { font-size: clamp(44px, 17vh, 110px); }
   .title-logo b { text-shadow:
