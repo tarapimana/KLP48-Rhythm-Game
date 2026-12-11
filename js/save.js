@@ -11,7 +11,7 @@ KLP48.Save = (function () {
     return {
       version: 1,
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
-      settings: { noteSpeed: 5, vibration: true },
+      settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
       stats: { totalPlays: 0 }
     };
   }

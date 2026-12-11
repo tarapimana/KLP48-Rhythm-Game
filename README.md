@@ -21,14 +21,20 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - Main menu with points display, OPTION settings and navigation.
 - Song library with cover art, title, artist, search and title sort.
 - Song selection with Easy / Normal / Hard difficulty cards showing level, best score and clear status.
+- Hand-designed phrase-based charts (intro / verse / chorus / bridge structure) stored as static note data.
 - Four-lane gameplay with touch lane pads and D/F/J/K keyboard input.
 - SUPER PERFECT, PERFECT, GOOD and MISS judgements; score, combo, accuracy and progress display.
+- AUDIO OFFSET setting (ms) to compensate for device audio latency.
 - Results screen with best-score tracking per song and difficulty.
 - Best scores, play counts and settings saved locally in the browser.
 
+## Charts
+
+Charts live in `js/charts.js` as literal `[timeSeconds, lane]` note arrays — the game never generates notes at runtime. Note times sit on the song's beat grid derived from the v03 audio beat analysis (~107.6 BPM); lane patterns are hand-designed phrase motifs scaled per difficulty. To adjust a chart, edit the note array directly. Charts still need a human playtest pass to verify timing against the mix and calibrate patterns.
+
 ## Roadmap
 
-- Phase 2: manually authored, timing-verified charts per song and difficulty.
+- Phase 2 remaining: human playtest pass to verify chart timing and patterns.
 - Phase 3: My Cards collection and Daily rewards.
 - Phase 4: Export / Import progress and UI polish.
 - Phase 5: mobile, desktop and GitHub Pages testing pass.
@@ -43,7 +49,7 @@ This project remains a static site. In **Settings → Pages**, select **Deploy f
 
 ## Important limitations
 
-- Charts are prototype data preserved from the v03 playtest build and still need manual authoring and timing calibration.
+- Charts are hand-designed on the audio's beat grid but still need human playtest verification and calibration.
 - Best scores, cards and settings are local to each browser/device.
 - Ensure you have permission to publicly host and redistribute the audio recording and any future artwork.
 

@@ -166,6 +166,7 @@ h2 { margin: 7px 0; }
   background: linear-gradient(180deg, #ffffff03, #8be7d20a);
 }
 .lane:last-child { border-right: 1px solid #ffffff1c; }
+.lane.flash { background: linear-gradient(180deg, #8be7d200, #8be7d233); }
 .note {
   position: absolute; left: 8%; width: 84%; height: 14px; border-radius: 8px; top: -22px;
   background: linear-gradient(90deg, #8be7d2, #fff, #f2a0c4); box-shadow: 0 0 14px #8be7d2aa;

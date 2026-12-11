@@ -159,6 +159,8 @@ window.KLP48 = window.KLP48 || {};
     $("noteSpeed").value = s.noteSpeed;
     $("noteSpeedValue").textContent = s.noteSpeed;
     $("vibrationToggle").checked = !!s.vibration;
+    $("audioOffset").value = s.audioOffset || 0;
+    $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     $("optionModal").classList.add("show");
   }
 
@@ -170,6 +172,12 @@ window.KLP48 = window.KLP48 || {};
     });
     $("vibrationToggle").addEventListener("change", function () {
       KLP48.Save.data.settings.vibration = this.checked;
+      KLP48.Save.save();
+    });
+    $("audioOffset").addEventListener("input", function () {
+      const v = Number(this.value);
+      KLP48.Save.data.settings.audioOffset = v;
+      $("audioOffsetValue").textContent = v > 0 ? "+" + v : v;
       KLP48.Save.save();
     });
     $("fullscreenBtn").addEventListener("click", toggleFullscreen);

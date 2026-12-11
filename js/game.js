@@ -63,6 +63,26 @@ KLP48.Game = (function () {
     return 2.4 - 0.15 * speed;
   }
 
+  // AUDIO OFFSET setting (ms): shifts the judgement clock to compensate for
+  // device audio latency. Positive values judge later, negative earlier.
+  function clock() {
+    return audio.currentTime + (KLP48.Save.data.settings.audioOffset || 0) / 1000;
+  }
+
+  function flashLane(lane) {
+    const laneEl = laneEls[lane];
+    const btn = document.querySelector('[data-lane="' + lane + '"]');
+    if (laneEl) {
+      laneEl.classList.remove("flash");
+      void laneEl.offsetWidth;
+      laneEl.classList.add("flash");
+    }
+    if (btn) {
+      btn.classList.add("pressed");
+      setTimeout(function () { btn.classList.remove("pressed"); }, 110);
+    }
+  }
+
   function resetState() {
     state.score = state.combo = state.maxCombo = state.judged = state.accuracyPoints = 0;
     state.counts = { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 };
@@ -132,7 +152,7 @@ KLP48.Game = (function () {
 
   function loop() {
     if (!state.running) return;
-    const now = audio.currentTime;
+    const now = clock();
     const travel = travelTime();
     const laneH = lanesEl.clientHeight;
 
@@ -172,7 +192,8 @@ KLP48.Game = (function () {
 
   function hit(lane) {
     if (!state.running) return;
-    const now = audio.currentTime;
+    flashLane(lane);
+    const now = clock();
     let target = null;
     let diff = Infinity;
     for (const n of state.notes) {

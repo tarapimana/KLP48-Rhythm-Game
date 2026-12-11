@@ -95,7 +95,7 @@
         <div class="credit-item"><b>PROJECT</b><p>Design, UI and code created for this project. Not affiliated with or endorsed by KLP48.</p></div>
         <div class="credit-item"><b>INDEPENDENCE</b><p>This project is separate from Arkib KLP48. It shares no backend, accounts or data with it.</p></div>
         <div class="credit-item"><b>ASSETS</b><p>Only original or permission-cleared artwork, audio and charts are used. Cover art and card art are original creations for this game.</p></div>
-        <div class="credit-item"><b>CONTROLS</b><p>Touch the four lane pads on mobile. On desktop use D, F, J and K. Open OPTION for note speed and vibration settings.</p></div>
+        <div class="credit-item"><b>CONTROLS</b><p>Touch the four lane pads on mobile. On desktop use D, F, J and K. Open OPTION for note speed, vibration and audio offset settings.</p></div>
         <div class="credit-item"><b>IN DEVELOPMENT</b><p>Daily rewards, My Cards and Export / Import progress are planned next phases of this project.</p></div>
       </div>
     </div>
@@ -173,6 +173,11 @@
       <label for="noteSpeed">NOTE SPEED <b id="noteSpeedValue">5</b></label>
       <input type="range" id="noteSpeed" min="1" max="10" step="1" value="5">
       <div class="hint">Higher = notes fall faster (timing and score stay the same).</div>
+    </div>
+    <div class="option-row">
+      <label for="audioOffset">AUDIO OFFSET <b id="audioOffsetValue">0</b> MS</label>
+      <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
+      <div class="hint">Adjust if notes feel early or late compared to the music.</div>
     </div>
     <div class="option-row switch-row">
       <div>
