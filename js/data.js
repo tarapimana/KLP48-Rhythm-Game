@@ -14,7 +14,8 @@ KLP48.DIFFICULTY_META = {
 // Member roster (from the "Member Kabesha" photo set, grouped by generation).
 // Card themes/artwork live in js/cards.js so card data stays separate from songs.
 KLP48.MEMBERS = [
-  "Aisha", "Alice", "Diva", "Hana", "Isabel", "Joo", "Kei", "Maia", "Mashiro", "Sharleez", "Shu Zhen", "Tara"
+  "Aisha", "Alice", "Diva", "Hana", "Isabel", "Joo", "Kei", "Maia", "Mashiro", "Sharleez", "Shu Zhen", "Tara",
+  "Amanda", "Ann Drea", "Devi", "Hillary", "Khalies", "Salwa", "Tiffany", "Yishyan"
 ];
 
 // Song registry. Each entry is self-contained: audio path, cover art and the

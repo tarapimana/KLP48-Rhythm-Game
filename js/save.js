@@ -31,9 +31,9 @@ KLP48.Save = (function () {
     return total;
   }
 
-  // Cards whose member left the roster (graduated members and Cindy were
-  // removed) no longer exist in the pool; saved copies of them are dropped so
-  // the save matches what the game can show. Import drops unknown ids too.
+  // Cards whose member left the roster no longer exist in the pool; saved
+  // copies of them are dropped so the save matches what the game can show.
+  // Import drops unknown ids too.
   function knownCards(map) {
     const out = {};
     for (const id of Object.keys(map)) {
