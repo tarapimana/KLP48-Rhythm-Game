@@ -53,7 +53,7 @@ body {
   font-family: var(--body);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
-  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
 }
 /* sky paper: blue wash with a soft woven plaid */
 body::before {
@@ -248,72 +248,10 @@ svg { display: block; }
 .coin.alt { color: #fff; background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
 .head-actions { display: flex; align-items: center; gap: 8px; }
 
-/* ---------- bottom tab strip ---------- */
-.tabbar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: flex;
-  gap: 4px;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255, 253, 248, 0.96);
-  border-top: 1.5px solid rgba(22, 48, 79, 0.35);
-  box-shadow: 0 -4px 14px rgba(29, 63, 110, 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-.tab {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 7px 4px 6px;
-  font-size: 8px;
-  letter-spacing: 1.4px;
-  font-weight: 900;
-  color: var(--ink-2);
-  transition: color .15s ease, transform .12s ease;
-}
-.tab b { font-weight: 900; }
-.tab svg { width: 19px; height: 19px; }
-.tab::after {
-  content: "";
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: 0;
-  height: 3px;
-  border-radius: 999px;
-  background: transparent;
-  transition: background .15s ease;
-}
-.tab:hover { color: var(--denim-deep); }
-.tab.selected { color: var(--denim-deep); }
-.tab.selected::after { background: var(--heart); }
-.tab .dot {
-  position: absolute;
-  top: 5px;
-  right: 18%;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--heart);
-  box-shadow: 0 0 0 2px var(--letter);
-  display: none;
-  animation: blink 1.8s ease-in-out infinite;
-}
-.tab .dot.on { display: block; }
-
 /* during play the chrome steps away */
 body[data-screen="game"] .topbar,
-body[data-screen="game"] .tabbar,
 body[data-screen="game"] footer,
-body[data-screen="title"] .topbar,
-body[data-screen="title"] .tabbar { display: none; }
+body[data-screen="title"] .topbar { display: none; }
 body[data-screen="game"] { padding-bottom: 0; }
 body[data-screen="game"] main { width: 100%; max-width: none; padding: 0; }
 

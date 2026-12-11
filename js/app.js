@@ -5,7 +5,6 @@ window.KLP48 = window.KLP48 || {};
 (function () {
   const $ = function (id) { return document.getElementById(id); };
   const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "game"];
-  const NAV_TABS = ["menu", "library", "cards", "daily", "credits"];
   const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", game: "library" };
   // Top bar plate per screen: decorative kana + screen title.
   const SCREEN_PLATE = {
@@ -38,10 +37,6 @@ window.KLP48 = window.KLP48 || {};
     SCREENS.forEach(function (s) {
       const el = $("screen-" + s);
       if (el) el.classList.toggle("active", s === name);
-    });
-    NAV_TABS.forEach(function (s) {
-      const tab = document.querySelector('.tab[data-nav="' + s + '"]');
-      if (tab) tab.classList.toggle("selected", s === name);
     });
     const plate = SCREEN_PLATE[name] || ["", ""];
     $("tbKana").textContent = plate[0];
@@ -96,8 +91,6 @@ window.KLP48 = window.KLP48 || {};
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
     const claimable = KLP48.Cards.canClaim();
-    const dot = $("dailyDot");
-    if (dot) dot.classList.toggle("on", claimable);
     const badge = $("dailyBadge");
     if (badge) badge.classList.toggle("on", claimable);
     const avatar = $("playerAvatar");
@@ -489,8 +482,6 @@ window.KLP48 = window.KLP48 || {};
       week.innerHTML = cells;
     }
 
-    const dot = $("dailyDot");
-    if (dot) dot.classList.toggle("on", claimable);
     const badge = $("dailyBadge");
     if (badge) badge.classList.toggle("on", claimable);
   }
@@ -659,9 +650,6 @@ window.KLP48 = window.KLP48 || {};
     });
 
     $("startBtn").addEventListener("click", function () { showScreen("menu"); });
-    document.querySelectorAll(".tab").forEach(function (tab) {
-      tab.addEventListener("click", function () { showScreen(tab.dataset.nav); });
-    });
     $("heroPlayBtn").addEventListener("click", function () { showScreen("library"); });
     $("backBtn").addEventListener("click", function () {
       const target = BACK_TARGET[currentScreen];
