@@ -39,6 +39,9 @@ KLP48.Game = (function () {
         e.preventDefault();
         hit(i);
       });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+        lane.addEventListener(ev, function () { release(i); });
+      });
     });
     document.querySelectorAll("[data-lane]").forEach(function (b) {
       b.addEventListener("pointerdown", function (e) {
@@ -47,7 +50,10 @@ KLP48.Game = (function () {
         b.classList.add("pressed");
       });
       ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
-        b.addEventListener(ev, function () { b.classList.remove("pressed"); });
+        b.addEventListener(ev, function () {
+          b.classList.remove("pressed");
+          release(Number(b.dataset.lane));
+        });
       });
     });
     document.addEventListener("keydown", function (e) {
@@ -57,6 +63,11 @@ KLP48.Game = (function () {
         e.preventDefault();
         hit(i);
       }
+    });
+    document.addEventListener("keyup", function (e) {
+      if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
+      if (i >= 0) release(i);
     });
     // mobile: keep the screen awake while a live is running, and re-acquire
     // the lock if the tab is backgrounded and brought back mid-song
@@ -176,12 +187,19 @@ KLP48.Game = (function () {
     state.song = song;
     state.difficulty = difficulty;
     resetState();
-    state.notes = chart.notes.map(function (n) { return { time: n[0], lane: n[1], done: false, el: null }; });
+    state.notes = chart.notes.map(function (n) {
+      return {
+        time: n.time, lane: n.lane, type: n.type || "tap",
+        duration: n.duration || 0, dir: n.dir || 0,
+        done: false, holding: false, pressDiff: Infinity, el: null
+      };
+    });
 
     laneEls.forEach(function (l) { l.replaceChildren(); });
     state.notes.forEach(function (n) {
       const el = document.createElement("div");
-      el.className = "note";
+      el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : "");
+      if (n.type === "slide") el.dataset.dir = n.dir > 0 ? "r" : "l";
       laneEls[n.lane].appendChild(el);
       n.el = el;
     });
@@ -218,6 +236,22 @@ KLP48.Game = (function () {
     for (const n of state.notes) {
       if (n.done) continue;
       const y = laneH - ((n.time - now) / travel) * laneH;
+      if (n.type === "hold") {
+        // Long note: the head sits on the judgement line at `time`; the body
+        // trails behind it for `duration`.
+        n.el.style.top = (y - NOTE_H / 2) + "px";
+        n.el.style.height = Math.max(NOTE_H, (n.duration / travel) * laneH) + "px";
+        if (n.holding) {
+          if (now >= n.time + n.duration) judgeHeld(n);
+          continue;
+        }
+        if (now > n.time + JUDGE.good) {
+          n.done = true;
+          n.el.remove();
+          registerMiss();
+        }
+        continue;
+      }
       n.el.style.top = (y - NOTE_H / 2) + "px";
       if (now > n.time + JUDGE.good) {
         n.done = true;
@@ -255,13 +289,48 @@ KLP48.Game = (function () {
     let diff = Infinity;
     for (const n of state.notes) {
       if (n.done || n.lane !== lane) continue;
+      if (n.type === "hold" && n.holding) continue;
       const d = Math.abs(n.time - now);
       if (d < diff) { diff = d; target = n; }
     }
     if (!target || diff > JUDGE.good) return;
 
+    // Long notes are judged when their tail is reached (see judgeHeld), so the
+    // press here only latches the hold.
+    if (target.type === "hold") {
+      target.holding = true;
+      target.pressDiff = diff;
+      if (target.el) target.el.classList.add("holding");
+      vibrate(10);
+      return;
+    }
+
     target.done = true;
     target.el.remove();
+    score(target, diff);
+  }
+
+  // Releasing the lane early breaks a long note; it then counts as a miss the
+  // moment the head window closes.
+  function release(lane) {
+    if (!state.running) return;
+    const now = clock();
+    for (const n of state.notes) {
+      if (n.done || n.lane !== lane || n.type !== "hold" || !n.holding) continue;
+      if (now >= n.time + n.duration) { judgeHeld(n); continue; }
+      n.holding = false;
+      if (n.el) n.el.classList.remove("holding");
+    }
+  }
+
+  function judgeHeld(n) {
+    if (n.done) return;
+    n.done = true;
+    if (n.el) n.el.remove();
+    score(n, n.pressDiff);
+  }
+
+  function score(n, diff) {
     let label, points;
     if (diff <= JUDGE.superPerfect) { label = LABELS.SP; points = 100; }
     else if (diff <= JUDGE.perfect) { label = LABELS.P; points = 90; }

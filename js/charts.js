@@ -203,3 +203,66 @@ KLP48.CHARTS = {
     ] }
   }
 };
+
+// Chart builder — layers note TYPES onto the hand-authored tap bed above so the
+// same timing/lane data stays the single source of truth. Everything is
+// deterministic (no runtime randomness); difficulty decides which note kinds
+// appear:
+//   EASY   short notes only
+//   NORMAL short notes + long notes (holds)
+//   HARD   short notes + long notes + left-to-right and right-to-left runs
+// Note kinds:
+//   "tap"   — short note, one lane press
+//   "hold"  — long note, press the head and keep the lane held for `duration`
+//   "slide" — directional run member; consecutive slide notes sweep across the
+//             lane set from lane 0 to 3 (dir 1) or 3 to 0 (dir -1)
+KLP48.buildChart = function (songId, difficulty) {
+  const base = KLP48.CHARTS[songId] && KLP48.CHARTS[songId][difficulty];
+  if (!base) return null;
+  const notes = base.notes.map(function (n) {
+    return { time: n[0], lane: n[1], type: "tap", duration: 0, dir: 0 };
+  });
+
+  if (difficulty === "easy") {
+    return { level: base.level, notes: notes };
+  }
+
+  if (difficulty === "hard") {
+    // Directional runs: reshape four evenly spaced notes into a clean stair so
+    // the sweep reads instantly. Direction alternates through the song.
+    let dir = 1;
+    for (let i = 8; i < notes.length - 3; i += 17) {
+      const run = notes.slice(i, i + 4);
+      let spaced = true;
+      for (let j = 1; j < run.length; j++) {
+        const dt = run[j].time - run[j - 1].time;
+        if (dt < 0.28 || dt > 0.95) { spaced = false; break; }
+      }
+      if (!spaced) continue;
+      run.forEach(function (n, j) {
+        n.lane = dir > 0 ? j : 3 - j;
+        n.type = "slide";
+        n.dir = dir;
+      });
+      dir = -dir;
+    }
+  }
+
+  // Long notes: hold the lane until the tail. A hold may run alongside taps in
+  // other lanes, so only the next note in the SAME lane has to leave room.
+  const step = difficulty === "hard" ? 11 : 7;
+  for (let i = 3; i < notes.length - 1; i += step) {
+    const n = notes[i];
+    if (n.type !== "tap") continue;
+    let j = i + 1;
+    while (j < notes.length && notes[j].lane !== n.lane) j++;
+    if (j >= notes.length) continue;
+    const gap = notes[j].time - n.time;
+    const duration = Math.min(0.9, gap - 0.3);
+    if (duration < 0.4) continue;
+    n.type = "hold";
+    n.duration = Number(duration.toFixed(3));
+  }
+
+  return { level: base.level, notes: notes };
+};

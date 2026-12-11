@@ -39,6 +39,7 @@ KLP48.getSong = function (id) {
 };
 
 KLP48.getChart = function (songId, difficulty) {
+  if (typeof KLP48.buildChart === "function") return KLP48.buildChart(songId, difficulty);
   const song = KLP48.CHARTS[songId];
   return song ? song[difficulty] || null : null;
 };
