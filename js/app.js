@@ -580,7 +580,6 @@ window.KLP48 = window.KLP48 || {};
       $("audioOffsetValue").textContent = v > 0 ? "+" + v : v;
       KLP48.Save.save();
     });
-    $("titleFullscreenBtn").addEventListener("click", toggleFullscreen);
     $("optionFullscreenBtn").addEventListener("click", toggleFullscreen);
   }
 
