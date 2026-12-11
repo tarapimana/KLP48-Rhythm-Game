@@ -7,9 +7,9 @@ window.KLP48 = window.KLP48 || {};
 
 KLP48.Cards = (function () {
   const RARITIES = {
-    R:   { id: "R",   label: "RARE",         stars: 1, color: "#9fc6e8", weight: 70, appeal: [100, 199] },
-    SR:  { id: "SR",  label: "SUPER RARE",   stars: 2, color: "#f3d18b", weight: 25, appeal: [300, 399] },
-    SSR: { id: "SSR", label: "SPECIAL RARE", stars: 3, color: "#f2a0c4", weight: 5,  appeal: [500, 599] }
+    R:   { id: "R",   label: "RARE",         stars: 1, color: "#1a9fc4", weight: 70, appeal: [100, 199] },
+    SR:  { id: "SR",  label: "SUPER RARE",   stars: 2, color: "#d99a00", weight: 25, appeal: [300, 399] },
+    SSR: { id: "SSR", label: "SPECIAL RARE", stars: 3, color: "#e0295f", weight: 5,  appeal: [500, 599] }
   };
 
   // Per-member card theme: generation (from the "Member Kabesha" photo set

@@ -207,7 +207,7 @@ window.KLP48 = window.KLP48 || {};
   }
 
   // One slanted plate per song: artist line, title, cleared diamonds, best score.
-  function rowHtml(song) {
+  function rowHtml(song, i) {
     const best = bestScore(song);
     const diamonds = song.difficulties.map(function (d) {
       const e = KLP48.Save.entry(song.id, d);
@@ -216,6 +216,7 @@ window.KLP48 = window.KLP48 || {};
     const on = song.id === selectedSongId;
     return (
       '<button class="song-row' + (on ? " on" : "") + '" data-song="' + song.id + '" role="option" aria-selected="' + (on ? "true" : "false") + '">' +
+        '<span class="row-num">' + String(i + 1).padStart(2, "0") + "</span>" +
         '<span class="row-main">' +
           '<span class="row-artist">' + escapeHtml(song.artist) + " \u00b7 " + KLP48.formatDuration(song.duration) + "</span>" +
           '<span class="row-title">' + escapeHtml(song.title) + "</span>" +
