@@ -105,7 +105,7 @@ window.KLP48 = window.KLP48 || {};
 
   // Featured slots are a fixed deterministic sample of the card pool: every 3rd
   // member's SSR card (pool order is member-major, so SSR sits at index %3 === 2).
-  // The banner therefore changes only when the roster changes — no randomness.
+  // Each fresh page load starts on a random slot; the rotation itself stays ordered.
   function heroSlots() {
     return KLP48.Cards.POOL.filter(function (c, i) { return c.rarity === "SSR" && i % 9 === 2; });
   }
@@ -133,6 +133,7 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function startHero() {
+    if (!heroTimer) heroIndex = Math.floor(Math.random() * Math.max(1, heroSlots().length));
     paintHero();
     if (heroTimer) return;
     heroTimer = setInterval(function () {
