@@ -465,7 +465,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 .lobby-copy { position: absolute; top: 30px; left: 26px; z-index: 2; max-width: min(320px, 44%); }
 .lobby-copy h2 { margin: 4px 0; font-size: clamp(30px, 4.6vw, 44px); font-weight: 900; color: var(--denim-deep); letter-spacing: -.5px; line-height: 1; text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.8); }
 .lobby-copy .muted { max-width: 300px; font-size: 12.5px; background: rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 6px 10px; width: fit-content; }
-.lobby-copy .btn { margin-top: 12px; }
 .tag-pill {
   font-size: 8.5px;
   font-weight: 900;
@@ -1638,7 +1637,6 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .lobby-copy { top: 12px; left: 18px; }
   .lobby-copy h2 { font-size: clamp(24px, 7.6vh, 38px); }
   .lobby-copy .muted { font-size: 11px; padding: 4px 9px; }
-  .lobby-copy .btn { margin-top: 8px; padding: 10px 20px; font-size: 13px; }
   .hero-dots { margin-top: 8px; }
   .lobby-hero { width: min(38%, 320px); }
   .side-btn { padding: 6px 16px 6px 10px; }

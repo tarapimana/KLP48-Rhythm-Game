@@ -636,7 +636,6 @@ window.KLP48 = window.KLP48 || {};
     });
 
     $("startBtn").addEventListener("click", function () { showScreen("menu"); });
-    $("heroPlayBtn").addEventListener("click", function () { showScreen("library"); });
     $("backBtn").addEventListener("click", function () {
       const target = BACK_TARGET[currentScreen];
       if (target) showScreen(target);
