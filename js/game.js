@@ -146,10 +146,10 @@ KLP48.Game = (function () {
   function stageBackdrop(song, difficulty) {
     const bg = document.getElementById("stageBg");
     if (!bg) return;
-    const card = stageMember(song, difficulty);
-    if (!card) return;
-    bg.style.backgroundImage = "url(" + card.art + ")";
-    bg.dataset.member = card.name;
+    // Full-bleed "live stage" visual: the song's cover art. The staged member
+    // still appears on the song-select detail plate (KLP48.Game.stageMember).
+    bg.style.backgroundImage = "url(" + song.cover + ")";
+    delete bg.dataset.member;
   }
 
   async function start(song, difficulty) {
