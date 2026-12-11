@@ -363,7 +363,7 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- cut-paper rainbow lettering ---------- */
 
-  const STICKER_COLORS = ["#ff6fa5", "#2fd3a3", "#ffc53d", "#4fb2ff", "#9d78ff", "#ff7a5c"];
+  const STICKER_COLORS = ["#ff5c93", "#ffc53d", "#e8452f", "#4fb2ff", "#9d78ff", "#2fd3a3"];
   const STICKER_TILTS = [-4, 3, -2, 4, -3, 2];
   function stickerize(root) {
     (root || document).querySelectorAll(".sticker").forEach(function (el) {
