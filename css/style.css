@@ -306,7 +306,21 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
 .section-title > span:not(.kana) { font-size: 11px; color: var(--ink-2); letter-spacing: .6px; }
 
 /* ---------- title screen ---------- */
-.title-wrap { text-align: center; padding: 5vh 0 0; }
+/* the title sits centred in the viewport on every aspect ratio (the top bar is
+   hidden here); margin:auto keeps it from clipping when content is taller */
+body[data-screen="title"] main { display: flex; flex-direction: column; padding-block: 0; }
+#screen-title.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100svh;
+}
+.title-wrap {
+  text-align: center;
+  margin: auto;
+  width: 100%;
+  padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
 .title-logo { margin: 0; font-weight: 900; line-height: .94; }
 .title-logo span { display: block; font-size: clamp(20px, 5vw, 34px); letter-spacing: .32em; color: var(--denim-deep); }
 .title-logo b {
@@ -1748,7 +1762,7 @@ h2 { margin: 8px 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; col
   .detail-actions .btn.big { min-height: 30px; padding: 5px 18px; font-size: 13px; }
   .detail-actions .btn.big svg { width: 15px; height: 15px; }
   /* title screen has to fit a landscape phone in one view */
-  .title-wrap { padding: 0; }
+  .title-wrap { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .title-logo span { font-size: clamp(14px, 4.6vh, 24px); }
   .title-logo b { font-size: clamp(44px, 17vh, 110px); }
   .title-logo b { text-shadow:
