@@ -34,28 +34,49 @@ KLP48.Game = (function () {
     feedbackEl = document.getElementById("feedback");
     laneEls = [...lanesEl.querySelectorAll(".lane")];
 
+    // Every active touch/mouse press is tracked by pointerId, so a chord on
+    // several pads registers each lane, and a pointer that is cancelled or
+    // slides off still releases only the lane it was holding.
+    const activePointers = new Map(); // pointerId -> lane index
+
+    function padFor(lane) {
+      return document.querySelector('.lane-buttons [data-lane="' + lane + '"]');
+    }
+
+    function pressLane(lane, e, onPad) {
+      e.preventDefault();
+      activePointers.set(e.pointerId, lane);
+      if (onPad) {
+        const b = padFor(lane);
+        if (b) b.classList.add("pressed");
+      }
+      hit(lane);
+    }
+
+    // Lifting one pointer only releases its lane when no other finger is still
+    // holding that same pad; other lanes held by other fingers keep their hold.
+    function liftPointer(pointerId) {
+      const lane = activePointers.get(pointerId);
+      if (lane === undefined) return;
+      activePointers.delete(pointerId);
+      let stillHeld = false;
+      activePointers.forEach(function (l) { if (l === lane) stillHeld = true; });
+      if (stillHeld) return;
+      const b = padFor(lane);
+      if (b) b.classList.remove("pressed");
+      release(lane);
+    }
+
     laneEls.forEach(function (lane, i) {
-      lane.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        hit(i);
-      });
-      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
-        lane.addEventListener(ev, function () { release(i); });
-      });
+      lane.addEventListener("pointerdown", function (e) { pressLane(i, e, false); });
     });
-    document.querySelectorAll("[data-lane]").forEach(function (b) {
-      b.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        hit(Number(b.dataset.lane));
-        b.classList.add("pressed");
-      });
-      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
-        b.addEventListener(ev, function () {
-          b.classList.remove("pressed");
-          release(Number(b.dataset.lane));
-        });
-      });
+    document.querySelectorAll(".lane-buttons [data-lane]").forEach(function (b) {
+      b.addEventListener("pointerdown", function (e) { pressLane(Number(b.dataset.lane), e, true); });
     });
+    // Release is bound to the document so it fires even if the finger left the
+    // pad or the browser interrupted the touch (pointercancel on iOS/Android).
+    document.addEventListener("pointerup", function (e) { liftPointer(e.pointerId); });
+    document.addEventListener("pointercancel", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("keydown", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
