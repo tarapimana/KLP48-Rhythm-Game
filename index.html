@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#241a45">
+<meta name="theme-color" content="#1b0a2b">
 <title>SUPERSTAR KLP48</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-screen="title">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2A3.2 3.2 0 1012 8.8a3.2 3.2 0 000 6.4zM19.4 13a7.6 7.6 0 000-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 00-1.7-1L15 3H9l-.3 2.9a7.5 7.5 0 00-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 000 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 001.7 1L9 21h6l.3-2.9a7.5 7.5 0 001.7-1l2.4 1 2-3.4-2-1.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -20,22 +20,23 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.9l6.1-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </defs></svg>
 
 <header class="topbar">
-  <button class="icon-btn round" id="backBtn" hidden aria-label="Back"><svg><use href="#i-back"/></svg></button>
-  <div class="player-chip" title="Fan level grows with plays, points and cards">
-    <span class="avatar" id="playerAvatar">K</span>
-    <span class="player-meta">
-      <b>KLP48 FAN</b>
-      <span class="lv-row"><em id="playerLevel">LV 1</em><i class="lv-bar"><u id="levelBar"></u></i></span>
-    </span>
+  <button class="tb-btn" id="backBtn" hidden aria-label="Back"><svg><use href="#i-back"/></svg></button>
+  <div class="tb-tab"><span class="kana" id="tbKana" aria-hidden="true">ステージ</span><b id="tbTitle">STAGE MENU</b></div>
+  <div class="tb-stats">
+    <div class="tb-chip" title="Fan level grows with plays, points and cards">
+      <span class="avatar" id="playerAvatar">K</span>
+      <span class="tb-meta"><em id="playerLevel">LV 1</em><i class="lv-bar"><u id="levelBar"></u></i></span>
+    </div>
+    <div class="tb-chip" title="Points"><span class="coin">P</span><b id="pointsValue">0</b><em class="unit">PTS</em></div>
+    <div class="tb-chip hide-sm" title="Cards collected"><span class="coin alt">C</span><b id="headerCards">0/0</b></div>
   </div>
-  <div class="logo">SUPERSTAR <span>KLP48</span></div>
   <div class="tb-right">
-    <div class="points-chip" title="Points"><span class="coin">P</span><span id="pointsValue">0</span><em>PTS</em></div>
-    <button class="icon-btn" id="optionBtn" aria-label="Options"><svg><use href="#i-gear"/></svg><span>OPTION</span></button>
-    <button class="icon-btn round" id="fullscreenBtn" aria-label="Fullscreen"><svg><use href="#i-fs"/></svg></button>
+    <button class="tb-btn" id="optionBtn" aria-label="Options"><svg><use href="#i-gear"/></svg></button>
+    <button class="tb-btn" id="fullscreenBtn" aria-label="Fullscreen"><svg><use href="#i-fs"/></svg></button>
   </div>
 </header>
 
@@ -45,13 +46,13 @@
   <!-- TITLE -->
   <section class="screen active" id="screen-title">
     <div class="title-wrap">
-      <div class="title-logo"><span class="sticker">SUPERSTAR</span><span class="klp sticker">KLP48</span></div>
       <span class="kana title-kana" aria-hidden="true">スーパースター</span>
+      <h1 class="title-logo"><span>SUPERSTAR</span><b>KLP48</b></h1>
       <div class="title-tag">RHYTHM GAME &middot; FAN PROJECT</div>
       <div class="lineup" id="titleLineup" aria-hidden="true"></div>
       <div class="title-actions">
-        <button class="cta" id="startBtn">START</button>
-        <button class="secondary" id="titleFullscreenBtn">TAP FOR FULLSCREEN</button>
+        <button class="btn primary big" id="startBtn"><svg><use href="#i-play"/></svg>START</button>
+        <button class="btn ghost" id="titleFullscreenBtn">FULLSCREEN</button>
       </div>
       <div class="title-hint">FOR THE BEST EXPERIENCE PLAY FULLSCREEN AND IN LANDSCAPE.<br>ON IPHONE / IPAD: SHARE &rarr; ADD TO HOME SCREEN, THEN ROTATE YOUR DEVICE.</div>
       <div class="rotate-hint">ROTATE YOUR DEVICE TO LANDSCAPE FOR THE BEST PLAY EXPERIENCE.</div>
@@ -61,14 +62,14 @@
   <!-- HOME -->
   <section class="screen" id="screen-menu">
     <div class="hero">
-      <div class="hero-art" id="heroArt"></div>
-      <button class="cta hero-play" id="heroPlayBtn">PLAY NOW</button>
       <div class="hero-copy">
         <div class="hero-tagrow"><span class="eyebrow">ON STAGE NOW</span><span class="kana" aria-hidden="true">ライブ中</span><span class="tag-pill" id="heroGen">2ND GEN</span></div>
         <h2 id="heroName">&mdash;</h2>
         <p class="muted" id="heroFlavor"></p>
         <div class="hero-dots" id="heroDots"></div>
+        <button class="btn primary" id="heroPlayBtn"><svg><use href="#i-play"/></svg>PLAY NOW</button>
       </div>
+      <div class="hero-art" id="heroArt"></div>
     </div>
 
     <div class="stats">
@@ -78,11 +79,11 @@
       <div class="stat"><b id="menuCards">0/0</b><small>CARDS</small></div>
     </div>
 
-    <div class="section-title"><h3 class="sticker">STAGE MENU</h3><span class="kana" aria-hidden="true">ステージ</span><span>everything you can do today</span></div>
+    <div class="section-title"><h3>STAGE MENU</h3><span class="kana" aria-hidden="true">ステージ</span><span>everything you can do today</span></div>
     <div class="tile-grid">
       <button class="tile" id="tileLibrary" data-accent="music">
         <span class="tile-icon"><svg><use href="#i-music"/></svg></span>
-        <b>SONG LIBRARY</b>
+        <b>SONG SELECT</b>
         <small>Pick a song and difficulty, then hit the stage.</small>
       </button>
       <button class="tile" id="tileDaily" data-accent="daily">
@@ -104,39 +105,42 @@
     </div>
   </section>
 
-  <!-- SONG SHELF -->
+  <!-- SONG SELECT -->
   <section class="screen" id="screen-library">
-    <div class="section-title" style="margin-top:2px">
-      <h3 class="sticker">SONG SHELF</h3>
-      <span class="kana" aria-hidden="true">楽曲</span>
-      <span id="shelfCount">prints from the rehearsal folder</span>
-    </div>
-    <div class="library-toolbar">
-      <input id="songSearch" type="search" placeholder="Search songs..." aria-label="Search songs">
-      <select id="songSort" aria-label="Sort songs">
-        <option value="az">TITLE A&rarr;Z</option>
-        <option value="za">TITLE Z&rarr;A</option>
-      </select>
-    </div>
-    <div class="shelf-stage">
-      <button class="shelf-arrow left" id="shelfPrev" aria-label="Previous song">&#8249;</button>
-      <div class="song-list shelf" id="songList"></div>
-      <button class="shelf-arrow right" id="shelfNext" aria-label="Next song">&#8250;</button>
-      <div class="shelf-mascot" aria-hidden="true"><img src="assets/ui/mascot.png" alt=""></div>
-    </div>
-    <div class="shelf-dots" id="shelfDots"></div>
-    <div class="setlist">
-      <div class="setlist-score">
-        <span class="eyebrow">BEST SCORE</span>
-        <b id="shelfBest">&mdash;</b>
-        <small id="shelfStatus">NOT PLAYED YET</small>
+    <div class="lib">
+      <div class="lib-list">
+        <div class="lib-toolbar">
+          <input id="songSearch" type="search" placeholder="Search songs..." aria-label="Search songs">
+          <select id="songSort" aria-label="Sort songs">
+            <option value="az">TITLE A&rarr;Z</option>
+            <option value="za">TITLE Z&rarr;A</option>
+          </select>
+          <span class="lib-count" id="libCount">0 songs</span>
+        </div>
+        <div class="song-list" id="songList"></div>
       </div>
-      <div class="setlist-meta">
-        <div><span>ACCURACY</span><b id="shelfAcc">&mdash;</b></div>
-        <div><span>MAX COMBO</span><b id="shelfCombo">&mdash;</b></div>
-        <div><span>PLAYS</span><b id="shelfPlays">0</b></div>
+      <div class="lib-detail">
+        <div class="diff-tabs" id="diffTabs" role="tablist" aria-label="Difficulty"></div>
+        <div class="jacket">
+          <div class="jacket-art"><img id="detailCover" alt=""></div>
+          <div class="jacket-side">
+            <div class="eyebrow" id="detailArtist">KLP48</div>
+            <div class="detail-title" id="detailTitle">&mdash;</div>
+            <div class="detail-sub" id="detailSub"></div>
+            <div class="detail-level"><span class="tag-pill" id="detailLevel">LV &mdash;</span><span class="stars" id="detailStars"></span></div>
+            <div class="detail-stage" id="detailStage"></div>
+          </div>
+        </div>
+        <div class="detail-stats">
+          <div class="stat"><b id="detailBest">&mdash;</b><small>BEST SCORE</small></div>
+          <div class="stat"><b id="detailAcc">&mdash;</b><small>ACCURACY</small></div>
+          <div class="stat"><b id="detailCombo">&mdash;</b><small>MAX COMBO</small></div>
+          <div class="stat"><b id="detailPlays">0</b><small>PLAYS</small></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn primary big" id="playSongBtn"><svg><use href="#i-play"/></svg>START LIVE</button>
+        </div>
       </div>
-      <button class="cta shelf-go" id="shelfGo">CHOOSE DIFFICULTY</button>
     </div>
     <div class="rail-head">
       <span class="eyebrow">TOP CARDS ON THE SHELF</span><span class="kana" aria-hidden="true">推しメン</span>
@@ -175,7 +179,7 @@
         <div class="stat"><b id="dailyNext">--:--:--</b><small>NEXT PACK IN</small></div>
       </div>
       <div class="actions">
-        <button class="cta" id="dailyClaimBtn">CLAIM DAILY PACK</button>
+        <button class="btn primary big" id="dailyClaimBtn">CLAIM DAILY PACK</button>
       </div>
       <div class="notice">Each pack contains 50+ points and 3 cards. Streaks add up to +60 bonus points. First clears of any song difficulty also award a card.</div>
     </div>
@@ -220,7 +224,7 @@
         <div class="stage-bg" id="stageBg"></div>
         <div class="stage-lights"></div>
         <div class="stage-head">
-          <button class="icon-btn sm" id="endGameBtn">EXIT</button>
+          <button class="tb-btn sm" id="endGameBtn">EXIT</button>
           <span id="gameSongTitle">KERANA KU SUKA</span>
           <em id="gameDiff">NORMAL</em>
           <span id="timer">READY</span>
@@ -274,26 +278,6 @@
 
 <footer>Independent KLP48 fan-made game project. Use only audio, charts, logos and artwork that you have permission to host and distribute.</footer>
 
-<!-- SONG + DIFFICULTY MODAL -->
-<div class="modal-backdrop" id="songModal" role="dialog" aria-modal="true" aria-labelledby="songModalTitle">
-  <div class="modal">
-    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <div class="song-modal-top">
-      <img id="songModalCover" alt="">
-      <div>
-        <div class="song-modal-title" id="songModalTitle"></div>
-        <div class="song-modal-sub" id="songModalSubtitle"></div>
-        <div class="song-modal-meta" id="songModalMeta"></div>
-      </div>
-    </div>
-    <div class="diff-grid" id="songModalDiffs"></div>
-    <div class="actions">
-      <button class="cta" id="playSongBtn">START SONG</button>
-      <button class="secondary" data-close-modal>CANCEL</button>
-    </div>
-  </div>
-</div>
-
 <!-- OPTION MODAL -->
 <div class="modal-backdrop" id="optionModal" role="dialog" aria-modal="true" aria-labelledby="optionTitle">
   <div class="modal">
@@ -320,15 +304,15 @@
     <div class="option-row">
       <label>DISPLAY</label>
       <div class="actions">
-        <button class="secondary" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
+        <button class="btn ghost" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
       </div>
     </div>
     <div class="option-row">
       <label>SAVE DATA</label>
       <div class="hint">Move your progress to another device: best scores, cards, points, daily streak and settings. Importing replaces the progress on this device.</div>
       <div class="actions">
-        <button class="secondary" id="exportBtn">EXPORT PROGRESS</button>
-        <button class="secondary" id="importBtn">IMPORT PROGRESS</button>
+        <button class="btn ghost" id="exportBtn">EXPORT PROGRESS</button>
+        <button class="btn ghost" id="importBtn">IMPORT PROGRESS</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <div class="notice" id="saveStatus" role="status"></div>
@@ -355,8 +339,8 @@
     </div>
     <div class="reward-line"><span id="resultReward">&mdash;</span></div>
     <div class="actions">
-      <button class="cta" id="retryButton">PLAY AGAIN</button>
-      <button class="secondary" id="closeResults">BACK TO LIBRARY</button>
+      <button class="btn primary" id="retryButton">PLAY AGAIN</button>
+      <button class="btn ghost" id="closeResults">BACK TO SONG SELECT</button>
     </div>
   </div>
 </div>
@@ -378,7 +362,7 @@
       </div>
     </div>
     <div class="actions">
-      <button class="secondary" data-close-modal>CLOSE</button>
+      <button class="btn ghost" data-close-modal>CLOSE</button>
     </div>
   </div>
 </div>
@@ -393,7 +377,7 @@
     <div class="reward-cards" id="rewardCards"></div>
     <p class="muted">Tap each card to reveal it.</p>
     <div class="actions">
-      <button class="cta" data-close-modal>AWESOME</button>
+      <button class="btn primary" data-close-modal>AWESOME</button>
     </div>
   </div>
 </div>

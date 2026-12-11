@@ -132,16 +132,22 @@ KLP48.Game = (function () {
     feedbackEl.classList.add("pop");
   }
 
-  // Stage backdrop: a member portrait chosen deterministically from the song +
-  // difficulty so the same chart always stages the same member (no reshuffle).
+  // Stage member: chosen deterministically from the song + difficulty so the same
+  // chart always stages the same member (no reshuffle). Song select shows the same
+  // member before the live starts.
+  function stageMember(song, difficulty) {
+    const pool = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
+    if (!pool.length) return null;
+    let hash = difficulty.length;
+    for (const ch of song.id) hash += ch.charCodeAt(0);
+    return pool[hash % pool.length];
+  }
+
   function stageBackdrop(song, difficulty) {
     const bg = document.getElementById("stageBg");
     if (!bg) return;
-    const pool = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
-    if (!pool.length) return;
-    let hash = difficulty.length;
-    for (const ch of song.id) hash += ch.charCodeAt(0);
-    const card = pool[hash % pool.length];
+    const card = stageMember(song, difficulty);
+    if (!card) return;
     bg.style.backgroundImage = "url(" + card.art + ")";
     bg.dataset.member = card.name;
   }
@@ -311,6 +317,7 @@ KLP48.Game = (function () {
     init: init,
     start: start,
     stop: stop,
+    stageMember: stageMember,
     isRunning: function () { return state.running; }
   };
 })();

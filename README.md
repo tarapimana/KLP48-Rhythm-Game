@@ -4,14 +4,14 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 
 ## Structure
 
-- `index.html` — screen shell (title, main menu, song library, credits, game).
+- `index.html` — screen shell (title, stage menu, song select, cards, daily, credits, game).
 - `css/style.css` — mobile-first UI and animations.
 - `js/data.js` — song registry, difficulty meta and shared helpers.
 - `js/charts.js` — static chart note data (no runtime note generation).
 - `js/cards.js` — card pool (separate from song data), rarity meta, grant and daily logic.
 - `js/save.js` — versioned local save system (points, best scores, cards, daily, settings).
 - `js/game.js` — four-lane rhythm gameplay engine.
-- `js/app.js` — navigation, song library, cards, daily, options and modals.
+- `js/app.js` — navigation, song select, cards, daily, options and modals.
 - `audio/kerana-ku-suka.mp3` — built-in playtest audio (existing repository asset).
 - `assets/covers/` — original cover artwork created for this game.
 - `assets/cards/` — card artwork: member portraits in `members/` (from the project owner's "Member Kabesha" photo set) plus original rarity art.
@@ -22,8 +22,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - Title screen with a fanned member lineup, fullscreen and landscape guidance.
 - Home screen with a rotating featured-member hero (deterministic sample of the SSR card pool) and player level bar.
 - Main menu with points display, OPTION settings and navigation.
-- Song library as album tiles with cover art, title, artist, difficulty level, best score, clear status, search and title sort.
-- Song selection with Easy / Normal / Hard difficulty cards showing level, best score and clear status.
+- Song select: a slanted song list (search, title sort, clear diamonds, best score) beside a detail plate with the jacket, Easy / Normal / Hard tabs, level stars, the member staged for that chart, best score / accuracy / max combo / plays and START LIVE. Arrow keys walk the list and the difficulty tabs, Enter starts the live.
 - Hand-designed phrase-based charts (intro / verse / chorus / bridge structure) stored as static note data.
 - Four-lane gameplay with touch lane pads and D/F/J/K keyboard input, on a stage layout with note gauge, combo states and judgement feedback.
 - SUPER PERFECT, PERFECT, GOOD and MISS judgements; score, combo, accuracy and progress display.
