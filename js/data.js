@@ -37,8 +37,8 @@ KLP48.SONGS = [
     subtitle: "Kimi no Koto ga Suki Dakara",
     artist: "KLP48",
     bpm: 108,
-    duration: 60, // the playable cut is the first minute
-    clip: 60,     // the rest of the track ships later as a separate song
+    duration: 90, // the playable cut is the first 90 seconds
+    clip: 90,     // the rest of the track ships later as a separate song
     audio: "audio/kerana-ku-suka.mp3",
     cover: "assets/covers/kerana-ku-suka.png",
     difficulties: ["easy", "normal", "hard"]
