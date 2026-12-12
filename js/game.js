@@ -35,6 +35,7 @@ KLP48.Game = (function () {
     lastTimer: "",
     laneH: 0,
     endTime: 0,
+    clipEnd: 0,
     // How many fingers/keys are currently down on each lane. A long note latches
     // as soon as its head arrives while the lane is already held.
     laneHeld: [0, 0, 0, 0]
@@ -286,6 +287,9 @@ KLP48.Game = (function () {
     document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
     document.getElementById("timer").textContent = "STARTING";
     state.endTime = state.notes[state.notes.length - 1].time;
+    // A shorter published cut also caps the stage time so the run ends on the
+    // minute even when the last note lands early.
+    state.clipEnd = song.clip || 0;
     // the stage is only measurable once its screen is visible
     state.laneH = lanesEl.clientHeight || state.laneH;
     state.running = true;
@@ -368,7 +372,7 @@ KLP48.Game = (function () {
       dom.timer.textContent = remain;
     }
 
-    if (completed === state.notes.length || now > state.endTime + 2) {
+    if (completed === state.notes.length || now > state.endTime + 2 || (state.clipEnd && now >= state.clipEnd)) {
       finish();
       return;
     }
