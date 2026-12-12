@@ -13,6 +13,7 @@ KLP48.Save = (function () {
       points: 0,        // wallet: earned from plays, first clears and daily packs
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
+      profile: { name: "KLP48 FAN", oshi: null }, // player name + favourite member
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       shop: { freeAt: 0 }, // ms timestamp of the last free shop pack
       settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
@@ -55,6 +56,10 @@ KLP48.Save = (function () {
           data.stats = Object.assign(defaults().stats, parsed.stats || {});
           data.daily = Object.assign(defaults().daily, parsed.daily || {});
           data.shop = Object.assign(defaults().shop, parsed.shop || {});
+          data.profile = Object.assign(defaults().profile, parsed.profile || {});
+          // A save can name a member who is no longer on the roster.
+          if (data.profile.oshi && KLP48.MEMBERS.indexOf(data.profile.oshi) < 0) data.profile.oshi = null;
+          if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
           // Saves from Phase 1/2 had no points wallet: seed it from best scores.
@@ -260,6 +265,24 @@ KLP48.Save = (function () {
         errors.push('"shop.freeAt" is invalid.');
       } else {
         clean.shop.freeAt = clampInt(src.shop.freeAt, 0, Date.now() + 864e5);
+      }
+    }
+
+    if (src.profile != null && !isObj(src.profile)) {
+      errors.push('"profile" must be an object.');
+    } else if (isObj(src.profile)) {
+      const p = src.profile;
+      if (p.name != null) {
+        const name = typeof p.name === "string" ? p.name.trim().slice(0, 16) : "";
+        if (!name) errors.push('"profile.name" must be between 1 and 16 characters.');
+        else clean.profile.name = name;
+      }
+      if (p.oshi != null) {
+        if (typeof p.oshi !== "string" || KLP48.MEMBERS.indexOf(p.oshi) < 0) {
+          errors.push('"profile.oshi" must be a KLP48 member or null.');
+        } else {
+          clean.profile.oshi = p.oshi;
+        }
       }
     }
 

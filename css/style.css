@@ -2316,3 +2316,184 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .shop-buy { min-height: 32px; padding: 7px 8px; font-size: 9.5px; letter-spacing: .8px; }
   .shop-panel .notice { margin-top: 10px; font-size: 9px; }
 }
+
+/* ---------- profile: fan ID with name, oshi and lifetime stats ---------- */
+/* The level badge in the top bar is the entry point, so it is a real button
+   that keeps the stat-item look. */
+.player-chip { appearance: none; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.player-chip:hover { background: rgba(143, 199, 238, 0.24); }
+.player-chip:active { background: rgba(143, 199, 238, 0.36); }
+.player-chip:focus-visible { outline: 2px solid var(--heart); outline-offset: -3px; }
+
+.profile-panel {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.profile-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.profile-avatar {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #ffc2d4, var(--heart) 55%, var(--heart-deep));
+  box-shadow: 0 6px 14px rgba(224, 53, 100, 0.32), inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+.profile-id { flex: 1 1 190px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.profile-name {
+  width: 100%;
+  max-width: 320px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 2px dashed rgba(22, 48, 79, 0.28);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(22px, 4.6vw, 30px);
+  letter-spacing: .5px;
+  color: var(--ink);
+}
+.profile-name:focus { outline: none; border-bottom-color: var(--heart); }
+.profile-hint { font-size: 8px; font-weight: 900; letter-spacing: 1.3px; color: var(--ink-2); }
+.profile-level { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-left: auto; }
+.profile-level b { font-family: var(--display); font-style: italic; font-size: 20px; font-weight: 900; color: var(--ink); }
+.lv-bar.big { width: 128px; height: 8px; }
+.profile-level small { font-size: 8px; font-weight: 900; letter-spacing: 1.2px; color: var(--ink-2); }
+
+.profile-oshi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(140deg, rgba(255, 95, 138, 0.14), rgba(143, 199, 238, 0.2));
+  box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.16);
+}
+.oshi-card { flex: none; width: 92px; position: relative; border-radius: 9px; filter: drop-shadow(0 6px 14px rgba(29, 63, 110, 0.25)); }
+.oshi-card .card { width: 100%; height: auto; }
+.oshi-card.is-empty {
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: rgba(224, 53, 100, 0.55);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 2px rgba(224, 53, 100, 0.25);
+}
+.oshi-card.is-empty svg { width: 30px; height: 30px; }
+.oshi-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.oshi-info h2 { margin: 0; font-family: var(--display); font-style: italic; font-size: clamp(17px, 3.2vw, 24px); line-height: 1.1; color: var(--ink); }
+.oshi-meta { font-size: 9px; font-weight: 900; letter-spacing: 1.4px; color: var(--heart-deep); }
+.oshi-flavor { margin: 2px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-2); }
+
+.oshi-picker-wrap { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.oshi-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.oshi-clear {
+  border: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--heart-deep);
+  font-family: inherit;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px rgba(224, 53, 100, 0.4);
+}
+.oshi-clear:hover { background: rgba(224, 53, 100, 0.08); }
+.oshi-picker {
+  display: flex;
+  gap: 6px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 48, 79, 0.3) transparent;
+}
+.oshi-picker::-webkit-scrollbar { height: 5px; }
+.oshi-picker::-webkit-scrollbar-thumb { background: rgba(22, 48, 79, 0.3); border-radius: 999px; }
+.oshi-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(143, 199, 238, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.16);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.oshi-chip:hover { background: rgba(143, 199, 238, 0.34); }
+.oshi-chip b { font-size: 9.5px; font-weight: 900; letter-spacing: .5px; white-space: nowrap; }
+.oshi-dot {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 900;
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #ffc2d4, var(--heart) 55%, var(--heart-deep));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5);
+}
+.oshi-chip.selected { background: var(--denim-deep); box-shadow: inset 0 0 0 1.5px var(--denim-deep); }
+.oshi-chip.selected b { color: #fff; }
+.oshi-chip.selected .oshi-dot { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.8); }
+
+.profile-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-stats .stat { flex: 1 1 96px; min-width: 88px; padding: 8px 12px 8px 11px; }
+.profile-stats .stat b { font-size: 17px; }
+.profile-stats .stat small { font-size: 7.5px; letter-spacing: 1.1px; }
+
+@media (max-width: 720px) {
+  .profile-panel { padding: 20px 14px 16px; gap: 12px; }
+  .profile-head { gap: 10px; }
+  .profile-avatar { width: 46px; height: 46px; font-size: 20px; }
+  .profile-level { flex: 1 1 100%; margin-left: 0; }
+  .lv-bar.big { width: 100%; }
+  .profile-name { max-width: none; }
+  .profile-oshi { gap: 11px; padding: 10px 12px; }
+  .oshi-card { width: 76px; }
+  .profile-stats .stat { flex: 1 1 30%; }
+}
+
+/* Short landscape phones: keep the whole ID on one screen. */
+@media (max-height: 560px) and (min-width: 721px) {
+  body[data-screen="profile"] main { padding: 10px 14px 12px; }
+  .profile-panel { padding: 14px 16px 12px; gap: 9px; max-width: none; }
+  .profile-head { gap: 10px; }
+  .profile-avatar { width: 44px; height: 44px; font-size: 19px; }
+  .profile-name { font-size: 20px; }
+  .profile-level { flex-direction: row; align-items: center; gap: 8px; }
+  .profile-level .eyebrow { display: none; }
+  .profile-level b { font-size: 15px; }
+  .lv-bar.big { width: 84px; height: 6px; }
+  .profile-level small { display: none; }
+  .profile-oshi { padding: 8px 12px; gap: 12px; }
+  .oshi-card { width: 58px; }
+  .oshi-info h2 { font-size: 16px; }
+  .oshi-flavor { display: none; }
+  .oshi-picker { padding-bottom: 4px; }
+  .profile-stats .stat { padding: 6px 10px 6px 9px; flex: 1 1 80px; }
+  .profile-stats .stat b { font-size: 15px; }
+}

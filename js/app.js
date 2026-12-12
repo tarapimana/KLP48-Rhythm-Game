@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "shop", "game"];
-  const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", shop: "menu", game: "library" };
+  const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "shop", "profile", "game"];
+  const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   // Shop packs: free one restocks on a timer, paid ones spend the point wallet.
   const SHOP_FREE_GAP = 6 * 60 * 60 * 1000;
@@ -25,6 +25,7 @@ window.KLP48 = window.KLP48 || {};
   let heroIndex = 0;
   let heroTimer = 0;
   let weekSig = "";
+  let profileReturn = "menu";
 
   /* ---------- navigation ---------- */
 
@@ -43,6 +44,7 @@ window.KLP48 = window.KLP48 || {};
     if (name === "cards") renderCards();
     if (name === "daily") updateDaily();
     if (name === "shop") renderShop();
+    if (name === "profile") renderProfile();
     if (name === "menu") startHero();
     else stopHero();
     if (name !== "game") refreshHeader();
@@ -62,16 +64,34 @@ window.KLP48 = window.KLP48 || {};
     return { level: 1 + Math.floor(xp / NEED), pct: Math.round((xp % NEED) / NEED * 100) };
   }
 
+  function topBestScore() {
+    let best = 0;
+    const scores = KLP48.Save.data.bestScores;
+    for (const songId in scores) {
+      for (const d in scores[songId]) best = Math.max(best, scores[songId][d].score || 0);
+    }
+    return best;
+  }
+
+  // The top-bar badge shows the oshi once one is picked, otherwise it keeps
+  // cycling with the featured member like the lobby hero does.
+  function avatarLetter() {
+    const oshi = KLP48.Save.data.profile.oshi;
+    if (oshi) return oshi.slice(0, 1).toUpperCase();
+    const featured = heroSlots();
+    return featured.length ? featured[heroIndex % featured.length].name.slice(0, 1) : "K";
+  }
+
+  function updateAvatar() {
+    const avatar = $("playerAvatar");
+    if (avatar) avatar.textContent = avatarLetter();
+  }
+
   function refreshHeader() {
     const points = KLP48.Save.points();
     $("pointsValue").textContent = points.toLocaleString();
     const bestEl = $("menuBestScore");
-    if (bestEl) {
-      let best = 0;
-      const scores = KLP48.Save.data.bestScores;
-      for (const songId in scores) for (const d in scores[songId]) best = Math.max(best, scores[songId][d].score || 0);
-      bestEl.textContent = best.toLocaleString();
-    }
+    if (bestEl) bestEl.textContent = topBestScore().toLocaleString();
     const playsEl = $("menuPlays");
     if (playsEl) playsEl.textContent = KLP48.Save.data.stats.totalPlays;
     const owned = ownedCardCount();
@@ -86,11 +106,7 @@ window.KLP48 = window.KLP48 || {};
     const claimable = KLP48.Cards.canClaim();
     const badge = $("dailyBadge");
     if (badge) badge.classList.toggle("on", claimable);
-    const avatar = $("playerAvatar");
-    if (avatar) {
-      const featured = heroSlots();
-      avatar.textContent = featured.length ? featured[heroIndex % featured.length].name.slice(0, 1) : "K";
-    }
+    updateAvatar();
   }
   KLP48.refreshHeader = refreshHeader;
 
@@ -120,8 +136,7 @@ window.KLP48 = window.KLP48 || {};
     dots.querySelectorAll("button").forEach(function (b) {
       b.addEventListener("click", function () { heroIndex = Number(b.dataset.hero); paintHero(); });
     });
-    const avatar = $("playerAvatar");
-    if (avatar) avatar.textContent = card.name.slice(0, 1);
+    updateAvatar();
   }
 
   function startHero() {
@@ -626,6 +641,97 @@ window.KLP48 = window.KLP48 || {};
     $("rewardModal").classList.add("show");
   }
 
+  /* ---------- profile: name, oshi and lifetime stats ---------- */
+
+  function playerName() {
+    const name = String(KLP48.Save.data.profile.name || "").trim();
+    return name || "KLP48 FAN";
+  }
+
+  function oshiCard() {
+    const oshi = KLP48.Save.data.profile.oshi;
+    if (!oshi) return null;
+    return KLP48.Cards.POOL.find(function (c) { return c.name === oshi && c.rarity === "SSR"; }) || null;
+  }
+
+  // The roster is fixed, so the picker is painted once and only its selected
+  // state changes when the player picks someone else.
+  function renderOshiPicker() {
+    const current = KLP48.Save.data.profile.oshi;
+    $("oshiPicker").innerHTML = KLP48.MEMBERS.map(function (member) {
+      const on = member === current;
+      return (
+        '<button class="oshi-chip' + (on ? " selected" : "") + '" type="button" data-oshi="' + escapeHtml(member) + '" aria-pressed="' + on + '">' +
+          '<span class="oshi-dot">' + escapeHtml(member.slice(0, 1)) + "</span>" +
+          "<b>" + escapeHtml(member) + "</b>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function renderProfile() {
+    const data = KLP48.Save.data;
+    const name = playerName();
+    const input = $("profileName");
+    if (input && document.activeElement !== input) input.value = name;
+    $("profileAvatar").textContent = name.slice(0, 1).toUpperCase() || "K";
+
+    const lv = fanLevel();
+    $("profileLevel").textContent = "LV " + lv.level;
+    $("profileLevelBar").style.width = lv.pct + "%";
+    $("profileXp").textContent = lv.pct + "% TO LEVEL " + (lv.level + 1);
+
+    const card = oshiCard();
+    const plate = $("oshiCard");
+    if (card) {
+      plate.className = "oshi-card";
+      plate.innerHTML = '<span class="card rarity-SSR">' + cardVisual(card, KLP48.Cards.owned(card.id), false) + "</span>";
+      $("oshiName").textContent = card.name.toUpperCase();
+      $("oshiMeta").textContent = "SSR \u00b7 " + shortGen(card.gen) + " \u00b7 " + card.appeal + " APPEAL";
+      $("oshiFlavor").textContent = '"' + card.flavor + '"';
+    } else {
+      plate.className = "oshi-card is-empty";
+      plate.innerHTML = '<svg aria-hidden="true"><use href="#i-heart"/></svg>';
+      $("oshiName").textContent = "NO OSHI YET";
+      $("oshiMeta").textContent = "PICK THE MEMBER YOU CHEER FOR";
+      $("oshiFlavor").textContent = "Your oshi's stage card sits here. Pick one from the roster below.";
+    }
+    $("oshiClearBtn").hidden = !card;
+
+    $("oshiPicker").querySelectorAll(".oshi-chip").forEach(function (chip) {
+      const on = chip.dataset.oshi === (data.profile.oshi || "");
+      chip.classList.toggle("selected", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    $("profilePlays").textContent = data.stats.totalPlays;
+    $("profileBest").textContent = topBestScore().toLocaleString();
+    $("profileCards").textContent = ownedCardCount() + "/" + KLP48.Cards.POOL.length;
+    $("profilePoints").textContent = data.points.toLocaleString();
+    $("profileStreak").textContent = data.daily.streak;
+  }
+
+  function setOshi(member) {
+    KLP48.Save.data.profile.oshi = member && KLP48.MEMBERS.indexOf(member) >= 0 ? member : null;
+    KLP48.Save.save();
+    renderProfile();
+    updateAvatar();
+  }
+
+  function setPlayerName(value) {
+    const clean = String(value || "").replace(/\s+/g, " ").slice(0, 16);
+    KLP48.Save.data.profile.name = clean;
+    KLP48.Save.save();
+    $("profileAvatar").textContent = (clean.trim() || "K").slice(0, 1).toUpperCase();
+  }
+
+  // Leaving the field tidies the name: no outer spaces, no empty handle.
+  function commitPlayerName(value) {
+    const clean = String(value || "").replace(/\s+/g, " ").trim().slice(0, 16) || "KLP48 FAN";
+    setPlayerName(clean);
+    $("profileName").value = clean;
+  }
+
   /* ---------- options ---------- */
 
   function openOptions() {
@@ -874,10 +980,31 @@ window.KLP48 = window.KLP48 || {};
 
     $("startBtn").addEventListener("click", function () { showScreen("menu"); });
     $("backBtn").addEventListener("click", function () {
-      const target = BACK_TARGET[currentScreen];
+      const target = currentScreen === "profile" ? profileReturn : BACK_TARGET[currentScreen];
       if (target) showScreen(target);
     });
     $("optionBtn").addEventListener("click", openOptions);
+
+    // The top-bar level badge is the way into the profile; back returns to
+    // whatever screen the player opened it from.
+    $("playerChip").addEventListener("click", function () {
+      if (currentScreen !== "profile") profileReturn = currentScreen === "game" ? "menu" : currentScreen;
+      showScreen("profile");
+    });
+    $("profileName").addEventListener("input", function () {
+      if (this.value.length > 16) this.value = this.value.slice(0, 16);
+      setPlayerName(this.value);
+    });
+    $("profileName").addEventListener("change", function () { commitPlayerName(this.value); });
+    $("profileName").addEventListener("blur", function () { commitPlayerName(this.value); });
+    $("profileName").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") this.blur();
+    });
+    $("oshiPicker").addEventListener("click", function (e) {
+      const chip = e.target.closest(".oshi-chip");
+      if (chip) setOshi(chip.dataset.oshi);
+    });
+    $("oshiClearBtn").addEventListener("click", function () { setOshi(null); });
 
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
     $("tileCredits").addEventListener("click", function () { showScreen("credits"); });
@@ -953,6 +1080,7 @@ window.KLP48 = window.KLP48 || {};
     });
 
     refreshHeader();
+    renderOshiPicker();
     renderLineup();
     showScreen("title");
   });

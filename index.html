@@ -48,10 +48,10 @@
 <header class="topbar">
   <button class="chip-btn" id="backBtn" hidden aria-label="Back"><svg><use href="#i-back"/></svg></button>
   <div class="lobby-stats">
-    <div class="stat-item">
+    <button class="stat-item player-chip" id="playerChip" type="button" aria-label="Open my profile">
       <span class="avatar" id="playerAvatar">K</span>
       <span class="pill-meta"><em id="playerLevel">LV 1</em><i class="lv-bar"><u id="levelBar"></u></i></span>
-    </div>
+    </button>
     <div class="stat-item"><span class="coin">P</span><b id="pointsValue">0</b><small>PTS</small></div>
     <div class="stat-item"><span class="coin alt">C</span><b id="headerCards">0/0</b></div>
     <div class="stat-item"><b id="menuBestScore">0</b><small>BEST SCORE</small></div>
@@ -302,6 +302,52 @@
 
       <div class="showcase-strip">
         <div class="card-grid" id="cardGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE: fan ID with name, oshi and lifetime stats -->
+  <section class="screen" id="screen-profile">
+    <div class="profile-panel panel">
+      <header class="profile-head">
+        <span class="profile-avatar" id="profileAvatar">K</span>
+        <div class="profile-id">
+          <span class="eyebrow">MY PROFILE</span>
+          <input class="profile-name" id="profileName" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Your player name">
+          <small class="profile-hint">TAP YOUR NAME TO RENAME</small>
+        </div>
+        <div class="profile-level">
+          <span class="eyebrow">FAN LEVEL</span>
+          <b id="profileLevel">LV 1</b>
+          <span class="lv-bar big"><u id="profileLevelBar"></u></span>
+          <small id="profileXp">0% TO NEXT LEVEL</small>
+        </div>
+      </header>
+
+      <div class="profile-oshi">
+        <div class="oshi-card" id="oshiCard" aria-hidden="true"></div>
+        <div class="oshi-info">
+          <span class="eyebrow">MY OSHI</span>
+          <h2 id="oshiName">NO OSHI YET</h2>
+          <div class="oshi-meta" id="oshiMeta">PICK THE MEMBER YOU CHEER FOR</div>
+          <p class="oshi-flavor" id="oshiFlavor">Your oshi's stage card sits here. Pick one from the roster below.</p>
+        </div>
+      </div>
+
+      <div class="oshi-picker-wrap">
+        <div class="oshi-picker-head">
+          <span class="eyebrow">CHOOSE YOUR OSHI</span>
+          <button class="oshi-clear" id="oshiClearBtn" type="button" hidden>CLEAR</button>
+        </div>
+        <div class="oshi-picker" id="oshiPicker" role="group" aria-label="Pick your oshi"></div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat"><b id="profilePlays">0</b><small>LIVES PLAYED</small></div>
+        <div class="stat"><b id="profileBest">0</b><small>BEST SCORE</small></div>
+        <div class="stat"><b id="profileCards">0/0</b><small>CARDS OWNED</small></div>
+        <div class="stat"><b id="profilePoints">0</b><small>POINTS</small></div>
+        <div class="stat"><b id="profileStreak">0</b><small>DAY STREAK</small></div>
       </div>
     </div>
   </section>
