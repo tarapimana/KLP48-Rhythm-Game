@@ -250,6 +250,9 @@ KLP48.Game = (function () {
     // detail plate (KLP48.Game.stageMember).
     bg.style.backgroundImage = "url(" + song.cover + ")";
     delete bg.dataset.member;
+    bg.classList.toggle("has-video", !!song.video);
+    const stageEl = document.getElementById("stage");
+    if (stageEl) stageEl.classList.toggle("has-video", !!song.video);
 
     const vid = document.getElementById("stageVideo");
     if (!vid) return;

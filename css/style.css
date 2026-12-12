@@ -1295,6 +1295,23 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   transition: opacity .45s ease;
 }
 .stage-video.on { opacity: 1; }
+/* a live MV reads better clearer than the cover art: less haze, lighter scrim
+   over the road, so the picture stays visible while you play */
+.stage-bg.has-video { opacity: 1; filter: blur(1px) saturate(1.18); }
+.stage-bg.has-video::after {
+  background:
+    radial-gradient(125% 95% at 50% 42%, rgba(6, 21, 39, 0) 46%, rgba(6, 21, 39, 0.42) 100%),
+    linear-gradient(180deg, rgba(6, 21, 39, 0.34), transparent 26% 68%, rgba(6, 21, 39, 0.4));
+}
+.stage.has-video .lanes {
+  background: linear-gradient(180deg, rgba(9, 26, 46, 0.52), rgba(9, 26, 46, 0.34) 62%, rgba(13, 31, 54, 0.42));
+}
+.stage.has-video .lanes::after {
+  background: linear-gradient(180deg, rgba(6, 21, 39, 0.82) 0%, rgba(6, 21, 39, 0.42) 40%, transparent);
+}
+.stage.has-video .road-floor {
+  background: linear-gradient(180deg, rgba(255, 95, 138, 0.12), rgba(9, 26, 46, 0.24));
+}
 .stage-lights {
   position: absolute;
   inset: 0;
