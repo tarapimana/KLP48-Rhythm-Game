@@ -245,10 +245,45 @@ KLP48.Game = (function () {
   function stageBackdrop(song, difficulty) {
     const bg = document.getElementById("stageBg");
     if (!bg) return;
-    // Full-bleed "live stage" visual: the song's cover art. The staged member
-    // still appears on the song-select detail plate (KLP48.Game.stageMember).
+    // Full-bleed "live stage" visual: the song's cover art, or its MV clip when
+    // the song ships one. The staged member still appears on the song-select
+    // detail plate (KLP48.Game.stageMember).
     bg.style.backgroundImage = "url(" + song.cover + ")";
     delete bg.dataset.member;
+
+    const vid = document.getElementById("stageVideo");
+    if (!vid) return;
+    vid.classList.remove("on");
+    if (song.video) {
+      if (vid.dataset.song !== song.id) {
+        vid.dataset.song = song.id;
+        vid.src = song.video;
+      }
+    } else {
+      delete vid.dataset.song;
+      vid.removeAttribute("src");
+      vid.load();
+    }
+  }
+
+  // The clip is pre-cut to the playable window, so it simply runs alongside the
+  // track; a drift check in the loop keeps picture and music together.
+  function startStageVideo() {
+    const vid = document.getElementById("stageVideo");
+    if (!vid || !state.song || !state.song.video) return;
+    try { vid.currentTime = 0; } catch (err) { /* not seekable yet */ }
+    const started = vid.play();
+    if (started && started.catch) started.catch(function () { /* autoplay blocked */ });
+    vid.classList.add("on");
+  }
+
+  function syncStageVideo() {
+    const vid = document.getElementById("stageVideo");
+    if (!vid || !vid.dataset.song || vid.paused || vid.readyState < 2) return;
+    const drift = vid.currentTime - audio.currentTime;
+    if (Math.abs(drift) > 0.35) {
+      try { vid.currentTime = Math.max(0, audio.currentTime); } catch (err) { /* ignore */ }
+    }
   }
 
   async function start(song, difficulty) {
@@ -302,12 +337,14 @@ KLP48.Game = (function () {
       return;
     }
     state.raf = requestAnimationFrame(loop);
+    startStageVideo();
     requestWakeLock();
   }
 
   function loop() {
     if (!state.running) return;
     const now = clock();
+    syncStageVideo();
     const travel = travelTime();
     const laneH = state.laneH || lanesEl.clientHeight;
     if (laneH !== state.laneH) state.laneH = laneH;
@@ -461,6 +498,11 @@ KLP48.Game = (function () {
     state.laneHeld = [0, 0, 0, 0];
     cancelAnimationFrame(state.raf);
     audio.pause();
+    const vid = document.getElementById("stageVideo");
+    if (vid) {
+      vid.pause();
+      vid.classList.remove("on");
+    }
     laneEls.forEach(function (l) { l.replaceChildren(); });
     releaseWakeLock();
   }

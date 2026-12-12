@@ -76,6 +76,7 @@ KLP48.SONGS = [
     duration: 90,     // the playable cut is the first 90 seconds
     clipEnd: 90,      // the rest of the track ships later as a separate song
     audio: "audio/kerana-ku-suka.mp3",
+    video: "assets/videos/kerana-ku-suka.mp4",  // stage backdrop: MV 0:25 → 1:55
     cover: "assets/covers/kerana-ku-suka.png",
     difficulties: ["easy", "normal", "hard"]
   }
