@@ -1938,13 +1938,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   letter-spacing: 1.2px;
   color: #fff;
 }
-.rotate-gate-hint {
-  margin: 0;
-  max-width: 30ch;
-  font-size: 12.5px;
-  line-height: 1.62;
-  color: rgba(255, 255, 255, 0.8);
-}
 .rotate-gate-btn {
   margin-top: 10px;
   width: min(330px, 100%);
