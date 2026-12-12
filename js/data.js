@@ -73,8 +73,9 @@ KLP48.SONGS = [
     subtitle: "Kimi no Koto ga Suki Dakara",
     artist: "KLP48",
     bpm: 108,
-    duration: 90, // the playable cut is the first 90 seconds
-    clip: 90,     // the rest of the track ships later as a separate song
+    duration: 15,     // the playable cut is a 15 second excerpt
+    clipStart: 25,    // excerpt runs 0:25 → 0:40 of the full track
+    clipEnd: 40,
     audio: "audio/kerana-ku-suka.mp3",
     cover: "assets/covers/kerana-ku-suka.png",
     difficulties: ["easy", "normal", "hard"]
@@ -94,12 +95,15 @@ KLP48.getChart = function (songId, difficulty) {
     chart = songCharts ? songCharts[difficulty] || null : null;
   }
   if (!chart) return null;
-  // Songs can be published as a shorter cut: notes past the clip are held back
-  // for a later release instead of being played against missing audio.
-  if (song && song.clip) {
-    const cut = song.clip;
-    const kept = chart.notes.filter(function (n) { return n.time + (n.duration || 0) <= cut; });
-    if (kept.length !== chart.notes.length) chart = { level: chart.level, notes: kept };
+  // Songs can be published as an excerpt: only notes inside the window play.
+  // Times stay on the track's own clock, so a seek into the excerpt lines up.
+  if (song && song.clipEnd) {
+    const start = song.clipStart || 0;
+    const end = song.clipEnd;
+    const kept = chart.notes.filter(function (n) {
+      return n.time >= start && n.time + (n.duration || 0) <= end;
+    });
+    chart = { level: chart.level, notes: kept };
   }
   return chart;
 };

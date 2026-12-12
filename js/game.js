@@ -35,6 +35,7 @@ KLP48.Game = (function () {
     lastTimer: "",
     laneH: 0,
     endTime: 0,
+    clipStart: 0,
     clipEnd: 0,
     // How many fingers/keys are currently down on each lane. A long note latches
     // as soon as its head arrives while the lane is already held.
@@ -251,6 +252,27 @@ KLP48.Game = (function () {
     delete bg.dataset.member;
   }
 
+  // Seeking needs metadata; the track is preloaded, so this normally resolves
+  // at once. The timeout keeps a slow network from stalling the stage.
+  function seekTo(el, seconds) {
+    return new Promise(function (resolve) {
+      function apply() {
+        try { el.currentTime = seconds; } catch (err) { /* the stage starts anyway */ }
+        resolve();
+      }
+      if (el.readyState >= 1) { apply(); return; }
+      let settled = false;
+      function done() {
+        if (settled) return;
+        settled = true;
+        el.removeEventListener("loadedmetadata", done);
+        apply();
+      }
+      el.addEventListener("loadedmetadata", done);
+      setTimeout(done, 1500);
+    });
+  }
+
   async function start(song, difficulty) {
     if (state.running) return;
     const chart = KLP48.getChart(song.id, difficulty);
@@ -283,18 +305,20 @@ KLP48.Game = (function () {
       diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
     }
     audio.src = song.audio;
-    audio.currentTime = 0;
     document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
     document.getElementById("timer").textContent = "STARTING";
     state.endTime = state.notes[state.notes.length - 1].time;
-    // A shorter published cut also caps the stage time so the run ends on the
-    // minute even when the last note lands early.
-    state.clipEnd = song.clip || 0;
+    // An excerpt starts at its offset and stops at the window end; note times
+    // stay on the track's own clock so both values are absolute.
+    state.clipStart = song.clipStart || 0;
+    state.clipEnd = song.clipEnd || 0;
     // the stage is only measurable once its screen is visible
     state.laneH = lanesEl.clientHeight || state.laneH;
     state.running = true;
 
     try {
+      if (state.clipStart) await seekTo(audio, state.clipStart);
+      else audio.currentTime = 0;
       await audio.play();
     } catch (err) {
       stop();
