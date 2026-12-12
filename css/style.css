@@ -1493,6 +1493,12 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   box-shadow: 0 0 32px rgba(255, 95, 138, 0.9), inset 0 0 26px rgba(255, 255, 255, 0.4);
   transform: translateY(2px) scale(.98);
 }
+/* the letters are a keyboard hint; on a phone you just tap the pads, so drop them */
+@media (hover: none) and (pointer: coarse) {
+  .lane-buttons button,
+  .lane-buttons button:active,
+  .lane-buttons button.pressed { color: transparent; }
+}
 .feedback {
   position: absolute;
   top: 56%;
