@@ -685,6 +685,22 @@ window.KLP48 = window.KLP48 || {};
     }
   }
 
+  // Portrait gate: go fullscreen and, where the browser allows it, lock the
+  // screen to landscape. iOS has no page fullscreen, so we just nudge the
+  // player to rotate the device instead.
+  function enterLandscapeMode() {
+    const el = document.documentElement;
+    const canFullscreen = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+      else if (el.webkitRequestFullscreen) { try { el.webkitRequestFullscreen(); } catch (err) { /* ignore */ } }
+    }
+    try {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+    } catch (err) { /* orientation lock is optional */ }
+    if (!canFullscreen) $("rotateGateBtn").textContent = "NOW ROTATE YOUR DEVICE";
+  }
+
   /* ---------- wiring ---------- */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -783,6 +799,11 @@ window.KLP48 = window.KLP48 || {};
         const modal = btn.closest(".modal-backdrop");
         if (modal) modal.classList.remove("show");
       });
+    });
+
+    $("rotateGateBtn").addEventListener("click", enterLandscapeMode);
+    $("rotateGateSkip").addEventListener("click", function () {
+      document.body.classList.add("gate-skip");
     });
 
     refreshHeader();

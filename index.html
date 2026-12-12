@@ -9,6 +9,26 @@
 </head>
 <body data-screen="title">
 
+<!-- PORTRAIT GATE: the live stage is widescreen, so phones get a rotate /
+     fullscreen prompt before the game instead of a cramped portrait layout -->
+<div class="rotate-gate" id="rotateGate" role="dialog" aria-modal="true" aria-labelledby="rotateGateTitle">
+  <div class="rotate-gate-inner">
+    <span class="rotate-gate-eyebrow">SUPERSTAR</span>
+    <b class="rotate-gate-logo">KLP48</b>
+    <svg class="rotate-gate-icon" viewBox="0 0 96 96" aria-hidden="true">
+      <rect x="34" y="12" width="28" height="46" rx="7" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="48" cy="51" r="3.2" fill="currentColor"/>
+      <path d="M22 64a30 30 0 0 0 24 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <path d="M16 53v11h11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2 id="rotateGateTitle">TURN YOUR PHONE SIDEWAYS</h2>
+    <p class="rotate-gate-hint">The live stage is widescreen. Rotate your device to open the full four-lane field and the D&nbsp;F&nbsp;J&nbsp;K pads.</p>
+    <button class="btn primary big rotate-gate-btn" id="rotateGateBtn" type="button">GO FULLSCREEN &amp; PLAY</button>
+    <p class="rotate-gate-tip">iPhone / iPad: Share &rarr; Add to Home Screen, then rotate your device.</p>
+    <button class="rotate-gate-skip" id="rotateGateSkip" type="button">Keep playing in portrait</button>
+  </div>
+</div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2A3.2 3.2 0 1012 8.8a3.2 3.2 0 000 6.4zM19.4 13a7.6 7.6 0 000-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 00-1.7-1L15 3H9l-.3 2.9a7.5 7.5 0 00-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 000 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 001.7 1L9 21h6l.3-2.9a7.5 7.5 0 001.7-1l2.4 1 2-3.4-2-1.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
