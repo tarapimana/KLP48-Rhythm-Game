@@ -2194,15 +2194,17 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .cards-showcase .card-grid .card { height: calc((100% - 10px) / 2); max-height: none; }
 }
 
-/* Short landscape phones: the whole collection must stay on one screen. */
-@media (max-height: 560px) and (min-width: 721px) {
+/* Short landscape phones: the whole collection must stay on one screen. This
+   applies to narrow landscape too, so the portrait rules above (stacked
+   progress and column filters) are reset back to one compact row. */
+@media (max-height: 560px) {
   body[data-screen="cards"] main { padding: 8px 10px 10px; }
   .cards-showcase { padding: 12px 16px 10px; gap: 6px; border-radius: 12px; }
   .cards-showcase::before { height: 6px; }
   .cards-showcase h2 { font-size: 18px; }
   .showcase-heading { gap: 8px; }
   .showcase-heading .eyebrow { font-size: 8px; }
-  .showcase-progress { max-width: 320px; gap: 8px; }
+  .showcase-progress { flex: 0 1 300px; min-width: 120px; max-width: 320px; gap: 8px; }
   .showcase-count b { font-size: 14px; }
   .showcase-count em { font-size: 7px; letter-spacing: 1.2px; }
   .showcase-progress .bar { height: 6px; }
@@ -2221,7 +2223,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .sc-stat small { font-size: 6px; letter-spacing: 1px; }
   .sc-stat b { font-size: 13px; }
   .showcase-open { min-height: 28px; padding: 5px 14px; font-size: 9px; letter-spacing: 1px; }
-  .showcase-filters { padding-top: 6px; gap: 4px 14px; }
+  .showcase-filters { flex-direction: row; flex-wrap: wrap; align-items: center; padding-top: 6px; gap: 4px 14px; }
+  .cards-showcase .filter-chips { width: auto; flex-wrap: wrap; }
   .cards-showcase .chip { padding: 4px 9px; font-size: 9px; }
   .cards-showcase .chip-row-label { font-size: 7px; letter-spacing: 1.1px; }
   .cards-showcase .card-grid { gap: 6px; }
@@ -2496,4 +2499,32 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .oshi-picker { padding-bottom: 4px; }
   .profile-stats .stat { padding: 6px 10px 6px 9px; flex: 1 1 80px; }
   .profile-stats .stat b { font-size: 15px; }
+}
+
+/* Very short landscape: trade the stat tiles and the duplicate VIEW CARD
+   button (the featured card is itself a button) for a usable roster strip. */
+@media (max-height: 380px) {
+  body[data-screen="cards"] main { padding: 6px 8px 8px; }
+  .cards-showcase { padding: 9px 12px 8px; gap: 5px; border-radius: 10px; }
+  .cards-showcase h2 { font-size: 16px; }
+  .showcase-heading { gap: 6px; }
+  .showcase-heading .eyebrow { font-size: 7px; letter-spacing: 1.4px; }
+  .showcase-progress { flex: 0 1 230px; min-width: 100px; gap: 6px; }
+  .showcase-count b { font-size: 12px; }
+  .showcase-count em { display: none; }
+  .showcase-progress .bar { height: 5px; }
+  .showcase-main { gap: 12px; }
+  .showcase-card { width: 62px; border-radius: 7px; }
+  .showcase-card .card-rarity, .showcase-card .card-stars { display: none; }
+  .showcase-card .card-name { font-size: 7px; padding: 12px 4px 4px; }
+  .showcase-info { gap: 3px; }
+  .showcase-info h3 { font-size: 15px; }
+  .showcase-flag { font-size: 6px; padding: 1px 5px; letter-spacing: .8px; }
+  .showcase-meta { font-size: 8px; letter-spacing: .8px; }
+  .showcase-stats { display: none; }
+  .showcase-open { min-height: 22px; padding: 3px 10px; font-size: 8px; letter-spacing: .8px; }
+  .showcase-filters { padding-top: 4px; gap: 3px 10px; }
+  .cards-showcase .chip-row-label { font-size: 6.5px; }
+  .cards-showcase .chip { padding: 3px 7px; font-size: 8px; }
+  .showcase-strip { min-height: 36px; }
 }
