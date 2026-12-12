@@ -1957,12 +1957,28 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 
 /* ---------- card collection showcase (spotlight stage for one card) ---------- */
+/* ---------- my cards: one-screen spotlight showcase ---------- */
+/* The collection is a fixed stage: header, featured card, filters and the
+   roster filmstrip share a single viewport. Nothing scrolls vertically; the
+   roster scrolls sideways instead. The decorative extras that used to live
+   here (watermark, flavour quote, extra-copies stat, roster caption, notice)
+   were removed so the page reads as one neat panel. */
+body[data-screen="cards"] { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+body[data-screen="cards"] .topbar { flex: none; }
+body[data-screen="cards"] main { flex: 1 1 auto; min-height: 0; display: flex; width: 100%; max-width: none; padding: 10px 14px 12px; }
+body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; min-height: 0; }
+
 .cards-showcase {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 18px;
-  padding: 24px 24px 18px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.1vh, 12px);
+  border-radius: 16px;
+  padding: clamp(14px, 2vh, 18px) clamp(14px, 2.4vw, 22px) clamp(10px, 1.6vh, 16px);
   color: #fff;
   background:
     radial-gradient(120% 90% at 16% 0%, rgba(255, 95, 138, 0.34), transparent 56%),
@@ -1974,72 +1990,52 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 8px;
+  height: 7px;
   background: var(--airmail);
   opacity: .9;
 }
 .showcase-spot {
   position: absolute;
   inset: -25% -10% auto;
-  height: 75%;
+  height: 70%;
   pointer-events: none;
   background:
     radial-gradient(60% 60% at 28% 42%, rgba(255, 95, 138, 0.38), transparent 72%),
     radial-gradient(50% 50% at 78% 28%, rgba(143, 199, 238, 0.2), transparent 72%);
   filter: blur(10px);
 }
-.showcase-watermark {
-  position: absolute;
-  right: 4px;
-  bottom: 96px;
-  z-index: 0;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: clamp(72px, 15vw, 150px);
-  line-height: .8;
-  color: rgba(255, 255, 255, 0.045);
-  transform: rotate(-8deg);
-  pointer-events: none;
-  user-select: none;
-}
-.showcase-head {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 26px;
-  margin: 4px 0 18px;
-}
-.showcase-head .eyebrow { color: var(--heart); }
+
+.showcase-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 18px; }
+.showcase-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.showcase-heading .eyebrow { color: var(--heart); }
 .cards-showcase h2 {
-  margin: 2px 0 0;
+  margin: 0;
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: clamp(28px, 4.6vw, 40px);
-  letter-spacing: 1px;
+  font-size: clamp(20px, 2.4vw, 32px);
+  letter-spacing: .5px;
+  white-space: nowrap;
   color: #fff;
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
 }
-.showcase-progress { width: min(340px, 100%); display: grid; gap: 6px; }
-.showcase-count { display: flex; align-items: baseline; gap: 6px; font-family: var(--display); font-style: italic; }
-.showcase-count b { font-size: 22px; font-weight: 900; color: #fff; }
+.showcase-progress { flex: 1 1 180px; max-width: 420px; min-width: 150px; display: flex; align-items: center; gap: 10px; }
+.showcase-count { display: flex; align-items: baseline; gap: 4px; font-family: var(--display); font-style: italic; white-space: nowrap; }
+.showcase-count b { font-size: 18px; font-weight: 900; color: #fff; }
 .showcase-count span { color: rgba(255, 255, 255, 0.45); }
 .showcase-count em {
-  margin-left: 8px;
+  margin-left: 5px;
   font-family: var(--body);
   font-style: normal;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 2px;
+  letter-spacing: 1.6px;
   color: rgba(255, 255, 255, 0.55);
 }
 .showcase-progress .bar {
+  flex: 1;
   display: block;
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.14);
@@ -2051,177 +2047,189 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   width: 0;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--sky), var(--gold), var(--heart));
-  box-shadow: 0 0 12px rgba(255, 95, 138, 0.6);
+  box-shadow: 0 0 10px rgba(255, 95, 138, 0.6);
   transition: width .4s ease;
 }
-.showcase-extra { font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; color: rgba(255, 255, 255, 0.6); }
-.showcase-extra b { color: #fff; }
-.showcase-main {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 4vw, 42px);
-}
+
+.showcase-main { flex: none; display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); min-height: 0; }
 .showcase-card {
   flex: none;
-  width: clamp(150px, 24vw, 218px);
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 3px var(--rarity), 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 36px rgba(255, 95, 138, 0.25);
+  width: clamp(90px, 16vh, 168px);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 3px var(--rarity), 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 95, 138, 0.22);
   transition: transform .18s ease, box-shadow .18s ease;
 }
-.showcase-card:hover { transform: translateY(-3px) rotate(-.6deg); }
-.showcase-card.locked { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 18px 34px rgba(0, 0, 0, 0.45); }
-.showcase-card .card-rarity { top: 10px; left: 12px; font-size: 12px; padding: 4px 11px; }
-.showcase-card .card-stars { top: 12px; right: 12px; font-size: 13px; }
-.showcase-card .card-mono { top: 38px; left: 12px; width: 38px; height: 38px; font-size: 16px; border-radius: 9px; }
-.showcase-card .card-name { font-size: 15px; padding: 26px 12px 10px; letter-spacing: 1px; }
-.showcase-card .card-count { bottom: 46px; right: 10px; }
-.showcase-info { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.showcase-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.showcase-card:hover { transform: translateY(-2px) rotate(-.5deg); }
+.showcase-card.locked { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.45); }
+.showcase-card .card-rarity { top: 8px; left: 8px; font-size: 9px; padding: 2px 8px; }
+.showcase-card .card-stars { top: 9px; right: 8px; font-size: 10px; }
+.showcase-card .card-mono { top: 28px; left: 8px; width: 26px; height: 26px; font-size: 11px; border-radius: 7px; }
+.showcase-card .card-name { font-size: 11px; padding: 20px 8px 7px; letter-spacing: .4px; }
+.showcase-card .card-count { bottom: 32px; right: 7px; font-size: 9px; }
+.showcase-info { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, .8vh, 8px); }
+.showcase-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .showcase-info h3 {
   margin: 0;
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: clamp(26px, 4.4vw, 40px);
+  font-size: clamp(20px, 3.4vh, 34px);
   line-height: 1.05;
-  letter-spacing: 1px;
+  letter-spacing: .5px;
   color: #fff;
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
 }
 .showcase-flag {
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 1.6px;
-  padding: 4px 10px;
+  letter-spacing: 1.2px;
+  padding: 3px 8px;
   border-radius: 999px;
   color: #06301f;
   background: var(--mint);
-  box-shadow: 0 0 14px rgba(62, 201, 160, 0.45);
+  box-shadow: 0 0 12px rgba(62, 201, 160, 0.4);
 }
 .showcase-flag.is-locked { color: #fff; background: rgba(255, 255, 255, 0.16); box-shadow: none; }
 .showcase-meta {
   font-family: var(--display);
   font-style: italic;
   font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 1.6px;
+  font-size: clamp(9px, 1.5vh, 12px);
+  letter-spacing: 1.2px;
   color: var(--sky);
 }
-.showcase-flavor { margin: 0; max-width: 48ch; font-size: 12.5px; line-height: 1.65; color: rgba(255, 255, 255, 0.75); }
-.showcase-stats { display: flex; gap: 8px; width: 100%; max-width: 380px; margin-top: 2px; }
+.showcase-stats { display: flex; gap: 8px; max-width: 100%; }
 .sc-stat {
-  flex: 1;
-  padding: 8px 12px 9px;
-  border-radius: 10px;
+  padding: 5px 10px 6px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
-.sc-stat small { display: block; font-size: 8px; font-weight: 900; letter-spacing: 1.6px; color: rgba(255, 255, 255, 0.55); }
-.sc-stat b { font-family: var(--display); font-style: italic; font-size: 20px; font-weight: 900; color: #fff; }
-.showcase-open { margin-top: 4px; min-width: 168px; }
+.sc-stat small { display: block; font-size: 7px; font-weight: 900; letter-spacing: 1.1px; color: rgba(255, 255, 255, 0.55); }
+.sc-stat b { font-family: var(--display); font-style: italic; font-size: clamp(13px, 2vh, 18px); font-weight: 900; color: #fff; }
+.showcase-open { min-height: 34px; padding: 7px 20px; font-size: 10.5px; letter-spacing: 1.4px; }
+
 .showcase-filters {
-  position: relative;
-  z-index: 1;
+  flex: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 26px;
-  margin-top: 18px;
-  padding-top: 16px;
+  gap: 6px 18px;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
-.cards-showcase .filter-chips { margin: 0; gap: 8px; }
-.cards-showcase .chip-row-label { color: rgba(255, 255, 255, 0.5); }
-.cards-showcase .chip { color: rgba(255, 255, 255, 0.82); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18); }
+.cards-showcase .filter-chips { margin: 0; gap: 6px; }
+.cards-showcase .chip-row-label { font-size: 8px; letter-spacing: 1.4px; color: rgba(255, 255, 255, 0.45); }
+.cards-showcase .chip { padding: 5px 11px; font-size: 10px; color: rgba(255, 255, 255, 0.82); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18); }
 .cards-showcase .chip:hover { background: rgba(255, 255, 255, 0.14); }
 .cards-showcase .chip.selected {
   color: #fff;
   background: linear-gradient(160deg, var(--heart), var(--heart-deep));
   box-shadow: 0 4px 12px rgba(224, 53, 100, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-.showcase-strip { position: relative; z-index: 1; margin-top: 16px; }
-.strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.strip-head span {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.75);
-}
-.strip-head b { font-family: var(--display); font-style: italic; font-size: 14px; color: var(--sky); }
+
+.showcase-strip { flex: 1 1 auto; min-height: 0; display: flex; }
 .cards-showcase .card-grid {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  gap: 12px;
-  margin-top: 0;
-  padding: 3px 3px 12px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 2px 4px;
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
-.cards-showcase .card-grid::-webkit-scrollbar { height: 6px; }
+.cards-showcase .card-grid::-webkit-scrollbar { height: 5px; }
 .cards-showcase .card-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 999px; }
-.cards-showcase .card-grid .card { flex: 0 0 clamp(82px, 12vw, 108px); scroll-snap-align: start; }
-.cards-showcase .card-grid .card .card-name { font-size: 9px; padding: 20px 8px 7px; letter-spacing: .4px; }
-.cards-showcase .card-grid .card .card-rarity { top: 6px; left: 6px; font-size: 8px; padding: 2px 7px; }
-.cards-showcase .card-grid .card .card-stars { top: 8px; right: 7px; font-size: 8px; }
-.cards-showcase .card-grid .card .card-mono { top: 26px; left: 6px; width: 22px; height: 22px; font-size: 10px; border-radius: 6px; }
-.cards-showcase .card-grid .card .card-count { bottom: 28px; font-size: 8px; padding: 2px 5px; }
+.cards-showcase .card-grid .card {
+  flex: 0 0 auto;
+  width: auto;
+  height: 100%;
+  max-height: 200px;
+  min-height: 0;
+  scroll-snap-align: start;
+}
+.cards-showcase .card-grid .card .card-name { font-size: 8px; padding: 16px 6px 5px; letter-spacing: .3px; }
+.cards-showcase .card-grid .card .card-rarity { top: 5px; left: 5px; font-size: 7px; padding: 1px 5px; }
+.cards-showcase .card-grid .card .card-stars { top: 6px; right: 5px; font-size: 7px; }
+.cards-showcase .card-grid .card .card-mono { top: 20px; left: 5px; width: 18px; height: 18px; font-size: 8px; border-radius: 5px; }
+.cards-showcase .card-grid .card .card-count { bottom: 24px; right: 5px; font-size: 7px; padding: 1px 4px; }
 .cards-showcase .card-grid .card.selected {
   box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 2px rgba(255, 95, 138, 0.85), 0 8px 20px rgba(0, 0, 0, 0.5);
 }
-.showcase-note { position: relative; z-index: 1; margin: 4px 0 0; color: rgba(255, 255, 255, 0.45); text-align: center; }
 
 @media (max-width: 720px) {
-  .cards-showcase { padding: 20px 16px 14px; border-radius: 14px; }
-  .showcase-head { flex-direction: column; align-items: flex-start; margin-bottom: 14px; }
-  .showcase-progress { width: 100%; }
-  .showcase-main { flex-direction: column; align-items: stretch; gap: 16px; }
-  .showcase-card { width: min(58vw, 210px); align-self: center; }
-  .showcase-info { width: 100%; }
-  .showcase-stats { max-width: none; }
-  .showcase-open { width: 100%; }
-  .showcase-filters { gap: 10px; }
-  .cards-showcase .card-grid .card { flex-basis: clamp(76px, 21vw, 96px); }
+  body[data-screen="cards"] main { padding: 8px 10px 10px; }
+  .cards-showcase { padding: 14px 14px 10px; gap: 8px; border-radius: 14px; }
+  .showcase-strip { flex: 1 1 auto; height: auto; }
+  .cards-showcase .card-grid .card { max-height: min(300px, 100%); }
+  .showcase-filters { flex-direction: column; align-items: stretch; gap: 6px; }
+  .cards-showcase .filter-chips { width: 100%; }
+  .cards-showcase h2 { font-size: 20px; }
+  .showcase-heading { gap: 8px; }
+  .showcase-progress { flex: 1 1 100%; max-width: none; gap: 8px; }
+  .showcase-count b { font-size: 15px; }
+  .showcase-count em { font-size: 7px; letter-spacing: 1.2px; }
+  .showcase-main { gap: 12px; }
+  .showcase-card { width: clamp(84px, 19vw, 132px); }
+  .showcase-info h3 { font-size: clamp(20px, 6vw, 28px); }
+  .showcase-stats { gap: 6px; }
+  .sc-stat { padding: 4px 8px 5px; }
+  .showcase-filters { gap: 6px 12px; }
 }
 
-/* Short landscape phones: compress the hero so the filters and roster strip
-   stay within a thumb-flick of the fold instead of a long scroll. */
+@media (max-width: 720px) and (max-height: 700px) {
+  .cards-showcase .card-grid .card { max-height: min(220px, 100%); }
+}
+
+/* Tall portrait phones: stack the roster into two rows so the filmstrip fills
+   the space under the filters instead of leaving a dark gap. Columns wrap to
+   the right, keeping the same sideways scroll. */
+@media (max-width: 720px) and (min-height: 721px) {
+  .cards-showcase .card-grid { flex-direction: column; flex-wrap: wrap; align-content: flex-start; }
+  .cards-showcase .card-grid .card { height: calc((100% - 10px) / 2); max-height: none; }
+}
+
+/* Short landscape phones: the whole collection must stay on one screen. */
 @media (max-height: 560px) and (min-width: 721px) {
-  .cards-showcase { padding: 14px 18px 10px; border-radius: 12px; }
+  body[data-screen="cards"] main { padding: 8px 10px 10px; }
+  .cards-showcase { padding: 12px 16px 10px; gap: 6px; border-radius: 12px; }
   .cards-showcase::before { height: 6px; }
-  .showcase-head { align-items: center; margin: 2px 0 10px; gap: 8px 20px; }
-  .cards-showcase h2 { font-size: 24px; }
-  .showcase-progress { width: min(300px, 42%); gap: 4px; }
-  .showcase-count b { font-size: 16px; }
-  .showcase-count em { font-size: 7.5px; letter-spacing: 1.4px; }
-  .showcase-progress .bar { height: 8px; }
-  .showcase-extra { font-size: 8px; letter-spacing: 1px; }
-  .showcase-main { gap: 22px; }
-  .showcase-card { width: clamp(100px, 13vw, 126px); border-radius: 10px; }
-  .showcase-card .card-rarity { top: 6px; left: 8px; font-size: 8px; padding: 2px 7px; }
-  .showcase-card .card-stars { top: 8px; right: 8px; font-size: 8px; }
-  .showcase-card .card-mono { top: 26px; left: 8px; width: 24px; height: 24px; font-size: 11px; border-radius: 6px; }
-  .showcase-card .card-name { font-size: 10px; padding: 20px 8px 7px; }
-  .showcase-card .card-count { bottom: 30px; right: 7px; }
-  .showcase-info { gap: 6px; }
-  .showcase-info h3 { font-size: 24px; }
-  .showcase-flag { font-size: 8px; padding: 3px 8px; }
-  .showcase-meta { font-size: 10px; letter-spacing: 1.2px; }
-  .showcase-flavor { font-size: 11px; line-height: 1.45; max-width: 54ch; }
-  .showcase-stats { max-width: 340px; margin-top: 0; }
-  .sc-stat { padding: 5px 10px 6px; }
-  .sc-stat small { font-size: 7px; letter-spacing: 1.2px; }
-  .sc-stat b { font-size: 15px; }
-  .showcase-open { margin-top: 2px; min-width: 140px; padding: 8px 18px; font-size: 10px; }
-  .showcase-filters { margin-top: 10px; padding-top: 10px; gap: 8px 20px; }
-  .showcase-strip { margin-top: 10px; }
-  .cards-showcase .card-grid .card { flex-basis: clamp(64px, 8vw, 84px); }
-  .showcase-note { display: none; }
-  .showcase-watermark { font-size: 80px; bottom: 46px; }
+  .cards-showcase h2 { font-size: 18px; }
+  .showcase-heading { gap: 8px; }
+  .showcase-heading .eyebrow { font-size: 8px; }
+  .showcase-progress { max-width: 320px; gap: 8px; }
+  .showcase-count b { font-size: 14px; }
+  .showcase-count em { font-size: 7px; letter-spacing: 1.2px; }
+  .showcase-progress .bar { height: 6px; }
+  .showcase-main { gap: 18px; }
+  .showcase-card { width: 82px; border-radius: 9px; }
+  .showcase-card .card-rarity { top: 5px; left: 6px; font-size: 7px; padding: 1px 5px; }
+  .showcase-card .card-stars { top: 6px; right: 6px; font-size: 7px; }
+  .showcase-card .card-mono { top: 20px; left: 6px; width: 18px; height: 18px; font-size: 8px; border-radius: 5px; }
+  .showcase-card .card-name { font-size: 8px; padding: 16px 6px 5px; }
+  .showcase-card .card-count { bottom: 24px; right: 5px; font-size: 7px; }
+  .showcase-info { gap: 4px; }
+  .showcase-info h3 { font-size: 20px; }
+  .showcase-flag { font-size: 7px; padding: 2px 6px; letter-spacing: 1px; }
+  .showcase-meta { font-size: 9px; letter-spacing: 1px; }
+  .sc-stat { padding: 4px 8px 5px; }
+  .sc-stat small { font-size: 6px; letter-spacing: 1px; }
+  .sc-stat b { font-size: 13px; }
+  .showcase-open { min-height: 28px; padding: 5px 14px; font-size: 9px; letter-spacing: 1px; }
+  .showcase-filters { padding-top: 6px; gap: 4px 14px; }
+  .cards-showcase .chip { padding: 4px 9px; font-size: 9px; }
+  .cards-showcase .chip-row-label { font-size: 7px; letter-spacing: 1.1px; }
+  .cards-showcase .card-grid { gap: 6px; }
+  .cards-showcase .card-grid .card .card-name { font-size: 7px; padding: 13px 4px 4px; }
+  .cards-showcase .card-grid .card .card-rarity { top: 4px; left: 4px; font-size: 6px; padding: 1px 4px; }
+  .cards-showcase .card-grid .card .card-stars { top: 5px; right: 4px; font-size: 6px; }
+  .cards-showcase .card-grid .card .card-mono { top: 15px; left: 4px; width: 15px; height: 15px; font-size: 7px; border-radius: 4px; }
+  .cards-showcase .card-grid .card .card-count { bottom: 19px; right: 4px; font-size: 6px; padding: 1px 3px; }
 }
 
 /* ---------- pack shop: free pack plus point packs ---------- */

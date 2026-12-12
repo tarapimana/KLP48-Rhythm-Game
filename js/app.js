@@ -407,7 +407,6 @@ window.KLP48 = window.KLP48 || {};
       $("showcaseName").textContent = "NO CARDS";
       $("showcaseMeta").textContent = "THIS FILTER IS EMPTY";
       $("showcaseMeta").style.color = "";
-      $("showcaseFlavor").textContent = "Try another rarity or group to bring the roster back.";
       $("showcaseFlag").textContent = "EMPTY";
       $("showcaseFlag").className = "showcase-flag is-locked";
       $("showcaseAppeal").textContent = "—";
@@ -425,9 +424,6 @@ window.KLP48 = window.KLP48 || {};
     $("showcaseName").textContent = locked ? "???" : card.name;
     $("showcaseMeta").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + shortGen(card.gen);
     $("showcaseMeta").style.color = rarity.color;
-    $("showcaseFlavor").textContent = locked
-      ? "Not collected yet. Open daily packs and clear songs to bring this card to the stage."
-      : '"' + card.flavor + '"';
     $("showcaseFlag").textContent = locked ? "LOCKED" : "OWNED";
     $("showcaseFlag").className = "showcase-flag" + (locked ? " is-locked" : "");
     $("showcaseAppeal").textContent = locked ? "—" : card.appeal;
@@ -448,7 +444,6 @@ window.KLP48 = window.KLP48 || {};
     const totalCopies = ownedIds.reduce(function (sum, c) { return sum + KLP48.Cards.owned(c.id); }, 0);
     $("cardsOwned").textContent = ownedIds.length;
     $("cardsTotal").textContent = pool.length;
-    $("cardsDupes").textContent = Math.max(0, totalCopies - ownedIds.length);
     const bar = $("cardsProgress");
     if (bar) bar.style.width = (pool.length ? ownedIds.length / pool.length * 100 : 0) + "%";
 
@@ -485,7 +480,6 @@ window.KLP48 = window.KLP48 || {};
     featuredCardId = featured ? featured.id : null;
     renderShowcase(featured);
     markStripSelection();
-    $("stripCount").textContent = cards.length;
 
     $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.classList.toggle("selected", chip.dataset.filter === cardFilter);
