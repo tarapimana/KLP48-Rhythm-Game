@@ -14,6 +14,7 @@ KLP48.Save = (function () {
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
+      shop: { freeAt: 0 }, // ms timestamp of the last free shop pack
       settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
       stats: { totalPlays: 0 }
     };
@@ -53,6 +54,7 @@ KLP48.Save = (function () {
           data.settings = Object.assign(defaults().settings, parsed.settings || {});
           data.stats = Object.assign(defaults().stats, parsed.stats || {});
           data.daily = Object.assign(defaults().daily, parsed.daily || {});
+          data.shop = Object.assign(defaults().shop, parsed.shop || {});
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
           // Saves from Phase 1/2 had no points wallet: seed it from best scores.
@@ -117,6 +119,16 @@ KLP48.Save = (function () {
     data.points += Math.max(0, Math.round(amount || 0));
     save();
     return data.points;
+  }
+
+  // Spends points on a shop pack. Returns false (and changes nothing) when the
+  // wallet is short, so callers can keep buttons disabled with one check.
+  function spend(amount) {
+    const cost = Math.max(0, Math.round(amount || 0));
+    if (data.points < cost) return false;
+    data.points -= cost;
+    save();
+    return true;
   }
 
   /* ---------- export / import progress ---------- */
@@ -241,6 +253,16 @@ KLP48.Save = (function () {
       }
     }
 
+    if (src.shop != null && !isObj(src.shop)) {
+      errors.push('"shop" must be an object.');
+    } else if (isObj(src.shop) && src.shop.freeAt != null) {
+      if (typeof src.shop.freeAt !== "number" || !isFinite(src.shop.freeAt) || src.shop.freeAt < 0) {
+        errors.push('"shop.freeAt" is invalid.');
+      } else {
+        clean.shop.freeAt = clampInt(src.shop.freeAt, 0, Date.now() + 864e5);
+      }
+    }
+
     if (src.stats != null && !isObj(src.stats)) {
       errors.push('"stats" must be an object.');
     } else if (isObj(src.stats) && src.stats.totalPlays != null) {
@@ -275,6 +297,7 @@ KLP48.Save = (function () {
     entry: entry,
     recordResult: recordResult,
     earn: earn,
+    spend: spend,
     exportJSON: exportJSON,
     importJSON: importJSON,
     points: function () { return data.points; }

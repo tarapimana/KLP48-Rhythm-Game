@@ -87,15 +87,35 @@ KLP48.Cards = (function () {
     return "R";
   }
 
+  // Rarity roll that never returns anything below `min` (used by the shop's
+  // guaranteed packs): keep rolling the normal odds until the floor is met.
+  function pickRarityAtLeast(min) {
+    const order = ["R", "SR", "SSR"];
+    const floor = Math.max(0, order.indexOf(min));
+    let rarity = pickWeightedRarity();
+    let guard = 0;
+    while (order.indexOf(rarity) < floor && guard++ < 200) rarity = pickWeightedRarity();
+    return order.indexOf(rarity) < floor ? order[floor] : rarity;
+  }
+
   // Grants one random card (rarity-weighted) and records ownership.
-  function grantRandom() {
-    const rarity = pickWeightedRarity();
+  function grantRandom(minRarity) {
+    const rarity = minRarity ? pickRarityAtLeast(minRarity) : pickWeightedRarity();
     const candidates = POOL.filter(function (c) { return c.rarity === rarity; });
     const card = candidates[Math.floor(Math.random() * candidates.length)];
     const isNew = owned(card.id) === 0;
     KLP48.Save.data.cards[card.id] = owned(card.id) + 1;
     KLP48.Save.save();
     return { card: card, isNew: isNew };
+  }
+
+  // Opens a shop pack: `count` cards, with the first one at least `minRarity`.
+  function openPack(count, minRarity) {
+    const cards = [];
+    for (let i = 0; i < count; i++) {
+      cards.push(grantRandom(i === 0 ? minRarity : null));
+    }
+    return cards;
   }
 
   /* ---------- daily rewards ---------- */
@@ -149,6 +169,7 @@ KLP48.Cards = (function () {
     get: get,
     owned: owned,
     grantRandom: grantRandom,
+    openPack: openPack,
     canClaim: canClaim,
     claimDaily: claimDaily,
     timeUntilNextClaim: timeUntilNextClaim

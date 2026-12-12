@@ -37,6 +37,7 @@
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="10" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4h9a2 2 0 012 2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM4 10l1-4h14l1 4M12 10v10M9.5 6C7 6 6.5 3.5 9 3.5S12 6 12 6m2.5 0c2.5 0 3-2.5.5-2.5S12 6 12 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.5H6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8V6.2a3 3 0 016 0V8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 12.2v4.2M9.9 14.3h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.9l6.1-.8z" fill="currentColor"/></symbol>
@@ -103,6 +104,10 @@
         <button class="side-btn" id="tileCredits" aria-label="Credits — about this fan project">
           <span class="side-ico"><svg><use href="#i-info"/></svg></span>
           <span class="side-txt"><b>CREDITS</b></span>
+        </button>
+        <button class="side-btn" id="tileShop" aria-label="Shop — free and point packs">
+          <span class="side-ico"><svg><use href="#i-shop"/></svg></span>
+          <span class="side-txt"><b>SHOP</b></span>
         </button>
       </div>
 
@@ -196,6 +201,53 @@
         <button class="btn primary big" id="dailyClaimBtn">CLAIM DAILY PACK</button>
       </div>
       <div class="notice">Each pack contains 50+ points and 3 cards. Streaks add up to +60 bonus points. First clears of any song difficulty also award a card.</div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="screen" id="screen-shop">
+    <div class="panel shop-panel">
+      <div class="eyebrow">PACK SHOP</div>
+      <h2>Bring a pack to the stage</h2>
+      <p class="muted">Free packs restock on a timer. Paid packs open right away and spend the points you earn from songs and daily rewards.</p>
+      <div class="shop-wallet">
+        <span class="coin">P</span>
+        <b id="shopPoints">0</b>
+        <small>POINTS TO SPEND</small>
+      </div>
+      <div class="shop-grid">
+        <article class="shop-pack is-free">
+          <div class="shop-top">
+            <span class="shop-ico"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
+            <span class="shop-tag">FREE</span>
+          </div>
+          <h3>FREE PACK</h3>
+          <p class="shop-desc">3 cards, no points spent. One pack every 6 hours.</p>
+          <div class="shop-meta" id="shopFreeMeta">3 CARDS &middot; READY NOW</div>
+          <button class="btn primary shop-buy" id="shopFreeBtn" type="button">CLAIM FREE PACK</button>
+        </article>
+        <article class="shop-pack">
+          <div class="shop-top">
+            <span class="shop-ico"><svg aria-hidden="true"><use href="#i-cards"/></svg></span>
+            <span class="shop-tag">POINTS</span>
+          </div>
+          <h3>SINGLE PACK</h3>
+          <p class="shop-desc">3 cards drawn from the full roster, with the usual rarity odds.</p>
+          <div class="shop-meta" id="shopSingleMeta">3 CARDS</div>
+          <button class="btn primary shop-buy" id="shopSingleBtn" type="button">OPEN &middot; 400 PTS</button>
+        </article>
+        <article class="shop-pack is-mega">
+          <div class="shop-top">
+            <span class="shop-ico"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
+            <span class="shop-tag">BEST VALUE</span>
+          </div>
+          <h3>MEGA PACK</h3>
+          <p class="shop-desc">10 cards, and at least one of them is SR or better.</p>
+          <div class="shop-meta" id="shopMegaMeta">10 CARDS &middot; 1 SR+</div>
+          <button class="btn primary shop-buy" id="shopMegaBtn" type="button">OPEN &middot; 1,500 PTS</button>
+        </article>
+      </div>
+      <div class="notice">Points come from song results, first clears and daily packs — nothing here costs real money.</div>
     </div>
   </section>
 
@@ -415,7 +467,7 @@
 <div class="modal-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
   <div class="modal">
     <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <div class="eyebrow">DAILY PACK OPENED</div>
+    <div class="eyebrow" id="rewardEyebrow">DAILY PACK OPENED</div>
     <h2 id="rewardTitle"></h2>
     <p class="muted" id="rewardSub"></p>
     <div class="reward-cards" id="rewardCards"></div>

@@ -4,9 +4,15 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "game"];
-  const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", game: "library" };
+  const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "shop", "game"];
+  const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", shop: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
+  // Shop packs: free one restocks on a timer, paid ones spend the point wallet.
+  const SHOP_FREE_GAP = 6 * 60 * 60 * 1000;
+  const SHOP_PACKS = {
+    single: { cost: 400, cards: 3, minRarity: null, eyebrow: "SINGLE PACK OPENED", sub: "Three cards from the full roster." },
+    mega: { cost: 1500, cards: 10, minRarity: "SR", eyebrow: "MEGA PACK OPENED", sub: "Ten cards, with an SR or better inside." }
+  };
   let currentScreen = "title";
   let selectedSongId = null;
   let selectedDifficulty = "normal";
@@ -36,6 +42,7 @@ window.KLP48 = window.KLP48 || {};
     if (name === "library") renderLibrary();
     if (name === "cards") renderCards();
     if (name === "daily") updateDaily();
+    if (name === "shop") renderShop();
     if (name === "menu") startHero();
     else stopHero();
     if (name !== "game") refreshHeader();
@@ -534,9 +541,78 @@ window.KLP48 = window.KLP48 || {};
     if (badge) badge.classList.toggle("on", claimable);
   }
 
-  function openRewardModal(result) {
-    $("rewardTitle").textContent = "+" + result.points + " POINTS · " + result.cards.length + " CARDS";
-    $("rewardSub").textContent = result.streak > 1 ? result.streak + "-day streak! Bonus points included." : "Daily pack opened.";
+  /* ---------- shop ---------- */
+
+  function freePackLeft() {
+    return Math.max(0, (KLP48.Save.data.shop.freeAt || 0) + SHOP_FREE_GAP - Date.now());
+  }
+
+  function clockText(ms) {
+    const total = Math.ceil(ms / 1000);
+    const h = String(Math.floor(total / 3600)).padStart(2, "0");
+    const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return h + ":" + m + ":" + s;
+  }
+
+  function renderShop() {
+    const points = KLP48.Save.points();
+    $("shopPoints").textContent = points.toLocaleString();
+
+    const left = freePackLeft();
+    $("shopFreeMeta").textContent = left > 0 ? "3 CARDS \u00b7 EVERY 6 HOURS" : "3 CARDS \u00b7 READY NOW";
+    const freeBtn = $("shopFreeBtn");
+    freeBtn.disabled = left > 0;
+    freeBtn.textContent = left > 0 ? "FREE PACK IN " + clockText(left) : "CLAIM FREE PACK";
+
+    // Paid packs: the button carries the price, the meta line says what is
+    // inside or how many points are still missing.
+    const single = SHOP_PACKS.single;
+    $("shopSingleBtn").disabled = points < single.cost;
+    $("shopSingleMeta").textContent = points < single.cost
+      ? "NEED " + (single.cost - points).toLocaleString() + " MORE PTS"
+      : "3 CARDS";
+
+    const mega = SHOP_PACKS.mega;
+    $("shopMegaBtn").disabled = points < mega.cost;
+    $("shopMegaMeta").textContent = points < mega.cost
+      ? "NEED " + (mega.cost - points).toLocaleString() + " MORE PTS"
+      : "10 CARDS \u00b7 1 SR+";
+  }
+
+  function claimFreeShopPack() {
+    if (freePackLeft() > 0) return;
+    KLP48.Save.data.shop.freeAt = Date.now();
+    KLP48.Save.save();
+    const cards = KLP48.Cards.openPack(3);
+    refreshHeader();
+    renderShop();
+    openRewardModal({ points: 0, cards: cards }, {
+      eyebrow: "FREE PACK OPENED",
+      sub: "Free pack claimed. The next one restocks in 6 hours."
+    });
+  }
+
+  function buyShopPack(key) {
+    const pack = SHOP_PACKS[key];
+    if (!pack || !KLP48.Save.spend(pack.cost)) {
+      renderShop();
+      return;
+    }
+    const cards = KLP48.Cards.openPack(pack.cards, pack.minRarity);
+    refreshHeader();
+    renderShop();
+    openRewardModal({ points: 0, cards: cards }, { eyebrow: pack.eyebrow, sub: pack.sub });
+  }
+
+  function openRewardModal(result, note) {
+    note = note || {};
+    $("rewardEyebrow").textContent = note.eyebrow || "DAILY PACK OPENED";
+    $("rewardTitle").textContent = (result.points > 0 ? "+" + result.points + " POINTS \u00b7 " : "") + result.cards.length + " CARDS";
+    $("rewardSub").textContent = note.sub ||
+      (result.streak > 1 ? result.streak + "-day streak! Bonus points included." : "Daily pack opened.");
+    // Big packs get a denser grid so a 10-card mega pack still fits the modal.
+    $("rewardCards").className = "reward-cards" + (result.cards.length > 6 ? " is-many" : "");
     $("rewardCards").innerHTML = result.cards.map(function (r) {
       return (
         '<button class="flip-card" aria-label="Reveal card">' +
@@ -813,6 +889,7 @@ window.KLP48 = window.KLP48 || {};
     $("tileCredits").addEventListener("click", function () { showScreen("credits"); });
     $("tileDaily").addEventListener("click", function () { showScreen("daily"); });
     $("tileCards").addEventListener("click", function () { showScreen("cards"); });
+    $("tileShop").addEventListener("click", function () { showScreen("shop"); });
 
     $("showcaseDetails").addEventListener("click", function () {
       if (featuredCardId) openCardModal(featuredCardId);
@@ -841,7 +918,14 @@ window.KLP48 = window.KLP48 || {};
       updateDaily();
       openRewardModal(result);
     });
-    setInterval(updateDaily, 1000);
+
+    $("shopFreeBtn").addEventListener("click", claimFreeShopPack);
+    $("shopSingleBtn").addEventListener("click", function () { buyShopPack("single"); });
+    $("shopMegaBtn").addEventListener("click", function () { buyShopPack("mega"); });
+    setInterval(function () {
+      updateDaily();
+      if (currentScreen === "shop") renderShop();
+    }, 1000);
 
     $("endGameBtn").addEventListener("click", function () {
       KLP48.Game.stop();
