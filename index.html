@@ -101,10 +101,6 @@
           <span class="side-ico"><svg><use href="#i-cards"/></svg></span>
           <span class="side-txt"><b>MY CARDS</b></span>
         </button>
-        <button class="side-btn" id="tileCredits" aria-label="Credits — about this fan project">
-          <span class="side-ico"><svg><use href="#i-info"/></svg></span>
-          <span class="side-txt"><b>CREDITS</b></span>
-        </button>
         <button class="side-btn" id="tileShop" aria-label="Shop — free and point packs">
           <span class="side-ico"><svg><use href="#i-shop"/></svg></span>
           <span class="side-txt"><b>SHOP</b></span>
@@ -165,22 +161,6 @@
         <div class="detail-actions">
           <button class="btn primary big" id="playSongBtn"><svg><use href="#i-play"/></svg>START LIVE</button>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CREDITS -->
-  <section class="screen" id="screen-credits">
-    <div class="panel">
-      <div class="eyebrow">CREDITS</div>
-      <h2>About SUPERSTAR KLP48</h2>
-      <p class="muted">An independent, fan-made KLP48 rhythm game that runs entirely in the browser. Built as a static site on GitHub Pages with original KLP48-themed branding and design.</p>
-      <div class="credit-list">
-        <div class="credit-item"><b>PROJECT</b><p>Design, UI and code created for this project. Not affiliated with or endorsed by KLP48.</p></div>
-        <div class="credit-item"><b>INDEPENDENCE</b><p>This project is separate from Arkib KLP48. It shares no backend, accounts or data with it.</p></div>
-        <div class="credit-item"><b>ASSETS</b><p>Only original or permission-cleared artwork, audio and charts are used. Cover art and card art are original creations for this game.</p></div>
-        <div class="credit-item"><b>CONTROLS</b><p>Touch the four lane pads on mobile. On desktop use D, F, J and K. Open OPTION for note speed, vibration and audio offset settings.</p></div>
-        <div class="credit-item"><b>SAVE DATA</b><p>Your progress is stored locally in this browser. Use OPTION &rarr; EXPORT / IMPORT PROGRESS to move it between devices.</p></div>
       </div>
     </div>
   </section>
@@ -453,6 +433,14 @@
       </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <div class="notice" id="saveStatus" role="status"></div>
+    </div>
+    <div class="option-row credits-row">
+      <div class="credits-tile">
+        <span class="credits-ico"><svg aria-hidden="true"><use href="#i-info"/></svg></span>
+        <b>CREDITS</b>
+      </div>
+      <p class="hint">Fan-made SUPERSTAR KLP48. Not affiliated with or endorsed by KLP48. Original artwork, audio and charts only.</p>
+      <p class="hint">Touch the four lane pads, or use D F J K on desktop. Progress stays in this browser &mdash; move it with EXPORT / IMPORT above.</p>
     </div>
   </div>
 </div>

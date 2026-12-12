@@ -1675,10 +1675,31 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .calib-readout.ok { color: #178f6c; }
 
 /* credits */
-.credit-list { display: grid; gap: 12px; margin-top: 14px; }
-.credit-item { border-top: 2px dashed var(--ink-3); padding-top: 12px; }
-.credit-item b { font-family: var(--display); font-style: italic; font-size: 11px; letter-spacing: 1.6px; color: var(--heart-deep); }
-.credit-item p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+/* credits live in the settings modal: a compact tile plus two short lines */
+.credits-row .credits-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(150deg, #e9608a, var(--heart-deep));
+  box-shadow: 0 5px 12px rgba(224, 53, 100, 0.26), inset 0 0 0 1.5px rgba(255, 255, 255, 0.42);
+}
+.credits-ico {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--heart-deep);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(224, 53, 100, 0.22);
+}
+.credits-ico svg { width: 15px; height: 15px; }
+.credits-tile b { font-family: var(--display); font-style: italic; font-size: 12px; font-weight: 900; letter-spacing: 1.6px; }
+.credits-row .hint + .hint { margin-top: 3px; }
 
 
 /* ---------- responsive ---------- */

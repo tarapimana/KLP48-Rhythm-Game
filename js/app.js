@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "menu", "library", "credits", "cards", "daily", "shop", "profile", "game"];
-  const BACK_TARGET = { library: "menu", credits: "menu", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
+  const SCREENS = ["title", "menu", "library", "cards", "daily", "shop", "profile", "game"];
+  const BACK_TARGET = { library: "menu", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   // Shop packs: free one restocks on a timer, paid ones spend the point wallet.
   const SHOP_FREE_GAP = 6 * 60 * 60 * 1000;
@@ -1007,7 +1007,6 @@ window.KLP48 = window.KLP48 || {};
     $("oshiClearBtn").addEventListener("click", function () { setOshi(null); });
 
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
-    $("tileCredits").addEventListener("click", function () { showScreen("credits"); });
     $("tileDaily").addEventListener("click", function () { showScreen("daily"); });
     $("tileCards").addEventListener("click", function () { showScreen("cards"); });
     $("tileShop").addEventListener("click", function () { showScreen("shop"); });
