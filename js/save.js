@@ -1,5 +1,5 @@
 "use strict";
-// SUPERSTAR KLP48 — local save system.
+// BINTANG RITMA KLP48 — local save system.
 // Progress lives in localStorage only (no cloud accounts). Schema is versioned
 // so EXPORT/IMPORT progress can validate data before applying it (Phase 4).
 window.KLP48 = window.KLP48 || {};
@@ -214,7 +214,7 @@ KLP48.Save = (function () {
     }
 
     const src = isObj(parsed) && parsed.format === "klp48-save" && isObj(parsed.data) ? parsed.data : parsed;
-    if (!isObj(src)) return { ok: false, errors: ["Not a SUPERSTAR KLP48 progress file."] };
+    if (!isObj(src)) return { ok: false, errors: ["Not a BINTANG RITMA KLP48 progress file."] };
 
     const errors = [];
     const clean = defaults();

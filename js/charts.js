@@ -1,5 +1,5 @@
 "use strict";
-// SUPERSTAR KLP48 — chart data.
+// BINTANG RITMA KLP48 — chart data.
 // Hand-designed, phrase-based charts stored as literal note data (no runtime
 // note generation). Note times sit on the song's beat grid derived from the v03
 // audio beat analysis (~107.6 BPM). Patterns follow the song structure

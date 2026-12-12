@@ -1,5 +1,5 @@
 "use strict";
-// SUPERSTAR KLP48 — four-lane rhythm gameplay engine.
+// BINTANG RITMA KLP48 — four-lane rhythm gameplay engine.
 // Preserves the v03 playtest behaviour (judgement windows, scoring, combo) but
 // is driven by the song registry + static chart data instead of a built-in chart.
 window.KLP48 = window.KLP48 || {};

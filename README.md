@@ -1,4 +1,4 @@
-# SUPERSTAR KLP48
+# BINTANG RITMA KLP48
 
 Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 

@@ -1,5 +1,5 @@
 "use strict";
-// SUPERSTAR KLP48 — app shell: screen navigation, song select, cards, options, header.
+// BINTANG RITMA KLP48 — app shell: screen navigation, song select, cards, options, header.
 window.KLP48 = window.KLP48 || {};
 
 (function () {
@@ -851,7 +851,7 @@ window.KLP48 = window.KLP48 || {};
       const a = document.createElement("a");
       const date = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = "superstar-klp48-progress-" + date + ".json";
+      a.download = "bintang-ritma-klp48-progress-" + date + ".json";
       document.body.appendChild(a);
       a.click();
       a.remove();

@@ -1,5 +1,5 @@
 "use strict";
-// SUPERSTAR KLP48 — card collection data and logic.
+// BINTANG RITMA KLP48 — card collection data and logic.
 // Card data is kept fully separate from song data. The pool below is fixed
 // content (assembled from member + rarity definitions), not random generation;
 // only pack opening picks randomly from the pool.

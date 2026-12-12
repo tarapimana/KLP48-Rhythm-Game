@@ -1,5 +1,5 @@
 "use strict";
-// SUPERSTAR KLP48 — shared data registry (songs, members, difficulty meta).
+// BINTANG RITMA KLP48 — shared data registry (songs, members, difficulty meta).
 // Cards live in their own module so card data stays separate from song data.
 window.KLP48 = window.KLP48 || {};
 
