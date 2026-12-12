@@ -13,7 +13,11 @@ KLP48.Game = (function () {
 
   let audio, lanesEl, feedbackEl;
   let laneEls = [];
+  let lanePads = [];
   let wakeLock = null;
+  // HUD nodes are looked up once: touching them by id inside the frame loop
+  // cost a query per note and per frame, which showed up as jank on phones.
+  const dom = {};
   const state = {
     running: false,
     raf: 0,
@@ -26,6 +30,11 @@ KLP48.Game = (function () {
     counts: { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 },
     judged: 0,
     accuracyPoints: 0,
+    doneCount: 0,
+    lastPct: -1,
+    lastTimer: "",
+    laneH: 0,
+    endTime: 0,
     // How many fingers/keys are currently down on each lane. A long note latches
     // as soon as its head arrives while the lane is already held.
     laneHeld: [0, 0, 0, 0]
@@ -36,6 +45,19 @@ KLP48.Game = (function () {
     lanesEl = document.getElementById("lanes");
     feedbackEl = document.getElementById("feedback");
     laneEls = [...lanesEl.querySelectorAll(".lane")];
+    ["score", "combo", "maxCombo", "comboWrap", "accuracy", "timer",
+     "progressBar", "progressBarSide", "progressText",
+     "superPerfect", "perfect", "good", "miss"].forEach(function (id) {
+      dom[id] = document.getElementById(id);
+    });
+    document.querySelectorAll(".lane-buttons [data-lane]").forEach(function (b) {
+      lanePads[Number(b.dataset.lane)] = b;
+    });
+    state.laneH = lanesEl.clientHeight;
+    window.addEventListener("resize", function () {
+      const h = lanesEl.clientHeight;
+      if (h > 0) state.laneH = h;
+    });
 
     // Every active touch/mouse press is tracked by pointerId, so a chord on
     // several pads registers each lane, and a pointer that is cancelled or
@@ -43,7 +65,7 @@ KLP48.Game = (function () {
     const activePointers = new Map(); // pointerId -> lane index
 
     function padFor(lane) {
-      return document.querySelector('.lane-buttons [data-lane="' + lane + '"]');
+      return lanePads[lane];
     }
 
     function pressLane(lane, e, onPad) {
@@ -136,11 +158,14 @@ KLP48.Game = (function () {
 
   function flashLane(lane) {
     const laneEl = laneEls[lane];
-    const btn = document.querySelector('[data-lane="' + lane + '"]');
+    const btn = lanePads[lane];
     if (laneEl) {
+      // Restart the brief glow without reading offsetWidth (a forced reflow):
+      // the old version reflowed the whole stage on every single hit.
       laneEl.classList.remove("flash");
-      void laneEl.offsetWidth;
-      laneEl.classList.add("flash");
+      requestAnimationFrame(function () { laneEl.classList.add("flash"); });
+      clearTimeout(laneEl._flashTimer);
+      laneEl._flashTimer = setTimeout(function () { laneEl.classList.remove("flash"); }, 190);
     }
     if (btn) {
       btn.classList.add("pressed");
@@ -151,6 +176,9 @@ KLP48.Game = (function () {
   function resetState() {
     state.score = state.combo = state.maxCombo = state.judged = state.accuracyPoints = 0;
     state.counts = { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 };
+    state.doneCount = 0;
+    state.lastPct = -1;
+    state.lastTimer = "";
     state.laneHeld = [0, 0, 0, 0];
     setProgress(0);
     feedbackEl.textContent = "";
@@ -159,29 +187,25 @@ KLP48.Game = (function () {
 
   // The gauge across the top of the stage and the HUD bar are the same value.
   function setProgress(pct) {
-    document.getElementById("progressBar").style.width = pct + "%";
-    const side = document.getElementById("progressBarSide");
-    if (side) side.style.width = pct + "%";
-    document.getElementById("progressText").textContent = Math.round(pct) + "%";
+    dom.progressBar.style.width = pct + "%";
+    if (dom.progressBarSide) dom.progressBarSide.style.width = pct + "%";
+    dom.progressText.textContent = Math.round(pct) + "%";
   }
 
   function render() {
-    document.getElementById("score").textContent = String(state.score).padStart(6, "0");
-    document.getElementById("combo").textContent = state.combo;
-    const maxEl = document.getElementById("maxCombo");
-    if (maxEl) maxEl.textContent = state.maxCombo;
-    const comboWrap = document.getElementById("comboWrap");
-    if (comboWrap) {
-      comboWrap.classList.toggle("on", state.combo >= 4);
-      comboWrap.classList.toggle("hot", state.combo >= 50);
+    dom.score.textContent = String(state.score).padStart(6, "0");
+    dom.combo.textContent = state.combo;
+    if (dom.maxCombo) dom.maxCombo.textContent = state.maxCombo;
+    if (dom.comboWrap) {
+      dom.comboWrap.classList.toggle("on", state.combo >= 4);
+      dom.comboWrap.classList.toggle("hot", state.combo >= 50);
     }
-    document.getElementById("accuracy").textContent =
+    dom.accuracy.textContent =
       (state.judged ? (state.accuracyPoints / state.judged) : 100).toFixed(1) + "%";
     ["SUPER PERFECT", "PERFECT", "GOOD", "MISS"].forEach(function (k) {
       const id = { "SUPER PERFECT": "superPerfect", "PERFECT": "perfect", "GOOD": "good", "MISS": "miss" }[k];
-      document.getElementById(id).textContent = state.counts[k];
+      dom[id].textContent = state.counts[k];
     });
-    if (typeof KLP48.refreshHeader === "function") KLP48.refreshHeader();
   }
 
   function vibrate(pattern) {
@@ -191,8 +215,19 @@ KLP48.Game = (function () {
   function showFeedback(label) {
     feedbackEl.textContent = label;
     feedbackEl.className = "feedback f-" + (label === LABELS.SP ? "SP" : label === LABELS.P ? "P" : label === LABELS.G ? "G" : "M");
-    void feedbackEl.offsetWidth; // restart animation
-    feedbackEl.classList.add("pop");
+    // Web Animations restarts the pop without the sync reflow that reading
+    // offsetWidth forced on every judgement.
+    if (feedbackEl.animate) {
+      feedbackEl.animate([
+        { transform: "scale(.72) rotate(-3deg)", opacity: 0 },
+        { transform: "scale(1.12) rotate(1deg)", opacity: 1, offset: 0.6 },
+        { transform: "scale(1)", opacity: 1 }
+      ], { duration: 280, easing: "cubic-bezier(.2,.9,.3,1.4)" });
+    } else {
+      feedbackEl.classList.remove("pop");
+      void feedbackEl.offsetWidth;
+      feedbackEl.classList.add("pop");
+    }
   }
 
   // Stage member: chosen deterministically from the song + difficulty so the same
@@ -250,6 +285,9 @@ KLP48.Game = (function () {
     audio.currentTime = 0;
     document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
     document.getElementById("timer").textContent = "STARTING";
+    state.endTime = state.notes[state.notes.length - 1].time;
+    // the stage is only measurable once its screen is visible
+    state.laneH = lanesEl.clientHeight || state.laneH;
     state.running = true;
 
     try {
@@ -267,53 +305,70 @@ KLP48.Game = (function () {
     if (!state.running) return;
     const now = clock();
     const travel = travelTime();
-    const laneH = lanesEl.clientHeight;
+    const laneH = state.laneH || lanesEl.clientHeight;
+    if (laneH !== state.laneH) state.laneH = laneH;
+    // notes beyond the top of the road are invisible; skipping their style
+    // writes keeps the per-frame style recalc small on phones
+    const horizon = travel + 0.25;
 
     for (const n of state.notes) {
       if (n.done) continue;
-      const y = laneH - ((n.time - now) / travel) * laneH;
+      const toLine = n.time - now;
       if (n.type === "hold") {
+        if (n.holding) {
+          if (now >= n.time + n.duration) { judgeHeld(n); continue; }
+        } else {
+          if (toLine > horizon) continue;
+          // If the lane is already held down as the head arrives, latch the note.
+          // Long notes are usually pressed a little early and held, so requiring
+          // a fresh press inside the judgement window made them always miss.
+          if (state.laneHeld[n.lane] > 0 && toLine <= JUDGE.good && toLine >= -JUDGE.good) {
+            n.holding = true;
+            n.pressDiff = Math.min(Math.abs(toLine), JUDGE.perfect);
+            n.el.classList.add("holding");
+          } else if (toLine < -JUDGE.good) {
+            n.done = true;
+            state.doneCount++;
+            n.el.remove();
+            registerMiss();
+            continue;
+          }
+        }
         // Long note: the head sits on the judgement line at `time`; the body
         // trails behind it for `duration`. The element grows upward from the
         // head (::before is the head at the bottom edge), so the head lands on
         // the line exactly when `time` arrives.
         const height = Math.max(NOTE_H, (n.duration / travel) * laneH);
+        const headY = laneH - (toLine / travel) * laneH;
         n.el.style.height = height + "px";
-        n.el.style.top = (y + NOTE_H / 2 - height) + "px";
-        if (n.holding) {
-          if (now >= n.time + n.duration) judgeHeld(n);
-          continue;
-        }
-        // If the lane is already held down as the head arrives, latch the note.
-        // Long notes are usually pressed a little early and held, so requiring
-        // a fresh press inside the judgement window made them always miss.
-        if (state.laneHeld[n.lane] > 0 && now >= n.time - JUDGE.good && now <= n.time + JUDGE.good) {
-          n.holding = true;
-          n.pressDiff = Math.min(Math.abs(now - n.time), JUDGE.perfect);
-          n.el.classList.add("holding");
-          continue;
-        }
-        if (now > n.time + JUDGE.good) {
-          n.done = true;
-          n.el.remove();
-          registerMiss();
-        }
+        n.el.style.transform = "translate3d(0," + (headY + NOTE_H / 2 - height) + "px,0)";
         continue;
       }
-      n.el.style.top = (y - NOTE_H / 2) + "px";
-      if (now > n.time + JUDGE.good) {
+      if (toLine > horizon) continue;
+      const y = laneH - (toLine / travel) * laneH;
+      n.el.style.transform = "translate3d(0," + (y - NOTE_H / 2) + "px,0)";
+      if (toLine < -JUDGE.good) {
         n.done = true;
+        state.doneCount++;
         n.el.remove();
         registerMiss();
       }
     }
 
-    const completed = state.notes.filter(function (n) { return n.done; }).length;
-    setProgress(completed / state.notes.length * 100);
-    const lastTime = state.notes[state.notes.length - 1].time;
-    document.getElementById("timer").textContent = Math.max(0, lastTime + 2 - now).toFixed(1) + "s";
+    const completed = state.doneCount;
+    // 1% steps are plenty for the gauge and avoid a style recalc every frame
+    const pct = completed / state.notes.length * 100;
+    if (Math.abs(pct - state.lastPct) >= 1) {
+      state.lastPct = pct;
+      setProgress(pct);
+    }
+    const remain = Math.max(0, state.endTime + 2 - now).toFixed(1) + "s";
+    if (remain !== state.lastTimer) {
+      state.lastTimer = remain;
+      dom.timer.textContent = remain;
+    }
 
-    if (completed === state.notes.length || now > lastTime + 2) {
+    if (completed === state.notes.length || now > state.endTime + 2) {
       finish();
       return;
     }
@@ -354,6 +409,7 @@ KLP48.Game = (function () {
     }
 
     target.done = true;
+    state.doneCount++;
     target.el.remove();
     score(target, diff);
   }
@@ -374,6 +430,7 @@ KLP48.Game = (function () {
   function judgeHeld(n) {
     if (n.done) return;
     n.done = true;
+    state.doneCount++;
     if (n.el) n.el.remove();
     score(n, n.pressDiff);
   }
@@ -426,6 +483,7 @@ KLP48.Game = (function () {
 
     stop();
     render();
+    if (typeof KLP48.refreshHeader === "function") KLP48.refreshHeader();
 
     const counts = state.counts;
     document.getElementById("resultTitle").textContent = counts[LABELS.M] === 0 ? "FULL COMBO!" : "STAGE CLEAR";
