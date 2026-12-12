@@ -562,7 +562,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .side-ico svg { width: 14px; height: 14px; }
 .side-txt { display: flex; flex-direction: column; text-align: left; }
 .side-txt b { font-family: var(--display); font-style: italic; font-size: 12px; letter-spacing: 1.2px; color: #fff; text-shadow: 0 1px 0 rgba(150, 12, 55, 0.55), 0 2px 4px rgba(80, 0, 25, 0.3); }
-.side-txt small { font-size: 8.5px; color: rgba(255, 240, 245, 0.9); letter-spacing: .4px; text-shadow: 0 1px 1px rgba(150, 12, 55, 0.4); }
 
 /* diagonal LIVE button, bottom right */
 .lobby-live {
