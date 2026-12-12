@@ -85,10 +85,6 @@ window.KLP48 = window.KLP48 || {};
   function refreshHeader() {
     const points = KLP48.Save.points();
     $("pointsValue").textContent = points.toLocaleString();
-    const bestEl = $("menuBestScore");
-    if (bestEl) bestEl.textContent = topBestScore().toLocaleString();
-    const playsEl = $("menuPlays");
-    if (playsEl) playsEl.textContent = KLP48.Save.data.stats.totalPlays;
     const owned = ownedCardCount();
     const total = KLP48.Cards.POOL.length;
     const headerCards = $("headerCards");
