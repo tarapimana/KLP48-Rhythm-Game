@@ -22,8 +22,6 @@ window.KLP48 = window.KLP48 || {};
   // Card shown on the big showcase plate; follows the last card the player
   // looked at, or the first card of the current filter when that card is hidden.
   let featuredCardId = null;
-  let heroIndex = 0;
-  let heroTimer = 0;
   let weekSig = "";
   let profileReturn = "menu";
 
@@ -45,8 +43,7 @@ window.KLP48 = window.KLP48 || {};
     if (name === "daily") { updateDaily(); renderMissions(); }
     if (name === "shop") renderShop();
     if (name === "profile") renderProfile();
-    if (name === "menu") startHero();
-    else stopHero();
+    if (name === "menu") paintHero();
     if (name !== "game") refreshHeader();
     window.scrollTo(0, 0);
   }
@@ -73,13 +70,11 @@ window.KLP48 = window.KLP48 || {};
     return best;
   }
 
-  // The top-bar badge shows the oshi once one is picked, otherwise it keeps
-  // cycling with the featured member like the lobby hero does.
+  // The top-bar badge shows the oshi once one is picked.
   function avatarLetter() {
     const oshi = KLP48.Save.data.profile.oshi;
     if (oshi) return oshi.slice(0, 1).toUpperCase();
-    const featured = heroSlots();
-    return featured.length ? featured[heroIndex % featured.length].name.slice(0, 1) : "K";
+    return "K";
   }
 
   function updateAvatar() {
@@ -110,49 +105,27 @@ window.KLP48 = window.KLP48 || {};
   }
   KLP48.refreshHeader = refreshHeader;
 
-  /* ---------- home hero (rotating featured member from the photo set) ---------- */
+  /* ---------- home hero (the oshi picked in the profile) ---------- */
 
-  // Featured slots are a fixed deterministic sample of the card pool: every 3rd
-  // member's SSR card (pool order is member-major, so SSR sits at index %3 === 2).
-  // Each fresh page load starts on a random slot; the rotation itself stays ordered.
-  function heroSlots() {
-    return KLP48.Cards.POOL.filter(function (c, i) { return c.rarity === "SSR" && i % 9 === 2; });
+  // The lobby puts the player's favourite member on stage. Before an oshi is
+  // picked it falls back to the first SSR in the pool so the stage is never empty.
+  function heroCard() {
+    const pool = KLP48.Cards.POOL;
+    const oshi = KLP48.Save.data.profile.oshi;
+    const picked = oshi && pool.find(function (c) { return c.name === oshi && c.rarity === "SSR"; });
+    return picked || pool.find(function (c) { return c.rarity === "SSR"; }) || null;
   }
 
   function paintHero() {
-    const featured = heroSlots();
-    if (!featured.length) return;
-    const card = featured[heroIndex % featured.length];
+    const card = heroCard();
+    if (!card) return;
     const art = $("heroArt");
     art.innerHTML = '<img src="' + card.art + '" alt="' + escapeHtml(card.name) + ' photo">';
     const img = art.querySelector("img");
     requestAnimationFrame(function () { img.classList.add("on"); });
     $("heroName").textContent = card.name.toUpperCase();
     $("heroFlavor").textContent = '"' + card.flavor + '"';
-    const dots = $("heroDots");
-    dots.innerHTML = featured.map(function (c, i) {
-      return '<button data-hero="' + i + '" aria-label="Show ' + escapeHtml(c.name) + '"' + (i === heroIndex % featured.length ? ' class="on"' : "") + "></button>";
-    }).join("");
-    dots.querySelectorAll("button").forEach(function (b) {
-      b.addEventListener("click", function () { heroIndex = Number(b.dataset.hero); paintHero(); });
-    });
     updateAvatar();
-  }
-
-  function startHero() {
-    if (!heroTimer) heroIndex = Math.floor(Math.random() * Math.max(1, heroSlots().length));
-    paintHero();
-    if (heroTimer) return;
-    heroTimer = setInterval(function () {
-      heroIndex = (heroIndex + 1) % Math.max(1, heroSlots().length);
-      paintHero();
-    }, 5200);
-  }
-
-  function stopHero() {
-    if (!heroTimer) return;
-    clearInterval(heroTimer);
-    heroTimer = 0;
   }
 
   /* ---------- title lineup ---------- */
@@ -764,7 +737,7 @@ window.KLP48 = window.KLP48 || {};
     KLP48.Save.data.profile.oshi = member && KLP48.MEMBERS.indexOf(member) >= 0 ? member : null;
     KLP48.Save.save();
     renderProfile();
-    updateAvatar();
+    paintHero();
   }
 
   function setPlayerName(value) {
