@@ -79,6 +79,18 @@ KLP48.SONGS = [
     video: "assets/videos/kerana-ku-suka.mp4",  // stage backdrop: MV 0:25 → 1:55
     cover: "assets/covers/kerana-ku-suka.png",
     difficulties: ["easy", "normal", "hard"]
+  },
+  {
+    id: "heavy-rotation",
+    title: "Heavy Rotation",
+    subtitle: "Hebii Roteeshon",
+    artist: "KLP48",
+    bpm: 178,
+    duration: 90,     // playable cut, same 1:30 rule as the first song
+    clipEnd: 90,
+    audio: "audio/heavy-rotation.mp3",
+    cover: "assets/covers/heavy-rotation.png",
+    difficulties: ["easy", "normal", "hard"]
   }
 ];
 
