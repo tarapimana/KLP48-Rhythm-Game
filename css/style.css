@@ -1228,7 +1228,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 }
 
 /* ---------- game: full-bleed navy stage ---------- */
-.game-wrap { position: relative; display: block; --hud-w: min(214px, 36vw); }
+.game-wrap { position: relative; display: block; }
 .stage-frame { position: relative; }
 
 /* The note field is a flat plane tilted away from the player, so the lanes
@@ -1340,7 +1340,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   position: absolute;
   top: 12px;
   left: 12px;
-  right: calc(var(--hud-w) + 24px);
+  right: 12px;
   z-index: 7;
   display: flex;
   align-items: center;
@@ -1627,7 +1627,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   font-variant-numeric: tabular-nums;
 }
 .outro-meta { margin-top: 2px; font-size: 10.5px; letter-spacing: 1.8px; color: var(--sky); font-weight: 700; }
-body.introing .hud { display: none; }
 @media (max-width: 480px) {
   .intro-card, .outro-card { padding: 22px 16px 14px; }
   .intro-cover { width: 78px; height: 78px; }
@@ -1660,7 +1659,7 @@ body.introing .hud { display: none; }
   position: absolute;
   top: 30%;
   left: auto;
-  right: calc(var(--hud-w) + 18px);
+  right: 16px;
   z-index: 8;
   display: flex;
   flex-direction: column;
@@ -1689,20 +1688,14 @@ body.introing .hud { display: none; }
 .combo-wrap span { order: 1; font-size: 9px; letter-spacing: 4px; color: #fff; opacity: .85; font-weight: 900; margin-bottom: 3px; text-shadow: 0 2px 8px rgba(4, 12, 24, 0.8); }
 .combo-wrap.hot b { text-shadow: 3px 0 0 rgba(6, 21, 39, 0.9), -3px 0 0 rgba(6, 21, 39, 0.9), 0 3px 0 rgba(6, 21, 39, 0.9), 0 -3px 0 rgba(6, 21, 39, 0.9), 3px 3px 0 rgba(6, 21, 39, 0.9), -3px 3px 0 rgba(6, 21, 39, 0.9), 3px -3px 0 rgba(6, 21, 39, 0.9), -3px -3px 0 rgba(6, 21, 39, 0.9), 0 7px 0 var(--gold), 0 0 30px rgba(217, 165, 58, 0.9); }
 
-/* live read-outs float over the stage */
+/* run stats: only rendered inside the results sheet */
 .hud {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 6;
-  width: var(--hud-w);
-  display: grid;
-  gap: 8px;
-  /* read-only stats panel: never intercept a lane tap that slides under it */
+  position: static;
+  width: 100%;
+  display: block;
+  /* read-only stats panel: never intercept a tap */
   pointer-events: none;
 }
-/* results screen: the live stats would sit beside/over the modal, so hide them */
-body.resulting .hud { display: none; }
 .hud .panel { padding: 11px 14px 12px; color: #fff; background: rgba(9, 26, 46, 0.82); border-radius: 12px; box-shadow: none; }
 .hud .panel::before { display: none; }
 .hud .eyebrow { color: var(--sky); }
@@ -1804,6 +1797,14 @@ body.resulting .hud { display: none; }
 .result-score { font-family: var(--display); font-style: italic; font-size: 39px; font-weight: 900; margin: 12px 0 2px; font-variant-numeric: tabular-nums; color: var(--denim-deep); }
 .result-rows { margin-top: 10px; border-top: 2px dashed var(--ink-3); }
 .result-rows .row { padding: 9px 0; border-bottom: 2px dashed var(--ink-3); margin-top: 0; }
+/* run stats block inside the results sheet */
+.modal .result-stats { margin-top: 12px; border-top: 2px dashed var(--ink-3); padding-top: 10px; }
+.modal .result-stats .panel { padding: 0; color: var(--ink); background: none; border-radius: 0; }
+.modal .result-stats .eyebrow { color: var(--heart-deep); }
+.modal .result-stats .row { color: var(--ink-2); font-size: 10px; margin-top: 8px; }
+.modal .result-stats .row b { color: var(--ink); font-size: 13px; }
+.modal .result-stats .progress { background: rgba(22, 48, 79, 0.16); margin-top: 8px; }
+.modal .result-stats .judgement-list div { color: var(--ink-2); font-size: 9.5px; }
 .new-record {
   display: inline-block;
   font-family: var(--display);
@@ -1978,7 +1979,6 @@ body.resulting .hud { display: none; }
   .combo-wrap { top: 56px; left: 0; right: 0; align-items: center; text-align: center; }
   .combo-wrap b { font-size: clamp(22px, 6vw, 32px); }
   .lane-buttons { bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
-  .game-wrap { --hud-w: 118px; }
   .hud { gap: 6px; }
   .hud .row { font-size: 7.5px; letter-spacing: 0; }
   .hud .panel { padding: 8px 10px 9px; }
@@ -2014,12 +2014,11 @@ body.resulting .hud { display: none; }
 /* landscape phones: the whole stage must stay on one screen */
 @media (max-height: 600px) {
   .stage { --stage-h: max(100svh, 300px); --road-top: 56px; --road-bottom: 66px; --road-inset: 16%; --road-s: .45; }
-  .combo-wrap { top: 118px; right: calc(var(--hud-w) + 12px); }
+  .combo-wrap { top: 118px; right: 12px; }
   .combo-wrap b { font-size: clamp(18px, 3.4vw, 28px); }
   .feedback { top: 54%; font-size: clamp(16px, 3.2vw, 22px); }
   .lane-buttons { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
   .lane-buttons button { height: 50px; font-size: 13px; }
-  .game-wrap { --hud-w: min(150px, 30vw); }
   .hud { gap: 6px; }
   .hud .panel { padding: 8px 10px; }
   .head-score b { font-size: 15px; }

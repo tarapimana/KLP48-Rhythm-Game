@@ -399,21 +399,6 @@
         </div>
       </div>
       </div>
-      <aside class="hud">
-        <div class="panel">
-          <div class="eyebrow">LIVE STATS</div>
-          <div class="row"><span>ACCURACY</span><b id="accuracy">100%</b></div>
-          <div class="row"><span>MAX COMBO</span><b id="maxCombo">0</b></div>
-          <div class="progress"><i id="progressBarSide"></i></div>
-          <div class="row"><span>PROGRESS</span><span id="progressText">0%</span></div>
-          <div class="judgement-list">
-            <div>SUPER PERFECT <b id="superPerfect">0</b></div>
-            <div>PERFECT <b id="perfect">0</b></div>
-            <div>GOOD <b id="good">0</b></div>
-            <div>MISS <b id="miss">0</b></div>
-          </div>
-        </div>
-      </aside>
     </div>
   </section>
 </main>
@@ -494,11 +479,22 @@
         <div class="result-score" id="finalScore">0</div>
       </div>
     </div>
-    <div class="result-rows">
-      <div class="row"><span>MAX COMBO</span><b id="finalCombo">0</b></div>
-      <div class="row"><span>ACCURACY</span><b id="finalAccuracy">100%</b></div>
-      <div class="row"><span>JUDGEMENTS</span><b id="finalJudgement">&mdash;</b></div>
-    </div>
+    <!-- run stats: parked here so they only show on the results screen -->
+    <aside class="hud result-stats">
+      <div class="panel">
+        <div class="eyebrow">FINAL STATS</div>
+        <div class="row"><span>ACCURACY</span><b id="accuracy">100%</b></div>
+        <div class="row"><span>MAX COMBO</span><b id="maxCombo">0</b></div>
+        <div class="progress"><i id="progressBarSide"></i></div>
+        <div class="row"><span>PROGRESS</span><span id="progressText">0%</span></div>
+        <div class="judgement-list">
+          <div>SUPER PERFECT <b id="superPerfect">0</b></div>
+          <div>PERFECT <b id="perfect">0</b></div>
+          <div>GOOD <b id="good">0</b></div>
+          <div>MISS <b id="miss">0</b></div>
+        </div>
+      </div>
+    </aside>
     <div class="reward-line"><span id="resultReward">&mdash;</span></div>
     <div class="actions">
       <button class="btn primary" id="retryButton">PLAY AGAIN</button>

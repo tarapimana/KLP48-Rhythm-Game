@@ -643,10 +643,6 @@ KLP48.Game = (function () {
     document.getElementById("resultTitle").textContent = counts[LABELS.M] === 0 ? "FULL COMBO!" : "STAGE CLEAR";
     document.getElementById("newRecord").hidden = !result.isNewBest;
     document.getElementById("finalScore").textContent = state.score.toLocaleString();
-    document.getElementById("finalCombo").textContent = state.maxCombo;
-    document.getElementById("finalAccuracy").textContent = accuracy.toFixed(1) + "%";
-    document.getElementById("finalJudgement").textContent =
-      counts[LABELS.SP] + " SP · " + counts[LABELS.P] + " P · " + counts[LABELS.G] + " G · " + counts[LABELS.M] + " M";
 
     // Rank badge, graded on accuracy the way the SuperStar-style results screen reads.
     const rank = accuracy >= 95 ? "S" : accuracy >= 88 ? "A" : accuracy >= 78 ? "B" : accuracy >= 65 ? "C" : "D";
