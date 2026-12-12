@@ -14,6 +14,7 @@ KLP48.Save = (function () {
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
       profile: { name: "KLP48 FAN", oshi: null }, // player name + favourite member
+      missions: { claimed: {} }, // mission id -> true once its reward is taken
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       shop: { freeAt: 0 }, // ms timestamp of the last free shop pack
       settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
@@ -57,6 +58,8 @@ KLP48.Save = (function () {
           data.daily = Object.assign(defaults().daily, parsed.daily || {});
           data.shop = Object.assign(defaults().shop, parsed.shop || {});
           data.profile = Object.assign(defaults().profile, parsed.profile || {});
+          data.missions = Object.assign(defaults().missions, parsed.missions || {});
+          if (!isObj(data.missions.claimed)) data.missions.claimed = {};
           // A save can name a member who is no longer on the roster.
           if (data.profile.oshi && KLP48.MEMBERS.indexOf(data.profile.oshi) < 0) data.profile.oshi = null;
           if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
@@ -265,6 +268,22 @@ KLP48.Save = (function () {
         errors.push('"shop.freeAt" is invalid.');
       } else {
         clean.shop.freeAt = clampInt(src.shop.freeAt, 0, Date.now() + 864e5);
+      }
+    }
+
+    if (src.missions != null && !isObj(src.missions)) {
+      errors.push('"missions" must be an object.');
+    } else if (isObj(src.missions) && src.missions.claimed != null) {
+      if (!isObj(src.missions.claimed)) {
+        errors.push('"missions.claimed" must be an object.');
+      } else {
+        for (const id of Object.keys(src.missions.claimed)) {
+          if (!safeKey(id) || !(KLP48.MISSIONS || []).some(function (m) { return m.id === id; })) {
+            errors.push('"missions.claimed" contains an unknown mission.');
+            continue;
+          }
+          if (src.missions.claimed[id]) clean.missions.claimed[id] = true;
+        }
       }
     }
 

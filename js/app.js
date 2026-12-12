@@ -42,7 +42,7 @@ window.KLP48 = window.KLP48 || {};
     $("optionBtn").hidden = name === "game";
     if (name === "library") renderLibrary();
     if (name === "cards") renderCards();
-    if (name === "daily") updateDaily();
+    if (name === "daily") { updateDaily(); renderMissions(); }
     if (name === "shop") renderShop();
     if (name === "profile") renderProfile();
     if (name === "menu") startHero();
@@ -550,6 +550,55 @@ window.KLP48 = window.KLP48 || {};
     if (badge) badge.classList.toggle("on", claimable);
   }
 
+  /* ---------- missions (task board beside the daily pack) ---------- */
+
+  // Mission progress is read from the save instead of a separate counter, so
+  // older saves pick it up for free.
+  function missionMetric(metric) {
+    const data = KLP48.Save.data;
+    if (metric === "plays") return data.stats.totalPlays;
+    if (metric === "cards") return ownedCardCount();
+    if (metric === "best") return topBestScore();
+    if (metric === "claims") return data.daily.totalClaims;
+    return 0;
+  }
+
+  function renderMissions() {
+    const claimed = KLP48.Save.data.missions.claimed;
+    let done = 0;
+    $("missionList").innerHTML = KLP48.MISSIONS.map(function (m) {
+      const value = Math.min(missionMetric(m.metric), m.target);
+      const isDone = !!claimed[m.id];
+      const ready = !isDone && value >= m.target;
+      if (isDone) done++;
+      const pct = m.target ? Math.round(value / m.target * 100) : 100;
+      return (
+        '<article class="mission-item' + (isDone ? " is-claimed" : ready ? " is-ready" : "") + '">' +
+          '<span class="mission-ico"><svg aria-hidden="true"><use href="#' + m.icon + '"/></svg></span>' +
+          '<div class="mission-body">' +
+            '<div class="mission-top"><b>' + m.title + "</b><em>+" + m.reward + " PTS</em></div>" +
+            "<small>" + m.desc + "</small>" +
+            '<span class="mission-bar"><i style="width:' + pct + '%"></i></span>' +
+          "</div>" +
+          '<button class="mission-claim" type="button" data-mission="' + m.id + '"' + (ready ? "" : " disabled") + ">" +
+            (isDone ? "CLAIMED" : ready ? "CLAIM" : value + "/" + m.target) +
+          "</button>" +
+        "</article>"
+      );
+    }).join("");
+    $("missionCount").textContent = done + " / " + KLP48.MISSIONS.length + " CLAIMED";
+  }
+
+  function claimMission(id) {
+    const mission = KLP48.MISSIONS.find(function (m) { return m.id === id; });
+    if (!mission || KLP48.Save.data.missions.claimed[id]) return;
+    if (missionMetric(mission.metric) < mission.target) return;
+    KLP48.Save.data.missions.claimed[id] = true;
+    KLP48.Save.earn(mission.reward);
+    refreshHeader();
+    renderMissions();
+  }
+
   /* ---------- shop ---------- */
 
   function freePackLeft() {
@@ -793,6 +842,7 @@ window.KLP48 = window.KLP48 || {};
         refreshHeader();
         renderCards();
         updateDaily();
+        renderMissions();
       };
       reader.onerror = function () {
         setSaveStatus("Import failed: the file could not be read.", true);
@@ -1031,11 +1081,17 @@ window.KLP48 = window.KLP48 || {};
       });
     });
 
+    $("missionList").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-mission]");
+      if (btn) claimMission(btn.dataset.mission);
+    });
+
     $("dailyClaimBtn").addEventListener("click", function () {
       const result = KLP48.Cards.claimDaily();
       if (!result.ok) return;
       refreshHeader();
       updateDaily();
+      renderMissions();
       openRewardModal(result);
     });
 

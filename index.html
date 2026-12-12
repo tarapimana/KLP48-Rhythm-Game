@@ -164,22 +164,31 @@
     </div>
   </section>
 
-  <!-- DAILY -->
+  <!-- DAILY + MISSIONS: postcard on the left, task board on the right -->
   <section class="screen" id="screen-daily">
-    <div class="panel">
-      <div class="eyebrow">DAILY REWARDS</div>
-      <h2>Come back every day</h2>
-      <p class="muted">Claim a daily pack of points and KLP48 cards. Consecutive days grow the bonus.</p>
-      <div class="week-row" id="dailyWeek"></div>
-      <div class="stats">
-        <div class="stat"><b id="dailyStreak">0</b><small>DAY STREAK</small></div>
-        <div class="stat"><b id="dailyClaims">0</b><small>TOTAL CLAIMS</small></div>
-        <div class="stat"><b id="dailyNext">--:--:--</b><small>NEXT PACK IN</small></div>
+    <div class="daily-grid">
+      <div class="panel daily-card">
+        <div class="eyebrow">DAILY REWARDS</div>
+        <h2>COME BACK EVERY DAY</h2>
+        <p class="muted">Claim a pack of points and KLP48 cards. Consecutive days grow the bonus.</p>
+        <div class="week-row" id="dailyWeek"></div>
+        <div class="stats daily-stats">
+          <div class="stat"><b id="dailyStreak">0</b><small>DAY STREAK</small></div>
+          <div class="stat"><b id="dailyClaims">0</b><small>TOTAL CLAIMS</small></div>
+          <div class="stat"><b id="dailyNext">--:--:--</b><small>NEXT PACK IN</small></div>
+        </div>
+        <div class="actions daily-action">
+          <button class="btn primary big" id="dailyClaimBtn">CLAIM DAILY PACK</button>
+        </div>
       </div>
-      <div class="actions">
-        <button class="btn primary big" id="dailyClaimBtn">CLAIM DAILY PACK</button>
+
+      <div class="panel mission-card">
+        <div class="eyebrow">MISSIONS</div>
+        <h2>BACKSTAGE TASKS</h2>
+        <p class="muted">Small goals that pay in points. Claim each one as it clears.</p>
+        <div class="mission-list" id="missionList"></div>
+        <div class="mission-foot" id="missionCount">0 / 0 CLAIMED</div>
       </div>
-      <div class="notice">Each pack contains 50+ points and 3 cards. Streaks add up to +60 bonus points. First clears of any song difficulty also award a card.</div>
     </div>
   </section>
 

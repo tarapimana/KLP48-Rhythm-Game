@@ -18,6 +18,16 @@ KLP48.MEMBERS = [
   "Amanda", "Ann Drea", "Devi", "Hillary", "Khalies", "Salwa", "Tiffany", "Yishyan"
 ];
 
+// Missions shown beside the daily rewards. Progress is measured from data the
+// save already keeps ("metric"), so a mission never needs its own counter.
+KLP48.MISSIONS = [
+  { id: "first-stage", title: "FIRST STAGE", desc: "Play your first live", metric: "plays", target: 1, reward: 100, icon: "i-play" },
+  { id: "stage-regular", title: "STAGE REGULAR", desc: "Play 10 lives", metric: "plays", target: 10, reward: 300, icon: "i-music" },
+  { id: "card-hunter", title: "CARD HUNTER", desc: "Collect 10 different cards", metric: "cards", target: 10, reward: 400, icon: "i-cards" },
+  { id: "high-roller", title: "HIGH ROLLER", desc: "Reach 50,000 in a live", metric: "best", target: 50000, reward: 500, icon: "i-star" },
+  { id: "regular-fan", title: "REGULAR FAN", desc: "Claim 3 daily packs", metric: "claims", target: 3, reward: 300, icon: "i-gift" }
+];
+
 // Song registry. Each entry is self-contained: audio path, cover art and the
 // chart ids it maps to in KLP48.CHARTS. Add new songs here + charts.js.
 KLP48.SONGS = [
