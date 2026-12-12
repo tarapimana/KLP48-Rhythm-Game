@@ -1594,6 +1594,8 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   /* read-only stats panel: never intercept a lane tap that slides under it */
   pointer-events: none;
 }
+/* results screen: the live stats would sit beside/over the modal, so hide them */
+body.resulting .hud { display: none; }
 .hud .panel { padding: 11px 14px 12px; color: #fff; background: rgba(9, 26, 46, 0.82); border-radius: 12px; box-shadow: none; }
 .hud .panel::before { display: none; }
 .hud .eyebrow { color: var(--sky); }

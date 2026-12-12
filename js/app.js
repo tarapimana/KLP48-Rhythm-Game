@@ -1147,11 +1147,13 @@ window.KLP48 = window.KLP48 || {};
     });
     $("retryButton").addEventListener("click", function () {
       $("resultModal").classList.remove("show");
+      document.body.classList.remove("resulting");
       const song = currentSong();
       if (song) KLP48.Game.start(song, selectedDifficulty);
     });
     $("closeResults").addEventListener("click", function () {
       $("resultModal").classList.remove("show");
+      document.body.classList.remove("resulting");
       showScreen("library");
     });
 

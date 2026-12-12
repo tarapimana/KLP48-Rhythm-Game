@@ -554,6 +554,8 @@ KLP48.Game = (function () {
       badge.appendChild(tag);
     }
     document.getElementById("resultModal").classList.add("show");
+    // the live HUD would otherwise sit on top of the results screen
+    document.body.classList.add("resulting");
   }
 
   return {
