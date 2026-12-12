@@ -366,6 +366,37 @@
           <button data-lane="2" aria-label="Lane 3, J">J</button>
           <button data-lane="3" aria-label="Lane 4, K">K</button>
         </div>
+
+        <!-- INTRO: title card + countdown before the track rolls -->
+        <div class="stage-intro" id="stageIntro" hidden>
+          <div class="intro-card">
+            <div class="intro-ribbon" aria-hidden="true"></div>
+            <div class="intro-body">
+              <img class="intro-cover" id="introCover" alt="">
+              <div class="intro-text">
+                <div class="eyebrow">GET READY</div>
+                <h2 id="introTitle">&mdash;</h2>
+                <div class="intro-meta" id="introMeta"></div>
+                <div class="intro-diff" id="introDiff"></div>
+              </div>
+            </div>
+            <div class="intro-count" id="introCount">3</div>
+            <div class="stage-tap">TAP TO SKIP</div>
+          </div>
+        </div>
+
+        <!-- OUTRO: quick clear beat before the results sheet -->
+        <div class="stage-outro" id="stageOutro" hidden>
+          <div class="outro-card">
+            <div class="intro-ribbon" aria-hidden="true"></div>
+            <div class="eyebrow" id="outroEyebrow">LIVE COMPLETE</div>
+            <div class="rank-badge rank-A" id="outroRank">A<small>RANK</small></div>
+            <h2 id="outroTitle">STAGE CLEAR</h2>
+            <div class="outro-score" id="outroScore">0</div>
+            <div class="outro-meta" id="outroMeta"></div>
+            <div class="stage-tap">TAP FOR RESULTS</div>
+          </div>
+        </div>
       </div>
       </div>
       <aside class="hud">

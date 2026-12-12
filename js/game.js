@@ -15,11 +15,14 @@ KLP48.Game = (function () {
   let laneEls = [];
   let lanePads = [];
   let wakeLock = null;
+  let introTimer = 0;
+  let outroTimer = 0;
   // HUD nodes are looked up once: touching them by id inside the frame loop
   // cost a query per note and per frame, which showed up as jank on phones.
   const dom = {};
   const state = {
     running: false,
+    starting: false,
     raf: 0,
     song: null,
     difficulty: "normal",
@@ -54,6 +57,11 @@ KLP48.Game = (function () {
     document.querySelectorAll(".lane-buttons [data-lane]").forEach(function (b) {
       lanePads[Number(b.dataset.lane)] = b;
     });
+    // the intro and outro are tappable: skip the countdown, or jump to results
+    const introBox = document.getElementById("stageIntro");
+    if (introBox) introBox.addEventListener("click", function () { beginRun(); });
+    const outroBox = document.getElementById("stageOutro");
+    if (outroBox) outroBox.addEventListener("click", function () { showResults(); });
     state.laneH = lanesEl.clientHeight;
     window.addEventListener("resize", function () {
       const h = lanesEl.clientHeight;
@@ -289,8 +297,94 @@ KLP48.Game = (function () {
     }
   }
 
+  // Title card + countdown shown before the track rolls. The song's clock only
+  // starts when the countdown ends, so note timing stays on the chart's clock.
+  function showIntro(song, difficulty, chart) {
+    const box = document.getElementById("stageIntro");
+    if (!box) { beginRun(); return; }
+    const cover = document.getElementById("introCover");
+    cover.src = song.cover;
+    cover.alt = song.title + " cover";
+    document.getElementById("introTitle").textContent = song.title.toUpperCase();
+    document.getElementById("introMeta").textContent = song.artist + " · " + song.bpm + " BPM";
+    const diffEl = document.getElementById("introDiff");
+    diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label + " · LV " + chart.level;
+    diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
+    const count = document.getElementById("introCount");
+    count.textContent = "3";
+    count.classList.remove("pop");
+    box.hidden = false;
+    document.body.classList.add("introing");
+    let n = 3;
+    clearInterval(introTimer);
+    introTimer = setInterval(function () {
+      n--;
+      if (n <= 0) { beginRun(); return; }
+      count.textContent = String(n);
+      count.classList.remove("pop");
+      void count.offsetWidth;  // restart the pop animation each tick
+      count.classList.add("pop");
+    }, 1000);
+  }
+
+  function hideIntro() {
+    clearInterval(introTimer);
+    introTimer = 0;
+    const box = document.getElementById("stageIntro");
+    if (box) box.hidden = true;
+    document.body.classList.remove("introing");
+  }
+
+  async function beginRun() {
+    if (!state.starting) return;
+    state.starting = false;
+    hideIntro();
+    audio.volume = 1;
+    try {
+      audio.currentTime = 0;
+      await audio.play();
+    } catch (err) {
+      stop();
+      document.getElementById("timer").textContent = "ERROR";
+      return;
+    }
+    state.running = true;
+    state.raf = requestAnimationFrame(loop);
+    startStageVideo();
+    requestWakeLock();
+  }
+
+  // Short clear beat before the results sheet: rank, score, combo.
+  function showOutro(rank, accuracy, fullCombo) {
+    const box = document.getElementById("stageOutro");
+    if (!box) { showResults(); return; }
+    document.getElementById("outroEyebrow").textContent = "LIVE COMPLETE";
+    const badge = document.getElementById("outroRank");
+    badge.className = "rank-badge rank-" + rank;
+    badge.textContent = rank;
+    const tag = document.createElement("small");
+    tag.textContent = "RANK";
+    badge.appendChild(tag);
+    document.getElementById("outroTitle").textContent = fullCombo ? "FULL COMBO!" : "STAGE CLEAR";
+    document.getElementById("outroScore").textContent = state.score.toLocaleString();
+    document.getElementById("outroMeta").textContent =
+      accuracy.toFixed(1) + "% · MAX COMBO " + state.maxCombo;
+    box.hidden = false;
+    document.body.classList.add("resulting");
+    clearTimeout(outroTimer);
+    outroTimer = setTimeout(showResults, 2600);
+  }
+
+  function showResults() {
+    clearTimeout(outroTimer);
+    outroTimer = 0;
+    const box = document.getElementById("stageOutro");
+    if (box) box.hidden = true;
+    document.getElementById("resultModal").classList.add("show");
+  }
+
   async function start(song, difficulty) {
-    if (state.running) return;
+    if (state.running || state.starting) return;
     const chart = KLP48.getChart(song.id, difficulty);
     if (!chart || !chart.notes.length) return;
 
@@ -323,25 +417,25 @@ KLP48.Game = (function () {
     audio.src = song.audio;
     audio.currentTime = 0;
     document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
-    document.getElementById("timer").textContent = "STARTING";
+    document.getElementById("timer").textContent = "READY";
     state.endTime = state.notes[state.notes.length - 1].time;
     // A shorter published cut caps the stage time so the run ends on the cut
     // even when the last note lands early.
     state.clipEnd = song.clipEnd || 0;
     // the stage is only measurable once its screen is visible
     state.laneH = lanesEl.clientHeight || state.laneH;
-    state.running = true;
+    state.starting = true;
 
-    try {
-      await audio.play();
-    } catch (err) {
-      stop();
-      document.getElementById("timer").textContent = "ERROR";
-      return;
-    }
-    state.raf = requestAnimationFrame(loop);
-    startStageVideo();
-    requestWakeLock();
+    showIntro(song, difficulty, chart);
+
+    // Unlock playback while the tap gesture is still live, then hold the track
+    // at 0 until the countdown ends (a muted blip nobody hears).
+    audio.volume = 0;
+    try { await audio.play(); } catch (err) { /* beginRun retries in earnest */ }
+    if (!state.starting) { audio.volume = 1; return; }  // skipped mid-unlock
+    audio.pause();
+    audio.currentTime = 0;
+    audio.volume = 1;
   }
 
   function loop() {
@@ -498,14 +592,25 @@ KLP48.Game = (function () {
 
   function stop() {
     state.running = false;
+    state.starting = false;
     state.laneHeld = [0, 0, 0, 0];
     cancelAnimationFrame(state.raf);
+    clearInterval(introTimer);
+    introTimer = 0;
+    clearTimeout(outroTimer);
+    outroTimer = 0;
     audio.pause();
+    audio.volume = 1;
     const vid = document.getElementById("stageVideo");
     if (vid) {
       vid.pause();
       vid.classList.remove("on");
     }
+    const introBox = document.getElementById("stageIntro");
+    if (introBox) introBox.hidden = true;
+    const outroBox = document.getElementById("stageOutro");
+    if (outroBox) outroBox.hidden = true;
+    document.body.classList.remove("introing", "resulting");
     laneEls.forEach(function (l) { l.replaceChildren(); });
     releaseWakeLock();
   }
@@ -553,9 +658,8 @@ KLP48.Game = (function () {
       tag.textContent = "RANK";
       badge.appendChild(tag);
     }
-    document.getElementById("resultModal").classList.add("show");
-    // the live HUD would otherwise sit on top of the results screen
-    document.body.classList.add("resulting");
+    // Outro beat first (rank + score), then the full results sheet.
+    showOutro(rank, accuracy, counts[LABELS.M] === 0);
   }
 
   return {
