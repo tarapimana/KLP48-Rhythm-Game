@@ -201,33 +201,62 @@
 
   <!-- MY CARDS -->
   <section class="screen" id="screen-cards">
-    <div class="panel">
-      <div class="eyebrow">MY CARDS</div>
-      <h2>Collection</h2>
-      <div class="collection-bar">
-        <b id="cardsOwned">0</b>
-        <span class="bar"><i id="cardsProgress"></i></span>
-        <b id="cardsTotal">0</b>
+    <div class="cards-showcase">
+      <div class="showcase-spot" aria-hidden="true"></div>
+      <div class="showcase-watermark" aria-hidden="true">KLP48</div>
+
+      <header class="showcase-head">
+        <div class="showcase-heading">
+          <span class="eyebrow">MY CARDS</span>
+          <h2>COLLECTION</h2>
+        </div>
+        <div class="showcase-progress">
+          <div class="showcase-count"><b id="cardsOwned">0</b><span>/</span><b id="cardsTotal">0</b><em>OWNED</em></div>
+          <span class="bar"><i id="cardsProgress"></i></span>
+          <div class="showcase-extra"><b id="cardsDupes">0</b> EXTRA COPIES</div>
+        </div>
+      </header>
+
+      <div class="showcase-main">
+        <button class="card showcase-card" id="showcaseCard" type="button" aria-label="Featured card details"></button>
+        <div class="showcase-info">
+          <div class="showcase-title-row">
+            <h3 id="showcaseName">&mdash;</h3>
+            <span class="showcase-flag" id="showcaseFlag">OWNED</span>
+          </div>
+          <div class="showcase-meta" id="showcaseMeta">&mdash;</div>
+          <p class="showcase-flavor" id="showcaseFlavor">&mdash;</p>
+          <div class="showcase-stats">
+            <div class="sc-stat"><small>APPEAL</small><b id="showcaseAppeal">&mdash;</b></div>
+            <div class="sc-stat"><small>STARS</small><b id="showcaseStars">&mdash;</b></div>
+            <div class="sc-stat"><small>COPIES</small><b id="showcaseCount">0</b></div>
+          </div>
+          <button class="btn primary showcase-open" id="showcaseDetails" type="button">VIEW CARD</button>
+        </div>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="cardsDupes">0</b><small>EXTRA COPIES</small></div>
+
+      <div class="showcase-filters">
+        <div class="filter-chips" id="cardFilters">
+          <span class="chip-row-label">RARITY</span>
+          <button class="chip selected" data-filter="all">ALL</button>
+          <button class="chip" data-filter="R">R</button>
+          <button class="chip" data-filter="SR">SR</button>
+          <button class="chip" data-filter="SSR">SSR</button>
+        </div>
+        <div class="filter-chips" id="cardGenFilters">
+          <span class="chip-row-label">GROUP</span>
+          <button class="chip selected" data-gen="all">ALL GEN</button>
+          <button class="chip" data-gen="2nd Generation">2ND GEN</button>
+          <button class="chip" data-gen="Graduated">GRADUATED</button>
+        </div>
       </div>
-      <div class="filter-chips" id="cardFilters">
-        <span class="chip-row-label">RARITY</span>
-        <button class="chip selected" data-filter="all">ALL</button>
-        <button class="chip" data-filter="R">R</button>
-        <button class="chip" data-filter="SR">SR</button>
-        <button class="chip" data-filter="SSR">SSR</button>
+
+      <div class="showcase-strip">
+        <div class="strip-head"><span>THE ROSTER</span><b id="stripCount">0</b></div>
+        <div class="card-grid" id="cardGrid"></div>
       </div>
-      <div class="filter-chips" id="cardGenFilters">
-        <span class="chip-row-label">GROUP</span>
-        <button class="chip selected" data-gen="all">ALL GEN</button>
-        <button class="chip" data-gen="2nd Generation">2ND GEN</button>
-        <button class="chip" data-gen="Graduated">GRADUATED</button>
-      </div>
+      <div class="notice showcase-note">Tap a card for details. Unowned cards stay locked until you find them in daily packs or first-clear rewards.</div>
     </div>
-    <div class="card-grid" id="cardGrid"></div>
-    <div class="notice">Tap a card for details. Unowned cards stay locked until you find them in daily packs or first-clear rewards.</div>
   </section>
 
   <!-- GAME -->

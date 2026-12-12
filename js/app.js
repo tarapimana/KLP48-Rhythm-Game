@@ -13,6 +13,9 @@ window.KLP48 = window.KLP48 || {};
   let listSongs = [];
   let cardFilter = "all";
   let cardGenFilter = "all";
+  // Card shown on the big showcase plate; follows the last card the player
+  // looked at, or the first card of the current filter when that card is hidden.
+  let featuredCardId = null;
   let heroIndex = 0;
   let heroTimer = 0;
   let weekSig = "";
@@ -385,6 +388,53 @@ window.KLP48 = window.KLP48 || {};
     );
   }
 
+  // Big spotlight card at the top of the collection: the last card the player
+  // opened, so the page always has a "stage" for one member at a time.
+  function renderShowcase(card) {
+    const plate = $("showcaseCard");
+    const details = $("showcaseDetails");
+    if (!card) {
+      plate.className = "card showcase-card locked";
+      plate.innerHTML = "";
+      plate.setAttribute("aria-label", "No card in this filter");
+      $("showcaseName").textContent = "NO CARDS";
+      $("showcaseMeta").textContent = "THIS FILTER IS EMPTY";
+      $("showcaseMeta").style.color = "";
+      $("showcaseFlavor").textContent = "Try another rarity or group to bring the roster back.";
+      $("showcaseFlag").textContent = "EMPTY";
+      $("showcaseFlag").className = "showcase-flag is-locked";
+      $("showcaseAppeal").textContent = "—";
+      $("showcaseStars").textContent = "—";
+      $("showcaseCount").textContent = "0";
+      details.disabled = true;
+      return;
+    }
+    const count = KLP48.Cards.owned(card.id);
+    const locked = count === 0;
+    const rarity = KLP48.Cards.RARITIES[card.rarity];
+    plate.className = "card showcase-card rarity-" + card.rarity + (locked ? " locked" : "");
+    plate.innerHTML = cardVisual(card, count, locked);
+    plate.setAttribute("aria-label", (locked ? "Locked card" : card.name) + " — view details");
+    $("showcaseName").textContent = locked ? "???" : card.name;
+    $("showcaseMeta").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + shortGen(card.gen);
+    $("showcaseMeta").style.color = rarity.color;
+    $("showcaseFlavor").textContent = locked
+      ? "Not collected yet. Open daily packs and clear songs to bring this card to the stage."
+      : '"' + card.flavor + '"';
+    $("showcaseFlag").textContent = locked ? "LOCKED" : "OWNED";
+    $("showcaseFlag").className = "showcase-flag" + (locked ? " is-locked" : "");
+    $("showcaseAppeal").textContent = locked ? "—" : card.appeal;
+    $("showcaseStars").textContent = "★".repeat(rarity.stars);
+    $("showcaseCount").textContent = count;
+    details.disabled = false;
+  }
+
+  function markStripSelection() {
+    $("cardGrid").querySelectorAll(".card").forEach(function (el) {
+      el.classList.toggle("selected", el.dataset.card === featuredCardId);
+    });
+  }
+
   function renderCards() {
     const pool = KLP48.Cards.POOL;
     const ownedIds = pool.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; });
@@ -416,8 +466,19 @@ window.KLP48 = window.KLP48 || {};
     }).join("");
 
     $("cardGrid").querySelectorAll(".card").forEach(function (el) {
-      el.addEventListener("click", function () { openCardModal(el.dataset.card); });
+      el.addEventListener("click", function () {
+        featuredCardId = el.dataset.card;
+        renderShowcase(KLP48.Cards.get(featuredCardId));
+        markStripSelection();
+        openCardModal(el.dataset.card);
+      });
     });
+
+    const featured = cards.find(function (c) { return c.id === featuredCardId; }) || cards[0] || null;
+    featuredCardId = featured ? featured.id : null;
+    renderShowcase(featured);
+    markStripSelection();
+    $("stripCount").textContent = cards.length;
 
     $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.classList.toggle("selected", chip.dataset.filter === cardFilter);
@@ -752,6 +813,13 @@ window.KLP48 = window.KLP48 || {};
     $("tileCredits").addEventListener("click", function () { showScreen("credits"); });
     $("tileDaily").addEventListener("click", function () { showScreen("daily"); });
     $("tileCards").addEventListener("click", function () { showScreen("cards"); });
+
+    $("showcaseDetails").addEventListener("click", function () {
+      if (featuredCardId) openCardModal(featuredCardId);
+    });
+    $("showcaseCard").addEventListener("click", function () {
+      if (featuredCardId) openCardModal(featuredCardId);
+    });
 
     $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
