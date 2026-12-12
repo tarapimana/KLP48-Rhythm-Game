@@ -618,6 +618,7 @@ KLP48.Game = (function () {
   // finish() is only reached when the chart is played to the end.
   function finish() {
     const accuracy = state.judged ? state.accuracyPoints / state.judged : 100;
+    setProgress(100);  // the run is complete: park the results bar at full
     const result = KLP48.Save.recordResult(state.song.id, state.difficulty, {
       score: state.score,
       combo: state.maxCombo,
