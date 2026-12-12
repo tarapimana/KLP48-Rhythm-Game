@@ -38,6 +38,7 @@ window.KLP48 = window.KLP48 || {};
     });
     $("backBtn").hidden = !BACK_TARGET[name];
     $("optionBtn").hidden = name === "game";
+    if (name !== "library") stopPreview();
     if (name === "library") renderLibrary();
     if (name === "cards") renderCards();
     if (name === "daily") { updateDaily(); renderMissions(); }
@@ -203,6 +204,59 @@ window.KLP48 = window.KLP48 || {};
     );
   }
 
+  /* ---------- library preview (15 second standby clip, 0:25 → 0:40) ---------- */
+
+  const PREVIEW_START = 25;
+  const PREVIEW_END = 40;
+  let previewSongId = "";
+
+  // Plays the standby snippet while a song is selected in the library. The
+  // game has its own audio element, so a preview never fights the stage track.
+  function startPreview(song) {
+    const el = $("previewAudio");
+    if (!el || !song) return;
+    if (previewSongId === song.id) {
+      if (el.paused) el.play().catch(function () { /* autoplay blocked */ });
+      return;
+    }
+    previewSongId = song.id;
+    el.volume = 0.55;
+    if (el.dataset.song !== song.id) {
+      el.dataset.song = song.id;
+      el.src = song.audio;
+    }
+    function play() {
+      try { el.currentTime = PREVIEW_START; } catch (err) { /* not seekable yet */ }
+      const started = el.play();
+      if (started && started.catch) started.catch(function () { /* autoplay blocked */ });
+    }
+    if (el.readyState >= 1) play();
+    else {
+      el.addEventListener("loadedmetadata", function onMeta() {
+        el.removeEventListener("loadedmetadata", onMeta);
+        play();
+      });
+    }
+  }
+
+  function stopPreview() {
+    const el = $("previewAudio");
+    if (!el) return;
+    el.pause();
+    previewSongId = "";
+  }
+
+  // Keep the standby clip inside its 15-second window; seek back to 0:25 at 0:40.
+  (function () {
+    const el = $("previewAudio");
+    if (!el) return;
+    el.addEventListener("timeupdate", function () {
+      if (this.currentTime >= PREVIEW_END) {
+        try { this.currentTime = PREVIEW_START; } catch (err) { /* ignore */ }
+      }
+    });
+  })();
+
   function renderLibrary() {
     const songs = filteredSongs();
     listSongs = songs;
@@ -221,8 +275,10 @@ window.KLP48 = window.KLP48 || {};
     list.querySelectorAll(".song-row").forEach(function (row) {
       row.addEventListener("click", function () { selectSong(row.dataset.song, false); });
     });
-    renderDetail(currentSong());
+    const song = currentSong();
+    renderDetail(song);
     renderRail();
+    if (song) startPreview(song);
   }
 
   function selectSong(songId, scroll) {
@@ -236,6 +292,7 @@ window.KLP48 = window.KLP48 || {};
       if (on && scroll) row.scrollIntoView({ block: "nearest" });
     });
     renderDetail(song);
+    startPreview(song);
   }
 
   function selectDifficulty(diff) {
@@ -309,6 +366,7 @@ window.KLP48 = window.KLP48 || {};
     if (!song) return;
     const chart = KLP48.getChart(song.id, selectedDifficulty);
     if (!chart || !chart.notes.length) return;
+    stopPreview();
     showScreen("game");
     KLP48.Game.start(song, selectedDifficulty);
   }
