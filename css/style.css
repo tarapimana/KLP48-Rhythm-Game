@@ -671,19 +671,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   background: var(--airmail);
   opacity: .9;
 }
-.banner-ico {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: var(--heart-deep);
-  background: linear-gradient(160deg, #ffffff, #ffe4ed);
-  border-radius: 7px;
-  box-shadow: 0 0 0 1.5px rgba(22, 48, 79, 0.16), 0 2px 4px rgba(120, 10, 45, 0.16), inset 0 -2px 3px rgba(224, 53, 100, 0.14);
-}
-.banner-ico svg { width: 16px; height: 16px; }
-.banner-script { font-family: var(--script); font-size: 26px; color: var(--denim-deep); transform: rotate(-1.5deg); }
+.banner-script { font-family: var(--script); font-size: 22px; color: var(--denim-deep); transform: rotate(-1.5deg); white-space: nowrap; }
 .lobby-banner .badge {
   position: static;
   margin-left: auto;
