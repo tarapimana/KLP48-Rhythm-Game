@@ -651,10 +651,10 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   bottom: 26px;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 14px 18px 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px 11px;
   text-align: left;
   background: var(--letter);
   border-radius: 10px;
@@ -671,12 +671,22 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   background: var(--airmail);
   opacity: .9;
 }
-.banner-script { font-family: var(--script); font-size: 26px; color: var(--denim-deep); margin-top: 6px; transform: rotate(-1.5deg); }
-.lobby-banner small { font-size: 9.5px; color: var(--ink-2); letter-spacing: .4px; margin-top: 3px; }
+.banner-ico {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--heart-deep);
+  background: linear-gradient(160deg, #ffffff, #ffe4ed);
+  border-radius: 7px;
+  box-shadow: 0 0 0 1.5px rgba(22, 48, 79, 0.16), 0 2px 4px rgba(120, 10, 45, 0.16), inset 0 -2px 3px rgba(224, 53, 100, 0.14);
+}
+.banner-ico svg { width: 16px; height: 16px; }
+.banner-script { font-family: var(--script); font-size: 26px; color: var(--denim-deep); transform: rotate(-1.5deg); }
 .lobby-banner .badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+  position: static;
+  margin-left: auto;
   font-style: normal;
   font-size: 8.5px;
   font-weight: 900;
@@ -1810,8 +1820,8 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .side-btn { padding: 6px 16px 6px 10px; }
   .lobby-live { --hw: 102px; --hh: 92px; }
   .lobby-live { right: 18px; bottom: 12px; gap: 6px; }
-  .lobby-banner { left: 16px; bottom: 12px; padding: 10px 12px 8px; min-width: 176px; }
-  .banner-script { font-size: 18px; margin-top: 5px; }
+  .lobby-banner { left: 16px; bottom: 12px; padding: 10px 12px 8px; min-width: 168px; }
+  .banner-script { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
