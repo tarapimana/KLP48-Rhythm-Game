@@ -204,17 +204,22 @@ window.KLP48 = window.KLP48 || {};
     );
   }
 
-  /* ---------- library preview (15 second standby clip, 0:25 → 0:40) ---------- */
+  /* ---------- library preview (standby clip; default 0:25 → 0:40) ---------- */
 
   const PREVIEW_START = 25;
   const PREVIEW_END = 40;
   let previewSongId = "";
+  let previewFrom = PREVIEW_START;
+  let previewTo = PREVIEW_END;
 
   // Plays the standby snippet while a song is selected in the library. The
   // game has its own audio element, so a preview never fights the stage track.
+  // Songs may override the window with previewStart / previewEnd.
   function startPreview(song) {
     const el = $("previewAudio");
     if (!el || !song) return;
+    previewFrom = typeof song.previewStart === "number" ? song.previewStart : PREVIEW_START;
+    previewTo = typeof song.previewEnd === "number" ? song.previewEnd : PREVIEW_END;
     if (previewSongId === song.id) {
       if (el.paused) el.play().catch(function () { /* autoplay blocked */ });
       return;
@@ -226,7 +231,7 @@ window.KLP48 = window.KLP48 || {};
       el.src = song.audio;
     }
     function play() {
-      try { el.currentTime = PREVIEW_START; } catch (err) { /* not seekable yet */ }
+      try { el.currentTime = previewFrom; } catch (err) { /* not seekable yet */ }
       const started = el.play();
       if (started && started.catch) started.catch(function () { /* autoplay blocked */ });
     }
@@ -246,13 +251,13 @@ window.KLP48 = window.KLP48 || {};
     previewSongId = "";
   }
 
-  // Keep the standby clip inside its 15-second window; seek back to 0:25 at 0:40.
+  // Keep the standby clip inside its window; loop from the end back to the start.
   (function () {
     const el = $("previewAudio");
     if (!el) return;
     el.addEventListener("timeupdate", function () {
-      if (this.currentTime >= PREVIEW_END) {
-        try { this.currentTime = PREVIEW_START; } catch (err) { /* ignore */ }
+      if (this.currentTime >= previewTo) {
+        try { this.currentTime = previewFrom; } catch (err) { /* ignore */ }
       }
     });
   })();

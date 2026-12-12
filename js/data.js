@@ -86,9 +86,11 @@ KLP48.SONGS = [
     subtitle: "Hebii Roteeshon",
     artist: "KLP48",
     bpm: 178,
-    duration: 90,     // playable cut, same 1:30 rule as the first song
-    clipEnd: 90,
+    duration: 118,    // playable cut is the first 1:58 of the full track
+    clipEnd: 118,
     audio: "audio/heavy-rotation.mp3",
+    previewStart: 8,  // library standby snippet: 0:08 → 0:28
+    previewEnd: 28,
     cover: "assets/covers/heavy-rotation.png",
     difficulties: ["easy", "normal", "hard"]
   }
