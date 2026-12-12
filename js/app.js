@@ -120,7 +120,6 @@ window.KLP48 = window.KLP48 || {};
     const img = art.querySelector("img");
     requestAnimationFrame(function () { img.classList.add("on"); });
     $("heroName").textContent = card.name.toUpperCase();
-    $("heroFlavor").textContent = '"' + card.flavor + '"';
     updateAvatar();
   }
 

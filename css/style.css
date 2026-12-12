@@ -478,7 +478,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lobby-hero img.on { opacity: 1; transform: none; }
 .lobby-copy { position: absolute; top: 30px; left: 26px; z-index: 2; max-width: min(320px, 44%); }
 .lobby-copy h2 { margin: 4px 0; font-size: clamp(30px, 4.6vw, 44px); font-weight: 900; color: var(--denim-deep); letter-spacing: -.5px; line-height: 1; text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.8); }
-.lobby-copy .muted { max-width: 300px; font-size: 12.5px; background: rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 6px 10px; width: fit-content; }
 .tag-pill {
   font-size: 8.5px;
   font-weight: 900;
@@ -1936,7 +1935,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .lobby { min-height: calc(100svh - 88px); }
   .lobby-copy { top: 12px; left: 18px; }
   .lobby-copy h2 { font-size: clamp(24px, 7.6vh, 38px); }
-  .lobby-copy .muted { font-size: 11px; padding: 4px 9px; }
   .lobby-hero { width: min(38%, 320px); }
   .lobby-side { top: 20px; gap: 8px; }
   .side-btn { padding: 6px 16px 6px 10px; }
