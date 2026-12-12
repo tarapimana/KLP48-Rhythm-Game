@@ -18,15 +18,51 @@ KLP48.MEMBERS = [
   "Amanda", "Ann Drea", "Devi", "Hillary", "Khalies", "Salwa", "Tiffany", "Yishyan"
 ];
 
-// Missions shown beside the daily rewards. Progress is measured from data the
-// save already keeps ("metric"), so a mission never needs its own counter.
+// Mission pool. Five of these are drawn for each calendar day (see
+// KLP48.dailyMissions), so the board rotates daily. Progress is measured from
+// the day's own activity, not lifetime totals.
 KLP48.MISSIONS = [
-  { id: "first-stage", title: "FIRST STAGE", desc: "Play your first live", metric: "plays", target: 1, reward: 100, icon: "i-play" },
-  { id: "stage-regular", title: "STAGE REGULAR", desc: "Play 10 lives", metric: "plays", target: 10, reward: 300, icon: "i-music" },
+  { id: "first-stage", title: "FIRST STAGE", desc: "Play a live today", metric: "plays", target: 1, reward: 100, icon: "i-play" },
+  { id: "warm-up", title: "WARM UP", desc: "Play 3 lives today", metric: "plays", target: 3, reward: 150, icon: "i-music" },
+  { id: "stage-regular", title: "STAGE REGULAR", desc: "Play 10 lives today", metric: "plays", target: 10, reward: 300, icon: "i-music" },
+  { id: "stage-star", title: "STAGE STAR", desc: "Play 25 lives today", metric: "plays", target: 25, reward: 600, icon: "i-play" },
+  { id: "card-scout", title: "CARD SCOUT", desc: "Collect 3 different cards", metric: "cards", target: 3, reward: 150, icon: "i-cards" },
+  { id: "card-swipe", title: "CARD SWIPE", desc: "Collect 5 different cards", metric: "cards", target: 5, reward: 250, icon: "i-cards" },
   { id: "card-hunter", title: "CARD HUNTER", desc: "Collect 10 different cards", metric: "cards", target: 10, reward: 400, icon: "i-cards" },
+  { id: "card-collector", title: "COLLECTOR", desc: "Collect 25 different cards", metric: "cards", target: 25, reward: 650, icon: "i-cards" },
+  { id: "mid-roller", title: "MID ROLLER", desc: "Reach 25,000 in a live", metric: "best", target: 25000, reward: 250, icon: "i-star" },
   { id: "high-roller", title: "HIGH ROLLER", desc: "Reach 50,000 in a live", metric: "best", target: 50000, reward: 500, icon: "i-star" },
-  { id: "regular-fan", title: "REGULAR FAN", desc: "Claim 3 daily packs", metric: "claims", target: 3, reward: 300, icon: "i-gift" }
+  { id: "stage-legend", title: "STAGE LEGEND", desc: "Reach 100,000 in a live", metric: "best", target: 100000, reward: 750, icon: "i-star" },
+  { id: "daily-dip", title: "DAILY DIP", desc: "Claim today's daily pack", metric: "claims", target: 1, reward: 150, icon: "i-gift" }
 ];
+
+KLP48.MISSIONS_PER_DAY = 5;
+
+// Deterministic daily draw: the same date always yields the same five tasks on
+// every device, and the board changes when the calendar day changes.
+KLP48.dailyMissions = function (dayKey) {
+  const pool = KLP48.MISSIONS.slice();
+  let seed = 2166136261;
+  const key = String(dayKey || "");
+  for (let i = 0; i < key.length; i++) {
+    seed ^= key.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  function rnd() {
+    // xorshift32
+    seed ^= seed << 13; seed >>>= 0;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5; seed >>>= 0;
+    return seed / 4294967296;
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const swap = pool[i];
+    pool[i] = pool[j];
+    pool[j] = swap;
+  }
+  return pool.slice(0, Math.min(KLP48.MISSIONS_PER_DAY, pool.length));
+};
 
 // Song registry. Each entry is self-contained: audio path, cover art and the
 // chart ids it maps to in KLP48.CHARTS. Add new songs here + charts.js.

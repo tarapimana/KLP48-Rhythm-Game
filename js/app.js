@@ -522,19 +522,29 @@ window.KLP48 = window.KLP48 || {};
 
   // Mission progress is read from the save instead of a separate counter, so
   // older saves pick it up for free.
+  // Mission progress counts only today's activity: the save snapshots the
+  // lifetime counters when the day rolls over, so the difference is today's.
   function missionMetric(metric) {
     const data = KLP48.Save.data;
-    if (metric === "plays") return data.stats.totalPlays;
-    if (metric === "cards") return ownedCardCount();
-    if (metric === "best") return topBestScore();
-    if (metric === "claims") return data.daily.totalClaims;
+    const base = data.missions.base || { plays: 0, cards: 0, claims: 0 };
+    if (metric === "plays") return Math.max(0, data.stats.totalPlays - base.plays);
+    if (metric === "cards") return Math.max(0, ownedCardCount() - base.cards);
+    if (metric === "best") return data.missions.best || 0;
+    if (metric === "claims") return Math.max(0, data.daily.totalClaims - base.claims);
     return 0;
   }
 
+  function todayMissions() {
+    const save = KLP48.Save;
+    const m = save.missionsEnsureDay();
+    return KLP48.dailyMissions(m.day);
+  }
+
   function renderMissions() {
+    const list = todayMissions();
     const claimed = KLP48.Save.data.missions.claimed;
     let done = 0;
-    $("missionList").innerHTML = KLP48.MISSIONS.map(function (m) {
+    $("missionList").innerHTML = list.map(function (m) {
       const value = Math.min(missionMetric(m.metric), m.target);
       const isDone = !!claimed[m.id];
       const ready = !isDone && value >= m.target;
@@ -554,11 +564,11 @@ window.KLP48 = window.KLP48 || {};
         "</article>"
       );
     }).join("");
-    $("missionCount").textContent = done + " / " + KLP48.MISSIONS.length + " CLAIMED";
+    $("missionCount").textContent = done + " / " + list.length + " CLAIMED";
   }
 
   function claimMission(id) {
-    const mission = KLP48.MISSIONS.find(function (m) { return m.id === id; });
+    const mission = todayMissions().find(function (m) { return m.id === id; });
     if (!mission || KLP48.Save.data.missions.claimed[id]) return;
     if (missionMetric(mission.metric) < mission.target) return;
     KLP48.Save.data.missions.claimed[id] = true;
@@ -960,6 +970,8 @@ window.KLP48 = window.KLP48 || {};
 
   document.addEventListener("DOMContentLoaded", function () {
     KLP48.Save.load();
+    // Snapshot today's mission counters before the first play of the day.
+    KLP48.Save.missionsEnsureDay();
     KLP48.Game.init();
     bindOptions();
     bindSaveData();

@@ -14,7 +14,14 @@ KLP48.Save = (function () {
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
       profile: { name: "KLP48 FAN", oshi: null }, // player name + favourite member
-      missions: { claimed: {} }, // mission id -> true once its reward is taken
+      // The mission board rotates daily. "base" snapshots the lifetime counters
+      // when the day starts so progress only counts today's activity.
+      missions: {
+        day: "",
+        claimed: {},
+        base: { plays: 0, cards: 0, claims: 0 },
+        best: 0
+      },
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       shop: { freeAt: 0 }, // ms timestamp of the last free shop pack
       settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
@@ -59,7 +66,10 @@ KLP48.Save = (function () {
           data.shop = Object.assign(defaults().shop, parsed.shop || {});
           data.profile = Object.assign(defaults().profile, parsed.profile || {});
           data.missions = Object.assign(defaults().missions, parsed.missions || {});
+          data.missions.base = Object.assign(defaults().missions.base, (parsed.missions && parsed.missions.base) || {});
           if (!isObj(data.missions.claimed)) data.missions.claimed = {};
+          if (typeof data.missions.day !== "string") data.missions.day = "";
+          if (typeof data.missions.best !== "number" || !isFinite(data.missions.best) || data.missions.best < 0) data.missions.best = 0;
           // A save can name a member who is no longer on the roster.
           if (data.profile.oshi && KLP48.MEMBERS.indexOf(data.profile.oshi) < 0) data.profile.oshi = null;
           if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
@@ -103,6 +113,35 @@ KLP48.Save = (function () {
     return (data.bestScores[songId] && data.bestScores[songId][diff]) || null;
   }
 
+  /* ---------- daily mission window ---------- */
+
+  // Local calendar day, e.g. "2026-12-12". The mission board is drawn per day.
+  function dayKey(date) {
+    const d = date || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function ownedCards() {
+    let n = 0;
+    for (const id in data.cards) if ((data.cards[id] || 0) > 0) n++;
+    return n;
+  }
+
+  // Rolls the mission window over at the first touch of a new day: claims and
+  // progress start empty, and today's counters are snapshotted.
+  function missionsEnsureDay(now) {
+    const m = data.missions;
+    const today = dayKey(now);
+    if (m.day !== today) {
+      m.day = today;
+      m.claimed = {};
+      m.base = { plays: data.stats.totalPlays, cards: ownedCards(), claims: data.daily.totalClaims };
+      m.best = 0;
+      save();
+    }
+    return m;
+  }
+
   // Keeps the best result per song/difficulty and accumulates play stats.
   // Returns { isNewBest, firstClear }.
   function recordResult(songId, diff, result) {
@@ -118,6 +157,8 @@ KLP48.Save = (function () {
       cleared: prev.cleared || !!result.cleared
     };
     data.stats.totalPlays += result.plays || 1;
+    const missions = missionsEnsureDay();
+    if ((result.score || 0) > missions.best) missions.best = result.score || 0;
     save();
     return { isNewBest: isNewBest, firstClear: firstClear };
   }
@@ -273,16 +314,38 @@ KLP48.Save = (function () {
 
     if (src.missions != null && !isObj(src.missions)) {
       errors.push('"missions" must be an object.');
-    } else if (isObj(src.missions) && src.missions.claimed != null) {
-      if (!isObj(src.missions.claimed)) {
-        errors.push('"missions.claimed" must be an object.');
-      } else {
-        for (const id of Object.keys(src.missions.claimed)) {
-          if (!safeKey(id) || !(KLP48.MISSIONS || []).some(function (m) { return m.id === id; })) {
-            errors.push('"missions.claimed" contains an unknown mission.');
-            continue;
+    } else if (isObj(src.missions)) {
+      const m = src.missions;
+      if (m.day != null) {
+        if (typeof m.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(m.day)) errors.push('"missions.day" is invalid.');
+        else clean.missions.day = m.day;
+      }
+      if (m.best != null) {
+        if (typeof m.best !== "number" || !isFinite(m.best) || m.best < 0) errors.push('"missions.best" is invalid.');
+        else clean.missions.best = clampInt(m.best, 0, 1e9);
+      }
+      if (m.base != null) {
+        if (!isObj(m.base)) errors.push('"missions.base" must be an object.');
+        else {
+          for (const key of ["plays", "cards", "claims"]) {
+            const v = m.base[key];
+            if (v == null) continue;
+            if (typeof v !== "number" || !isFinite(v) || v < 0) errors.push('"missions.base.' + key + '" is invalid.');
+            else clean.missions.base[key] = clampInt(v, 0, 1e9);
           }
-          if (src.missions.claimed[id]) clean.missions.claimed[id] = true;
+        }
+      }
+      if (m.claimed != null) {
+        if (!isObj(m.claimed)) {
+          errors.push('"missions.claimed" must be an object.');
+        } else {
+          for (const id of Object.keys(m.claimed)) {
+            if (!safeKey(id) || !(KLP48.MISSIONS || []).some(function (mission) { return mission.id === id; })) {
+              errors.push('"missions.claimed" contains an unknown mission.');
+              continue;
+            }
+            if (m.claimed[id]) clean.missions.claimed[id] = true;
+          }
         }
       }
     }
@@ -338,6 +401,8 @@ KLP48.Save = (function () {
     save: save,
     entry: entry,
     recordResult: recordResult,
+    missionsEnsureDay: missionsEnsureDay,
+    dayKey: dayKey,
     earn: earn,
     spend: spend,
     exportJSON: exportJSON,
