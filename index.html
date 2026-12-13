@@ -469,11 +469,11 @@
 
 <!-- RESULT MODAL -->
 <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
-  <div class="modal">
+  <div class="modal result-modal">
     <div class="eyebrow">STAGE RESULTS</div>
     <div class="result-top">
       <div class="rank-badge rank-A" id="resultRank">A<small>RANK</small></div>
-      <div>
+      <div class="result-headline">
         <h2 id="resultTitle">STAGE CLEAR</h2>
         <div class="new-record" id="newRecord" hidden>NEW RECORD!</div>
         <div class="result-score" id="finalScore">0</div>
@@ -485,8 +485,10 @@
         <div class="eyebrow">FINAL STATS</div>
         <div class="row"><span>ACCURACY</span><b id="accuracy">100%</b></div>
         <div class="row"><span>MAX COMBO</span><b id="maxCombo">0</b></div>
-        <div class="progress"><i id="progressBarSide"></i></div>
-        <div class="row"><span>PROGRESS</span><span id="progressText">0%</span></div>
+        <div class="stat-progress">
+          <div class="progress"><i id="progressBarSide"></i></div>
+          <div class="row"><span>PROGRESS</span><span id="progressText">0%</span></div>
+        </div>
         <div class="judgement-list">
           <div>SUPER PERFECT <b id="superPerfect">0</b></div>
           <div>PERFECT <b id="perfect">0</b></div>

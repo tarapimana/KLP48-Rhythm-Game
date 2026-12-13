@@ -1804,13 +1804,54 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 .result-rows { margin-top: 10px; border-top: 2px dashed var(--ink-3); }
 .result-rows .row { padding: 9px 0; border-bottom: 2px dashed var(--ink-3); margin-top: 0; }
 /* run stats block inside the results sheet */
+.result-modal { width: min(520px, 100%); }
+.result-headline { min-width: 0; }
 .modal .result-stats { margin-top: 12px; border-top: 2px dashed var(--ink-3); padding-top: 10px; }
-.modal .result-stats .panel { padding: 0; color: var(--ink); background: none; border-radius: 0; }
-.modal .result-stats .eyebrow { color: var(--heart-deep); }
-.modal .result-stats .row { color: var(--ink-2); font-size: 10px; margin-top: 8px; }
+.modal .result-stats .panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border-radius: 0;
+}
+.modal .result-stats .eyebrow { grid-column: 1 / -1; color: var(--heart-deep); }
+.modal .result-stats .row { color: var(--ink-2); font-size: 10px; margin-top: 6px; }
 .modal .result-stats .row b { color: var(--ink); font-size: 13px; }
-.modal .result-stats .progress { background: rgba(22, 48, 79, 0.16); margin-top: 8px; }
+.modal .result-stats .stat-progress { grid-column: 1 / -1; }
+.modal .result-stats .progress { background: rgba(22, 48, 79, 0.16); margin-top: 4px; }
+.modal .result-stats .judgement-list {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 22px;
+  row-gap: 3px;
+  margin-top: 4px;
+}
 .modal .result-stats .judgement-list div { color: var(--ink-2); font-size: 9.5px; }
+
+/* landscape phones: the whole sheet must read at a glance, no scrolling */
+@media (max-height: 560px) {
+  .result-modal { width: min(720px, 96vw); padding: 16px 20px 14px; }
+  .result-modal > .eyebrow { font-size: 8.5px; }
+  .result-top { gap: 12px; margin-top: 2px; }
+  .result-modal .rank-badge { width: 64px; height: 64px; font-size: 29px; }
+  .result-modal .rank-badge small { font-size: 7.5px; letter-spacing: 1px; }
+  .result-modal h2 { font-size: 21px; margin: 0; }
+  .result-modal .result-score { font-size: 26px; margin: 4px 0 0; }
+  .result-modal .new-record { font-size: 8.5px; padding: 3px 9px; margin-top: 2px; }
+  .modal .result-stats { margin-top: 8px; padding-top: 6px; }
+  .modal .result-stats .row { font-size: 9px; margin-top: 4px; padding-bottom: 3px; border-bottom: 1px dashed rgba(22, 48, 79, 0.2); }
+  .modal .result-stats .row b { font-size: 11.5px; }
+  .modal .result-stats .progress { height: 5px; margin-top: 5px; }
+  .modal .result-stats .judgement-list { margin-top: 3px; row-gap: 2px; }
+  .modal .result-stats .judgement-list div { font-size: 8.5px; }
+  .modal .result-stats .judgement-list b { font-size: 11px; }
+  .result-modal .reward-line { margin-top: 8px; padding: 6px 10px; font-size: 9.5px; }
+  .result-modal .actions { margin-top: 8px; gap: 10px; }
+  .result-modal .actions .btn { min-width: 0; min-height: 34px; padding: 8px 14px; font-size: 10.5px; letter-spacing: 1.2px; }
+}
 .new-record {
   display: inline-block;
   font-family: var(--display);
