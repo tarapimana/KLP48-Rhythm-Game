@@ -39,6 +39,8 @@ KLP48.Game = (function () {
     laneH: 0,
     endTime: 0,
     clipEnd: 0,
+    // Score bonus fraction (0.41 = +41%) granted by the equipped oshi card.
+    cardBonus: 0,
     // How many fingers/keys are currently down on each lane. A long note latches
     // as soon as its head arrives while the lane is already held.
     laneHeld: [0, 0, 0, 0]
@@ -202,6 +204,7 @@ KLP48.Game = (function () {
     state.lastPct = -1;
     state.lastTimer = "";
     state.laneHeld = [0, 0, 0, 0];
+    state.cardBonus = 0;
     setProgress(0);
     feedbackEl.textContent = "";
     render();
@@ -261,6 +264,60 @@ KLP48.Game = (function () {
     let hash = difficulty.length;
     for (const ch of song.id) hash += ch.charCodeAt(0);
     return pool[hash % pool.length];
+  }
+
+  // The equipped-card fan shown on stage. The centre card is the player's oshi
+  // (or, before one is picked, the member the chart stages); the flanking cards
+  // are that same member's R and SR, so the trio always reads as one set.
+  function equippedTrio(song, difficulty) {
+    const pool = KLP48.Cards.POOL;
+    let name = null;
+    const save = KLP48.Save && KLP48.Save.data;
+    const oshi = save && save.profile ? save.profile.oshi : null;
+    if (oshi) name = oshi;
+    else {
+      const staged = stageMember(song, difficulty);
+      name = staged ? staged.name : null;
+    }
+    if (!name) return null;
+    const of = function (rarity) {
+      return pool.find(function (c) { return c.name === name && c.rarity === rarity; }) || null;
+    };
+    return { name: name, R: of("R"), SR: of("SR"), SSR: of("SSR") };
+  }
+
+  function renderStageCards(song, difficulty) {
+    const wrap = document.getElementById("stageCards");
+    if (!wrap) return;
+    const trio = equippedTrio(song, difficulty);
+    if (!trio) {
+      wrap.hidden = true;
+      state.cardBonus = 0;
+      return;
+    }
+    const cards = wrap.querySelectorAll(".sc-card");
+    const order = ["R", "SSR", "SR"]; // left, centre, right
+    cards.forEach(function (el, i) {
+      const rarity = order[i];
+      const card = trio[rarity];
+      if (!card) { el.style.display = "none"; return; }
+      el.style.display = "";
+      el.dataset.rarity = rarity;
+      const img = el.querySelector("img");
+      img.src = card.art;
+      img.alt = card.name + " " + rarity;
+      const tag = el.querySelector(".sc-tag");
+      if (tag) {
+        tag.textContent = rarity;
+        tag.style.color = KLP48.Cards.RARITIES[rarity].color;
+      }
+    });
+    const centre = trio.SSR || trio.SR || trio.R;
+    // Bonus scales with the equipped card's appeal (SSR 500-599 -> +41%..+51%).
+    state.cardBonus = centre ? Math.round(centre.appeal / 10 - 9) / 100 : 0;
+    const bonus = document.getElementById("scBonus");
+    if (bonus) bonus.textContent = "+" + Math.round(state.cardBonus * 100) + "%";
+    wrap.hidden = false;
   }
 
   function stageBackdrop(song, difficulty) {
@@ -422,6 +479,7 @@ KLP48.Game = (function () {
     });
 
     stageBackdrop(song, difficulty);
+    renderStageCards(song, difficulty);
     const diffEl = document.getElementById("gameDiff");
     if (diffEl) {
       diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label + " · LV " + chart.level;
@@ -597,7 +655,7 @@ KLP48.Game = (function () {
     state.accuracyPoints += points;
     state.combo++;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
-    state.score += Math.round(points * (1 + Math.min(state.combo, 100) / 100));
+    state.score += Math.round(points * (1 + Math.min(state.combo, 100) / 100) * (1 + state.cardBonus));
     showFeedback(label);
     vibrate(10);
     render();
