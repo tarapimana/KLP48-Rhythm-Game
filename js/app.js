@@ -1150,6 +1150,13 @@ window.KLP48 = window.KLP48 || {};
       KLP48.Game.stop();
       showScreen("library");
     });
+    $("failRetryBtn").addEventListener("click", function () {
+      KLP48.Game.retry();
+    });
+    $("failExitBtn").addEventListener("click", function () {
+      KLP48.Game.stop();
+      showScreen("library");
+    });
     $("retryButton").addEventListener("click", function () {
       $("resultModal").classList.remove("show");
       document.body.classList.remove("resulting");

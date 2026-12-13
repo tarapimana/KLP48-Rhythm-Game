@@ -367,6 +367,10 @@
           <div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div>
         </div>
         <div class="hitline"></div>
+        <div class="stage-life" id="stageLife" role="progressbar" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <span class="life-icon" aria-hidden="true">&#9829;</span>
+          <span class="life-track"><i id="lifeFill"></i></span>
+        </div>
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="lane-buttons">
           <button data-lane="0" aria-label="Lane 1, D">D</button>
@@ -403,6 +407,24 @@
             <div class="outro-score" id="outroScore">0</div>
             <div class="outro-meta" id="outroMeta"></div>
             <div class="stage-tap">TAP FOR RESULTS</div>
+          </div>
+        </div>
+
+        <!-- FAILED: life hit zero before the last note -->
+        <div class="stage-fail" id="stageFail" hidden>
+          <div class="fail-card" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+            <div class="intro-ribbon fail-ribbon" aria-hidden="true"></div>
+            <div class="eyebrow">LIFE DEPLETED</div>
+            <h2 id="failTitle">STAGE FAILED</h2>
+            <p class="fail-copy">Too many notes slipped past and the life bar ran dry.</p>
+            <div class="fail-stats">
+              <div><small>SCORE</small><b id="failScore">0</b></div>
+              <div><small>MISSES</small><b id="failMisses">0</b></div>
+            </div>
+            <div class="fail-actions">
+              <button class="btn primary" id="failRetryBtn" type="button">TRY AGAIN</button>
+              <button class="btn ghost" id="failExitBtn" type="button">EXIT</button>
+            </div>
           </div>
         </div>
       </div>

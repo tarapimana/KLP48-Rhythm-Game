@@ -1535,7 +1535,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .lane-buttons button.pressed { color: transparent; }
 }
 /* ---------- stage intro & outro ---------- */
-.stage-intro, .stage-outro {
+.stage-intro, .stage-outro, .stage-fail {
   position: absolute;
   inset: 0;
   z-index: 30;
@@ -1551,7 +1551,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   cursor: pointer;
 }
 @keyframes stage-veil { from { opacity: 0; } }
-.intro-card, .outro-card {
+.intro-card, .outro-card, .fail-card {
   position: relative;
   width: min(520px, 100%);
   padding: 26px 24px 16px;
@@ -1583,7 +1583,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   border-radius: 10px;
   box-shadow: 0 8px 18px rgba(3, 10, 20, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.18);
 }
-.intro-text h2, .outro-card h2 {
+.intro-text h2, .outro-card h2, .fail-card h2 {
   margin: 2px 0 4px;
   font-family: var(--display);
   font-style: italic;
@@ -2903,4 +2903,90 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 @media (max-height: 600px) {
   .stage-cards { top: 34px; transform: translateX(-50%) scale(0.66); transform-origin: top center; }
   .sc-bonus { margin-top: 5px; font-size: 9px; padding: 1px 8px; }
+}
+
+/* ---------- life meter ---------- */
+/* a slim meter pinned under the song-progress hairline; it sits fully clear of
+   the card fan, combo tally and pads at every screen size */
+.stage-life {
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  z-index: 7;
+  pointer-events: none;
+}
+.life-icon { display: none; }
+.life-track {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(4, 12, 24, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.life-track i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(90deg, #23b489, var(--mint));
+  box-shadow: 0 0 8px rgba(62, 201, 160, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  transition: width .18s ease, background-image .25s ease;
+}
+.stage-life.mid .life-track i {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(90deg, #e8b43c, var(--gold));
+  box-shadow: 0 0 8px rgba(217, 165, 58, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+.stage-life.low .life-track i {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(90deg, #b3143c, var(--heart));
+  box-shadow: 0 0 10px rgba(255, 65, 95, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+.stage-life.low .life-track { animation: life-alarm .8s ease-in-out infinite; }
+@keyframes life-alarm { 50% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 12px rgba(255, 65, 95, 0.8); } }
+
+/* ---------- life-empty prompt ---------- */
+.stage-fail { cursor: default; }
+.stage-fail .fail-ribbon {
+  background: repeating-linear-gradient(115deg, var(--heart) 0 16px, #fff 16px 26px, #8f0f30 26px 42px, #fff 42px 52px);
+}
+.fail-card { text-align: center; }
+.fail-card > .eyebrow { color: #ff9db4; }
+.fail-copy {
+  margin: 6px auto 0;
+  max-width: 34ch;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
+.fail-stats { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.fail-stats > div {
+  min-width: 96px;
+  padding: 8px 12px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(143, 199, 238, 0.28);
+}
+.fail-stats small { display: block; font-size: 8px; letter-spacing: 2px; color: var(--sky); }
+.fail-stats b {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.fail-actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.fail-actions .btn { min-width: 132px; }
+@media (max-width: 400px) {
+  .fail-actions .btn { min-width: 0; flex: 1 1 0; }
+  .fail-stats > div { min-width: 0; flex: 1 1 0; }
 }

@@ -6,6 +6,10 @@ window.KLP48 = window.KLP48 || {};
 
 KLP48.Game = (function () {
   const JUDGE = { superPerfect: 0.045, perfect: 0.09, good: 0.19 }; // seconds
+  // Life drained per missed note, and life regained per clean hit. Harder
+  // charts punish misses and give less back, so the meter can actually break.
+  const MISS_DAMAGE = { easy: 7, normal: 9, hard: 11 };
+  const HIT_HEAL = { "SUPER PERFECT": 2.2, "PERFECT": 1.6, "GOOD": 0.7 };
   const LABELS = { SP: "SUPER PERFECT", P: "PERFECT", G: "GOOD", M: "MISS" };
   // Note height in road-plane pixels; keep in step with --note-h in css/style.css
   // so a note is centred on the judgement line exactly when it is judged.
@@ -41,6 +45,9 @@ KLP48.Game = (function () {
     clipEnd: 0,
     // Score bonus fraction (0.41 = +41%) granted by the equipped oshi card.
     cardBonus: 0,
+    // Life meter: notes you miss drain it, hits refill it a little. Hitting 0
+    // ends the run with a retry prompt instead of a results sheet.
+    health: 100,
     // How many fingers/keys are currently down on each lane. A long note latches
     // as soon as its head arrives while the lane is already held.
     laneHeld: [0, 0, 0, 0]
@@ -53,7 +60,8 @@ KLP48.Game = (function () {
     laneEls = [...lanesEl.querySelectorAll(".lane")];
     ["score", "combo", "maxCombo", "comboWrap", "accuracy", "timer",
      "progressBar", "progressBarSide", "progressText",
-     "superPerfect", "perfect", "good", "miss"].forEach(function (id) {
+     "superPerfect", "perfect", "good", "miss",
+     "stageLife", "lifeFill"].forEach(function (id) {
       dom[id] = document.getElementById(id);
     });
     document.querySelectorAll(".lane-buttons [data-lane]").forEach(function (b) {
@@ -205,6 +213,7 @@ KLP48.Game = (function () {
     state.lastTimer = "";
     state.laneHeld = [0, 0, 0, 0];
     state.cardBonus = 0;
+    setLife(100);
     setProgress(0);
     feedbackEl.textContent = "";
     render();
@@ -215,6 +224,27 @@ KLP48.Game = (function () {
     dom.progressBar.style.width = pct + "%";
     if (dom.progressBarSide) dom.progressBarSide.style.width = pct + "%";
     dom.progressText.textContent = Math.round(pct) + "%";
+  }
+
+  // Life meter: 0-100, drawn as the bar under the song-progress hairline.
+  function setLife(value) {
+    state.health = Math.max(0, Math.min(100, value));
+    if (dom.lifeFill) dom.lifeFill.style.width = state.health + "%";
+    const wrap = dom.stageLife;
+    if (wrap) {
+      wrap.classList.toggle("mid", state.health <= 55 && state.health > 28);
+      wrap.classList.toggle("low", state.health <= 28);
+      wrap.setAttribute("aria-valuenow", String(Math.round(state.health)));
+    }
+  }
+
+  function flashLife() {
+    const wrap = dom.stageLife;
+    if (!wrap || !wrap.animate) return;
+    wrap.animate(
+      [{ filter: "brightness(1)" }, { filter: "brightness(1.9) saturate(1.4)" }, { filter: "brightness(1)" }],
+      { duration: 220, easing: "ease-out" }
+    );
   }
 
   function render() {
@@ -453,6 +483,44 @@ KLP48.Game = (function () {
     document.getElementById("resultModal").classList.add("show");
   }
 
+  // Life hit zero: end the run where it stands and offer a retry instead of a
+  // results sheet (nothing is recorded, no points, no best score).
+  function failStage() {
+    if (!state.running) return;
+    state.running = false;
+    state.starting = false;
+    cancelAnimationFrame(state.raf);
+    audio.pause();
+    audio.volume = 1;
+    const vid = document.getElementById("stageVideo");
+    if (vid) {
+      vid.pause();
+      vid.classList.remove("on");
+    }
+    releaseWakeLock();
+    const scoreEl = document.getElementById("failScore");
+    const missEl = document.getElementById("failMisses");
+    if (scoreEl) scoreEl.textContent = state.score.toLocaleString();
+    if (missEl) missEl.textContent = state.counts[LABELS.M];
+    const box = document.getElementById("stageFail");
+    if (box) box.hidden = false;
+    document.body.classList.add("failing");
+  }
+
+  function hideFail() {
+    const box = document.getElementById("stageFail");
+    if (box) box.hidden = true;
+    document.body.classList.remove("failing");
+  }
+
+  function retry() {
+    const song = state.song;
+    const difficulty = state.difficulty;
+    hideFail();
+    stop();
+    if (song) start(song, difficulty);
+  }
+
   async function start(song, difficulty) {
     if (state.running || state.starting) return;
     const chart = KLP48.getChart(song.id, difficulty);
@@ -540,6 +608,7 @@ KLP48.Game = (function () {
             state.doneCount++;
             n.el.remove();
             registerMiss();
+            if (!state.running) return;
             continue;
           }
         }
@@ -561,6 +630,7 @@ KLP48.Game = (function () {
         state.doneCount++;
         n.el.remove();
         registerMiss();
+        if (!state.running) return;
       }
     }
 
@@ -585,12 +655,16 @@ KLP48.Game = (function () {
   }
 
   function registerMiss() {
+    if (!state.running) return;
     state.counts[LABELS.M]++;
     state.combo = 0;
     state.judged++;
+    setLife(state.health - (MISS_DAMAGE[state.difficulty] || 9));
+    flashLife();
     showFeedback(LABELS.M);
     vibrate(30);
     render();
+    if (state.health <= 0) failStage();
   }
 
   function hit(lane) {
@@ -656,6 +730,7 @@ KLP48.Game = (function () {
     state.combo++;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
     state.score += Math.round(points * (1 + Math.min(state.combo, 100) / 100) * (1 + state.cardBonus));
+    setLife(state.health + (HIT_HEAL[label] || 0));
     showFeedback(label);
     vibrate(10);
     render();
@@ -681,13 +756,16 @@ KLP48.Game = (function () {
     if (introBox) introBox.hidden = true;
     const outroBox = document.getElementById("stageOutro");
     if (outroBox) outroBox.hidden = true;
-    document.body.classList.remove("introing", "resulting");
+    const failBox = document.getElementById("stageFail");
+    if (failBox) failBox.hidden = true;
+    document.body.classList.remove("introing", "resulting", "failing");
     laneEls.forEach(function (l) { l.replaceChildren(); });
     releaseWakeLock();
   }
 
   // finish() is only reached when the chart is played to the end.
   function finish() {
+    if (!state.running) return;
     const accuracy = state.judged ? state.accuracyPoints / state.judged : 100;
     setProgress(100);  // the run is complete: park the results bar at full
     const result = KLP48.Save.recordResult(state.song.id, state.difficulty, {
@@ -735,6 +813,7 @@ KLP48.Game = (function () {
     start: start,
     stop: stop,
     stageMember: stageMember,
+    retry: retry,
     isRunning: function () { return state.running; }
   };
 })();
