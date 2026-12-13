@@ -1275,7 +1275,13 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   background-size: cover;
   background-position: center 14%;
   transform: scale(1.1);
+  /* the MV sits behind the field: it must not start a browser pinch/zoom */
+  touch-action: none;
+  pointer-events: none;
 }
+/* the live stage owns every gesture while a run is on: no pan, no pinch, no
+   double-tap zoom, otherwise the field crops mid-song on phones */
+#screen-game, #screen-game .stage-bg, #screen-game video { touch-action: none; }
 .stage-bg::after { /* vignette keeps the centre vivid and the edges playable */
   content: "";
   position: absolute;

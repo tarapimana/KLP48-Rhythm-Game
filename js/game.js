@@ -118,6 +118,19 @@ KLP48.Game = (function () {
     document.addEventListener("contextmenu", function (e) {
       if (state.running && e.target && e.target.closest && e.target.closest(".stage")) e.preventDefault();
     });
+    // Two thumbs on the pads can read as a pinch on phones, and a quick double
+    // tap can read as double-tap zoom: either one crops the stage mid-run, so
+    // both gestures are swallowed while a run is live (or counting down).
+    function blockStageZoom(e) {
+      if (state.running || state.starting) e.preventDefault();
+    }
+    document.addEventListener("gesturestart", blockStageZoom, { passive: false });
+    document.addEventListener("gesturechange", blockStageZoom, { passive: false });
+    document.addEventListener("gestureend", blockStageZoom, { passive: false });
+    document.addEventListener("dblclick", blockStageZoom, { passive: false });
+    document.addEventListener("touchmove", function (e) {
+      if ((state.running || state.starting) && e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
     document.addEventListener("keydown", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
