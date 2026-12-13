@@ -70,7 +70,6 @@ KLP48.SONGS = [
   {
     id: "kerana-ku-suka",
     title: "Kerana Ku Suka",
-    subtitle: "Kimi no Koto ga Suki Dakara",
     artist: "KLP48",
     bpm: 108,
     duration: 90,     // the playable cut is the first 90 seconds
@@ -83,7 +82,6 @@ KLP48.SONGS = [
   {
     id: "heavy-rotation",
     title: "Heavy Rotation",
-    subtitle: "Hebii Roteeshon",
     artist: "KLP48",
     bpm: 178,
     duration: 118,    // playable cut is the first 1:58 of the full track
