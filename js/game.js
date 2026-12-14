@@ -457,12 +457,13 @@ KLP48.Game = (function () {
     box.hidden = false;
     box.setAttribute("aria-busy", "true");
 
-    // The sweep is cosmetic: it runs to ~94% on its own clock so a fast cache
-    // hit still reads as a load, and snaps to 100% once media is ready.
+    // The sweep is cosmetic: it runs to ~94% over roughly five seconds so the
+    // stage beat has room to land, then snaps to 100% once media is ready.
+    const LOAD_MS = 4600;
     const t0 = performance.now();
     const paint = function () {
       if (token !== loadToken) return;
-      const p = Math.min(1, (performance.now() - t0) / 2200);
+      const p = Math.min(1, (performance.now() - t0) / (LOAD_MS - 200));
       bar.style.width = (6 + p * 88).toFixed(1) + "%";
       loadRaf = requestAnimationFrame(paint);
     };
@@ -470,10 +471,10 @@ KLP48.Game = (function () {
 
     const vid = document.getElementById("stageVideo");
     const jobs = [
-      new Promise(function (resolve) { setTimeout(resolve, 1000); }),
-      mediaReady(audio, ["canplaythrough", "loadeddata", "error"], 2200)
+      new Promise(function (resolve) { setTimeout(resolve, LOAD_MS); }),
+      mediaReady(audio, ["canplaythrough", "loadeddata", "error"], LOAD_MS + 400)
     ];
-    if (song.video && vid) jobs.push(mediaReady(vid, ["loadeddata", "canplay", "error"], 2200));
+    if (song.video && vid) jobs.push(mediaReady(vid, ["loadeddata", "canplay", "error"], LOAD_MS + 400));
     await Promise.all(jobs);
 
     if (token !== loadToken) return;  // stopped, retried or skipped meanwhile
