@@ -345,7 +345,7 @@ window.KLP48 = window.KLP48 || {};
 
     $("detailCover").src = song.cover;
     $("detailCover").alt = song.title + " cover";
-    $("detailArtist").textContent = song.artist + " \u00b7 " + song.bpm + " BPM";
+    $("detailArtist").textContent = song.bpm + " BPM";
     $("detailTitle").textContent = song.title;
     $("detailSub").textContent = KLP48.formatDuration(song.duration);
     $("detailLevel").textContent = chart ? "LV " + chart.level : "LV \u2014";
