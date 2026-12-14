@@ -319,7 +319,6 @@ window.KLP48 = window.KLP48 || {};
       $("detailSub").textContent = "";
       $("detailLevel").textContent = "LV \u2014";
       $("detailStars").textContent = "";
-      $("detailStage").innerHTML = "";
       $("detailBest").textContent = "\u2014";
       $("detailAcc").textContent = "\u2014";
       $("detailCombo").textContent = "\u2014";
@@ -351,12 +350,6 @@ window.KLP48 = window.KLP48 || {};
     $("detailSub").textContent = KLP48.formatDuration(song.duration);
     $("detailLevel").textContent = chart ? "LV " + chart.level : "LV \u2014";
     $("detailStars").textContent = starText(chart ? chart.level : 0);
-
-    // Same rule the stage backdrop uses, so the member shown here is the one on stage.
-    const member = KLP48.Game.stageMember(song, selectedDifficulty);
-    $("detailStage").innerHTML = member
-      ? '<img src="' + member.art + '" alt=""><span>STAGED MEMBER \u00b7 ' + escapeHtml(member.name.toUpperCase()) + "</span>"
-      : "";
 
     const e = KLP48.Save.entry(song.id, selectedDifficulty);
     $("detailBest").textContent = e ? e.score.toLocaleString() : "\u2014";
