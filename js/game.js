@@ -526,6 +526,9 @@ KLP48.Game = (function () {
 
   async function beginRun() {
     if (!state.starting) return;
+    // the loading veil owns the stage until it hands off to the countdown
+    const loadBox = document.getElementById("stageLoad");
+    if (loadBox && !loadBox.hidden) return;
     state.starting = false;
     hideIntro();
     audio.volume = 1;
@@ -885,6 +888,36 @@ KLP48.Game = (function () {
     document.getElementById("resultTitle").textContent = counts[LABELS.M] === 0 ? "FULL COMBO!" : "STAGE CLEAR";
     document.getElementById("newRecord").hidden = !result.isNewBest;
     document.getElementById("finalScore").textContent = state.score.toLocaleString();
+
+    // Results portrait: the equipped member's top card, so the sheet reads like
+    // a postcard from the member whose stage just wrapped.
+    const trio = equippedTrio(state.song, state.difficulty);
+    const card = trio ? trio.SSR || trio.SR || trio.R : null;
+    const portrait = document.getElementById("resultMember");
+    if (portrait) {
+      if (card) { portrait.src = card.art; portrait.alt = card.name + " " + card.rarity; }
+      else { portrait.removeAttribute("src"); portrait.alt = ""; }
+    }
+    document.getElementById("resultMemberName").textContent = card ? card.name : state.song.title;
+    document.getElementById("resultMemberTag").textContent = card ? card.rarity + " · " + state.song.title : "";
+    const bonusEl = document.getElementById("resultBonus");
+    bonusEl.hidden = !state.cardBonus;
+    if (state.cardBonus) bonusEl.textContent = "+" + Math.round(state.cardBonus * 100) + "% CARD BONUS";
+    document.getElementById("resultSong").textContent = state.song.title.toUpperCase();
+    const diffTag = document.getElementById("resultDiff");
+    const diffMeta = KLP48.DIFFICULTY_META[state.difficulty];
+    diffTag.textContent = diffMeta.label + " · LV " + KLP48.getChart(state.song.id, state.difficulty).level;
+    diffTag.style.color = diffMeta.color;
+
+    // Clear flags and the per-judgement bars on the results sheet.
+    document.getElementById("resultAllCombo").hidden = counts[LABELS.M] > 0;
+    document.getElementById("resultAllPerfect").hidden = !(state.judged > 0 && counts[LABELS.SP] === state.judged);
+    const judged = state.judged || 1;
+    [["superPerfectBar", LABELS.SP], ["perfectBar", LABELS.P],
+     ["goodBar", LABELS.G], ["missBar", LABELS.M]].forEach(function (pair) {
+      const el = document.getElementById(pair[0]);
+      if (el) el.style.width = (counts[pair[1]] / judged * 100).toFixed(1) + "%";
+    });
 
     // Rank badge, graded on accuracy the way the SuperStar-style results screen reads.
     const rank = accuracy >= 95 ? "S" : accuracy >= 88 ? "A" : accuracy >= 78 ? "B" : accuracy >= 65 ? "C" : "D";
