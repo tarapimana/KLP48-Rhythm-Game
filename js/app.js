@@ -1028,15 +1028,6 @@ window.KLP48 = window.KLP48 || {};
       return;
     }
 
-    const members = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
-    for (let i = members.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const t = members[i]; members[i] = members[j]; members[j] = t;
-    }
-    $("introLineup").innerHTML = members.slice(0, 5).map(function (c, i) {
-      return '<img src="' + c.art + '" alt="" style="--i:' + i + '" loading="eager">';
-    }).join("");
-
     const timers = [];
     let running = false;
     let stopped = false;
@@ -1083,7 +1074,7 @@ window.KLP48 = window.KLP48 || {};
       if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
       clearTimers();
       film.hidden = false;
-      film.classList.remove("out", "s-flow", "s-lineup", "run");
+      film.classList.remove("out", "s-flow", "run");
       void film.offsetWidth;
       running = true;
       document.body.classList.add("intro-on");
@@ -1091,7 +1082,6 @@ window.KLP48 = window.KLP48 || {};
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
 
       timers.push(setTimeout(function () { film.classList.add("s-flow"); }, 2900));
-      timers.push(setTimeout(function () { film.classList.add("s-lineup"); }, 9000));
       timers.push(setTimeout(endCycle, INTRO_MS));
     }
 

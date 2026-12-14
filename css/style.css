@@ -2539,15 +2539,6 @@ body.intro-on { overflow: hidden; }
   pointer-events: none;
   background: linear-gradient(180deg, rgba(4, 15, 28, 0.6), rgba(4, 15, 28, 0.04) 34% 58%, rgba(4, 15, 28, 0.82));
 }
-.intro-dim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: rgba(4, 15, 28, 0.62);
-  transition: opacity .7s ease;
-}
-.intro-film.s-lineup .intro-dim { opacity: 1; }
 
 .intro-mark {
   position: absolute;
@@ -2591,38 +2582,6 @@ body.intro-on { overflow: hidden; }
   text-shadow: 0 2px 24px rgba(4, 15, 28, 0.85);
 }
 
-.intro-lineup {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 1.4vw, 18px);
-  padding: 0 20px;
-  pointer-events: none;
-  transition: opacity .5s ease;
-}
-.intro-lineup img {
-  width: clamp(54px, 9vw, 106px);
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: top center;
-  padding: 4px;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 18px 38px rgba(2, 8, 16, 0.6);
-  opacity: 0;
-  transform: translateY(28px) rotate(var(--rot, 0deg)) scale(.9);
-  transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1);
-  transition-delay: calc(var(--i) * 90ms);
-}
-.intro-film.s-lineup .intro-lineup img { opacity: 1; transform: rotate(var(--rot, 0deg)) scale(1); }
-.intro-lineup img:nth-child(1) { --rot: -7deg; }
-.intro-lineup img:nth-child(2) { --rot: 4deg; margin-top: 18px; }
-.intro-lineup img:nth-child(3) { --rot: -2deg; z-index: 2; width: clamp(64px, 10.5vw, 124px); }
-.intro-lineup img:nth-child(4) { --rot: 5deg; margin-top: 18px; }
-.intro-lineup img:nth-child(5) { --rot: -6deg; }
-
 .intro-bar {
   position: absolute;
   left: 0;
@@ -2656,10 +2615,6 @@ body.intro-on { overflow: hidden; }
   border-radius: 999px;
 }
 .intro-skip span { color: #ff9fbc; }
-@media (max-width: 640px) {
-  .intro-lineup img { width: 17.5vw; }
-  .intro-lineup img:nth-child(3) { width: 20vw; }
-}
 .intro-skip:active { background: rgba(224, 53, 100, 0.55); }
 
 .intro-film.out { opacity: 0; transition: opacity .55s ease; }
