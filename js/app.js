@@ -165,13 +165,28 @@ window.KLP48 = window.KLP48 || {};
     return selectedSongId ? KLP48.getSong(selectedSongId) : null;
   }
 
+  // Hardest published chart level for a song, used by the difficulty sort.
+  function songMaxLevel(song) {
+    let max = 0;
+    song.difficulties.forEach(function (d) {
+      const chart = KLP48.getChart(song.id, d);
+      if (chart && chart.level > max) max = chart.level;
+    });
+    return max;
+  }
+
   function filteredSongs() {
     const query = $("songSearch").value.trim().toLowerCase();
     const sort = $("songSort").value;
     return KLP48.SONGS.filter(function (s) {
       return !query || s.title.toLowerCase().includes(query) || s.artist.toLowerCase().includes(query);
     }).slice().sort(function (a, b) {
-      return sort === "za" ? b.title.localeCompare(a.title) : a.title.localeCompare(b.title);
+      if (sort === "za") return b.title.localeCompare(a.title);
+      if (sort === "bpm-asc") return a.bpm - b.bpm || a.title.localeCompare(b.title);
+      if (sort === "bpm-desc") return b.bpm - a.bpm || a.title.localeCompare(b.title);
+      if (sort === "diff-asc") return songMaxLevel(a) - songMaxLevel(b) || a.title.localeCompare(b.title);
+      if (sort === "diff-desc") return songMaxLevel(b) - songMaxLevel(a) || a.title.localeCompare(b.title);
+      return a.title.localeCompare(b.title);
     });
   }
 
