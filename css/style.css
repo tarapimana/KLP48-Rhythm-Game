@@ -326,102 +326,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   pointer-events: none;
   background: #123049 url("../assets/covers/kerana-ku-suka-bg.jpg") center / cover no-repeat;
 }
-.title-wrap {
-  text-align: center;
-  margin: auto;
-  width: 100%;
-  padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-}
-.title-logo { margin: 0; display: flex; flex-direction: column; align-items: center; }
-/* wordmark reads as a lit theatre sign: small framed eyebrow, thin outline
-   letters with a pink neon halo, so the sleeve stays the hero of the screen */
-.title-logo span {
-  display: inline-block;
-  font-family: var(--body);
-  font-style: normal;
-  font-weight: 800;
-  font-size: clamp(9px, 1.3vw, 12px);
-  letter-spacing: .46em;
-  text-indent: .46em;
-  padding: 4px 12px 4px 16px;
-  border: 1.4px solid rgba(255, 255, 255, 0.7);
-  border-radius: 3px;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 0 12px rgba(255, 95, 150, 0.9);
-  box-shadow: 0 0 18px rgba(255, 95, 150, 0.28), inset 0 0 12px rgba(255, 95, 150, 0.14);
-}
-.title-logo b {
-  display: block;
-  margin: clamp(6px, 1vw, 10px) 0 0;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-style: normal;
-  font-weight: 400;
-  font-size: clamp(44px, 10vw, 88px);
-  line-height: 1;
-  letter-spacing: .16em;
-  text-indent: .16em;
-  color: rgba(255, 255, 255, 0.14);
-  -webkit-text-stroke: 1.6px rgba(255, 255, 255, 0.98);
-  filter: drop-shadow(0 2px 6px rgba(18, 8, 28, 0.55));
-  animation: title-neon 5.5s ease-in-out infinite;
-}
-@keyframes title-neon {
-  0%, 100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.4), 0 0 24px rgba(255, 120, 180, 0.8), 0 0 56px rgba(224, 53, 100, 0.5); }
-  50% { text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 0 30px rgba(255, 150, 200, 0.98), 0 0 72px rgba(224, 53, 100, 0.7); }
-}
-.title-script {
-  font-family: var(--script);
-  font-size: clamp(15px, 2.6vw, 22px);
-  color: #ffd9e6;
-  margin-top: 14px;
-  transform: rotate(-2deg);
-  text-shadow: 0 0 14px rgba(255, 95, 150, 0.7), 0 2px 12px rgba(10, 4, 20, 0.8);
-}
-.title-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.92);
-  letter-spacing: 3.2px;
-  font-size: 9px;
-  font-weight: 900;
-  margin-top: 14px;
-  padding: 6px 15px;
-  background: rgba(24, 12, 34, 0.14);
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.55), 0 0 16px rgba(255, 95, 150, 0.22);
-  text-shadow: 0 0 10px rgba(255, 95, 150, 0.6);
-}
-.title-tag .tag-heart { width: 12px; height: 12px; color: #ff9fbc; }
-.title-actions { display: flex; gap: 14px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
-.title-actions .btn { min-width: 190px; }
-.rotate-hint {
-  margin: 26px auto 0;
-  max-width: 420px;
-  font-size: 11px;
-  line-height: 1.75;
-  letter-spacing: .4px;
-  color: var(--ink-2);
-  background: var(--letter);
-  border-radius: 10px;
-  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.3);
-  padding: 12px 15px;
-  text-align: left;
-  position: relative;
-  overflow: hidden;
-}
-.rotate-hint::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 7px;
-  background: var(--airmail);
-}
-.rotate-hint { display: none; margin-top: 12px; padding-left: 20px; }
-@media (orientation: portrait) and (max-width: 760px) { .rotate-hint { display: block; } }
-
 /* ---------- home: live-show lobby ---------- */
 /* Member stands centre stage over a decorated backdrop; slanted ribbon
    panels and a diagonal LIVE button around her, like a show lobby. */
@@ -2341,7 +2245,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   #gameDiff { display: none; }
   .panel { padding: 20px 14px 16px; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 10px; }
-  .title-actions .btn { min-width: 160px; }
   .card-detail { flex-direction: column; }
   .card-big { width: 132px; }
   .detail-stats .stat b { font-size: 14px; }
@@ -2400,19 +2303,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .song-row { padding: 8px 16px 8px 10px; }
   .detail-actions .btn.big { min-height: 30px; padding: 5px 18px; font-size: 13px; }
   .detail-actions .btn.big svg { width: 15px; height: 15px; }
-  /* title screen has to fit a landscape phone in one view */
-  .title-wrap { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  .title-logo span { font-size: clamp(14px, 4.6vh, 24px); }
-  .title-logo b { font-size: clamp(44px, 17vh, 110px); }
-  .title-logo b { text-shadow:
-    0 2px 0 var(--letter), 0 -2px 0 var(--letter), 2px 0 0 var(--letter), -2px 0 0 var(--letter),
-    2px 2px 0 var(--letter), -2px 2px 0 var(--letter), 2px -2px 0 var(--letter), -2px -2px 0 var(--letter),
-    5px 7px 0 var(--sky), 10px 13px 0 rgba(255, 95, 138, 0.28); }
-  .title-script { margin-top: 5px; font-size: clamp(15px, 4.8vh, 24px); }
-  .title-tag { margin-top: 5px; }
-  .title-actions { margin-top: 10px; gap: 10px; }
-  .title-actions .btn { min-width: 150px; }
-  .title-actions .btn.big { min-height: 44px; }
   /* lobby fits the remaining height in one view, no scrolling */
   .lobby { min-height: calc(100svh - 88px); }
   .lobby-copy { top: 12px; left: 18px; }
@@ -2554,10 +2444,11 @@ body.intro-on { overflow: hidden; }
 .intro-still {
   position: absolute;
   inset: 0;
-  background: #040f1c url("../assets/covers/kerana-ku-suka.png") center 30% / cover no-repeat;
+  background: #040f1c url("../assets/covers/kerana-ku-suka-bg.jpg") center / cover no-repeat;
   opacity: .5;
   transform: scale(1.05);
   animation: intro-drift 18s ease-out both;
+  transition: opacity .9s ease;
 }
 @keyframes intro-drift { to { transform: scale(1.12); } }
 .intro-video {
@@ -2570,7 +2461,6 @@ body.intro-on { overflow: hidden; }
   opacity: 0;
   transition: opacity .9s ease;
 }
-.intro-film.run .intro-video { opacity: 1; }
 .intro-grade {
   position: absolute;
   inset: 0;
@@ -2714,6 +2604,75 @@ body.intro-on { overflow: hidden; }
 }
 .intro-film.run .intro-script { opacity: 1; transform: rotate(-2deg); }
 
+/* START lives on the intro card. It stays out of the way while the film runs
+   and lands under the script once the film settles onto the cover poster. */
+.intro-start {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: clamp(16px, 3vw, 30px);
+  min-width: clamp(190px, 26vw, 250px);
+  min-height: clamp(48px, 8.4vh, 60px);
+  padding: 0 clamp(30px, 4.4vw, 46px);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(16px, 2.2vw, 20px);
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(160deg, #ff6c96 0%, #ff3f7c 45%, #e03564 100%);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(224, 53, 100, 0.55), inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  text-shadow: 0 1px 2px rgba(120, 8, 40, 0.45);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(14px) scale(.94);
+  pointer-events: none;
+  transition: opacity .45s ease .28s, transform .55s cubic-bezier(.16, 1, .3, 1) .28s, filter .18s ease;
+}
+.intro-film.ready .intro-start {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  animation: intro-pulse 2.8s ease-in-out .9s infinite;
+}
+.intro-start svg { width: 18px; height: 18px; color: #fff; }
+.intro-start::after { /* light sweep across the pill */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.intro-film.ready .intro-start::after { animation: intro-sweep 3.4s ease-in-out 1.2s infinite; }
+.intro-film.ready .intro-start:hover { filter: brightness(1.06); }
+.intro-film.ready .intro-start:active { transform: translateY(1px) scale(.99); }
+.intro-start:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@keyframes intro-pulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(224, 53, 100, 0.5), 0 0 0 0 rgba(255, 120, 170, 0.55), inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
+  50% { box-shadow: 0 10px 30px rgba(224, 53, 100, 0.62), 0 0 0 10px rgba(255, 120, 170, 0), inset 0 0 0 1.5px rgba(255, 255, 255, 0.65); }
+}
+@keyframes intro-sweep {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+/* Settled card: the film dissolves to the sharp cover poster, the progress bar
+   and SKIP leave, and START takes the card. It holds until START is pressed. */
+.intro-film.run .intro-video { opacity: 1; }
+.intro-film.ready .intro-video { opacity: 0; }
+.intro-film.ready .intro-still { opacity: 1; transform: none; animation: none; }
+.intro-bar, .intro-skip { transition: opacity .4s ease; }
+.intro-film.ready .intro-bar,
+.intro-film.ready .intro-skip { opacity: 0; pointer-events: none; }
+
 @keyframes intro-breathe {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-4px) scale(1.006); }
@@ -2730,7 +2689,6 @@ body.intro-on { overflow: hidden; }
 @keyframes intro-twinkle {
   0%, 100% { opacity: .55; transform: scale(.8) rotate(0deg); }
   50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
-}
 }
 
 .intro-bar {

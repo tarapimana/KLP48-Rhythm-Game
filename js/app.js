@@ -1011,84 +1011,73 @@ window.KLP48 = window.KLP48 || {};
     if (!canFullscreen) $("rotateGateBtn").textContent = "NOW ROTATE YOUR DEVICE";
   }
 
-  /* ---------- opening film ---------- */
+  /* ---------- opening film + start card ---------- */
 
-  // 15-second launch sequence cut from the KLP48 MV. It sits over the title
-  // screen, waits for the portrait gate to close, and can be skipped at any
-  // point. ?intro=0 (or reduced motion) restores the old title-only opening.
+  // 15-second launch sequence cut from the KLP48 MV. It sits over the album
+  // art, waits for the portrait gate to close, then settles onto the title
+  // card with START. SKIP leaves the film early for the same card, and the
+  // card holds until START is pressed. ?intro=0 (or reduced motion) opens
+  // straight on the card with the film skipped.
   const INTRO_MS = 15000;
 
   function initIntro() {
     const film = $("introFilm");
     const video = $("introVideo");
+    const startBtn = $("startBtn");
     if (!film) return;
     const off = new URLSearchParams(location.search).get("intro") === "0";
-    if (off || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      film.hidden = true;
-      return;
-    }
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const timers = [];
-    let running = false;
-    let stopped = false;
-    let idleTimer = null;
+    let ready = false;
+    let leaving = false;
 
     function clearTimers() {
       timers.forEach(clearTimeout);
       timers.length = 0;
     }
 
-    function hide(focusStart) {
-      film.classList.add("out");
+    // End of the film (or SKIP): dissolve the clip to the cover poster and
+    // reveal START. The card holds here until START is pressed.
+    function settle() {
+      if (ready || leaving) return;
+      ready = true;
+      clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
+      if (!film.classList.contains("run")) {
+        film.classList.add("run");
+        void film.offsetWidth;
+      }
+      film.classList.add("ready");
+      if (startBtn) startBtn.focus({ preventScroll: true });
+    }
+
+    function leave() {
+      if (leaving) return;
+      leaving = true;
+      clearTimers();
+      film.classList.add("out");
+      showScreen("menu");
       timers.push(setTimeout(function () {
         film.hidden = true;
-        running = false;
         document.body.classList.remove("intro-on");
-        if (focusStart) $("startBtn").focus();
       }, 600));
     }
 
-    // End of one 15s pass: hand back to the title for a moment, then replay.
-    // The loop keeps going until START is pressed (or SKIP ends it).
-    function endCycle() {
-      if (stopped) return;
-      clearTimers();
-      hide(false);
-      idleTimer = setTimeout(function () {
-        idleTimer = null;
-        if (!stopped) runCycle();
-      }, 7000);
-    }
-
-    function stopLoop(focusStart) {
-      if (stopped) return;
-      stopped = true;
-      if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
-      clearTimers();
-      hide(focusStart);
-    }
-
-    function runCycle() {
-      if (stopped) return;
-      if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
-      clearTimers();
+    function run() {
       film.hidden = false;
-      film.classList.remove("out", "run");
-      void film.offsetWidth;
-      running = true;
       document.body.classList.add("intro-on");
+      if (off || reduced) { settle(); return; }
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
-
-      timers.push(setTimeout(endCycle, INTRO_MS));
+      timers.push(setTimeout(settle, INTRO_MS));
     }
 
-    $("introSkip").addEventListener("click", function () { stopLoop(true); });
-    $("startBtn").addEventListener("click", function () { stopLoop(false); });
+    $("introSkip").addEventListener("click", settle);
+    if (startBtn) startBtn.addEventListener("click", leave);
     document.addEventListener("keydown", function (e) {
-      if (!running || stopped) return;
-      if (e.key === "Escape") { e.preventDefault(); stopLoop(true); }
+      if (leaving || ready) return;
+      if (e.key === "Escape") { e.preventDefault(); settle(); }
     });
 
     const gate = $("rotateGate");
@@ -1097,10 +1086,10 @@ window.KLP48 = window.KLP48 || {};
     };
     if (gateOpen()) {
       const wait = setInterval(function () {
-        if (!gateOpen()) { clearInterval(wait); runCycle(); }
+        if (!gateOpen()) { clearInterval(wait); run(); }
       }, 250);
     } else {
-      runCycle();
+      run();
     }
   }
 
@@ -1146,7 +1135,6 @@ window.KLP48 = window.KLP48 || {};
       }
     });
 
-    $("startBtn").addEventListener("click", function () { showScreen("menu"); });
     $("backBtn").addEventListener("click", function () {
       const target = currentScreen === "profile" ? profileReturn : BACK_TARGET[currentScreen];
       if (target) showScreen(target);
