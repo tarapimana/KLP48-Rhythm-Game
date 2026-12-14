@@ -1037,45 +1037,70 @@ window.KLP48 = window.KLP48 || {};
       return '<img src="' + c.art + '" alt="" style="--i:' + i + '" loading="eager">';
     }).join("");
 
-    const cap = $("introCap");
     const timers = [];
-    let started = false;
-    let done = false;
+    let running = false;
+    let stopped = false;
+    let idleTimer = null;
 
-    function finish(fromSkip) {
-      if (done) return;
-      done = true;
+    function clearTimers() {
       timers.forEach(clearTimeout);
-      film.classList.add("out");
-      try { video.pause(); } catch (err) { /* ignore */ }
-      setTimeout(function () {
-        film.hidden = true;
-        document.body.classList.remove("intro-on");
-        if (fromSkip) $("startBtn").focus();
-      }, 600);
+      timers.length = 0;
     }
 
-    function start() {
-      if (started || done) return;
-      started = true;
+    function hide(focusStart) {
+      film.classList.add("out");
+      try { video.pause(); } catch (err) { /* ignore */ }
+      timers.push(setTimeout(function () {
+        film.hidden = true;
+        running = false;
+        document.body.classList.remove("intro-on");
+        if (focusStart) $("startBtn").focus();
+      }, 600));
+    }
+
+    // End of one 15s pass: hand back to the title for a moment, then replay.
+    // The loop keeps going until START is pressed (or SKIP ends it).
+    function endCycle() {
+      if (stopped) return;
+      clearTimers();
+      hide(false);
+      idleTimer = setTimeout(function () {
+        idleTimer = null;
+        if (!stopped) runCycle();
+      }, 7000);
+    }
+
+    function stopLoop(focusStart) {
+      if (stopped) return;
+      stopped = true;
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+      clearTimers();
+      hide(focusStart);
+    }
+
+    function runCycle() {
+      if (stopped) return;
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+      clearTimers();
       film.hidden = false;
-      document.body.classList.add("intro-on");
+      film.classList.remove("out", "s-flow", "s-lineup", "s-logo", "run");
       void film.offsetWidth;
+      running = true;
+      document.body.classList.add("intro-on");
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
 
       timers.push(setTimeout(function () { film.classList.add("s-flow"); }, 2900));
-      timers.push(setTimeout(function () { cap.classList.add("on"); }, 3200));
-      timers.push(setTimeout(function () { cap.classList.remove("on"); }, 8700));
       timers.push(setTimeout(function () { film.classList.add("s-lineup"); }, 9000));
       timers.push(setTimeout(function () { film.classList.add("s-logo"); }, 12100));
-      timers.push(setTimeout(function () { finish(false); }, INTRO_MS));
+      timers.push(setTimeout(endCycle, INTRO_MS));
     }
 
-    $("introSkip").addEventListener("click", function () { finish(true); });
+    $("introSkip").addEventListener("click", function () { stopLoop(true); });
+    $("startBtn").addEventListener("click", function () { stopLoop(false); });
     document.addEventListener("keydown", function (e) {
-      if (!started || done) return;
-      if (e.key === "Escape") { e.preventDefault(); finish(true); }
+      if (!running || stopped) return;
+      if (e.key === "Escape") { e.preventDefault(); stopLoop(true); }
     });
 
     const gate = $("rotateGate");
@@ -1084,10 +1109,10 @@ window.KLP48 = window.KLP48 || {};
     };
     if (gateOpen()) {
       const wait = setInterval(function () {
-        if (!gateOpen()) { clearInterval(wait); start(); }
+        if (!gateOpen()) { clearInterval(wait); runCycle(); }
       }, 250);
     } else {
-      start();
+      runCycle();
     }
   }
 

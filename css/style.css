@@ -357,7 +357,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .title-tag .tag-heart { width: 12px; height: 12px; color: var(--heart); }
 .title-actions { display: flex; gap: 14px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
 .title-actions .btn { min-width: 190px; }
-.title-hint, .rotate-hint {
+.rotate-hint {
   margin: 26px auto 0;
   max-width: 420px;
   font-size: 11px;
@@ -372,7 +372,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   position: relative;
   overflow: hidden;
 }
-.title-hint::before, .rotate-hint::before {
+.rotate-hint::before {
   content: "";
   position: absolute;
   left: 0;
@@ -381,7 +381,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   width: 7px;
   background: var(--airmail);
 }
-.title-hint { padding-left: 20px; }
 .rotate-hint { display: none; margin-top: 12px; padding-left: 20px; }
 @media (orientation: portrait) and (max-width: 760px) { .rotate-hint { display: block; } }
 
@@ -2376,7 +2375,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .title-actions { margin-top: 10px; gap: 10px; }
   .title-actions .btn { min-width: 150px; }
   .title-actions .btn.big { min-height: 44px; }
-  .title-hint { display: none; }
   /* lobby fits the remaining height in one view, no scrolling */
   .lobby { min-height: calc(100svh - 88px); }
   .lobby-copy { top: 12px; left: 18px; }
@@ -2604,45 +2602,6 @@ body.intro-on { overflow: hidden; }
   color: rgba(255, 255, 255, 0.7);
   border: 1.5px solid rgba(255, 255, 255, 0.32);
   border-radius: 999px;
-}
-
-.intro-cap {
-  position: absolute;
-  left: clamp(22px, 7vw, 96px);
-  bottom: clamp(62px, 15vh, 128px);
-  text-align: left;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .45s ease, transform .6s ease;
-}
-.intro-cap.on { opacity: 1; transform: none; }
-.intro-cap small {
-  display: block;
-  margin-bottom: 6px;
-  font-family: var(--body);
-  font-weight: 900;
-  font-size: 10px;
-  letter-spacing: .42em;
-  color: #ff9fbc;
-}
-.intro-cap b {
-  display: block;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: clamp(30px, 5.6vw, 62px);
-  line-height: 1;
-  letter-spacing: .02em;
-  text-shadow: 0 4px 34px rgba(4, 15, 28, 0.8);
-}
-.intro-cap b::after {
-  content: "";
-  display: block;
-  width: 64px;
-  height: 3px;
-  margin-top: 12px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--heart), rgba(255, 95, 138, 0));
 }
 
 .intro-lineup {
