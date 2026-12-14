@@ -21,6 +21,10 @@ KLP48.Game = (function () {
   let wakeLock = null;
   let introTimer = 0;
   let outroTimer = 0;
+  // Pre-play loader: token invalidates a run that was skipped or stopped, the
+  // rAF handle lets stop() cancel the progress sweep.
+  let loadToken = 0;
+  let loadRaf = 0;
   // HUD nodes are looked up once: touching them by id inside the frame loop
   // cost a query per note and per frame, which showed up as jank on phones.
   const dom = {};
@@ -43,6 +47,8 @@ KLP48.Game = (function () {
     laneH: 0,
     endTime: 0,
     clipEnd: 0,
+    // Song/difficulty/chart held between the loader and the title card.
+    pendingIntro: null,
     // Score bonus fraction (0.41 = +41%) granted by the equipped oshi card.
     cardBonus: 0,
     // Life meter: notes you miss drain it, hits refill it a little. Hitting 0
@@ -70,6 +76,8 @@ KLP48.Game = (function () {
     // the intro and outro are tappable: skip the countdown, or jump to results
     const introBox = document.getElementById("stageIntro");
     if (introBox) introBox.addEventListener("click", function () { beginRun(); });
+    const loadBox = document.getElementById("stageLoad");
+    if (loadBox) loadBox.addEventListener("click", skipLoading);
     const outroBox = document.getElementById("stageOutro");
     if (outroBox) outroBox.addEventListener("click", function () { showResults(); });
     state.laneH = lanesEl.clientHeight;
@@ -397,6 +405,87 @@ KLP48.Game = (function () {
     }
   }
 
+  // Pre-play stage: a spotlight veil holds the stage while the track (and the
+  // clip, when the song has one) buffers, then hands over to the title card.
+  function mediaReady(el, events, ms) {
+    return new Promise(function (resolve) {
+      if (!el) return resolve();
+      let done = false;
+      const finish = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        events.forEach(function (name) { el.removeEventListener(name, finish); });
+        resolve();
+      };
+      const timer = setTimeout(finish, ms);
+      events.forEach(function (name) { el.addEventListener(name, finish); });
+    });
+  }
+
+  function hideLoading() {
+    loadToken++;
+    if (loadRaf) { cancelAnimationFrame(loadRaf); loadRaf = 0; }
+    const box = document.getElementById("stageLoad");
+    if (box) { box.hidden = true; box.removeAttribute("aria-busy"); }
+  }
+
+  // Tapping the veil skips straight to the countdown.
+  function skipLoading() {
+    const box = document.getElementById("stageLoad");
+    if (!box || box.hidden) return;
+    const pending = state.pendingIntro;
+    hideLoading();
+    if (pending) showIntro(pending.song, pending.difficulty, pending.chart);
+  }
+
+  async function showLoading(song, difficulty, chart) {
+    const box = document.getElementById("stageLoad");
+    if (!box) { showIntro(song, difficulty, chart); return; }
+    const cover = document.getElementById("loadCover");
+    cover.src = song.cover;
+    cover.alt = song.title + " cover";
+    document.getElementById("loadArtist").textContent = song.artist + " \u00b7 " + song.bpm + " BPM";
+    document.getElementById("loadTitle").textContent = song.title.toUpperCase();
+    const meta = KLP48.DIFFICULTY_META[difficulty];
+    const diff = document.getElementById("loadDiff");
+    diff.textContent = meta.label + " \u00b7 LV " + chart.level;
+    diff.style.color = meta.color;
+    const bar = document.getElementById("loadBar");
+    bar.style.width = "6%";
+    const token = ++loadToken;
+    box.hidden = false;
+    box.setAttribute("aria-busy", "true");
+
+    // The sweep is cosmetic: it runs to ~94% on its own clock so a fast cache
+    // hit still reads as a load, and snaps to 100% once media is ready.
+    const t0 = performance.now();
+    const paint = function () {
+      if (token !== loadToken) return;
+      const p = Math.min(1, (performance.now() - t0) / 2200);
+      bar.style.width = (6 + p * 88).toFixed(1) + "%";
+      loadRaf = requestAnimationFrame(paint);
+    };
+    loadRaf = requestAnimationFrame(paint);
+
+    const vid = document.getElementById("stageVideo");
+    const jobs = [
+      new Promise(function (resolve) { setTimeout(resolve, 1000); }),
+      mediaReady(audio, ["canplaythrough", "loadeddata", "error"], 2200)
+    ];
+    if (song.video && vid) jobs.push(mediaReady(vid, ["loadeddata", "canplay", "error"], 2200));
+    await Promise.all(jobs);
+
+    if (token !== loadToken) return;  // stopped, retried or skipped meanwhile
+    loadToken++;
+    if (loadRaf) { cancelAnimationFrame(loadRaf); loadRaf = 0; }
+    bar.style.width = "100%";
+    await new Promise(function (resolve) { setTimeout(resolve, 240); });
+    if (token + 1 !== loadToken) return;
+    hideLoading();
+    showIntro(song, difficulty, chart);
+  }
+
   // Title card + countdown shown before the track rolls. The song's clock only
   // starts when the countdown ends, so note timing stays on the chart's clock.
   function showIntro(song, difficulty, chart) {
@@ -565,7 +654,8 @@ KLP48.Game = (function () {
     state.laneH = lanesEl.clientHeight || state.laneH;
     state.starting = true;
 
-    showIntro(song, difficulty, chart);
+    state.pendingIntro = { song: song, difficulty: difficulty, chart: chart };
+    showLoading(song, difficulty, chart);
 
     // Unlock playback while the tap gesture is still live, then hold the track
     // at 0 until the countdown ends (a muted blip nobody hears).
@@ -739,12 +829,14 @@ KLP48.Game = (function () {
   function stop() {
     state.running = false;
     state.starting = false;
+    state.pendingIntro = null;
     state.laneHeld = [0, 0, 0, 0];
     cancelAnimationFrame(state.raf);
     clearInterval(introTimer);
     introTimer = 0;
     clearTimeout(outroTimer);
     outroTimer = 0;
+    hideLoading();
     audio.pause();
     audio.volume = 1;
     const vid = document.getElementById("stageVideo");
