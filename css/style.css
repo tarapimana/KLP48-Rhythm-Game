@@ -2,8 +2,8 @@
    the Kerana Ku Suka single. Design language: soft sky paper with a woven
    plaid weave, airmail-stripe envelope edges, wax-seal stamps, gold uniform
    buttons and ribbon script accents. Layout, palette, ornaments and artwork
-   are original KLP48 fan-project work; the single cover itself is style
-   reference only and is not shipped. */
+   are original KLP48 fan-project work; the official single sleeve ships only
+   as the song artwork and the opening-screen backdrop. */
 :root {
   color-scheme: light;
   /* sky paper */
@@ -315,6 +315,17 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   flex: 1 1 auto;
   min-height: 100svh;
 }
+#screen-title { isolation: isolate; }
+/* The Kerana Ku Suka sleeve fills the opening screen behind the wordmark, cut
+   to the member band so the printed sleeve type does not fight the title.
+   It stays sharp: no blur, no wash, no extra upscale over the artwork. */
+.title-art {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #123049 url("../assets/covers/kerana-ku-suka-bg.jpg") center / cover no-repeat;
+}
 .title-wrap {
   text-align: center;
   margin: auto;
@@ -322,23 +333,31 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
 .title-logo { margin: 0; font-weight: 900; line-height: .94; }
-.title-logo span { display: block; font-size: clamp(20px, 5vw, 34px); letter-spacing: .32em; color: var(--denim-deep); }
+.title-logo span {
+  display: block;
+  font-size: clamp(20px, 5vw, 34px);
+  letter-spacing: .32em;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(4, 15, 28, 0.72), 0 0 2px rgba(4, 15, 28, 0.55);
+}
 .title-logo b {
   display: block;
   font-size: clamp(64px, 16vw, 140px);
   letter-spacing: .02em;
-  color: var(--denim-deep);
+  color: #fff;
   text-shadow:
-    0 3px 0 var(--letter), 0 -3px 0 var(--letter), 3px 0 0 var(--letter), -3px 0 0 var(--letter),
-    3px 3px 0 var(--letter), -3px 3px 0 var(--letter), 3px -3px 0 var(--letter), -3px -3px 0 var(--letter),
-    8px 10px 0 var(--sky), 16px 20px 0 rgba(255, 95, 138, 0.28);
+    0 4px 0 rgba(224, 53, 100, 0.75),
+    0 0 2px rgba(4, 15, 28, 0.6),
+    0 0 34px rgba(4, 15, 28, 0.5),
+    0 16px 34px rgba(4, 15, 28, 0.45);
 }
 .title-script {
   font-family: var(--script);
   font-size: clamp(18px, 4vw, 30px);
-  color: var(--heart-deep);
+  color: #ffe1ea;
   margin-top: 14px;
   transform: rotate(-2deg);
+  text-shadow: 0 2px 16px rgba(4, 15, 28, 0.85), 0 0 2px rgba(4, 15, 28, 0.6);
 }
 .title-tag {
   display: inline-flex;
