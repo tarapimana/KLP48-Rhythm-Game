@@ -1083,7 +1083,7 @@ window.KLP48 = window.KLP48 || {};
       if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
       clearTimers();
       film.hidden = false;
-      film.classList.remove("out", "s-flow", "s-lineup", "s-logo", "run");
+      film.classList.remove("out", "s-flow", "s-lineup", "run");
       void film.offsetWidth;
       running = true;
       document.body.classList.add("intro-on");
@@ -1092,7 +1092,6 @@ window.KLP48 = window.KLP48 || {};
 
       timers.push(setTimeout(function () { film.classList.add("s-flow"); }, 2900));
       timers.push(setTimeout(function () { film.classList.add("s-lineup"); }, 9000));
-      timers.push(setTimeout(function () { film.classList.add("s-logo"); }, 12100));
       timers.push(setTimeout(endCycle, INTRO_MS));
     }
 
