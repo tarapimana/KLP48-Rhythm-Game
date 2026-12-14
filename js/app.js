@@ -1074,14 +1074,13 @@ window.KLP48 = window.KLP48 || {};
       if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
       clearTimers();
       film.hidden = false;
-      film.classList.remove("out", "s-flow", "run");
+      film.classList.remove("out", "run");
       void film.offsetWidth;
       running = true;
       document.body.classList.add("intro-on");
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
 
-      timers.push(setTimeout(function () { film.classList.add("s-flow"); }, 2900));
       timers.push(setTimeout(endCycle, INTRO_MS));
     }
 
