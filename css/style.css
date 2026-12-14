@@ -332,48 +332,67 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   width: 100%;
   padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
-.title-logo { margin: 0; font-weight: 900; line-height: .94; }
+.title-logo { margin: 0; display: flex; flex-direction: column; align-items: center; }
+/* wordmark reads as a lit theatre sign: small framed eyebrow, thin outline
+   letters with a pink neon halo, so the sleeve stays the hero of the screen */
 .title-logo span {
-  display: block;
-  font-size: clamp(20px, 5vw, 34px);
-  letter-spacing: .32em;
-  color: #fff;
-  text-shadow: 0 2px 10px rgba(4, 15, 28, 0.72), 0 0 2px rgba(4, 15, 28, 0.55);
+  display: inline-block;
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 800;
+  font-size: clamp(9px, 1.3vw, 12px);
+  letter-spacing: .46em;
+  text-indent: .46em;
+  padding: 4px 12px 4px 16px;
+  border: 1.4px solid rgba(255, 255, 255, 0.7);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 0 12px rgba(255, 95, 150, 0.9);
+  box-shadow: 0 0 18px rgba(255, 95, 150, 0.28), inset 0 0 12px rgba(255, 95, 150, 0.14);
 }
 .title-logo b {
   display: block;
-  font-size: clamp(64px, 16vw, 140px);
-  letter-spacing: .02em;
-  color: #fff;
-  text-shadow:
-    0 4px 0 rgba(224, 53, 100, 0.75),
-    0 0 2px rgba(4, 15, 28, 0.6),
-    0 0 34px rgba(4, 15, 28, 0.5),
-    0 16px 34px rgba(4, 15, 28, 0.45);
+  margin: clamp(6px, 1vw, 10px) 0 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(44px, 10vw, 88px);
+  line-height: 1;
+  letter-spacing: .16em;
+  text-indent: .16em;
+  color: rgba(255, 255, 255, 0.14);
+  -webkit-text-stroke: 1.6px rgba(255, 255, 255, 0.98);
+  filter: drop-shadow(0 2px 6px rgba(18, 8, 28, 0.55));
+  animation: title-neon 5.5s ease-in-out infinite;
+}
+@keyframes title-neon {
+  0%, 100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.4), 0 0 24px rgba(255, 120, 180, 0.8), 0 0 56px rgba(224, 53, 100, 0.5); }
+  50% { text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 0 30px rgba(255, 150, 200, 0.98), 0 0 72px rgba(224, 53, 100, 0.7); }
 }
 .title-script {
   font-family: var(--script);
-  font-size: clamp(18px, 4vw, 30px);
-  color: #ffe1ea;
+  font-size: clamp(15px, 2.6vw, 22px);
+  color: #ffd9e6;
   margin-top: 14px;
   transform: rotate(-2deg);
-  text-shadow: 0 2px 16px rgba(4, 15, 28, 0.85), 0 0 2px rgba(4, 15, 28, 0.6);
+  text-shadow: 0 0 14px rgba(255, 95, 150, 0.7), 0 2px 12px rgba(10, 4, 20, 0.8);
 }
 .title-tag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--ink-2);
-  letter-spacing: 4px;
-  font-size: 10px;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 3.2px;
+  font-size: 9px;
   font-weight: 900;
-  margin-top: 10px;
-  padding: 6px 16px;
-  background: var(--letter);
+  margin-top: 14px;
+  padding: 6px 15px;
+  background: rgba(24, 12, 34, 0.14);
   border-radius: 999px;
-  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.3);
+  box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.55), 0 0 16px rgba(255, 95, 150, 0.22);
+  text-shadow: 0 0 10px rgba(255, 95, 150, 0.6);
 }
-.title-tag .tag-heart { width: 12px; height: 12px; color: var(--heart); }
+.title-tag .tag-heart { width: 12px; height: 12px; color: #ff9fbc; }
 .title-actions { display: flex; gap: 14px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
 .title-actions .btn { min-width: 190px; }
 .rotate-hint {
