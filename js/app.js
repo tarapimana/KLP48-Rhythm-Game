@@ -1027,6 +1027,93 @@ window.KLP48 = window.KLP48 || {};
     if (!canFullscreen) $("rotateGateBtn").textContent = "NOW ROTATE YOUR DEVICE";
   }
 
+  /* ---------- opening film ---------- */
+
+  // 15-second launch sequence cut from the KLP48 MV. It sits over the title
+  // screen, waits for the portrait gate to close, and can be skipped at any
+  // point. ?intro=0 (or reduced motion) restores the old title-only opening.
+  const INTRO_MS = 15000;
+
+  function initIntro() {
+    const film = $("introFilm");
+    const video = $("introVideo");
+    if (!film) return;
+    const off = new URLSearchParams(location.search).get("intro") === "0";
+    if (off || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      film.hidden = true;
+      return;
+    }
+
+    const members = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
+    for (let i = members.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = members[i]; members[i] = members[j]; members[j] = t;
+    }
+    $("introLineup").innerHTML = members.slice(0, 5).map(function (c, i) {
+      return '<img src="' + c.art + '" alt="" style="--i:' + i + '" loading="eager">';
+    }).join("");
+
+    const cap = $("introCap");
+    const timers = [];
+    let started = false;
+    let done = false;
+
+    function finish(fromSkip) {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      film.classList.add("out");
+      try { video.pause(); } catch (err) { /* ignore */ }
+      setTimeout(function () {
+        film.hidden = true;
+        document.body.classList.remove("intro-on");
+        if (fromSkip) $("startBtn").focus();
+      }, 600);
+    }
+
+    function start() {
+      if (started || done) return;
+      started = true;
+      film.hidden = false;
+      document.body.classList.add("intro-on");
+      void film.offsetWidth;
+      film.classList.add("run");
+      try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
+
+      timers.push(setTimeout(function () { film.classList.add("s-flow"); }, 2900));
+      timers.push(setTimeout(function () { cap.classList.add("on"); }, 3200));
+      timers.push(setTimeout(function () {
+        cap.classList.remove("on");
+        setTimeout(function () {
+          $("introCapTitle").textContent = "HEAVY ROTATION";
+          cap.classList.add("on");
+        }, 180);
+      }, 5800));
+      timers.push(setTimeout(function () { cap.classList.remove("on"); }, 8700));
+      timers.push(setTimeout(function () { film.classList.add("s-lineup"); }, 9000));
+      timers.push(setTimeout(function () { film.classList.add("s-logo"); }, 12100));
+      timers.push(setTimeout(function () { finish(false); }, INTRO_MS));
+    }
+
+    $("introSkip").addEventListener("click", function () { finish(true); });
+    document.addEventListener("keydown", function (e) {
+      if (!started || done) return;
+      if (e.key === "Escape") { e.preventDefault(); finish(true); }
+    });
+
+    const gate = $("rotateGate");
+    const gateOpen = function () {
+      return gate && getComputedStyle(gate).display !== "none";
+    };
+    if (gateOpen()) {
+      const wait = setInterval(function () {
+        if (!gateOpen()) { clearInterval(wait); start(); }
+      }, 250);
+    } else {
+      start();
+    }
+  }
+
   /* ---------- wiring ---------- */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -1188,5 +1275,6 @@ window.KLP48 = window.KLP48 || {};
     renderOshiPicker();
     renderLineup();
     showScreen("title");
+    initIntro();
   });
 })();

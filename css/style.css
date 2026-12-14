@@ -2520,6 +2520,224 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   body:not(.gate-skip) .rotate-gate { display: flex; }
 }
 
+/* ---------- opening film (15s launch sequence) ---------- */
+body.intro-on { overflow: hidden; }
+.intro-film {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  color: #fff;
+  background: #040f1c;
+}
+.intro-film[hidden] { display: none; }
+/* cover art sits under the clip so a blocked or slow video still reads as a
+   film frame instead of a black rectangle */
+.intro-still {
+  position: absolute;
+  inset: 0;
+  background: #040f1c url("../assets/covers/kerana-ku-suka.png") center 30% / cover no-repeat;
+  opacity: .5;
+  transform: scale(1.05);
+  animation: intro-drift 18s ease-out both;
+}
+@keyframes intro-drift { to { transform: scale(1.12); } }
+.intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+.intro-film.run .intro-video { opacity: 1; }
+.intro-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 15, 28, 0.6), rgba(4, 15, 28, 0.04) 34% 58%, rgba(4, 15, 28, 0.82));
+}
+.intro-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(4, 15, 28, 0.62);
+  transition: opacity .7s ease;
+}
+.intro-film.s-lineup .intro-dim, .intro-film.s-logo .intro-dim { opacity: 1; }
+
+.intro-mark, .intro-final {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .8s ease, transform 1s ease;
+}
+.intro-film.run .intro-mark { opacity: 1; transform: none; transition-delay: .35s; }
+.intro-film.s-flow .intro-mark { opacity: 0; transform: translateY(-24px); transition-delay: 0s; }
+.intro-eyebrow {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: .55em;
+  color: rgba(255, 255, 255, 0.78);
+}
+.intro-logo {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(84px, 17vw, 200px);
+  line-height: .88;
+  letter-spacing: .01em;
+  color: #fff;
+  text-shadow: 0 4px 0 rgba(224, 53, 100, 0.5), 0 0 64px rgba(255, 95, 138, 0.45);
+}
+.intro-script {
+  font-family: var(--script);
+  font-size: clamp(20px, 3.4vw, 38px);
+  color: #ffd7e3;
+  margin-top: 10px;
+  transform: rotate(-2deg);
+  text-shadow: 0 2px 24px rgba(4, 15, 28, 0.85);
+}
+.intro-final { opacity: 0; }
+.intro-film.s-logo .intro-final { opacity: 1; transform: none; }
+.intro-tag {
+  margin-top: 22px;
+  padding: 9px 20px;
+  font-family: var(--body);
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: .32em;
+  color: rgba(255, 255, 255, 0.7);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+}
+
+.intro-cap {
+  position: absolute;
+  left: clamp(22px, 7vw, 96px);
+  bottom: clamp(62px, 15vh, 128px);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .45s ease, transform .6s ease;
+}
+.intro-cap.on { opacity: 1; transform: none; }
+.intro-cap small {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--body);
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: .42em;
+  color: #ff9fbc;
+}
+.intro-cap b {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(30px, 5.6vw, 62px);
+  line-height: 1;
+  letter-spacing: .02em;
+  text-shadow: 0 4px 34px rgba(4, 15, 28, 0.8);
+}
+.intro-cap b::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--heart), rgba(255, 95, 138, 0));
+}
+
+.intro-lineup {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 18px);
+  padding: 0 20px;
+  pointer-events: none;
+  transition: opacity .5s ease;
+}
+.intro-film.s-logo .intro-lineup { opacity: 0; }
+.intro-lineup img {
+  width: clamp(54px, 9vw, 106px);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+  padding: 4px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 38px rgba(2, 8, 16, 0.6);
+  opacity: 0;
+  transform: translateY(28px) rotate(var(--rot, 0deg)) scale(.9);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.intro-film.s-lineup .intro-lineup img { opacity: 1; transform: rotate(var(--rot, 0deg)) scale(1); }
+.intro-lineup img:nth-child(1) { --rot: -7deg; }
+.intro-lineup img:nth-child(2) { --rot: 4deg; margin-top: 18px; }
+.intro-lineup img:nth-child(3) { --rot: -2deg; z-index: 2; width: clamp(64px, 10.5vw, 124px); }
+.intro-lineup img:nth-child(4) { --rot: 5deg; margin-top: 18px; }
+.intro-lineup img:nth-child(5) { --rot: -6deg; }
+
+.intro-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.intro-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--heart), #fff);
+  box-shadow: 0 0 12px rgba(255, 95, 138, 0.8);
+}
+.intro-film.run .intro-bar i { width: 100%; transition: width 15s linear; }
+
+.intro-skip {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  right: calc(18px + env(safe-area-inset-right));
+  z-index: 3;
+  padding: 10px 16px;
+  font-family: var(--body);
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: .22em;
+  color: #fff;
+  background: rgba(4, 15, 28, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+}
+.intro-skip span { color: #ff9fbc; }
+@media (max-width: 640px) {
+  .intro-lineup img { width: 17.5vw; }
+  .intro-lineup img:nth-child(3) { width: 20vw; }
+}
+.intro-skip:active { background: rgba(224, 53, 100, 0.55); }
+
+.intro-film.out { opacity: 0; transition: opacity .55s ease; }
+.intro-film.out .intro-video { opacity: 0; }
+
 /* ---------- card collection showcase (spotlight stage for one card) ---------- */
 /* ---------- my cards: one-screen spotlight showcase ---------- */
 /* The collection is a fixed stage: header, featured card, filters and the
