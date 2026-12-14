@@ -1015,10 +1015,12 @@ window.KLP48 = window.KLP48 || {};
 
   // 15-second launch sequence cut from the KLP48 MV. It sits over the album
   // art, waits for the portrait gate to close, then settles onto the title
-  // card with START. SKIP leaves the film early for the same card, and the
-  // card holds until START is pressed. ?intro=0 (or reduced motion) opens
-  // straight on the card with the film skipped.
+  // card with START. If nobody presses START it holds the card for a moment
+  // and replays the film, looping until START is pressed (or SKIP / Escape
+  // stop the loop on the card). ?intro=0 (or reduced motion) opens straight
+  // on the card with the film skipped.
   const INTRO_MS = 15000;
+  const INTRO_HOLD_MS = 7000;
 
   function initIntro() {
     const film = $("introFilm");
@@ -1031,16 +1033,18 @@ window.KLP48 = window.KLP48 || {};
     const timers = [];
     let ready = false;
     let leaving = false;
+    let looping = true;
+    let focused = false;
 
     function clearTimers() {
       timers.forEach(clearTimeout);
       timers.length = 0;
     }
 
-    // End of the film (or SKIP): dissolve the clip to the cover poster and
-    // reveal START. The card holds here until START is pressed.
-    function settle() {
-      if (ready || leaving) return;
+    // End of the film: dissolve the clip to the cover poster and reveal
+    // START. With the loop on, hold the card for a beat, then replay.
+    function settle(loop) {
+      if (leaving || ready) return;
       ready = true;
       clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
@@ -1049,7 +1053,35 @@ window.KLP48 = window.KLP48 || {};
         void film.offsetWidth;
       }
       film.classList.add("ready");
-      if (startBtn) startBtn.focus({ preventScroll: true });
+      if (startBtn && !focused) {
+        focused = true;
+        startBtn.focus({ preventScroll: true });
+      }
+      if (loop && looping) {
+        timers.push(setTimeout(function () {
+          if (!leaving && looping) replay();
+        }, INTRO_HOLD_MS));
+      }
+    }
+
+    function replay() {
+      if (leaving || !looping) return;
+      ready = false;
+      clearTimers();
+      if (startBtn && document.activeElement === startBtn) startBtn.blur();
+      focused = false;
+      film.classList.remove("ready", "run");
+      void film.offsetWidth;
+      film.classList.add("run");
+      try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
+      timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
+    }
+
+    // SKIP / Escape: stop the replay loop and hold on the start card.
+    function stopLoop() {
+      looping = false;
+      clearTimers();
+      settle(false);
     }
 
     function leave() {
@@ -1067,17 +1099,17 @@ window.KLP48 = window.KLP48 || {};
     function run() {
       film.hidden = false;
       document.body.classList.add("intro-on");
-      if (off || reduced) { settle(); return; }
+      if (off || reduced) { settle(false); return; }
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
-      timers.push(setTimeout(settle, INTRO_MS));
+      timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
 
-    $("introSkip").addEventListener("click", settle);
+    $("introSkip").addEventListener("click", stopLoop);
     if (startBtn) startBtn.addEventListener("click", leave);
     document.addEventListener("keydown", function (e) {
-      if (leaving || ready) return;
-      if (e.key === "Escape") { e.preventDefault(); settle(); }
+      if (leaving) return;
+      if (e.key === "Escape" && (looping || !ready)) { e.preventDefault(); stopLoop(); }
     });
 
     const gate = $("rotateGate");
