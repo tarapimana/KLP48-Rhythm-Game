@@ -124,22 +124,6 @@ window.KLP48 = window.KLP48 || {};
     updateAvatar();
   }
 
-  /* ---------- title lineup ---------- */
-
-  function renderLineup() {
-    const wrap = $("titleLineup");
-    if (!wrap) return;
-    // reshuffle the portraits once per page load / new session
-    const members = KLP48.Cards.POOL.filter(function (c) { return c.rarity === "SSR"; });
-    for (let i = members.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const t = members[i]; members[i] = members[j]; members[j] = t;
-    }
-    wrap.innerHTML = members.slice(0, 5).map(function (c) {
-      return '<img src="' + c.art + '" alt="" loading="lazy">';
-    }).join("");
-  }
-
   /* ---------- song select ---------- */
 
   function shortGen(gen) {
@@ -1082,13 +1066,6 @@ window.KLP48 = window.KLP48 || {};
 
       timers.push(setTimeout(function () { film.classList.add("s-flow"); }, 2900));
       timers.push(setTimeout(function () { cap.classList.add("on"); }, 3200));
-      timers.push(setTimeout(function () {
-        cap.classList.remove("on");
-        setTimeout(function () {
-          $("introCapTitle").textContent = "HEAVY ROTATION";
-          cap.classList.add("on");
-        }, 180);
-      }, 5800));
       timers.push(setTimeout(function () { cap.classList.remove("on"); }, 8700));
       timers.push(setTimeout(function () { film.classList.add("s-lineup"); }, 9000));
       timers.push(setTimeout(function () { film.classList.add("s-logo"); }, 12100));
@@ -1273,7 +1250,6 @@ window.KLP48 = window.KLP48 || {};
 
     refreshHeader();
     renderOshiPicker();
-    renderLineup();
     showScreen("title");
     initIntro();
   });
