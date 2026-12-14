@@ -181,7 +181,7 @@ window.KLP48 = window.KLP48 || {};
     });
   }
 
-  // One slanted plate per song: artist line, title, cleared diamonds, best score.
+  // One slanted plate per song: duration line, title, cleared diamonds, best score.
   function rowHtml(song, i) {
     const best = bestScore(song);
     const diamonds = song.difficulties.map(function (d) {
@@ -193,7 +193,7 @@ window.KLP48 = window.KLP48 || {};
       '<button class="song-row' + (on ? " on" : "") + '" data-song="' + song.id + '" role="option" aria-selected="' + (on ? "true" : "false") + '">' +
         '<span class="row-num">' + String(i + 1).padStart(2, "0") + "</span>" +
         '<span class="row-main">' +
-          '<span class="row-artist">' + escapeHtml(song.artist) + " \u00b7 " + KLP48.formatDuration(song.duration) + "</span>" +
+          '<span class="row-artist">' + KLP48.formatDuration(song.duration) + "</span>" +
           '<span class="row-title">' + escapeHtml(song.title) + "</span>" +
         "</span>" +
         '<span class="row-side">' +
