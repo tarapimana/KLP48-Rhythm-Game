@@ -146,12 +146,6 @@ window.KLP48 = window.KLP48 || {};
     return gen === "1st Generation" ? "1ST GEN" : gen === "2nd Generation" ? "2ND GEN" : gen;
   }
 
-  function starText(level, max) {
-    const slots = max || 5;
-    const filled = Math.max(0, Math.min(slots, Math.round(level)));
-    return "\u2605".repeat(filled) + "\u2606".repeat(slots - filled);
-  }
-
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -317,8 +311,6 @@ window.KLP48 = window.KLP48 || {};
       $("detailArtist").textContent = "";
       $("detailTitle").textContent = "\u2014";
       $("detailSub").textContent = "";
-      $("detailLevel").textContent = "LV \u2014";
-      $("detailStars").textContent = "";
       $("detailBest").textContent = "\u2014";
       $("detailAcc").textContent = "\u2014";
       $("detailCombo").textContent = "\u2014";
@@ -348,8 +340,6 @@ window.KLP48 = window.KLP48 || {};
     $("detailArtist").textContent = song.bpm + " BPM";
     $("detailTitle").textContent = song.title;
     $("detailSub").textContent = KLP48.formatDuration(song.duration);
-    $("detailLevel").textContent = chart ? "LV " + chart.level : "LV \u2014";
-    $("detailStars").textContent = starText(chart ? chart.level : 0);
 
     const e = KLP48.Save.entry(song.id, selectedDifficulty);
     $("detailBest").textContent = e ? e.score.toLocaleString() : "\u2014";

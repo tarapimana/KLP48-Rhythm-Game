@@ -899,8 +899,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .jacket-side { min-width: 0; }
 .detail-title { font-family: var(--display); font-style: italic; font-weight: 900; font-size: clamp(19px, 2.8vw, 27px); line-height: 1.1; text-transform: uppercase; margin-top: 4px; color: var(--denim-deep); }
 .detail-sub { font-size: 11px; color: var(--ink-2); margin-top: 4px; }
-.detail-level { display: flex; align-items: center; gap: 9px; margin-top: 9px; flex-wrap: wrap; }
-.stars { font-size: 11px; letter-spacing: 1.5px; color: var(--gold-deep); }
 .detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .detail-stats .stat { min-width: 0; padding: 10px 14px 9px 12px; }
 .detail-stats .stat b { font-size: 16px; }
@@ -2400,9 +2398,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .jacket::before { height: 5px; }
   .detail-title { font-size: clamp(13px, 2.6vh, 18px); }
   .detail-sub { margin-top: 3px; font-size: 9.5px; }
-  .detail-level { margin-top: 4px; gap: 6px; }
-  .detail-level .tag-pill { padding: 3px 8px; font-size: 9px; }
-  .stars { font-size: 9px; }
   .detail-stats { gap: 6px; }
   .detail-stats .stat { padding: 4px 9px 3px; }
   .detail-stats .stat b { font-size: 13px; }
