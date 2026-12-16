@@ -1152,22 +1152,34 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 .game-wrap { position: relative; display: block; }
 .stage-frame { position: relative; }
 
-/* Flat four-lane note field. js/game.js positions each note with
-   top = y - NOTE_H / 2 inside .lanes, and the bottom edge of the field is the
-   judgement line. --note-h must match NOTE_H in js/game.js (64). */
+/* The note field is a flat plane tilted away from the player, so the lanes
+   converge on a vanishing point and notes grow as they arrive. Gameplay still
+   works in plane pixels: js/game.js positions each note with
+   top = y - NOTE_H / 2 inside .lanes, and the bottom edge of that plane is the
+   judgement line. --road-p is the on-screen height of the plane and --road-s
+   the scale of its far edge; the plane's own height (--road-h) and the camera
+   distance (--road-d) follow from those. Keep --road-cos / --road-tan in step
+   with --road-tilt. */
 .stage {
   --stage-h: max(100svh, 420px);
-  --road-top: 88px;
-  --road-bottom: 88px;
-  --road-inset: 16%;
+  --road-top: 104px;
+  --road-bottom: 92px;
+  --road-inset: 20%;
+  --road-s: .4;
+  --road-tilt: 52deg;
+  --road-cos: .616;
+  --road-tan: 1.28;
+  --road-p: calc(var(--stage-h) - var(--road-top) - var(--road-bottom));
+  --road-h: calc(var(--road-p) / (var(--road-s) * var(--road-cos)));
+  --road-d: calc(var(--road-p) * var(--road-tan) / (1 - var(--road-s)));
   --note-h: 64px;
 
   position: relative;
   overflow: hidden;
   height: var(--stage-h);
   background:
-    radial-gradient(72% 46% at 50% 0, rgba(143, 199, 238, 0.24), transparent 72%),
-    radial-gradient(120% 80% at 50% 100%, rgba(255, 95, 138, 0.14), transparent 62%),
+    radial-gradient(72% 46% at 50% 0, rgba(143, 199, 238, 0.3), transparent 72%),
+    radial-gradient(120% 80% at 50% 100%, rgba(255, 95, 138, 0.16), transparent 62%),
     linear-gradient(180deg, #12365e, #0b2440 55%, #061527);
   touch-action: none;
   user-select: none;
@@ -1178,10 +1190,11 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   position: absolute;
   inset: 0;
   z-index: 0;
-  opacity: 1;
-  filter: saturate(1.08);
+  opacity: 0.82;
+  filter: blur(3px) saturate(1.35);
   background-size: cover;
   background-position: center 14%;
+  transform: scale(1.1);
   /* the MV sits behind the field: it must not start a browser pinch/zoom */
   touch-action: none;
   pointer-events: none;
@@ -1189,15 +1202,15 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 /* the live stage owns every gesture while a run is on: no pan, no pinch, no
    double-tap zoom, otherwise the field crops mid-song on phones */
 #screen-game, #screen-game .stage-bg, #screen-game video { touch-action: none; }
-.stage-bg::after { /* single light vignette, kept off the centre */
+.stage-bg::after { /* vignette keeps the centre vivid and the edges playable */
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(125% 95% at 50% 42%, rgba(6, 21, 39, 0) 46%, rgba(6, 21, 39, 0.42) 100%),
-    linear-gradient(180deg, rgba(6, 21, 39, 0.34), transparent 26% 68%, rgba(6, 21, 39, 0.4));
+    radial-gradient(115% 90% at 50% 42%, rgba(6, 21, 39, 0.08) 42%, rgba(6, 21, 39, 0.62) 100%),
+    linear-gradient(180deg, rgba(6, 21, 39, 0.45), transparent 30% 62%, rgba(6, 21, 39, 0.55));
 }
-/* live MV fills the same slot as the cover art */
+/* live MV fills the same slot as the cover art, under the same blur and vignette */
 .stage-video {
   position: absolute;
   inset: 0;
@@ -1208,60 +1221,64 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   transition: opacity .45s ease;
 }
 .stage-video.on { opacity: 1; }
+/* a live MV reads better clearer than the cover art: no blur (the cover art
+   keeps its haze, the footage stays crisp) and no extra upscale, so the clip is
+   only ever resampled once by object-fit */
+.stage-bg.has-video { opacity: 1; filter: saturate(1.06); transform: none; }
+.stage-bg.has-video::after {
+  background:
+    radial-gradient(125% 95% at 50% 42%, rgba(6, 21, 39, 0) 46%, rgba(6, 21, 39, 0.42) 100%),
+    linear-gradient(180deg, rgba(6, 21, 39, 0.34), transparent 26% 68%, rgba(6, 21, 39, 0.4));
+}
+/* With footage behind it the field is only the notes and the judgement line,
+   so the MV stays readable end to end. */
 .stage-lights {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: conic-gradient(from 200deg at 50% -12%, transparent 0 12%, rgba(255, 255, 255, 0.08) 15%, transparent 19% 46%, rgba(255, 214, 170, 0.07) 50%, transparent 54% 100%);
+  background: conic-gradient(from 200deg at 50% -12%, transparent 0 12%, rgba(255, 255, 255, 0.12) 15%, transparent 19% 46%, rgba(255, 214, 170, 0.1) 50%, transparent 54% 100%);
   animation: light-shift 9s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
 @keyframes light-shift { to { transform: translateX(4%) rotate(3deg); opacity: .7; } }
+.stage::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--road-top) - 78px);
+  width: min(640px, 88%);
+  height: 160px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), rgba(143, 199, 238, 0.14) 62%, transparent);
+  filter: blur(10px);
+}
 
 .stage-head {
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 12px;
   right: 12px;
   z-index: 7;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   font-family: var(--display);
   font-style: italic;
+  font-size: 11px;
+  letter-spacing: 1.4px;
   font-weight: 900;
   color: #fff;
-  pointer-events: none;
 }
-.stage-head > * { pointer-events: auto; }
-.head-score {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  line-height: 1;
-  flex: none;
-  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.85);
-}
-.head-score small { font-size: 7.5px; letter-spacing: 2px; opacity: .82; }
-.head-score b { font-size: clamp(17px, 2.2vw, 22px); font-variant-numeric: tabular-nums; letter-spacing: .4px; }
-#endGameBtn {
-  flex: none;
-  height: 32px;
-  padding: 0 11px;
-  font-size: 9px;
-  letter-spacing: 1.4px;
-  color: #fff;
-  background: rgba(8, 18, 34, 0.55);
-  border-radius: 9px;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 2px 10px rgba(0, 0, 0, 0.4);
-}
-#endGameBtn:hover, #endGameBtn:active {
-  color: #fff;
-  background: rgba(8, 18, 34, 0.72);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.78), 0 2px 10px rgba(0, 0, 0, 0.4);
-}
+.head-score { display: flex; align-items: baseline; gap: 7px; flex: none; text-shadow: 0 2px 8px rgba(4, 12, 24, 0.8); }
+.head-score small { font-size: 8px; letter-spacing: 2px; opacity: .75; }
+.head-score b { font-size: 19px; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+#endGameBtn { flex: none; background: rgba(255, 253, 248, 0.92); }
+#gameSongTitle { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gameDiff { flex: none; font-style: italic; font-size: 9px; padding: 4px 12px; background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.4); border-radius: 999px; letter-spacing: 1px; white-space: nowrap; }
+#timer { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; color: var(--mint); }
 .gauge { position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 7; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
 .gauge i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--mint), var(--gold), var(--heart)); box-shadow: 0 0 10px rgba(217, 165, 58, 0.7); }
 
@@ -1270,101 +1287,72 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   z-index: 4;
   left: var(--road-inset);
   right: var(--road-inset);
-  top: var(--road-top);
   bottom: var(--road-bottom);
+  height: var(--road-h);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  overflow: visible;
-  /* clip notes at the top of the road but let rings overlap the hit line */
-  clip-path: inset(0 -36px -68px -36px);
+  overflow: hidden;
   touch-action: none;
+  transform-origin: 50% 100%;
+  transform: perspective(var(--road-d)) rotateX(var(--road-tilt));
 }
-.lane { position: relative; overflow: visible; touch-action: none; }
+.lane { position: relative; overflow: hidden; touch-action: none; border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.lane:last-child { border-right: 1px solid rgba(255, 255, 255, 0.14); }
 .lane.flash { animation: lane-flash .19s ease-out; }
 @keyframes lane-flash {
-  0% { background: linear-gradient(180deg, rgba(143, 199, 238, 0), rgba(143, 199, 238, 0.22) 76%, rgba(143, 199, 238, 0.42)); }
+  0% { background: linear-gradient(180deg, rgba(143, 199, 238, 0), rgba(143, 199, 238, 0.34)); }
   100% { background: linear-gradient(180deg, rgba(143, 199, 238, 0), rgba(143, 199, 238, 0)); }
 }
-/* tap note: a glowing blue ring with a dark hollow centre */
 .note {
   position: absolute;
-  left: 50%;
+  left: 25%;
+  width: 50%;
+  height: var(--note-h);
   top: 0;
-  width: var(--note-h);
-  height: var(--note-h);
-  margin-left: calc(var(--note-h) / -2);
-  border-radius: 50%;
-  border: 5px solid #a9e4ff;
-  background: radial-gradient(circle at 50% 50%, #fff 0 12%, rgba(8, 22, 42, 0.94) 14% 46%, rgba(24, 58, 100, 0.86) 48% 57%, transparent 59%);
-  box-shadow:
-    0 0 0 1.5px #2f8bff,
-    0 0 14px rgba(64, 160, 255, 0.95),
-    0 0 30px rgba(40, 130, 255, 0.55),
-    inset 0 0 12px rgba(130, 215, 255, 0.75);
   transform: translate3d(0, -120px, 0);
+  background: linear-gradient(180deg, #ffffff 0%, #e3f1fb 18%, var(--sky-deep) 54%, #163a63 100%);
+  box-shadow: 0 0 26px rgba(143, 199, 238, 0.85), inset 0 5px 0 rgba(255, 255, 255, 0.95), inset 0 -10px 14px rgba(11, 36, 64, 0.5);
+  clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
 }
-/* long notes: a gold beam trailing up from a gold ring head */
+/* long notes: a pink ribbon whose head sits on the judgement line */
 .note-hold {
-  left: 28%;
-  width: 44%;
-  margin-left: 0;
-  height: var(--note-h);
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(180deg, rgba(255, 190, 70, 0.06) 0%, rgba(255, 190, 70, 0.34) 22%, rgba(255, 196, 72, 0.72) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 226, 150, 0.28),
-    0 0 18px rgba(255, 170, 40, 0.4);
+  clip-path: none;
+  border-radius: 8px 8px 6px 6px;
+  background: linear-gradient(180deg, rgba(255, 95, 138, 0) 0%, rgba(255, 95, 138, 0.35) 28%, var(--heart) 70%, var(--heart-deep) 100%);
+  box-shadow: 0 0 22px rgba(255, 95, 138, 0.55), inset 2px 0 0 rgba(255, 255, 255, 0.35), inset -2px 0 0 rgba(255, 255, 255, 0.35);
 }
 .note-hold::before {
   content: "";
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: var(--note-h);
   height: var(--note-h);
-  margin-left: calc(var(--note-h) / -2);
-  border-radius: 50%;
-  border: 5px solid #ffe293;
-  background: radial-gradient(circle at 50% 50%, #fff 0 12%, rgba(26, 17, 4, 0.92) 14% 46%, rgba(72, 45, 0, 0.86) 48% 57%, transparent 59%);
-  box-shadow:
-    0 0 0 1.5px #ffab2e,
-    0 0 14px rgba(255, 190, 70, 0.95),
-    0 0 30px rgba(255, 150, 30, 0.55),
-    inset 0 0 12px rgba(255, 220, 140, 0.75);
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe1ea 22%, var(--heart) 62%, var(--heart-deep) 100%);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.9), inset 0 -8px 10px rgba(120, 10, 45, 0.35);
+  clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
 }
-.note-hold.holding { filter: brightness(1.18); }
-.note-hold.holding::before {
-  border-color: #fff0b8;
-  box-shadow:
-    0 0 0 1.5px #ffab2e,
-    0 0 20px rgba(255, 220, 120, 1),
-    0 0 40px rgba(255, 170, 40, 0.8),
-    inset 0 0 14px rgba(255, 240, 190, 0.9);
-}
-/* directional slide notes: a pink ring with an arrow showing the sweep */
+.note-hold.holding { filter: brightness(1.12); }
+.note-hold.holding::before { background: linear-gradient(180deg, #ffffff 0%, #fff3f7 26%, #ff7fa6 66%, var(--heart-deep) 100%); }
+/* directional slide notes: gold, with an arrow showing the sweep direction */
 .note-slide {
-  background: radial-gradient(circle at 50% 50%, #fff 0 10%, rgba(40, 8, 26, 0.92) 12% 46%, rgba(96, 16, 54, 0.86) 48% 57%, transparent 59%);
-  border-color: #ffa6cf;
-  box-shadow:
-    0 0 0 1.5px #ff4f9a,
-    0 0 14px rgba(255, 95, 160, 0.95),
-    0 0 30px rgba(255, 60, 140, 0.55),
-    inset 0 0 12px rgba(255, 170, 210, 0.75);
+  background: linear-gradient(180deg, #ffffff 0%, #fff2c4 20%, var(--gold) 58%, var(--gold-deep) 100%);
+  box-shadow: 0 0 24px rgba(217, 165, 58, 0.8), inset 0 4px 0 rgba(255, 255, 255, 0.9), inset 0 -8px 12px rgba(120, 80, 0, 0.4);
 }
 .note-slide::after {
   content: "\2192";
   position: absolute;
-  inset: -5px;
+  inset: 0;
   display: grid;
   place-items: center;
   font-style: normal;
   font-weight: 900;
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1;
-  color: #fff;
+  color: #4a3200;
   pointer-events: none;
-  text-shadow: 0 0 8px rgba(255, 110, 180, 0.95);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
 }
 .note-slide[data-dir="l"]::after { content: "\2190"; }
 .hitline {
@@ -1373,71 +1361,59 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   left: var(--road-inset);
   right: var(--road-inset);
   bottom: var(--road-bottom);
-  height: 3px;
+  height: 2px;
   /* purely decorative: a tap on the judgement line must fall through to the
      lane underneath, otherwise the spot players aim at swallows the touch */
   pointer-events: none;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), #fff 18% 82%, rgba(255, 255, 255, 0.2));
-  box-shadow: 0 0 6px #fff, 0 0 16px rgba(120, 200, 255, 0.9), 0 0 34px rgba(255, 120, 190, 0.55);
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), #fff 22% 78%, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.75), 0 0 34px rgba(143, 199, 238, 0.45);
   animation: pulse-line 1.1s ease-in-out infinite;
 }
-.hitline::before {
-  content: "";
-  position: absolute;
-  inset: -5px 0;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.6px, transparent 2.2px) 0 50% / 12.5% 100% repeat-x;
-  opacity: .85;
-}
-@keyframes pulse-line { 50% { opacity: .78; } }
+@keyframes pulse-line { 50% { opacity: .6; transform: scaleY(.55); } }
 .lane-buttons {
   position: absolute;
   z-index: 6;
   left: var(--road-inset);
   right: var(--road-inset);
-  bottom: var(--road-bottom);
-  transform: translateY(50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  justify-items: center;
-  pointer-events: none;
+  gap: 12px;
   touch-action: none;
 }
 .lane-buttons button {
-  pointer-events: auto;
   position: relative;
   isolation: isolate;
-  width: min(72px, 88%);
-  aspect-ratio: 1;
-  height: auto;
-  padding: 0;
+  width: 100%;
+  height: clamp(52px, 8.5vh, 82px);
   font-family: var(--display);
   font-style: italic;
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.88);
-  background: radial-gradient(circle at 50% 50%, rgba(10, 22, 42, 0.55) 0 42%, rgba(40, 120, 220, 0.42) 46% 67%, transparent 71%);
-  border: 2px solid rgba(150, 215, 255, 0.74);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1.5px rgba(47, 139, 255, 0.55),
-    0 0 16px rgba(64, 160, 255, 0.45),
-    inset 0 0 16px rgba(100, 190, 255, 0.28);
-  text-shadow: 0 2px 8px rgba(0, 10, 24, 0.95);
+  color: rgba(255, 255, 255, 0.72);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  text-shadow: 0 2px 10px rgba(6, 21, 39, 0.9);
   touch-action: none;
   -webkit-touch-callout: none;
-  transition: transform .08s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+}
+/* invisible, gap-free hit area: extends each pad over the gap to its neighbour,
+   up into the dead band below the judgement line and down to the screen edge,
+   so a thumb that lands slightly off the visible pad still registers */
+.lane-buttons button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -7px;
+  right: -7px;
+  top: -40px;
+  bottom: -14px;
 }
 .lane-buttons button:active, .lane-buttons button.pressed {
   color: #fff;
-  border-color: #fff;
-  transform: scale(.94);
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.85) 0 26%, rgba(110, 200, 255, 0.65) 34% 64%, rgba(47, 139, 255, 0.25) 70%, transparent 78%);
-  box-shadow:
-    0 0 0 2px rgba(180, 230, 255, 0.9),
-    0 0 22px rgba(120, 200, 255, 1),
-    0 0 44px rgba(64, 160, 255, 0.8),
-    inset 0 0 18px rgba(255, 255, 255, 0.55);
+  background-image: radial-gradient(72% 92% at 50% 62%, rgba(255, 95, 138, 0.55), rgba(255, 95, 138, 0) 72%);
 }
 .lane-buttons button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.75); outline-offset: 2px; }
 /* the letters are a keyboard hint; on a phone you just tap the pads, so drop them */
@@ -1694,38 +1670,31 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 
 .feedback {
   position: absolute;
-  top: 62%;
+  top: 56%;
   left: 0;
   right: 0;
-  z-index: 3;
-  padding-inline: 12px;
+  z-index: 9;
   text-align: center;
   font-family: var(--display);
-  font-size: clamp(24px, 5vw, 40px);
+  font-size: clamp(20px, 4.6vw, 32px);
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 1px;
-  line-height: 1;
-  white-space: nowrap;
+  letter-spacing: 1.5px;
   pointer-events: none;
+  text-shadow: 0 3px 0 rgba(4, 12, 24, 0.6), 0 0 20px rgba(0, 0, 0, 0.5);
 }
-.feedback.f-SP {
-  background: linear-gradient(180deg, #ffe14d 0%, #ff6fb5 34%, #6fc0ff 66%, #7dffb2 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(6, 21, 39, 0.85)) drop-shadow(0 0 12px rgba(255, 190, 225, 0.8));
-}
-.feedback.f-P { color: #b9fff0; text-shadow: 0 2px 0 #0c5440, 0 0 18px rgba(62, 201, 160, 0.85); }
-.feedback.f-G { color: #cfeaff; text-shadow: 0 2px 0 #163a63, 0 0 16px rgba(143, 199, 238, 0.75); }
-.feedback.f-M { color: #ff8dab; text-shadow: 0 2px 0 #7d1637, 0 0 16px rgba(255, 70, 110, 0.7); }
+.feedback.pop { animation: pop .28s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes pop { 0% { transform: scale(.72) rotate(-3deg); opacity: 0; } 60% { transform: scale(1.12) rotate(1deg); opacity: 1; } 100% { transform: scale(1); } }
+.feedback.f-SP { color: var(--gold); text-shadow: 0 2px 0 #6e4a06, 0 0 22px rgba(217, 165, 58, 0.85); }
+.feedback.f-P { color: var(--mint); text-shadow: 0 2px 0 #0c5440, 0 0 22px rgba(62, 201, 160, 0.8); }
+.feedback.f-G { color: var(--sky); text-shadow: 0 2px 0 #163a63; }
+.feedback.f-M { color: #ff8dab; text-shadow: 0 2px 0 #7d1637; }
 /* big combo counter floats on the right of the field, like a live tally */
 .combo-wrap {
   position: absolute;
-  top: 26%;
+  top: 30%;
   left: auto;
-  right: 5%;
+  right: 16px;
   z-index: 8;
   display: flex;
   flex-direction: column;
@@ -1740,30 +1709,19 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   order: 2;
   display: block;
   font-family: var(--display);
-  font-size: clamp(34px, 5.6vw, 60px);
+  font-size: clamp(30px, 5vw, 54px);
   font-weight: 900;
   font-style: italic;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: #fff;
-  text-shadow: 0 0 14px rgba(120, 200, 255, 0.75), 0 3px 0 rgba(8, 22, 44, 0.8), 0 6px 16px rgba(0, 0, 0, 0.55);
+  text-shadow:
+    3px 0 0 rgba(6, 21, 39, 0.9), -3px 0 0 rgba(6, 21, 39, 0.9), 0 3px 0 rgba(6, 21, 39, 0.9), 0 -3px 0 rgba(6, 21, 39, 0.9),
+    3px 3px 0 rgba(6, 21, 39, 0.9), -3px 3px 0 rgba(6, 21, 39, 0.9), 3px -3px 0 rgba(6, 21, 39, 0.9), -3px -3px 0 rgba(6, 21, 39, 0.9),
+    0 7px 0 var(--heart-deep), 0 12px 26px rgba(0, 0, 0, 0.6);
 }
-.combo-wrap span {
-  order: 1;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 10px;
-  letter-spacing: 3px;
-  color: #fff;
-  opacity: .88;
-  margin-bottom: 3px;
-  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.85);
-}
-.combo-wrap.hot b {
-  color: #ffe9a8;
-  text-shadow: 0 0 18px rgba(255, 190, 70, 0.9), 0 3px 0 rgba(90, 40, 0, 0.8), 0 6px 16px rgba(0, 0, 0, 0.55);
-}
+.combo-wrap span { order: 1; font-size: 9px; letter-spacing: 4px; color: #fff; opacity: .85; font-weight: 900; margin-bottom: 3px; text-shadow: 0 2px 8px rgba(4, 12, 24, 0.8); }
+.combo-wrap.hot b { text-shadow: 3px 0 0 rgba(6, 21, 39, 0.9), -3px 0 0 rgba(6, 21, 39, 0.9), 0 3px 0 rgba(6, 21, 39, 0.9), 0 -3px 0 rgba(6, 21, 39, 0.9), 3px 3px 0 rgba(6, 21, 39, 0.9), -3px 3px 0 rgba(6, 21, 39, 0.9), 3px -3px 0 rgba(6, 21, 39, 0.9), -3px -3px 0 rgba(6, 21, 39, 0.9), 0 7px 0 var(--gold), 0 0 30px rgba(217, 165, 58, 0.9); }
 
 /* run stats: only rendered inside the results sheet */
 .hud {
@@ -2267,11 +2225,16 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .lobby-live { --hw: 126px; --hh: 114px; }
   .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jacket { grid-template-columns: 110px minmax(0, 1fr); }
-  .stage { --road-top: 112px; --road-bottom: 100px; --road-inset: 12%; }
+  .stage { --road-inset: 12%; --road-s: .45; --road-top: 112px; --road-bottom: 100px; }
+  .note { left: 19%; width: 62%; }
+  .combo-wrap { top: 56px; left: 0; right: 0; align-items: center; text-align: center; }
+  .combo-wrap b { font-size: clamp(22px, 6vw, 32px); }
+  .lane-buttons { bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
   .hud { gap: 6px; }
   .hud .row { font-size: 7.5px; letter-spacing: 0; }
   .hud .panel { padding: 8px 10px 9px; }
-  .head-score b { font-size: 16px; }
+  .head-score b { font-size: 15px; }
+  .head-score small { display: none; }
   .hud .row b { font-size: 10px; }
   .judgement-list { gap: 3px; margin-top: 6px; }
   .judgement-list div { font-size: 7.5px; letter-spacing: .4px; }
@@ -2279,6 +2242,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 }
 @media (max-width: 400px) {
   main { padding-inline: 10px; }
+  #gameDiff { display: none; }
   .panel { padding: 20px 14px 16px; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 10px; }
   .card-detail { flex-direction: column; }
@@ -2299,12 +2263,12 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 }
 /* landscape phones: the whole stage must stay on one screen */
 @media (max-height: 600px) {
-  .stage { --stage-h: max(100svh, 300px); --road-top: 50px; --road-bottom: 64px; --road-inset: 16%; }
-  .combo-wrap { top: 30%; right: 4%; }
-  .combo-wrap b { font-size: clamp(20px, 3.6vw, 30px); }
-  .feedback { top: 60%; font-size: clamp(20px, 4vw, 32px); }
-  .lane-buttons { gap: 0; }
-  .lane-buttons button { width: min(62px, 88%); font-size: 12px; }
+  .stage { --stage-h: max(100svh, 300px); --road-top: 56px; --road-bottom: 66px; --road-inset: 16%; --road-s: .45; }
+  .combo-wrap { top: 118px; right: 12px; }
+  .combo-wrap b { font-size: clamp(18px, 3.4vw, 28px); }
+  .feedback { top: 54%; font-size: clamp(16px, 3.2vw, 22px); }
+  .lane-buttons { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
+  .lane-buttons button { height: 50px; font-size: 13px; }
   .hud { gap: 6px; }
   .hud .panel { padding: 8px 10px; }
   .head-score b { font-size: 15px; }
@@ -3431,7 +3395,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 /* portrait phones: free the centre for the card fan, tuck the combo left */
 @media (max-width: 760px) and (orientation: portrait) {
   .stage-cards { top: 44px; }
-  .combo-wrap { top: 78px; left: auto; right: 12px; align-items: flex-end; text-align: right; }
+  .combo-wrap { top: 58px; left: 12px; right: auto; align-items: flex-start; text-align: left; }
 }
 
 /* landscape phones: keep the fan compact above the playfield */
@@ -3441,46 +3405,25 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 
 /* ---------- life meter ---------- */
-/* heart + HP bar tucked in the top-right corner, clear of the score and fan */
+/* a slim meter pinned under the song-progress hairline; it sits fully clear of
+   the card fan, combo tally and pads at every screen size */
 .stage-life {
   position: absolute;
-  top: 10px;
+  top: 4px;
+  left: 12px;
   right: 12px;
+  height: 6px;
   z-index: 7;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  width: min(32vw, 136px);
   pointer-events: none;
 }
-.life-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 9px;
-  letter-spacing: 1.4px;
-  color: #fff;
-  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.85);
-}
-.life-icon {
-  display: inline;
-  color: #ff7fa6;
-  font-size: 12px;
-  line-height: 1;
-  filter: drop-shadow(0 0 6px rgba(255, 80, 130, 0.8));
-}
+.life-icon { display: none; }
 .life-track {
   position: relative;
   display: block;
-  width: 100%;
-  height: 8px;
+  height: 100%;
   border-radius: 999px;
-  background: rgba(8, 16, 30, 0.62);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 2px 8px rgba(0, 0, 0, 0.35);
+  background: rgba(4, 12, 24, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 .life-track i {
@@ -3489,14 +3432,14 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   width: 100%;
   border-radius: inherit;
   background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(90deg, #ff9ab8, #ff4e88 62%, #ff2e6f);
-  box-shadow: 0 0 10px rgba(255, 78, 136, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(90deg, #23b489, var(--mint));
+  box-shadow: 0 0 8px rgba(62, 201, 160, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
   transition: width .18s ease, background-image .25s ease;
 }
 .stage-life.mid .life-track i {
   background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 58%),
     linear-gradient(90deg, #e8b43c, var(--gold));
   box-shadow: 0 0 8px rgba(217, 165, 58, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
 }

@@ -43,6 +43,7 @@ KLP48.Game = (function () {
     accuracyPoints: 0,
     doneCount: 0,
     lastPct: -1,
+    lastTimer: "",
     laneH: 0,
     endTime: 0,
     clipEnd: 0,
@@ -63,7 +64,7 @@ KLP48.Game = (function () {
     lanesEl = document.getElementById("lanes");
     feedbackEl = document.getElementById("feedback");
     laneEls = [...lanesEl.querySelectorAll(".lane")];
-    ["score", "combo", "maxCombo", "comboWrap", "accuracy",
+    ["score", "combo", "maxCombo", "comboWrap", "accuracy", "timer",
      "progressBar", "progressBarSide", "progressText",
      "superPerfect", "perfect", "good", "miss",
      "stageLife", "lifeFill"].forEach(function (id) {
@@ -217,6 +218,7 @@ KLP48.Game = (function () {
     state.counts = { "SUPER PERFECT": 0, "PERFECT": 0, "GOOD": 0, "MISS": 0 };
     state.doneCount = 0;
     state.lastPct = -1;
+    state.lastTimer = "";
     state.laneHeld = [0, 0, 0, 0];
     state.cardBonus = 0;
     setLife(100);
@@ -254,11 +256,11 @@ KLP48.Game = (function () {
   }
 
   function render() {
-    dom.score.textContent = state.score.toLocaleString("en-US");
+    dom.score.textContent = String(state.score).padStart(6, "0");
     dom.combo.textContent = state.combo;
     if (dom.maxCombo) dom.maxCombo.textContent = state.maxCombo;
     if (dom.comboWrap) {
-      dom.comboWrap.classList.toggle("on", state.combo >= 1);
+      dom.comboWrap.classList.toggle("on", state.combo >= 4);
       dom.comboWrap.classList.toggle("hot", state.combo >= 50);
     }
     dom.accuracy.textContent =
@@ -281,10 +283,9 @@ KLP48.Game = (function () {
     if (feedbackEl.animate) {
       feedbackEl.animate([
         { transform: "scale(.72) rotate(-3deg)", opacity: 0 },
-        { transform: "scale(1.14) rotate(1deg)", opacity: 1, offset: 0.3 },
-        { transform: "scale(1)", opacity: 1, offset: 0.66 },
-        { transform: "scale(1) translateY(-8px)", opacity: 0 }
-      ], { duration: 560, easing: "cubic-bezier(.2,.9,.3,1.2)", fill: "forwards" });
+        { transform: "scale(1.12) rotate(1deg)", opacity: 1, offset: 0.6 },
+        { transform: "scale(1)", opacity: 1 }
+      ], { duration: 280, easing: "cubic-bezier(.2,.9,.3,1.4)" });
     } else {
       feedbackEl.classList.remove("pop");
       void feedbackEl.offsetWidth;
@@ -537,8 +538,7 @@ KLP48.Game = (function () {
       await audio.play();
     } catch (err) {
       stop();
-      feedbackEl.textContent = "PLAYBACK ERROR";
-      feedbackEl.className = "feedback f-M";
+      document.getElementById("timer").textContent = "ERROR";
       return;
     }
     state.running = true;
@@ -641,8 +641,15 @@ KLP48.Game = (function () {
 
     stageBackdrop(song, difficulty);
     renderStageCards(song, difficulty);
+    const diffEl = document.getElementById("gameDiff");
+    if (diffEl) {
+      diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label + " · LV " + chart.level;
+      diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
+    }
     audio.src = song.audio;
     audio.currentTime = 0;
+    document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
+    document.getElementById("timer").textContent = "READY";
     state.endTime = state.notes[state.notes.length - 1].time;
     // A shorter published cut caps the stage time so the run ends on the cut
     // even when the last note lands early.
@@ -728,6 +735,12 @@ KLP48.Game = (function () {
       state.lastPct = pct;
       setProgress(pct);
     }
+    const remain = Math.max(0, state.endTime + 2 - now).toFixed(1) + "s";
+    if (remain !== state.lastTimer) {
+      state.lastTimer = remain;
+      dom.timer.textContent = remain;
+    }
+
     if (completed === state.notes.length || now > state.endTime + 2 || (state.clipEnd && now >= state.clipEnd)) {
       finish();
       return;
