@@ -1,5 +1,5 @@
 "use strict";
-// BINTANG RITMA KLP48 — four-lane rhythm gameplay engine.
+// BINTANG RITMA KLP48 — six-lane rhythm gameplay engine.
 // Preserves the v03 playtest behaviour (judgement windows, scoring, combo) but
 // is driven by the song registry + static chart data instead of a built-in chart.
 window.KLP48 = window.KLP48 || {};
@@ -14,6 +14,8 @@ KLP48.Game = (function () {
   // Note height in road-plane pixels; keep in step with --note-h in css/style.css
   // so a note is centred on the judgement line exactly when it is judged.
   const NOTE_H = 64;
+  // Keyboard columns for the six lanes: S D F J K L.
+  const LANE_KEYS = ["s", "d", "f", "j", "k", "l"];
 
   let audio, lanesEl, feedbackEl;
   let laneEls = [];
@@ -72,7 +74,7 @@ KLP48.Game = (function () {
     health: 100,
     // How many fingers/keys are currently down on each lane. A long note latches
     // as soon as its head arrives while the lane is already held.
-    laneHeld: [0, 0, 0, 0]
+    laneHeld: []
   };
 
   function init() {
@@ -80,6 +82,7 @@ KLP48.Game = (function () {
     lanesEl = document.getElementById("lanes");
     feedbackEl = document.getElementById("feedback");
     laneEls = [...lanesEl.querySelectorAll(".lane")];
+    state.laneHeld = laneEls.map(function () { return 0; });
     ["score", "combo", "maxCombo", "comboWrap", "accuracy", "timer",
      "progressBar", "progressBarSide", "progressText",
      "superPerfect", "perfect", "good", "miss",
@@ -149,9 +152,10 @@ KLP48.Game = (function () {
     function laneAtX(x) {
       const r = state.laneRect || lanesEl.getBoundingClientRect();
       if (!r.width) return -1;
+      const count = laneEls.length || 4;
       const p = (x - r.left) / r.width;
       if (p < -0.12 || p > 1.12) return -1;
-      return Math.max(0, Math.min(3, Math.floor(p * 4)));
+      return Math.max(0, Math.min(count - 1, Math.floor(p * count)));
     }
     // On the tilted road the lane under a finger is not a simple horizontal
     // slice of the screen: the lanes narrow with perspective. Hit-test the
@@ -219,7 +223,7 @@ KLP48.Game = (function () {
     }, { passive: false });
     document.addEventListener("keydown", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-      const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
+      const i = LANE_KEYS.indexOf(e.key.toLowerCase());
       if (i >= 0 && !e.repeat && state.running) {
         e.preventDefault();
         state.laneHeld[i]++;
@@ -228,7 +232,7 @@ KLP48.Game = (function () {
     });
     document.addEventListener("keyup", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-      const i = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
+      const i = LANE_KEYS.indexOf(e.key.toLowerCase());
       if (i >= 0) {
         state.laneHeld[i] = Math.max(0, state.laneHeld[i] - 1);
         release(i);
@@ -287,7 +291,7 @@ KLP48.Game = (function () {
     state.doneCount = 0;
     state.lastPct = -1;
     state.lastTimer = "";
-    state.laneHeld = [0, 0, 0, 0];
+    state.laneHeld = laneEls.map(function () { return 0; });
     state.cardBonus = 0;
     setLife(100);
     setProgress(0);
@@ -847,7 +851,7 @@ KLP48.Game = (function () {
             const frac = Math.max(0, Math.min(1, (now - n.time) / n.duration));
             const pos = n.lane + (n.toLane - n.lane) * frac;
             let onPath = false;
-            for (let l = 0; l < 4; l++) {
+            for (let l = 0; l < laneEls.length; l++) {
               if (state.laneHeld[l] > 0 && Math.abs(l - pos) <= 0.75) { onPath = true; break; }
             }
             if (onPath) n.gapAt = 0;
@@ -898,7 +902,7 @@ KLP48.Game = (function () {
         if (sweeping) {
           // Slant the ribbon so its tail reaches the destination lane at the
           // exact moment the tail crosses the line.
-          const laneW = (state.laneW || lanesEl.clientWidth) / 4;
+          const laneW = (state.laneW || lanesEl.clientWidth) / (laneEls.length || 4);
           const dx = (n.toLane - n.lane) * laneW;
           const skew = (Math.atan2(-dx, height) * 180 / Math.PI).toFixed(2) + "deg";
           if (skew !== n.skew) {
@@ -1032,7 +1036,7 @@ KLP48.Game = (function () {
     state.running = false;
     state.starting = false;
     state.pendingIntro = null;
-    state.laneHeld = [0, 0, 0, 0];
+    state.laneHeld = laneEls.map(function () { return 0; });
     cancelAnimationFrame(state.raf);
     clearInterval(introTimer);
     introTimer = 0;

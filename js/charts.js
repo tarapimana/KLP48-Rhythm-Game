@@ -7,8 +7,11 @@
 // difficulty-scaled density and lane motifs (stairs, weaves, trills, anchors).
 // STATUS: designed charts — verify timing and patterns in a human playtest and
 // edit this file directly to calibrate.
-// Note format: [timeSeconds, lane] where lane is 0..3 (D F J K).
+// Note format: [timeSeconds, lane] where lane is 0..3 for the hand-authored
+// four-lane bed, which buildChart spreads over the six playable lanes 0..5
+// (S D F J K L).
 window.KLP48 = window.KLP48 || {};
+KLP48.LANES = 6;
 KLP48.CHARTS = {
   "kerana-ku-suka": {
     easy: { level: 1, notes: [
@@ -307,14 +310,75 @@ KLP48.CHARTS = {
 //   "tap"   — short note, one lane press
 //   "hold"  — pink long note, press its head, then drag from `lane` to `toLane`
 //             as the body crosses the judgement line
-//   "slide" — gold full-width long note; same drag rule across all four lanes
+//   "slide" — gold full-width long note; same drag rule across all six lanes
 //             (dir 1 = left to right, dir -1 = right to left)
+//
+// The hand-authored bed above uses four lanes. expandLanes slides that
+// four-lane window across the six-lane field: every ~14 seconds the whole
+// pattern shifts one lane over (left block 0..3 -> centre 1..4 -> right 2..5,
+// then wraps back), always landing the shift on a note boundary where the
+// jump between consecutive notes is smallest. Patterns inside a section keep
+// their exact shape and relative spacing, so trills, stairs and chords stay
+// readable while all six keys get played across the chart.
+function expandLanes(notes) {
+  const LANES = KLP48.LANES;
+  const WINDOW = LANES - 3;             // how many slide phases fit (3)
+  const SWAP_EVERY = 14;                // seconds between phase slides
+  const LOOKAHEAD = 1.5;                // search window for a smooth shift
+  const groups = [];
+  notes.forEach(function (n) {
+    const last = groups[groups.length - 1];
+    if (last && last.time === n.time) last.items.push(n);
+    else groups.push({ time: n.time, items: [n] });
+  });
+  const switchAt = new Map();
+  let phase = 0;
+  let nextAt = SWAP_EVERY;
+  let gi = 0;
+  while (gi < groups.length) {
+    if (groups[gi].time < nextAt) { gi++; continue; }
+    let best = -1;
+    let bestScore = Infinity;
+    let bestPhase = 0;
+    for (let c = gi; c < groups.length && groups[c].time <= groups[gi].time + LOOKAHEAD; c++) {
+      const prev = groups[c - 1];
+      if (!prev) continue;
+      for (let p = 0; p < WINDOW; p++) {
+        if (p === phase) continue;
+        const a = prev.items.map(function (n) { return n.lane + phase; });
+        const b = groups[c].items.map(function (n) { return n.lane + p; });
+        let jump = 0;
+        let sum = 0;
+        b.forEach(function (bl) {
+          let nearest = Infinity;
+          a.forEach(function (al) { nearest = Math.min(nearest, Math.abs(al - bl)); });
+          jump = Math.max(jump, nearest);
+          sum += nearest;
+        });
+        const gap = groups[c].time - prev.time;
+        const score = jump * 10 + sum - (gap > 0.3 ? 3 : 0) - gap * 2;
+        if (score < bestScore) { bestScore = score; best = c; bestPhase = p; }
+      }
+    }
+    if (best < 0) { nextAt = groups[gi].time + 1; gi++; continue; }
+    switchAt.set(best, bestPhase);
+    phase = bestPhase;
+    nextAt = groups[best].time + SWAP_EVERY;
+    gi = best + 1;
+  }
+  phase = 0;
+  groups.forEach(function (g, i) {
+    if (switchAt.has(i)) phase = switchAt.get(i);
+    g.items.forEach(function (n) { n.lane += phase; });
+  });
+}
 KLP48.buildChart = function (songId, difficulty) {
   const base = KLP48.CHARTS[songId] && KLP48.CHARTS[songId][difficulty];
   if (!base) return null;
   const notes = base.notes.map(function (n) {
     return { time: n[0], lane: n[1], type: "tap", duration: 0, dir: 0 };
   });
+  expandLanes(notes);
 
   if (difficulty === "easy") {
     return { level: base.level, notes: notes };
@@ -323,6 +387,7 @@ KLP48.buildChart = function (songId, difficulty) {
   if (difficulty === "hard") {
     // Sweeping long notes: four evenly spaced notes become one long note that
     // travels across the whole lane set. Direction alternates through the song.
+    const lastLane = KLP48.LANES - 1;
     const runs = [];
     let dir = 1;
     for (let i = 8; i < notes.length - 3; i += 17) {
@@ -338,8 +403,8 @@ KLP48.buildChart = function (songId, difficulty) {
         end: i + 4,
         note: {
           time: run[0].time,
-          lane: dir > 0 ? 0 : 3,
-          toLane: dir > 0 ? 3 : 0,
+          lane: dir > 0 ? 0 : lastLane,
+          toLane: dir > 0 ? lastLane : 0,
           type: "slide",
           duration: Number((run[3].time - run[0].time).toFixed(3)),
           dir: dir
@@ -406,11 +471,11 @@ KLP48.buildChart = function (songId, difficulty) {
   notes.forEach(function (n) {
     if (n.type !== "hold") return;
     const order = [];
-    for (let dist = 1; dist <= 3; dist++) {
+    for (let dist = 1; dist < KLP48.LANES; dist++) {
       const a = n.lane + sweepDir * dist;
       const b = n.lane - sweepDir * dist;
-      if (a >= 0 && a <= 3 && order.indexOf(a) < 0) order.push(a);
-      if (b >= 0 && b <= 3 && order.indexOf(b) < 0) order.push(b);
+      if (a >= 0 && a < KLP48.LANES && order.indexOf(a) < 0) order.push(a);
+      if (b >= 0 && b < KLP48.LANES && order.indexOf(b) < 0) order.push(b);
     }
     let pick = null;
     for (let k = 0; k < order.length; k++) {

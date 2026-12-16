@@ -10,7 +10,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - `js/charts.js` — static chart note data (no runtime note generation).
 - `js/cards.js` — card pool (separate from song data), rarity meta, grant and daily logic.
 - `js/save.js` — versioned local save system (points, best scores, cards, daily, settings).
-- `js/game.js` — four-lane rhythm gameplay engine.
+- `js/game.js` — six-lane rhythm gameplay engine.
 - `js/app.js` — navigation, song select, cards, daily, options and modals.
 - `audio/kerana-ku-suka.mp3` — built-in playtest audio (existing repository asset).
 - `assets/covers/` — original cover artwork created for this game.
@@ -24,7 +24,7 @@ Mobile-first browser rhythm game, hosted independently through GitHub Pages.
 - Main menu with points display, OPTION settings and navigation.
 - Song select: a slanted song list (search, title sort, clear diamonds, best score) beside a detail plate with the jacket, Easy / Normal / Hard tabs, level stars, the member staged for that chart, best score / accuracy / max combo / plays and START LIVE. Arrow keys walk the list and the difficulty tabs, Enter starts the live.
 - Hand-designed phrase-based charts (intro / verse / chorus / bridge structure) stored as static note data.
-- Four-lane gameplay with touch lane pads and D/F/J/K keyboard input, on a stage layout with note gauge, combo states and judgement feedback.
+- Six-lane gameplay with touch lane pads and S/D/F/J/K/L keyboard input, on a stage layout with note gauge, combo states and judgement feedback. Charts are built from the four-lane authored bed and slide across all six lanes.
 - SUPER PERFECT, PERFECT, GOOD and MISS judgements; score, combo, accuracy and progress display.
 - AUDIO OFFSET setting (ms) to compensate for device audio latency.
 - Results screen with best-score tracking per song and difficulty.

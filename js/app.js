@@ -877,7 +877,7 @@ window.KLP48 = window.KLP48 || {};
   /* ---------- touch calibration test ---------- */
   // Each pad counts taps so dead spots show up. The readout measures how long
   // the tap takes to reach the next paint (input latency) and flags multi-touch.
-  const CALIB_LANES = ["D", "F", "J", "K"];
+  const CALIB_LANES = ["S", "D", "F", "J", "K", "L"];
   const calibPointers = new Map();
 
   function calibPad(lane) {
@@ -949,7 +949,7 @@ window.KLP48 = window.KLP48 || {};
     document.addEventListener("keydown", function (e) {
       if (!$("optionModal").classList.contains("show")) return;
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-      const lane = ["d", "f", "j", "k"].indexOf(e.key.toLowerCase());
+      const lane = ["s", "d", "f", "j", "k", "l"].indexOf(e.key.toLowerCase());
       if (lane < 0 || e.repeat) return;
       e.preventDefault();
       calibHit(lane);
