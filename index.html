@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#cfe6f7">
 <title>Bintang Ritma KLP48</title>
-<link rel="stylesheet" href="css/style.css?v=20261216e">
+<link rel="stylesheet" href="css/style.css?v=20261216f">
 </head>
 <body data-screen="title">
 
@@ -454,6 +454,33 @@
             </div>
           </div>
         </div>
+
+        <!-- PAUSED: letter on hold while the live is frozen -->
+        <div class="stage-pause" id="stagePause" hidden>
+          <div class="pause-card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+            <div class="pause-stripe" aria-hidden="true"></div>
+            <span class="pause-seal" aria-hidden="true">&#9829;</span>
+            <div class="eyebrow">LIVE ON HOLD</div>
+            <h2 id="pauseTitle">PAUSED</h2>
+            <p class="pause-song" id="pauseSong"></p>
+            <div class="pause-actions">
+              <button class="btn pause-resume" id="pauseResumeBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>
+                RESUME
+              </button>
+              <div class="pause-row">
+                <button class="btn pause-restart" id="pauseRestartBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.2v5h5"/></svg>
+                  RESTART
+                </button>
+                <button class="btn pause-exit" id="pauseExitBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H5v14h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>
+                  EXIT
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       </div>
     </div>
@@ -612,11 +639,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261216e"></script>
-<script src="js/charts.js?v=20261216e"></script>
-<script src="js/cards.js?v=20261216e"></script>
-<script src="js/save.js?v=20261216e"></script>
-<script src="js/game.js?v=20261216e"></script>
-<script src="js/app.js?v=20261216e"></script>
+<script src="js/data.js?v=20261216f"></script>
+<script src="js/charts.js?v=20261216f"></script>
+<script src="js/cards.js?v=20261216f"></script>
+<script src="js/save.js?v=20261216f"></script>
+<script src="js/game.js?v=20261216f"></script>
+<script src="js/app.js?v=20261216f"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@ KLP48.Game = (function () {
   let audio, lanesEl, feedbackEl;
   let laneEls = [];
   let lanePads = [];
+  const activePointers = new Map(); // pointerId -> lane index
   let wakeLock = null;
   let introTimer = 0;
   let outroTimer = 0;
@@ -41,6 +42,7 @@ KLP48.Game = (function () {
   const state = {
     running: false,
     starting: false,
+    paused: false,
     raf: 0,
     song: null,
     difficulty: "normal",
@@ -114,14 +116,13 @@ KLP48.Game = (function () {
     // Every active touch/mouse press is tracked by pointerId, so a chord on
     // several pads registers each lane, and a pointer that is cancelled or
     // slides off still releases only the lane it was holding.
-    const activePointers = new Map(); // pointerId -> lane index
-
     function padFor(lane) {
       return lanePads[lane];
     }
 
     function pressLane(lane, e, onPad) {
       e.preventDefault();
+      if (state.paused) return;
       activePointers.set(e.pointerId, lane);
       state.laneHeld[lane]++;
       if (onPad) {
@@ -204,7 +205,7 @@ KLP48.Game = (function () {
     document.addEventListener("pointerup", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("pointercancel", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("pointermove", function (e) {
-      if (state.running) movePointer(e.pointerId, e.clientX, e.clientY);
+      if (state.running && !state.paused) movePointer(e.pointerId, e.clientX, e.clientY);
     });
     // A long press must not open the OS context menu or selection menu: that
     // cancels the touch and would break a long note in the middle of a hold.
@@ -226,8 +227,13 @@ KLP48.Game = (function () {
     }, { passive: false });
     document.addEventListener("keydown", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (e.key === "Escape") {
+        if (state.running && !state.paused) { e.preventDefault(); pause(); }
+        else if (state.paused) { e.preventDefault(); resume(); }
+        return;
+      }
       const i = LANE_KEYS.indexOf(e.key.toLowerCase());
-      if (i >= 0 && !e.repeat && state.running) {
+      if (i >= 0 && !e.repeat && state.running && !state.paused) {
         e.preventDefault();
         state.laneHeld[i]++;
         hit(i);
@@ -236,7 +242,7 @@ KLP48.Game = (function () {
     document.addEventListener("keyup", function (e) {
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const i = LANE_KEYS.indexOf(e.key.toLowerCase());
-      if (i >= 0) {
+      if (i >= 0 && !state.paused) {
         state.laneHeld[i] = Math.max(0, state.laneHeld[i] - 1);
         release(i);
       }
@@ -244,7 +250,7 @@ KLP48.Game = (function () {
     // mobile: keep the screen awake while a live is running, and re-acquire
     // the lock if the tab is backgrounded and brought back mid-song
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && state.running) requestWakeLock();
+      if (document.visibilityState === "visible" && state.running && !state.paused) requestWakeLock();
     });
     window.addEventListener("pagehide", function () { if (state.running) stop(); });
   }
@@ -720,6 +726,57 @@ KLP48.Game = (function () {
     document.body.classList.remove("failing");
   }
 
+  // Pause keeps the audio clock frozen so notes, judgement windows, life and
+  // the timer all resume from exactly where the live stopped.
+  function pause() {
+    if (!state.running || state.paused) return;
+    state.paused = true;
+    cancelAnimationFrame(state.raf);
+    state.raf = 0;
+    audio.pause();
+    const vid = document.getElementById("stageVideo");
+    if (vid && !vid.paused) vid.pause();
+    releaseWakeLock();
+    activePointers.clear();
+    state.laneHeld = laneEls.map(function () { return 0; });
+    lanePads.forEach(function (b) { if (b) b.classList.remove("pressed"); });
+    const songEl = document.getElementById("pauseSong");
+    if (songEl && state.song) {
+      songEl.textContent = state.song.title.toUpperCase() + " \u00b7 " +
+        KLP48.DIFFICULTY_META[state.difficulty].label;
+    }
+    const box = document.getElementById("stagePause");
+    if (box) box.hidden = false;
+    document.body.classList.add("pausing");
+  }
+
+  function hidePause() {
+    const box = document.getElementById("stagePause");
+    if (box) box.hidden = true;
+    document.body.classList.remove("pausing");
+  }
+
+  function resume() {
+    if (!state.paused) return;
+    state.paused = false;
+    hidePause();
+    state.perfLast = 0;
+    state.perfAcc = 0;
+    state.perfFrames = 0;
+    state.perfLong = 0;
+    state.perfDrops = 0;
+    state.runStart = performance.now();
+    const played = audio.play();
+    if (played && played.catch) played.catch(function () { /* keep clock frozen until it plays */ });
+    const vid = document.getElementById("stageVideo");
+    if (vid && vid.dataset.song && state.song && state.song.video) {
+      const vp = vid.play();
+      if (vp && vp.catch) vp.catch(function () { /* autoplay blocked */ });
+    }
+    state.raf = requestAnimationFrame(loop);
+    requestWakeLock();
+  }
+
   function retry() {
     const song = state.song;
     const difficulty = state.difficulty;
@@ -802,7 +859,7 @@ KLP48.Game = (function () {
   }
 
   function loop() {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
     if (!lowVideo) {
       const frameMs = performance.now();
       if (state.perfLast) {
@@ -962,7 +1019,7 @@ KLP48.Game = (function () {
   }
 
   function hit(lane) {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
     flashLane(lane);
     const now = clock();
     let target = null;
@@ -996,7 +1053,7 @@ KLP48.Game = (function () {
   // Releasing the lane early breaks a long note; it then counts as a miss the
   // moment the head window closes.
   function release(lane) {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
     const now = clock();
     for (const n of state.notes) {
       if (n.done || n.lane !== lane || n.type !== "hold" || !n.holding) continue;
@@ -1038,8 +1095,11 @@ KLP48.Game = (function () {
   function stop() {
     state.running = false;
     state.starting = false;
+    state.paused = false;
     state.pendingIntro = null;
     state.laneHeld = laneEls.map(function () { return 0; });
+    activePointers.clear();
+    lanePads.forEach(function (b) { if (b) b.classList.remove("pressed"); });
     cancelAnimationFrame(state.raf);
     clearInterval(introTimer);
     introTimer = 0;
@@ -1059,6 +1119,7 @@ KLP48.Game = (function () {
     if (outroBox) outroBox.hidden = true;
     const failBox = document.getElementById("stageFail");
     if (failBox) failBox.hidden = true;
+    hidePause();
     document.body.classList.remove("introing", "resulting", "failing");
     laneEls.forEach(function (l) { l.replaceChildren(); });
     releaseWakeLock();
@@ -1145,6 +1206,9 @@ KLP48.Game = (function () {
     stop: stop,
     stageMember: stageMember,
     retry: retry,
-    isRunning: function () { return state.running; }
+    pause: pause,
+    resume: resume,
+    isRunning: function () { return state.running; },
+    isPaused: function () { return state.paused; }
   };
 })();

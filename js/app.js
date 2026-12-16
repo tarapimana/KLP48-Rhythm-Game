@@ -1247,6 +1247,20 @@ window.KLP48 = window.KLP48 || {};
     }, 1000);
 
     $("endGameBtn").addEventListener("click", function () {
+      if (KLP48.Game.isRunning()) {
+        KLP48.Game.pause();
+        return;
+      }
+      KLP48.Game.stop();
+      showScreen("library");
+    });
+    $("pauseResumeBtn").addEventListener("click", function () {
+      KLP48.Game.resume();
+    });
+    $("pauseRestartBtn").addEventListener("click", function () {
+      KLP48.Game.retry();
+    });
+    $("pauseExitBtn").addEventListener("click", function () {
       KLP48.Game.stop();
       showScreen("library");
     });
