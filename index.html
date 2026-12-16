@@ -358,12 +358,13 @@
         <div class="stage-lights"></div>
         <div class="stage-head">
           <button class="chip-btn sm" id="endGameBtn">EXIT</button>
-          <span class="head-score"><small>SCORE</small><b id="score">000000</b></span>
-          <span id="gameSongTitle">KERANA KU SUKA</span>
-          <em id="gameDiff">NORMAL</em>
-          <span id="timer">READY</span>
+          <span class="head-score"><small>SCORE</small><b id="score">0</b></span>
         </div>
         <div class="gauge"><i id="progressBar"></i></div>
+        <div class="stage-life" id="stageLife" role="progressbar" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <span class="life-head"><span class="life-icon" aria-hidden="true">&#9829;</span>HP</span>
+          <span class="life-track"><i id="lifeFill"></i></span>
+        </div>
         <div class="stage-cards" id="stageCards" hidden aria-hidden="true">
           <div class="sc-fan">
             <div class="sc-card sc-left" data-rarity="R"><img alt=""><span class="sc-tag"></span></div>
@@ -377,10 +378,6 @@
           <div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div>
         </div>
         <div class="hitline"></div>
-        <div class="stage-life" id="stageLife" role="progressbar" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-          <span class="life-icon" aria-hidden="true">&#9829;</span>
-          <span class="life-track"><i id="lifeFill"></i></span>
-        </div>
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="lane-buttons">
           <button data-lane="0" aria-label="Lane 1, D">D</button>
