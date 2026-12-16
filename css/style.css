@@ -1224,7 +1224,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 /* a live MV reads better clearer than the cover art: no blur (the cover art
    keeps its haze, the footage stays crisp) and no extra upscale, so the clip is
    only ever resampled once by object-fit */
-.stage-bg.has-video { opacity: 1; filter: saturate(1.06); transform: none; }
+.stage-bg.has-video { opacity: 1; filter: none; transform: none; }
 .stage-bg.has-video::after {
   background:
     radial-gradient(125% 95% at 50% 42%, rgba(6, 21, 39, 0) 46%, rgba(6, 21, 39, 0.42) 100%),
@@ -1242,6 +1242,11 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   will-change: transform, opacity;
 }
 @keyframes light-shift { to { transform: translateX(4%) rotate(3deg); opacity: .7; } }
+/* Touch devices decode the MV in the same GPU: drop the full-screen animated
+   light sweep and blurred glow so the backdrop keeps its frames. */
+@media (pointer: coarse) {
+  .stage-lights, .stage::before { display: none; }
+}
 .stage::before {
   content: "";
   position: absolute;

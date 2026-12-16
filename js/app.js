@@ -1027,6 +1027,9 @@ window.KLP48 = window.KLP48 || {};
     const video = $("introVideo");
     const startBtn = $("startBtn");
     if (!film) return;
+    if (video && !video.getAttribute("src")) {
+      video.src = KLP48.wantsLiteVideo() ? video.dataset.hd : video.dataset.uhd;
+    }
     const off = new URLSearchParams(location.search).get("intro") === "0";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

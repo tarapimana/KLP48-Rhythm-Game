@@ -404,7 +404,7 @@ KLP48.Game = (function () {
     if (song.video) {
       if (vid.dataset.song !== song.id) {
         vid.dataset.song = song.id;
-        vid.src = song.video;
+        vid.src = KLP48.pickVideo(song);
       }
     } else {
       delete vid.dataset.song;

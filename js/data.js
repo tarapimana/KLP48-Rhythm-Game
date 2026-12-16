@@ -76,6 +76,7 @@ KLP48.SONGS = [
     clipEnd: 90,      // the rest of the track ships later as a separate song
     audio: "audio/kerana-ku-suka.mp3",
     video: "assets/videos/kerana-ku-suka.mp4?v=2",  // stage backdrop: MV 0:25 → 1:55 (2K)
+    videoHd: "assets/videos/kerana-ku-suka-1080.mp4?v=1",  // lighter 1080p clip for touch devices
     cover: "assets/covers/kerana-ku-suka.png",
     difficulties: ["easy", "normal", "hard"]
   },
@@ -96,6 +97,19 @@ KLP48.SONGS = [
 
 KLP48.getSong = function (id) {
   return KLP48.SONGS.find(function (s) { return s.id === id; }) || null;
+};
+
+// Phones and tablets get the 1080p clips: many mobile chipsets have no hardware
+// 1440p H.264 decoder and decode 2K in software, which stutters the whole game.
+KLP48.wantsLiteVideo = function () {
+  if (navigator.maxTouchPoints > 0) return true;
+  if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+  const mem = navigator.deviceMemory;
+  return !!(mem && mem <= 4);
+};
+
+KLP48.pickVideo = function (song) {
+  return KLP48.wantsLiteVideo() && song.videoHd ? song.videoHd : song.video;
 };
 
 KLP48.getChart = function (songId, difficulty) {
