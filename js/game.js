@@ -18,6 +18,10 @@ KLP48.Game = (function () {
   const LANE_KEYS = ["s", "d", "f", "j", "k", "l"];
 
   let audio, lanesEl, feedbackEl, feedbackTextEl;
+  let burstTimer = 0;
+  // Combo-milestone chime: tiny synthesized arpeggio, created on the first
+  // tap/key press so mobile browsers allow it to play.
+  let sfx = null;
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -253,6 +257,8 @@ KLP48.Game = (function () {
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible" && state.running && !state.paused) requestWakeLock();
     });
+    document.addEventListener("pointerdown", ensureAudio, { passive: true });
+    document.addEventListener("keydown", ensureAudio);
     window.addEventListener("pagehide", function () { if (state.running) stop(); });
   }
 
@@ -264,6 +270,73 @@ KLP48.Game = (function () {
   }
   function releaseWakeLock() {
     if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+  }
+
+  // Lazily create/resume the Web Audio context from a user gesture.
+  function ensureAudio() {
+    if (!sfx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try { sfx = new Ctx(); } catch (err) { return null; }
+    }
+    if (sfx.state === "suspended") {
+      const p = sfx.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
+    return sfx;
+  }
+
+  // Bright four-note chime when the combo crosses a 30-note milestone.
+  function playComboChime() {
+    const ctx = ensureAudio();
+    if (!ctx || ctx.state !== "running") return;
+    const t = ctx.currentTime + 0.01;
+    const master = ctx.createGain();
+    master.gain.value = 0.16;
+    master.connect(ctx.destination);
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === 3 ? "sine" : "triangle";
+      osc.frequency.value = freq;
+      const at = t + i * 0.07;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.9, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.36);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(at);
+      osc.stop(at + 0.4);
+    });
+  }
+
+  // Every 30 combo: gold ring burst + floating stamp label + chime.
+  function comboMilestone() {
+    const combo = state.combo;
+    if (combo <= 0 || combo % 30 !== 0) return;
+    const burst = document.getElementById("comboBurst");
+    const label = document.getElementById("comboBurstText");
+    if (burst && label) {
+      label.textContent = combo + " COMBO!";
+      burst.hidden = false;
+      burst.classList.remove("go");
+      void burst.offsetWidth; // restart the ring/label animations
+      burst.classList.add("go");
+      clearTimeout(burstTimer);
+      burstTimer = setTimeout(function () {
+        burst.hidden = true;
+        burst.classList.remove("go");
+        burstTimer = 0;
+      }, 1000);
+    }
+    if (dom.comboWrap && dom.comboWrap.animate) {
+      dom.comboWrap.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(1.22)", offset: 0.35 },
+        { transform: "scale(1)" }
+      ], { duration: 480, easing: "cubic-bezier(.2,.9,.3,1.3)" });
+    }
+    playComboChime();
   }
 
   // NOTE SPEED setting: higher = notes fall faster, timing unchanged.
@@ -344,7 +417,7 @@ KLP48.Game = (function () {
     if (dom.maxCombo) dom.maxCombo.textContent = state.maxCombo;
     if (dom.comboWrap) {
       dom.comboWrap.classList.toggle("on", state.combo >= 4);
-      dom.comboWrap.classList.toggle("hot", state.combo >= 50);
+      dom.comboWrap.classList.toggle("hot", state.combo >= 30);
     }
     dom.accuracy.textContent =
       (state.judged ? (state.accuracyPoints / state.judged) : 100).toFixed(1) + "%";
@@ -1092,6 +1165,7 @@ KLP48.Game = (function () {
     showFeedback(label);
     vibrate(10);
     render();
+    comboMilestone();
   }
 
   function stop() {
@@ -1107,6 +1181,10 @@ KLP48.Game = (function () {
     introTimer = 0;
     clearTimeout(outroTimer);
     outroTimer = 0;
+    clearTimeout(burstTimer);
+    burstTimer = 0;
+    const burst = document.getElementById("comboBurst");
+    if (burst) { burst.hidden = true; burst.classList.remove("go"); }
     hideLoading();
     audio.pause();
     audio.volume = 1;
