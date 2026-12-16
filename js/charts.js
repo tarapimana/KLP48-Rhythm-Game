@@ -301,14 +301,14 @@ KLP48.CHARTS = {
 // deterministic (no runtime randomness); difficulty decides which note kinds
 // appear:
 //   EASY   short notes only
-//   NORMAL short notes + long notes (holds)
-//   HARD   short notes + long notes + sweeping long notes
+//   NORMAL short notes + sweeping long notes
+//   HARD   short notes + sweeping long notes + full-width gold sweeps
 // Note kinds:
 //   "tap"   — short note, one lane press
-//   "hold"  — long note, press the head and keep the lane held for `duration`
-//   "slide" — sweeping long note: press its head in the starting lane, then
-//             drag across the lanes from `lane` to `toLane` as the body passes
-//             the judgement line (dir 1 = left to right, dir -1 = right to left)
+//   "hold"  — pink long note, press its head, then drag from `lane` to `toLane`
+//             as the body crosses the judgement line
+//   "slide" — gold full-width long note; same drag rule across all four lanes
+//             (dir 1 = left to right, dir -1 = right to left)
 KLP48.buildChart = function (songId, difficulty) {
   const base = KLP48.CHARTS[songId] && KLP48.CHARTS[songId][difficulty];
   if (!base) return null;
@@ -380,38 +380,55 @@ KLP48.buildChart = function (songId, difficulty) {
     n.duration = Number(duration.toFixed(3));
   }
 
-  // NORMAL sweeping holds: some long notes travel to a neighbouring lane,
-  // alternating left and right. The destination lane has to stay clear for the
-  // whole hold, otherwise dragging across would collide with another note.
-  if (difficulty === "normal") {
-    let dir = 1;
-    let count = 0;
-    notes.forEach(function (n) {
-      if (n.type !== "hold") return;
-      count++;
-      if (count % 2 === 0) return;
-      const tryLanes = [n.lane + dir, n.lane - dir];
-      for (let k = 0; k < tryLanes.length; k++) {
-        const to = tryLanes[k];
-        if (to < 0 || to > 3) continue;
-        let clear = true;
-        for (let j = 0; j < notes.length; j++) {
-          const o = notes[j];
-          if (o === n || o.lane !== to) continue;
-          if (o.time >= n.time - 0.12 && o.time <= n.time + n.duration + 0.18) {
-            clear = false;
-            break;
-          }
-        }
-        if (!clear) continue;
-        n.type = "slide";
-        n.toLane = to;
-        n.dir = to > n.lane ? 1 : -1;
-        dir = n.dir > 0 ? -1 : 1;
+  // Every remaining long note also sweeps left or right, alternating direction.
+  // Pick a clear destination lane (nearest first); if a lane only frees up
+  // later in the hold, shorten the hold to finish before that next note.
+  const reservations = [];
+  function fitDuration(n, lane) {
+    let cap = n.duration;
+    const winStart = n.time - 0.12;
+    for (let j = 0; j < notes.length; j++) {
+      const o = notes[j];
+      if (o === n || o.lane !== lane) continue;
+      if (o.time >= winStart && o.time <= n.time + n.duration + 0.181) {
+        cap = Math.min(cap, o.time - n.time - 0.181);
+      }
+    }
+    for (let j = 0; j < reservations.length; j++) {
+      const r = reservations[j];
+      if (r.lane !== lane) continue;
+      if (r.to >= winStart && r.from <= n.time + 0.18) return -1;
+      if (r.from > n.time + 0.18) cap = Math.min(cap, r.from - n.time - 0.181);
+    }
+    return cap;
+  }
+  let sweepDir = 1;
+  notes.forEach(function (n) {
+    if (n.type !== "hold") return;
+    const order = [];
+    for (let dist = 1; dist <= 3; dist++) {
+      const a = n.lane + sweepDir * dist;
+      const b = n.lane - sweepDir * dist;
+      if (a >= 0 && a <= 3 && order.indexOf(a) < 0) order.push(a);
+      if (b >= 0 && b <= 3 && order.indexOf(b) < 0) order.push(b);
+    }
+    let pick = null;
+    for (let k = 0; k < order.length; k++) {
+      const to = order[k];
+      const fit = fitDuration(n, to);
+      if (fit >= n.duration - 0.0001) {
+        pick = { to: to, dur: n.duration };
         break;
       }
-    });
-  }
+      if (fit >= 0.3 && (!pick || fit > pick.dur)) pick = { to: to, dur: fit };
+    }
+    if (!pick) return;
+    n.duration = Number(Math.min(n.duration, pick.dur).toFixed(3));
+    n.toLane = pick.to;
+    n.dir = pick.to > n.lane ? 1 : -1;
+    sweepDir = n.dir > 0 ? -1 : 1;
+    reservations.push({ lane: pick.to, from: n.time - 0.12, to: n.time + n.duration + 0.18 });
+  });
 
   return { level: base.level, notes: notes };
 };

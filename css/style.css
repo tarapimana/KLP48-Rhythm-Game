@@ -1314,25 +1314,49 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   box-shadow: 0 0 26px rgba(143, 199, 238, 0.85), inset 0 5px 0 rgba(255, 255, 255, 0.95), inset 0 -10px 14px rgba(11, 36, 64, 0.5);
   clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
 }
-/* long notes: a pink ribbon whose head sits on the judgement line */
+/* long notes: a pink ribbon that slants across the lanes, with an arrow head
+   showing whether the sweep goes left to right or right to left */
 .note-hold {
   clip-path: none;
-  border-radius: 8px 8px 6px 6px;
-  background: linear-gradient(180deg, rgba(255, 95, 138, 0) 0%, rgba(255, 95, 138, 0.35) 28%, var(--heart) 70%, var(--heart-deep) 100%);
-  box-shadow: 0 0 22px rgba(255, 95, 138, 0.55), inset 2px 0 0 rgba(255, 255, 255, 0.35), inset -2px 0 0 rgba(255, 255, 255, 0.35);
+  background: none;
+  box-shadow: none;
 }
-.note-hold::before {
+.note-hold::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 95, 138, 0) 0%, rgba(255, 95, 138, 0.35) 28%, var(--heart) 70%, var(--heart-deep) 100%);
+  box-shadow: 0 0 22px rgba(255, 95, 138, 0.55), inset 2px 0 0 rgba(255, 255, 255, 0.35), inset -2px 0 0 rgba(255, 255, 255, 0.35);
+  transform-origin: 50% 100%;
+  transform: skewX(var(--sweep-skew, 0deg));
+}
+.note-hold::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: var(--note-h);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1;
+  color: #6b1230;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
   border-radius: 0 0 6px 6px;
   background: linear-gradient(180deg, #ffffff 0%, #ffe1ea 22%, var(--heart) 62%, var(--heart-deep) 100%);
   box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.9), inset 0 -8px 10px rgba(120, 10, 45, 0.35);
   clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
 }
+.note-hold[data-dir]::before { content: "\2192"; }
+.note-hold[data-dir="l"]::before { content: "\2190"; }
 .note-hold.holding { filter: brightness(1.12); }
 .note-hold.holding::before { background: linear-gradient(180deg, #ffffff 0%, #fff3f7 26%, #ff7fa6 66%, var(--heart-deep) 100%); }
 /* sweeping long notes: a gold ribbon that slants across the lanes, with an

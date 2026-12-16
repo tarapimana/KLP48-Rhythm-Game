@@ -663,7 +663,9 @@ KLP48.Game = (function () {
     state.notes.forEach(function (n) {
       const el = document.createElement("div");
       el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : "");
-      if (n.type === "slide") el.dataset.dir = n.dir > 0 ? "r" : "l";
+      if ((n.type === "slide" || n.type === "hold") && n.toLane !== n.lane) {
+        el.dataset.dir = n.dir > 0 ? "r" : "l";
+      }
       laneEls[n.lane].appendChild(el);
       n.el = el;
     });
@@ -717,9 +719,9 @@ KLP48.Game = (function () {
       if (n.done) continue;
       const toLine = n.time - now;
       if (n.type === "hold" || n.type === "slide") {
-        const slide = n.type === "slide";
+        const sweeping = n.toLane !== n.lane;
         if (n.holding) {
-          if (slide && n.duration > 0) {
+          if (sweeping && n.duration > 0) {
             // The player has to be on the lane under the head as it sweeps
             // across the field; a tiny grace keeps fast drags and key changes
             // from dropping the note.
@@ -766,7 +768,7 @@ KLP48.Game = (function () {
         const headY = laneH - (toLine / travel) * laneH;
         n.el.style.height = height + "px";
         n.el.style.transform = "translate3d(0," + (headY + NOTE_H / 2 - height) + "px,0)";
-        if (slide) {
+        if (sweeping) {
           // Slant the ribbon so its tail reaches the destination lane at the
           // exact moment the tail crosses the line.
           const laneW = lanesEl.clientWidth / 4;
@@ -858,6 +860,9 @@ KLP48.Game = (function () {
     const now = clock();
     for (const n of state.notes) {
       if (n.done || n.lane !== lane || n.type !== "hold" || !n.holding) continue;
+      // Sweeping long notes are judged by the lane under the head each frame
+      // (with a short grace), so dragging off the start lane must not break them.
+      if (n.toLane !== undefined && n.toLane !== n.lane) continue;
       if (now >= n.time + n.duration) { judgeHeld(n); continue; }
       n.holding = false;
       if (n.el) n.el.classList.remove("holding");
