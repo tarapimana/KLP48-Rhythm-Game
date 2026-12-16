@@ -1246,7 +1246,19 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
    light sweep and blurred glow so the backdrop keeps its frames. */
 @media (pointer: coarse) {
   .stage-lights, .stage::before { display: none; }
+  /* the lane flash repaints the 3D road layer on every tap; the pad press
+     already gives the finger its highlight */
+  .lane.flash { animation: none; }
 }
+/* lowfx is added at runtime when a device keeps missing frames */
+.stage.lowfx .stage-lights,
+.stage.lowfx .stage::before { display: none; }
+.stage.lowfx .lane.flash,
+.stage.lowfx .hitline { animation: none; }
+.stage.lowfx .hitline { box-shadow: none; }
+.stage.lowfx .note,
+.stage.lowfx .note-hold::after,
+.stage.lowfx .note-slide::after { box-shadow: none; }
 .stage::before {
   content: "";
   position: absolute;
@@ -1362,7 +1374,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 }
 .note-hold[data-dir]::before { content: "\2192"; }
 .note-hold[data-dir="l"]::before { content: "\2190"; }
-.note-hold.holding { filter: brightness(1.12); }
 .note-hold.holding::before { background: linear-gradient(180deg, #ffffff 0%, #fff3f7 26%, #ff7fa6 66%, var(--heart-deep) 100%); }
 /* sweeping long notes: a gold ribbon that slants across the lanes, with an
    arrow head showing whether the sweep goes left to right or right to left */
@@ -1405,7 +1416,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
 }
 .note-slide[data-dir="l"]::before { content: "\2190"; }
-.note-slide.holding { filter: brightness(1.14); }
 .note-slide.holding::before { background: linear-gradient(180deg, #ffffff 0%, #fff8dc 24%, #f3c762 64%, var(--gold-deep) 100%); }
 .hitline {
   position: absolute;

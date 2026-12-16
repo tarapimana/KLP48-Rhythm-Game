@@ -25,6 +25,14 @@ KLP48.Game = (function () {
   // rAF handle lets stop() cancel the progress sweep.
   let loadToken = 0;
   let loadRaf = 0;
+  // Performance watch: if the device cannot hold a steady frame rate we drop
+  // the stage MV to the 720p clip and stop decorative motion for the session.
+  let lowVideo = false;
+  try { lowVideo = localStorage.getItem("klp48.lowvideo") === "1"; } catch (err) { /* storage optional */ }
+  let lastVideoSync = 0;
+  let coarsePointer = false;
+  const PERF_WINDOW_MS = 1500;
+  const PERF_MIN_FPS = 48;
   // HUD nodes are looked up once: touching them by id inside the frame loop
   // cost a query per note and per frame, which showed up as jank on phones.
   const dom = {};
@@ -45,6 +53,14 @@ KLP48.Game = (function () {
     lastPct: -1,
     lastTimer: "",
     laneH: 0,
+    laneW: 0,
+    laneRect: null,
+    runStart: 0,
+    perfLast: 0,
+    perfAcc: 0,
+    perfFrames: 0,
+    perfLong: 0,
+    perfDrops: 0,
     endTime: 0,
     clipEnd: 0,
     // Song/difficulty/chart held between the loader and the title card.
@@ -81,9 +97,15 @@ KLP48.Game = (function () {
     const outroBox = document.getElementById("stageOutro");
     if (outroBox) outroBox.addEventListener("click", function () { showResults(); });
     state.laneH = lanesEl.clientHeight;
+    state.laneW = lanesEl.clientWidth;
+    state.laneRect = lanesEl.getBoundingClientRect();
+    coarsePointer = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     window.addEventListener("resize", function () {
       const h = lanesEl.clientHeight;
       if (h > 0) state.laneH = h;
+      const w = lanesEl.clientWidth;
+      if (w > 0) state.laneW = w;
+      state.laneRect = lanesEl.getBoundingClientRect();
     });
 
     // Every active touch/mouse press is tracked by pointerId, so a chord on
@@ -125,7 +147,7 @@ KLP48.Game = (function () {
     // to the lane under it, which is what lets a sweeping long note be played
     // by sliding left to right (or right to left) instead of lifting off.
     function laneAtX(x) {
-      const r = lanesEl.getBoundingClientRect();
+      const r = state.laneRect || lanesEl.getBoundingClientRect();
       if (!r.width) return -1;
       const p = (x - r.left) / r.width;
       if (p < -0.12 || p > 1.12) return -1;
@@ -227,7 +249,7 @@ KLP48.Game = (function () {
   function flashLane(lane) {
     const laneEl = laneEls[lane];
     const btn = lanePads[lane];
-    if (laneEl) {
+    if (laneEl && !coarsePointer) {
       // Restart the brief glow without reading offsetWidth (a forced reflow):
       // the old version reflowed the whole stage on every single hit.
       laneEl.classList.remove("flash");
@@ -396,7 +418,10 @@ KLP48.Game = (function () {
     delete bg.dataset.member;
     bg.classList.toggle("has-video", !!song.video);
     const stageEl = document.getElementById("stage");
-    if (stageEl) stageEl.classList.toggle("has-video", !!song.video);
+    if (stageEl) {
+      stageEl.classList.toggle("has-video", !!song.video);
+      stageEl.classList.toggle("lowfx", lowVideo);
+    }
 
     const vid = document.getElementById("stageVideo");
     if (!vid) return;
@@ -404,7 +429,7 @@ KLP48.Game = (function () {
     if (song.video) {
       if (vid.dataset.song !== song.id) {
         vid.dataset.song = song.id;
-        vid.src = KLP48.pickVideo(song);
+        vid.src = KLP48.pickVideo(song, lowVideo);
       }
     } else {
       delete vid.dataset.song;
@@ -418,6 +443,7 @@ KLP48.Game = (function () {
   function startStageVideo() {
     const vid = document.getElementById("stageVideo");
     if (!vid || !state.song || !state.song.video) return;
+    lastVideoSync = 0;
     try { vid.currentTime = 0; } catch (err) { /* not seekable yet */ }
     const started = vid.play();
     if (started && started.catch) started.catch(function () { /* autoplay blocked */ });
@@ -428,9 +454,38 @@ KLP48.Game = (function () {
     const vid = document.getElementById("stageVideo");
     if (!vid || !vid.dataset.song || vid.paused || vid.readyState < 2) return;
     const drift = vid.currentTime - audio.currentTime;
-    if (Math.abs(drift) > 0.35) {
-      try { vid.currentTime = Math.max(0, audio.currentTime); } catch (err) { /* ignore */ }
+    // Video is only the backdrop: correct large drift, but don't seek every
+    // second (each seek stalls the decoder and stutters slower tablets).
+    if (Math.abs(drift) > 0.7) {
+      const now = performance.now();
+      if (now - lastVideoSync > 2000) {
+        lastVideoSync = now;
+        try { vid.currentTime = Math.max(0, audio.currentTime); } catch (err) { /* ignore */ }
+      }
     }
+  }
+
+  // Step the stage down when the device keeps missing frames: swap the MV for
+  // the 720p clip and mark the stage so decorative motion stops.
+  function enableLowMode() {
+    if (lowVideo) return;
+    lowVideo = true;
+    try { localStorage.setItem("klp48.lowvideo", "1"); } catch (err) { /* storage optional */ }
+    const stageEl = document.getElementById("stage");
+    if (stageEl) stageEl.classList.add("lowfx");
+    const vid = document.getElementById("stageVideo");
+    if (!vid || !state.song || !state.song.videoSd || vid.dataset.song !== state.song.id) return;
+    const at = vid.currentTime || 0;
+    vid.addEventListener("loadeddata", function () {
+      try {
+        const dur = isFinite(vid.duration) ? vid.duration : at;
+        vid.currentTime = Math.max(0, Math.min(at, dur));
+      } catch (err) { /* ignore */ }
+      const started = vid.play();
+      if (started && started.catch) started.catch(function () { /* ignore */ });
+    }, { once: true });
+    vid.src = KLP48.pickVideo(state.song, true);
+    vid.load();
   }
 
   // Pre-play stage: a spotlight veil holds the stage while the track (and the
@@ -569,6 +624,12 @@ KLP48.Game = (function () {
       document.getElementById("timer").textContent = "ERROR";
       return;
     }
+    state.perfLast = 0;
+    state.perfAcc = 0;
+    state.perfFrames = 0;
+    state.perfLong = 0;
+    state.perfDrops = 0;
+    state.runStart = performance.now();
     state.running = true;
     state.raf = requestAnimationFrame(loop);
     startStageVideo();
@@ -642,6 +703,22 @@ KLP48.Game = (function () {
     if (song) start(song, difficulty);
   }
 
+  // Note elements are created only when they come into view: building the whole
+  // chart up front left ~200 translated, shadowed layers on the GPU, which
+  // stuttered tablets.
+  function spawnNote(n) {
+    if (n.el) return;
+    const el = document.createElement("div");
+    el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : "");
+    if ((n.type === "slide" || n.type === "hold") && n.toLane !== n.lane) {
+      el.dataset.dir = n.dir > 0 ? "r" : "l";
+    }
+    laneEls[n.lane].appendChild(el);
+    n.el = el;
+    n.lastH = 0;
+    n.skew = "";
+  }
+
   async function start(song, difficulty) {
     if (state.running || state.starting) return;
     const chart = KLP48.getChart(song.id, difficulty);
@@ -655,20 +732,13 @@ KLP48.Game = (function () {
         time: n.time, lane: n.lane, toLane: typeof n.toLane === "number" ? n.toLane : n.lane,
         type: n.type || "tap",
         duration: n.duration || 0, dir: n.dir || 0,
-        done: false, holding: false, gapAt: 0, pressDiff: Infinity, el: null
+        done: false, holding: false, gapAt: 0, pressDiff: Infinity,
+        el: null, lastH: 0, skew: ""
       };
     });
 
     laneEls.forEach(function (l) { l.replaceChildren(); });
-    state.notes.forEach(function (n) {
-      const el = document.createElement("div");
-      el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : "");
-      if ((n.type === "slide" || n.type === "hold") && n.toLane !== n.lane) {
-        el.dataset.dir = n.dir > 0 ? "r" : "l";
-      }
-      laneEls[n.lane].appendChild(el);
-      n.el = el;
-    });
+    state.notes.forEach(function (n) { n.el = null; n.lastH = 0; n.skew = ""; });
 
     stageBackdrop(song, difficulty);
     renderStageCards(song, difficulty);
@@ -689,6 +759,8 @@ KLP48.Game = (function () {
     state.clipEnd = song.clipEnd || 0;
     // the stage is only measurable once its screen is visible
     state.laneH = lanesEl.clientHeight || state.laneH;
+    state.laneW = lanesEl.clientWidth || state.laneW;
+    state.laneRect = lanesEl.getBoundingClientRect();
     state.starting = true;
 
     state.pendingIntro = { song: song, difficulty: difficulty, chart: chart };
@@ -706,6 +778,33 @@ KLP48.Game = (function () {
 
   function loop() {
     if (!state.running) return;
+    if (!lowVideo) {
+      const frameMs = performance.now();
+      if (state.perfLast) {
+        const dt = frameMs - state.perfLast;
+        if (dt > 0 && dt < 250) {
+          state.perfAcc += dt;
+          state.perfFrames++;
+          if (dt > 34) state.perfLong++;
+        }
+        if (state.perfAcc >= PERF_WINDOW_MS) {
+          const fps = state.perfFrames / (state.perfAcc / 1000);
+          const longRatio = state.perfFrames ? state.perfLong / state.perfFrames : 0;
+          state.perfAcc = 0;
+          state.perfFrames = 0;
+          state.perfLong = 0;
+          if (frameMs - state.runStart > 2500) {
+            if (fps < PERF_MIN_FPS || longRatio > 0.25) {
+              state.perfDrops++;
+              if (state.perfDrops >= 2) enableLowMode();
+            } else {
+              state.perfDrops = Math.max(0, state.perfDrops - 1);
+            }
+          }
+        }
+      }
+      state.perfLast = frameMs;
+    }
     const now = clock();
     syncStageVideo();
     const travel = travelTime();
@@ -720,6 +819,8 @@ KLP48.Game = (function () {
       const toLine = n.time - now;
       if (n.type === "hold" || n.type === "slide") {
         const sweeping = n.toLane !== n.lane;
+        if (!n.holding && toLine > horizon) continue;
+        if (!n.el) spawnNote(n);
         if (n.holding) {
           if (sweeping && n.duration > 0) {
             // The player has to be on the lane under the head as it sweeps
@@ -742,7 +843,6 @@ KLP48.Game = (function () {
           }
           if (now >= n.time + n.duration) { judgeHeld(n); continue; }
         } else {
-          if (toLine > horizon) continue;
           // If the lane is already held down as the head arrives, latch the note.
           // Long notes are usually pressed a little early and held, so requiring
           // a fresh press inside the judgement window made them always miss.
@@ -766,18 +866,28 @@ KLP48.Game = (function () {
         // the line exactly when `time` arrives.
         const height = Math.max(NOTE_H, (n.duration / travel) * laneH);
         const headY = laneH - (toLine / travel) * laneH;
-        n.el.style.height = height + "px";
+        // Height and slant only change when the lane size changes, so write
+        // them once instead of invalidating style every frame.
+        if (height !== n.lastH) {
+          n.lastH = height;
+          n.el.style.height = height + "px";
+        }
         n.el.style.transform = "translate3d(0," + (headY + NOTE_H / 2 - height) + "px,0)";
         if (sweeping) {
           // Slant the ribbon so its tail reaches the destination lane at the
           // exact moment the tail crosses the line.
-          const laneW = lanesEl.clientWidth / 4;
+          const laneW = (state.laneW || lanesEl.clientWidth) / 4;
           const dx = (n.toLane - n.lane) * laneW;
-          n.el.style.setProperty("--sweep-skew", (Math.atan2(-dx, height) * 180 / Math.PI).toFixed(2) + "deg");
+          const skew = (Math.atan2(-dx, height) * 180 / Math.PI).toFixed(2) + "deg";
+          if (skew !== n.skew) {
+            n.skew = skew;
+            n.el.style.setProperty("--sweep-skew", skew);
+          }
         }
         continue;
       }
       if (toLine > horizon) continue;
+      if (!n.el) spawnNote(n);
       const y = laneH - (toLine / travel) * laneH;
       n.el.style.transform = "translate3d(0," + (y - NOTE_H / 2) + "px,0)";
       if (toLine < -JUDGE.good) {
@@ -839,17 +949,18 @@ KLP48.Game = (function () {
     // Long notes are judged when their tail is reached (see judgeHeld), so the
     // press here only latches the hold.
     if (target.type === "hold" || target.type === "slide") {
+      if (!target.el) spawnNote(target);
       target.holding = true;
       target.pressDiff = diff;
       target.gapAt = 0;
-      if (target.el) target.el.classList.add("holding");
+      target.el.classList.add("holding");
       vibrate(10);
       return;
     }
 
     target.done = true;
     state.doneCount++;
-    target.el.remove();
+    if (target.el) target.el.remove();
     score(target, diff);
   }
 

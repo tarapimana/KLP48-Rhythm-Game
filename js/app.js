@@ -1028,7 +1028,9 @@ window.KLP48 = window.KLP48 || {};
     const startBtn = $("startBtn");
     if (!film) return;
     if (video && !video.getAttribute("src")) {
-      video.src = KLP48.wantsLiteVideo() ? video.dataset.hd : video.dataset.uhd;
+      let low = false;
+      try { low = localStorage.getItem("klp48.lowvideo") === "1"; } catch (err) { /* ignore */ }
+      video.src = low ? video.dataset.sd : KLP48.wantsLiteVideo() ? video.dataset.hd : video.dataset.uhd;
     }
     const off = new URLSearchParams(location.search).get("intro") === "0";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
