@@ -3396,7 +3396,19 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   pointer-events: none;
 }
 .stage-cards[hidden] { display: none; }
-.sc-fan { display: flex; align-items: flex-end; justify-content: center; }
+.sc-fan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  animation: sc-fan-sway 3.4s ease-in-out infinite alternate;
+}
+/* the equipped trio rocks side to side like a card being waved */
+@keyframes sc-fan-sway {
+  0% { transform: translateX(-5px) rotate(-3.5deg); }
+  100% { transform: translateX(5px) rotate(3.5deg); }
+}
+.stage.lowfx .sc-fan { animation: none; }
 .sc-card {
   position: relative;
   width: 44px;
