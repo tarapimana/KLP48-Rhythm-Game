@@ -153,10 +153,28 @@ KLP48.Game = (function () {
       if (p < -0.12 || p > 1.12) return -1;
       return Math.max(0, Math.min(3, Math.floor(p * 4)));
     }
-    function movePointer(pointerId, x) {
+    // On the tilted road the lane under a finger is not a simple horizontal
+    // slice of the screen: the lanes narrow with perspective. Hit-test the
+    // point so dragging follows the lane actually under the finger.
+    function laneAt(x, y) {
+      if (typeof y === "number" && document.elementFromPoint) {
+        const el = document.elementFromPoint(x, y);
+        if (el && el.closest) {
+          const pad = el.closest(".lane-buttons [data-lane]");
+          if (pad) return Number(pad.dataset.lane);
+          const lane = el.closest(".lane");
+          if (lane) {
+            const i = laneEls.indexOf(lane);
+            if (i >= 0) return i;
+          }
+        }
+      }
+      return laneAtX(x);
+    }
+    function movePointer(pointerId, x, y) {
       const lane = activePointers.get(pointerId);
       if (lane === undefined) return;
-      const next = laneAtX(x);
+      const next = laneAt(x, y);
       if (next < 0 || next === lane) return;
       activePointers.set(pointerId, next);
       state.laneHeld[lane] = Math.max(0, state.laneHeld[lane] - 1);
@@ -179,7 +197,7 @@ KLP48.Game = (function () {
     document.addEventListener("pointerup", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("pointercancel", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("pointermove", function (e) {
-      if (state.running) movePointer(e.pointerId, e.clientX);
+      if (state.running) movePointer(e.pointerId, e.clientX, e.clientY);
     });
     // A long press must not open the OS context menu or selection menu: that
     // cancels the touch and would break a long note in the middle of a hold.
@@ -823,14 +841,18 @@ KLP48.Game = (function () {
         if (!n.el) spawnNote(n);
         if (n.holding) {
           if (sweeping && n.duration > 0) {
-            // The player has to be on the lane under the head as it sweeps
-            // across the field; a tiny grace keeps fast drags and key changes
-            // from dropping the note.
+            // Follow the lane under the ribbon's head, with a little tolerance
+            // either side: fingers don't cross lane borders with millisecond
+            // precision on glass, and a short grace lets a fast drag catch up.
             const frac = Math.max(0, Math.min(1, (now - n.time) / n.duration));
-            const req = Math.round(n.lane + (n.toLane - n.lane) * frac);
-            if (state.laneHeld[req] > 0) n.gapAt = 0;
+            const pos = n.lane + (n.toLane - n.lane) * frac;
+            let onPath = false;
+            for (let l = 0; l < 4; l++) {
+              if (state.laneHeld[l] > 0 && Math.abs(l - pos) <= 0.75) { onPath = true; break; }
+            }
+            if (onPath) n.gapAt = 0;
             else if (!n.gapAt) n.gapAt = now;
-            else if (now - n.gapAt > 0.16) {
+            else if (now - n.gapAt > 0.2) {
               n.holding = false;
               n.gapAt = 0;
               n.done = true;

@@ -1330,6 +1330,8 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   background: linear-gradient(180deg, #ffffff 0%, #e3f1fb 18%, var(--sky-deep) 54%, #163a63 100%);
   box-shadow: 0 0 26px rgba(143, 199, 238, 0.85), inset 0 5px 0 rgba(255, 255, 255, 0.95), inset 0 -10px 14px rgba(11, 36, 64, 0.5);
   clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
+  /* touches fall through to the lane under the finger, never a note glyph */
+  pointer-events: none;
 }
 /* long notes: a pink ribbon that slants across the lanes, with an arrow head
    showing whether the sweep goes left to right or right to left */
