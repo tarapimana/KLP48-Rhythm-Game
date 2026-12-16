@@ -121,6 +121,31 @@ KLP48.Game = (function () {
       release(lane);
     }
 
+    // Dragging a held finger across the lanes (or the pads) moves that pointer
+    // to the lane under it, which is what lets a sweeping long note be played
+    // by sliding left to right (or right to left) instead of lifting off.
+    function laneAtX(x) {
+      const r = lanesEl.getBoundingClientRect();
+      if (!r.width) return -1;
+      const p = (x - r.left) / r.width;
+      if (p < -0.12 || p > 1.12) return -1;
+      return Math.max(0, Math.min(3, Math.floor(p * 4)));
+    }
+    function movePointer(pointerId, x) {
+      const lane = activePointers.get(pointerId);
+      if (lane === undefined) return;
+      const next = laneAtX(x);
+      if (next < 0 || next === lane) return;
+      activePointers.set(pointerId, next);
+      state.laneHeld[lane] = Math.max(0, state.laneHeld[lane] - 1);
+      state.laneHeld[next]++;
+      const oldPad = padFor(lane);
+      if (oldPad && state.laneHeld[lane] === 0) oldPad.classList.remove("pressed");
+      const newPad = padFor(next);
+      if (newPad) newPad.classList.add("pressed");
+      release(lane);
+    }
+
     laneEls.forEach(function (lane, i) {
       lane.addEventListener("pointerdown", function (e) { pressLane(i, e, false); });
     });
@@ -131,6 +156,9 @@ KLP48.Game = (function () {
     // pad or the browser interrupted the touch (pointercancel on iOS/Android).
     document.addEventListener("pointerup", function (e) { liftPointer(e.pointerId); });
     document.addEventListener("pointercancel", function (e) { liftPointer(e.pointerId); });
+    document.addEventListener("pointermove", function (e) {
+      if (state.running) movePointer(e.pointerId, e.clientX);
+    });
     // A long press must not open the OS context menu or selection menu: that
     // cancels the touch and would break a long note in the middle of a hold.
     document.addEventListener("contextmenu", function (e) {
@@ -624,9 +652,10 @@ KLP48.Game = (function () {
     resetState();
     state.notes = chart.notes.map(function (n) {
       return {
-        time: n.time, lane: n.lane, type: n.type || "tap",
+        time: n.time, lane: n.lane, toLane: typeof n.toLane === "number" ? n.toLane : n.lane,
+        type: n.type || "tap",
         duration: n.duration || 0, dir: n.dir || 0,
-        done: false, holding: false, pressDiff: Infinity, el: null
+        done: false, holding: false, gapAt: 0, pressDiff: Infinity, el: null
       };
     });
 
@@ -650,7 +679,9 @@ KLP48.Game = (function () {
     audio.currentTime = 0;
     document.getElementById("gameSongTitle").textContent = song.title.toUpperCase();
     document.getElementById("timer").textContent = "READY";
-    state.endTime = state.notes[state.notes.length - 1].time;
+    state.endTime = state.notes.reduce(function (max, n) {
+      return Math.max(max, n.time + (n.duration || 0));
+    }, 0);
     // A shorter published cut caps the stage time so the run ends on the cut
     // even when the last note lands early.
     state.clipEnd = song.clipEnd || 0;
@@ -685,8 +716,28 @@ KLP48.Game = (function () {
     for (const n of state.notes) {
       if (n.done) continue;
       const toLine = n.time - now;
-      if (n.type === "hold") {
+      if (n.type === "hold" || n.type === "slide") {
+        const slide = n.type === "slide";
         if (n.holding) {
+          if (slide && n.duration > 0) {
+            // The player has to be on the lane under the head as it sweeps
+            // across the field; a tiny grace keeps fast drags and key changes
+            // from dropping the note.
+            const frac = Math.max(0, Math.min(1, (now - n.time) / n.duration));
+            const req = Math.round(n.lane + (n.toLane - n.lane) * frac);
+            if (state.laneHeld[req] > 0) n.gapAt = 0;
+            else if (!n.gapAt) n.gapAt = now;
+            else if (now - n.gapAt > 0.16) {
+              n.holding = false;
+              n.gapAt = 0;
+              n.done = true;
+              state.doneCount++;
+              n.el.remove();
+              registerMiss();
+              if (!state.running) return;
+              continue;
+            }
+          }
           if (now >= n.time + n.duration) { judgeHeld(n); continue; }
         } else {
           if (toLine > horizon) continue;
@@ -696,6 +747,7 @@ KLP48.Game = (function () {
           if (state.laneHeld[n.lane] > 0 && toLine <= JUDGE.good && toLine >= -JUDGE.good) {
             n.holding = true;
             n.pressDiff = Math.min(Math.abs(toLine), JUDGE.perfect);
+            n.gapAt = 0;
             n.el.classList.add("holding");
           } else if (toLine < -JUDGE.good) {
             n.done = true;
@@ -714,6 +766,13 @@ KLP48.Game = (function () {
         const headY = laneH - (toLine / travel) * laneH;
         n.el.style.height = height + "px";
         n.el.style.transform = "translate3d(0," + (headY + NOTE_H / 2 - height) + "px,0)";
+        if (slide) {
+          // Slant the ribbon so its tail reaches the destination lane at the
+          // exact moment the tail crosses the line.
+          const laneW = lanesEl.clientWidth / 4;
+          const dx = (n.toLane - n.lane) * laneW;
+          n.el.style.setProperty("--sweep-skew", (Math.atan2(-dx, height) * 180 / Math.PI).toFixed(2) + "deg");
+        }
         continue;
       }
       if (toLine > horizon) continue;
@@ -769,7 +828,7 @@ KLP48.Game = (function () {
     let diff = Infinity;
     for (const n of state.notes) {
       if (n.done || n.lane !== lane) continue;
-      if (n.type === "hold" && n.holding) continue;
+      if ((n.type === "hold" || n.type === "slide") && n.holding) continue;
       const d = Math.abs(n.time - now);
       if (d < diff) { diff = d; target = n; }
     }
@@ -777,9 +836,10 @@ KLP48.Game = (function () {
 
     // Long notes are judged when their tail is reached (see judgeHeld), so the
     // press here only latches the hold.
-    if (target.type === "hold") {
+    if (target.type === "hold" || target.type === "slide") {
       target.holding = true;
       target.pressDiff = diff;
+      target.gapAt = 0;
       if (target.el) target.el.classList.add("holding");
       vibrate(10);
       return;

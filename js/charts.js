@@ -302,12 +302,13 @@ KLP48.CHARTS = {
 // appear:
 //   EASY   short notes only
 //   NORMAL short notes + long notes (holds)
-//   HARD   short notes + long notes + left-to-right and right-to-left runs
+//   HARD   short notes + long notes + sweeping long notes
 // Note kinds:
 //   "tap"   — short note, one lane press
 //   "hold"  — long note, press the head and keep the lane held for `duration`
-//   "slide" — directional run member; consecutive slide notes sweep across the
-//             lane set from lane 0 to 3 (dir 1) or 3 to 0 (dir -1)
+//   "slide" — sweeping long note: press its head in the starting lane, then
+//             drag across the lanes from `lane` to `toLane` as the body passes
+//             the judgement line (dir 1 = left to right, dir -1 = right to left)
 KLP48.buildChart = function (songId, difficulty) {
   const base = KLP48.CHARTS[songId] && KLP48.CHARTS[songId][difficulty];
   if (!base) return null;
@@ -320,8 +321,9 @@ KLP48.buildChart = function (songId, difficulty) {
   }
 
   if (difficulty === "hard") {
-    // Directional runs: reshape four evenly spaced notes into a clean stair so
-    // the sweep reads instantly. Direction alternates through the song.
+    // Sweeping long notes: four evenly spaced notes become one long note that
+    // travels across the whole lane set. Direction alternates through the song.
+    const runs = [];
     let dir = 1;
     for (let i = 8; i < notes.length - 3; i += 17) {
       const run = notes.slice(i, i + 4);
@@ -331,12 +333,34 @@ KLP48.buildChart = function (songId, difficulty) {
         if (dt < 0.28 || dt > 0.95) { spaced = false; break; }
       }
       if (!spaced) continue;
-      run.forEach(function (n, j) {
-        n.lane = dir > 0 ? j : 3 - j;
-        n.type = "slide";
-        n.dir = dir;
+      runs.push({
+        start: i,
+        end: i + 4,
+        note: {
+          time: run[0].time,
+          lane: dir > 0 ? 0 : 3,
+          toLane: dir > 0 ? 3 : 0,
+          type: "slide",
+          duration: Number((run[3].time - run[0].time).toFixed(3)),
+          dir: dir
+        }
       });
       dir = -dir;
+    }
+    if (runs.length) {
+      const rebuilt = [];
+      let r = 0;
+      for (let i = 0; i < notes.length; i++) {
+        if (r < runs.length && i === runs[r].start) {
+          rebuilt.push(runs[r].note);
+          i = runs[r].end - 1;
+          r++;
+        } else {
+          rebuilt.push(notes[i]);
+        }
+      }
+      notes.length = 0;
+      rebuilt.forEach(function (n) { notes.push(n); });
     }
   }
 
@@ -354,6 +378,39 @@ KLP48.buildChart = function (songId, difficulty) {
     if (duration < 0.4) continue;
     n.type = "hold";
     n.duration = Number(duration.toFixed(3));
+  }
+
+  // NORMAL sweeping holds: some long notes travel to a neighbouring lane,
+  // alternating left and right. The destination lane has to stay clear for the
+  // whole hold, otherwise dragging across would collide with another note.
+  if (difficulty === "normal") {
+    let dir = 1;
+    let count = 0;
+    notes.forEach(function (n) {
+      if (n.type !== "hold") return;
+      count++;
+      if (count % 2 === 0) return;
+      const tryLanes = [n.lane + dir, n.lane - dir];
+      for (let k = 0; k < tryLanes.length; k++) {
+        const to = tryLanes[k];
+        if (to < 0 || to > 3) continue;
+        let clear = true;
+        for (let j = 0; j < notes.length; j++) {
+          const o = notes[j];
+          if (o === n || o.lane !== to) continue;
+          if (o.time >= n.time - 0.12 && o.time <= n.time + n.duration + 0.18) {
+            clear = false;
+            break;
+          }
+        }
+        if (!clear) continue;
+        n.type = "slide";
+        n.toLane = to;
+        n.dir = to > n.lane ? 1 : -1;
+        dir = n.dir > 0 ? -1 : 1;
+        break;
+      }
+    });
   }
 
   return { level: base.level, notes: notes };
