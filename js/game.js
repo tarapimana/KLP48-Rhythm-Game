@@ -17,7 +17,7 @@ KLP48.Game = (function () {
   // Keyboard columns for the six lanes: S D F J K L.
   const LANE_KEYS = ["s", "d", "f", "j", "k", "l"];
 
-  let audio, lanesEl, feedbackEl;
+  let audio, lanesEl, feedbackEl, feedbackTextEl;
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -83,6 +83,7 @@ KLP48.Game = (function () {
     audio = document.getElementById("songAudio");
     lanesEl = document.getElementById("lanes");
     feedbackEl = document.getElementById("feedback");
+    feedbackTextEl = document.getElementById("feedbackText");
     laneEls = [...lanesEl.querySelectorAll(".lane")];
     state.laneHeld = laneEls.map(function () { return 0; });
     ["score", "combo", "maxCombo", "comboWrap", "accuracy", "timer",
@@ -304,7 +305,8 @@ KLP48.Game = (function () {
     state.cardBonus = 0;
     setLife(100);
     setProgress(0);
-    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    feedbackTextEl.textContent = "";
     render();
   }
 
@@ -357,7 +359,7 @@ KLP48.Game = (function () {
   }
 
   function showFeedback(label) {
-    feedbackEl.textContent = label;
+    feedbackTextEl.textContent = label;
     feedbackEl.className = "feedback f-" + (label === LABELS.SP ? "SP" : label === LABELS.P ? "P" : label === LABELS.G ? "G" : "M");
     // Web Animations restarts the pop without the sync reflow that reading
     // offsetWidth forced on every judgement.

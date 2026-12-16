@@ -1732,27 +1732,54 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .intro-body { gap: 12px; }
 }
 
+/* judgement postmark: a tilted stamp sitting above the combo tally */
 .feedback {
   position: absolute;
-  top: 56%;
+  top: calc(32% - 48px);
   left: 0;
   right: 0;
   z-index: 9;
+  display: flex;
+  justify-content: center;
   text-align: center;
+  pointer-events: none;
   font-family: var(--display);
-  font-size: clamp(20px, 4.6vw, 32px);
+  font-size: clamp(15px, 3vw, 22px);
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 1.5px;
-  pointer-events: none;
-  text-shadow: 0 3px 0 rgba(4, 12, 24, 0.6), 0 0 20px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1.8px;
 }
+.feedback span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 13px 3px;
+  line-height: 1.15;
+  color: #fff;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  background: rgba(4, 14, 28, 0.58);
+  box-shadow: 0 3px 0 rgba(4, 12, 24, 0.55), 0 0 16px rgba(4, 12, 24, 0.35);
+  transform: rotate(-2deg);
+  text-shadow: 0 2px 0 rgba(4, 12, 24, 0.7), 0 0 14px currentColor;
+}
+.feedback span::before, .feedback span::after {
+  content: "\2726";
+  font-style: normal;
+  font-size: .62em;
+  opacity: .9;
+}
+.feedback span:empty { display: none; }
 .feedback.pop { animation: pop .28s cubic-bezier(.2, .9, .3, 1.4); }
 @keyframes pop { 0% { transform: scale(.72) rotate(-3deg); opacity: 0; } 60% { transform: scale(1.12) rotate(1deg); opacity: 1; } 100% { transform: scale(1); } }
-.feedback.f-SP { color: var(--gold); text-shadow: 0 2px 0 #6e4a06, 0 0 22px rgba(217, 165, 58, 0.85); }
-.feedback.f-P { color: var(--mint); text-shadow: 0 2px 0 #0c5440, 0 0 22px rgba(62, 201, 160, 0.8); }
-.feedback.f-G { color: var(--sky); text-shadow: 0 2px 0 #163a63; }
-.feedback.f-M { color: #ff8dab; text-shadow: 0 2px 0 #7d1637; }
+.feedback.f-SP { color: var(--gold); }
+.feedback.f-P { color: var(--mint); }
+.feedback.f-G { color: var(--sky); }
+.feedback.f-M { color: #ff8dab; }
+.feedback.f-SP span { box-shadow: 0 3px 0 rgba(4, 12, 24, 0.55), 0 0 18px rgba(217, 165, 58, 0.6), inset 0 0 12px rgba(217, 165, 58, 0.16); }
+.feedback.f-P span { box-shadow: 0 3px 0 rgba(4, 12, 24, 0.55), 0 0 18px rgba(62, 201, 160, 0.55), inset 0 0 12px rgba(62, 201, 160, 0.14); }
+.feedback.f-G span { box-shadow: 0 3px 0 rgba(4, 12, 24, 0.55), 0 0 14px rgba(143, 199, 238, 0.45); }
+.feedback.f-M span { box-shadow: 0 3px 0 rgba(4, 12, 24, 0.55), 0 0 14px rgba(255, 141, 171, 0.4); }
 /* big combo counter floats on the right of the field, like a live tally */
 .combo-wrap {
   position: absolute;
@@ -2293,6 +2320,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .note { left: 19%; width: 62%; }
   .combo-wrap { top: 36%; left: 0; right: 0; align-items: center; text-align: center; }
   .combo-wrap b { font-size: clamp(22px, 6vw, 32px); }
+  .feedback { top: calc(36% - 36px); font-size: clamp(13px, 2.6vw, 17px); }
   .lane-buttons { bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
   .hud { gap: 6px; }
   .hud .row { font-size: 7.5px; letter-spacing: 0; }
@@ -2330,7 +2358,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .stage { --stage-h: max(100svh, 300px); --road-top: 56px; --road-bottom: 66px; --road-inset: 16%; --road-s: .45; }
   .combo-wrap { top: 38%; left: 0; right: 0; align-items: center; text-align: center; }
   .combo-wrap b { font-size: clamp(22px, 3.8vw, 34px); }
-  .feedback { top: 54%; font-size: clamp(16px, 3.2vw, 22px); }
+  .feedback { top: calc(38% - 42px); font-size: clamp(13px, 2.6vw, 18px); }
   .lane-buttons { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
   .lane-buttons button { height: 50px; font-size: 13px; }
   .hud { gap: 6px; }
@@ -3472,6 +3500,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 @media (max-width: 760px) and (orientation: portrait) {
   .stage-cards { top: 44px; }
   .combo-wrap { top: 58px; left: 12px; right: auto; align-items: flex-start; text-align: left; }
+  .feedback { top: calc(58px - 32px); font-size: 13px; }
 }
 
 /* landscape phones: keep the fan compact above the playfield */
