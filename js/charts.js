@@ -395,8 +395,13 @@ KLP48.buildChart = function (songId, difficulty) {
       let spaced = true;
       for (let j = 1; j < run.length; j++) {
         const dt = run[j].time - run[j - 1].time;
+        // Strictly increasing times reject chords sitting inside the slide.
         if (dt < 0.28 || dt > 0.95) { spaced = false; break; }
       }
+      // The full-width ribbon also has to be clear of notes just before the
+      // head and just after the tail so nothing sits on top of it.
+      if (spaced && i > 0 && notes[i - 1].time > run[0].time - 0.18) spaced = false;
+      if (spaced && i + 4 < notes.length && notes[i + 4].time < run[3].time + 0.18) spaced = false;
       if (!spaced) continue;
       runs.push({
         start: i,
@@ -441,27 +446,62 @@ KLP48.buildChart = function (songId, difficulty) {
     const gap = notes[j].time - n.time;
     const duration = Math.min(0.9, gap - 0.3);
     if (duration < 0.4) continue;
+    // Never start a hold underneath a full-width slide.
+    let blocked = false;
+    for (let k = 0; k < notes.length; k++) {
+      const o = notes[k];
+      if (o.type !== "slide") continue;
+      if (n.time - 0.12 <= o.time + o.duration + 0.18 && o.time - 0.12 <= n.time + duration + 0.18) {
+        blocked = true;
+        break;
+      }
+    }
+    if (blocked) continue;
     n.type = "hold";
     n.duration = Number(duration.toFixed(3));
   }
 
   // Every remaining long note also sweeps left or right, alternating direction.
-  // Pick a clear destination lane (nearest first); if a lane only frees up
+  // A sweeping ribbon crosses every lane between its head and destination, so
+  // the whole path must stay clear of other notes for the hold's lifetime:
+  // otherwise the ribbon and a tap (or another long note) collide on screen.
+  // Pick a clear destination lane (nearest first); if the path only frees up
   // later in the hold, shorten the hold to finish before that next note.
   const reservations = [];
-  function fitDuration(n, lane) {
+  function fitDuration(n, toLane) {
     let cap = n.duration;
     const winStart = n.time - 0.12;
+    const lo = Math.min(n.lane, toLane);
+    const hi = Math.max(n.lane, toLane);
     for (let j = 0; j < notes.length; j++) {
       const o = notes[j];
-      if (o === n || o.lane !== lane) continue;
-      if (o.time >= winStart && o.time <= n.time + n.duration + 0.181) {
-        cap = Math.min(cap, o.time - n.time - 0.181);
+      if (o === n) continue;
+      // Range of lanes a note occupies: a sweep covers its whole path and a
+      // gold slide covers the entire road.
+      let oLo, oHi;
+      if (o.type === "slide") { oLo = 0; oHi = KLP48.LANES - 1; }
+      else if (typeof o.toLane === "number") { oLo = Math.min(o.lane, o.toLane); oHi = Math.max(o.lane, o.toLane); }
+      else { oLo = oHi = o.lane; }
+      if (oHi < lo || oLo > hi) continue;
+      if (o.type === "tap") {
+        if (o.time >= winStart && o.time <= n.time + cap + 0.181) {
+          if (o.time <= n.time + 0.18) return -1;
+          cap = Math.min(cap, o.time - n.time - 0.181);
+        }
+      } else {
+        // Another long note: reject if it is already running at the head, or
+        // shrink the hold to finish before it starts.
+        if (o.time - 0.12 <= winStart && o.time + o.duration + 0.18 >= winStart) return -1;
+        if (o.time - 0.12 >= winStart && o.time - 0.12 <= n.time + cap + 0.181) {
+          cap = Math.min(cap, o.time - 0.12 - n.time - 0.181);
+        } else if (o.time - 0.12 < winStart && o.time + o.duration + 0.18 > winStart) {
+          return -1;
+        }
       }
     }
     for (let j = 0; j < reservations.length; j++) {
       const r = reservations[j];
-      if (r.lane !== lane) continue;
+      if (r.hi < lo || r.lo > hi) continue;
       if (r.to >= winStart && r.from <= n.time + 0.18) return -1;
       if (r.from > n.time + 0.18) cap = Math.min(cap, r.from - n.time - 0.181);
     }
@@ -492,7 +532,12 @@ KLP48.buildChart = function (songId, difficulty) {
     n.toLane = pick.to;
     n.dir = pick.to > n.lane ? 1 : -1;
     sweepDir = n.dir > 0 ? -1 : 1;
-    reservations.push({ lane: pick.to, from: n.time - 0.12, to: n.time + n.duration + 0.18 });
+    reservations.push({
+      lo: Math.min(n.lane, pick.to),
+      hi: Math.max(n.lane, pick.to),
+      from: n.time - 0.12,
+      to: n.time + n.duration + 0.18
+    });
   });
 
   return { level: base.level, notes: notes };

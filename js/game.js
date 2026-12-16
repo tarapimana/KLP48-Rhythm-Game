@@ -188,6 +188,9 @@ KLP48.Game = (function () {
       const newPad = padFor(next);
       if (newPad) newPad.classList.add("pressed");
       release(lane);
+      // Sliding across the lanes should also play the note on each lane the
+      // finger crosses, not just the lane it first touched down on.
+      hit(next);
     }
 
     laneEls.forEach(function (lane, i) {
