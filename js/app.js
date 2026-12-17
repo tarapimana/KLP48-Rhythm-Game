@@ -235,11 +235,11 @@ window.KLP48 = window.KLP48 || {};
     if (!prof.starterPackGiven) {
       prof.starterPackGiven = true;
       KLP48.Save.earn(50);
-      const cards = KLP48.Cards.openPack(3);
+      const cards = KLP48.Cards.openPack(10, null, KLP48.Cards.STARTER_WEIGHTS);
       refreshHeader();
       openRewardModal({ points: 50, cards: cards }, {
         eyebrow: "STARTER PACK OPENED",
-        sub: "Free starter pack \u2014 3 cards and +50 points!"
+        sub: "Free starter pack \u2014 10 cards and +50 points!"
       });
     }
   }

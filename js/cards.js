@@ -11,6 +11,8 @@ KLP48.Cards = (function () {
     SR:  { id: "SR",  label: "SUPER RARE",   stars: 2, color: "#b07f14", weight: 25, appeal: [300, 399] },
     SSR: { id: "SSR", label: "SPECIAL RARE", stars: 3, color: "#e03564", weight: 5,  appeal: [500, 599] }
   };
+  // Starter pack has much lower high-rarity odds than normal packs.
+  const STARTER_WEIGHTS = { R: 90, SR: 8, SSR: 2 };
 
   // Per-member card theme: generation (from the "Member Kabesha" photo set
   // folder structure), monogram colors + flavour line. Original text.
@@ -77,11 +79,11 @@ KLP48.Cards = (function () {
     return KLP48.Save.data.cards[id] || 0;
   }
 
-  function pickWeightedRarity() {
+  function pickWeightedRarity(weights) {
     const roll = Math.random() * 100;
     let acc = 0;
     for (const key of ["R", "SR", "SSR"]) {
-      acc += RARITIES[key].weight;
+      acc += weights ? (weights[key] || 0) : RARITIES[key].weight;
       if (roll < acc) return key;
     }
     return "R";
@@ -89,18 +91,18 @@ KLP48.Cards = (function () {
 
   // Rarity roll that never returns anything below `min` (used by the shop's
   // guaranteed packs): keep rolling the normal odds until the floor is met.
-  function pickRarityAtLeast(min) {
+  function pickRarityAtLeast(min, weights) {
     const order = ["R", "SR", "SSR"];
     const floor = Math.max(0, order.indexOf(min));
-    let rarity = pickWeightedRarity();
+    let rarity = pickWeightedRarity(weights);
     let guard = 0;
-    while (order.indexOf(rarity) < floor && guard++ < 200) rarity = pickWeightedRarity();
+    while (order.indexOf(rarity) < floor && guard++ < 200) rarity = pickWeightedRarity(weights);
     return order.indexOf(rarity) < floor ? order[floor] : rarity;
   }
 
   // Grants one random card (rarity-weighted) and records ownership.
-  function grantRandom(minRarity) {
-    const rarity = minRarity ? pickRarityAtLeast(minRarity) : pickWeightedRarity();
+  function grantRandom(minRarity, weights) {
+    const rarity = minRarity ? pickRarityAtLeast(minRarity, weights) : pickWeightedRarity(weights);
     const candidates = POOL.filter(function (c) { return c.rarity === rarity; });
     const card = candidates[Math.floor(Math.random() * candidates.length)];
     const isNew = owned(card.id) === 0;
@@ -110,10 +112,10 @@ KLP48.Cards = (function () {
   }
 
   // Opens a shop pack: `count` cards, with the first one at least `minRarity`.
-  function openPack(count, minRarity) {
+  function openPack(count, minRarity, weights) {
     const cards = [];
     for (let i = 0; i < count; i++) {
-      cards.push(grantRandom(i === 0 ? minRarity : null));
+      cards.push(grantRandom(i === 0 ? minRarity : null, weights));
     }
     return cards;
   }
@@ -181,6 +183,7 @@ KLP48.Cards = (function () {
 
   return {
     RARITIES: RARITIES,
+    STARTER_WEIGHTS: STARTER_WEIGHTS,
     POOL: POOL,
     get: get,
     owned: owned,

@@ -17,7 +17,7 @@ KLP48.Save = (function () {
         name: "KLP48 FAN",
         oshi: null,
         favoritePicked: false, // first-run favourite member screen shown once
-        starterPackGiven: false, // free 3-card starter pack after picking the oshi
+        starterPackGiven: false, // free 10-card starter pack after picking the oshi
         decks: [[], [], [], [], []], // five 5-card unit deck slots
         activeDeck: 0
       }, // player name + favourite member
