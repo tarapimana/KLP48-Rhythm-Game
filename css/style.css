@@ -5844,12 +5844,12 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: minmax(108px, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: auto;
   gap: clamp(8px, 1.4vw, 16px);
   align-content: start;
   width: 100%;
-  max-width: 940px;
+  max-width: none;
   margin: 0 auto;
   padding: 2px 4px 6px;
   scrollbar-width: thin;
@@ -5860,6 +5860,7 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  aspect-ratio: 7 / 5;
   padding: 0;
   border: 2.5px solid #2a5591;
   border-radius: 10px;
@@ -6022,7 +6023,7 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
 }
 
 @media (max-width: 980px) {
-  .fav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+  .fav-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
 }
 
 @media (max-height: 600px) {
@@ -6035,8 +6036,8 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
   .fav-gens { gap: 6px; }
   .fav-gen { min-width: 92px; min-height: 26px; padding: 0 12px; border-width: 2px; font-size: 10px; letter-spacing: .6px; box-shadow: 0 2px 0 rgba(29, 63, 110, 0.24); }
   .fav-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-auto-rows: minmax(52px, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: auto;
     gap: 6px 8px;
     max-width: none;
     padding: 1px 2px 3px;
@@ -6057,6 +6058,7 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
   .fav-panel { padding: 8px; }
   .fav-gen { min-width: 96px; min-height: 32px; padding: 0 12px; font-size: 11px; }
   .fav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; grid-auto-rows: minmax(76px, 1fr); }
+  .fav-card { aspect-ratio: auto; }
   .fav-card-foot b { font-size: 7px; }
   .fav-card-foot small { display: none; }
   .fav-card-mono { width: 28px; height: 28px; font-size: 13px; border-width: 2px; }
