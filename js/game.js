@@ -202,9 +202,24 @@ KLP48.Game = (function () {
     laneEls.forEach(function (lane, i) {
       lane.addEventListener("pointerdown", function (e) { pressLane(i, e, false); });
     });
-    document.querySelectorAll(".lane-buttons [data-lane]").forEach(function (b) {
-      b.addEventListener("pointerdown", function (e) { pressLane(Number(b.dataset.lane), e, true); });
-    });
+    // One delegated listener on the pad strip: even a tap that lands in the
+    // gap between two round pads, or just above them, still resolves to the
+    // lane under the finger instead of vanishing into the stage backdrop.
+    const padStrip = document.querySelector(".lane-buttons");
+    if (padStrip) {
+      padStrip.addEventListener("pointerdown", function (e) {
+        const btn = e.target && e.target.closest
+          ? e.target.closest(".lane-buttons [data-lane]") : null;
+        let lane = btn ? Number(btn.dataset.lane) : -1;
+        if (lane < 0) {
+          const r = padStrip.getBoundingClientRect();
+          if (!r.width || !laneEls.length) return;
+          const p = (e.clientX - r.left) / r.width;
+          lane = Math.max(0, Math.min(laneEls.length - 1, Math.floor(p * laneEls.length)));
+        }
+        pressLane(lane, e, true);
+      });
+    }
     // Release is bound to the document so it fires even if the finger left the
     // pad or the browser interrupted the touch (pointercancel on iOS/Android).
     document.addEventListener("pointerup", function (e) { liftPointer(e.pointerId); });

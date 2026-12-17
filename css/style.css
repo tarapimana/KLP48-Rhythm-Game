@@ -1642,6 +1642,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 12px;
+  padding-top: 44px;
   touch-action: none;
 }
 .lane-buttons button {
@@ -1667,7 +1668,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 .lane-buttons button::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  pointer-events: none;
   left: -7px;
   right: -7px;
   top: -40px;
