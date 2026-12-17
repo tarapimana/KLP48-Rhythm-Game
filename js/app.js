@@ -95,9 +95,6 @@ window.KLP48 = window.KLP48 || {};
     if (lvEl) lvEl.textContent = "LV " + lv.level;
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
-    const claimable = KLP48.Cards.canClaim();
-    const badge = $("dailyBadge");
-    if (badge) badge.classList.toggle("on", claimable);
     updateAvatar();
   }
   KLP48.refreshHeader = refreshHeader;
@@ -558,9 +555,6 @@ window.KLP48 = window.KLP48 || {};
       }
       week.innerHTML = cells;
     }
-
-    const badge = $("dailyBadge");
-    if (badge) badge.classList.toggle("on", claimable);
   }
 
   /* ---------- missions (task board beside the daily pack) ---------- */
