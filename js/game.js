@@ -638,7 +638,7 @@ KLP48.Game = (function () {
     document.getElementById("loadTitle").textContent = song.title.toUpperCase();
     const meta = KLP48.DIFFICULTY_META[difficulty];
     const diff = document.getElementById("loadDiff");
-    diff.textContent = meta.label + " \u00b7 LV " + chart.level;
+    diff.textContent = meta.label;
     diff.style.color = meta.color;
     const bar = document.getElementById("loadBar");
     bar.style.width = "6%";
@@ -687,7 +687,7 @@ KLP48.Game = (function () {
     document.getElementById("introTitle").textContent = song.title.toUpperCase();
     document.getElementById("introMeta").textContent = song.artist + " · " + song.bpm + " BPM";
     const diffEl = document.getElementById("introDiff");
-    diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label + " · LV " + chart.level;
+    diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label;
     diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
     const count = document.getElementById("introCount");
     count.textContent = "3";
@@ -901,7 +901,7 @@ KLP48.Game = (function () {
     renderStageCards(song, difficulty);
     const diffEl = document.getElementById("gameDiff");
     if (diffEl) {
-      diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label + " · LV " + chart.level;
+      diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label;
       diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
     }
     audio.src = song.audio;
@@ -1253,7 +1253,7 @@ KLP48.Game = (function () {
     document.getElementById("resultSong").textContent = state.song.title.toUpperCase();
     const diffTag = document.getElementById("resultDiff");
     const diffMeta = KLP48.DIFFICULTY_META[state.difficulty];
-    diffTag.textContent = diffMeta.label + " · LV " + KLP48.getChart(state.song.id, state.difficulty).level;
+    diffTag.textContent = diffMeta.label;
     diffTag.style.color = diffMeta.color;
 
     // Clear flags and the per-judgement bars on the results sheet.
