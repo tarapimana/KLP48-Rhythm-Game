@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217m">
+<link rel="stylesheet" href="css/style.css?v=20261217n">
 </head>
 <body data-screen="title">
 
@@ -666,7 +666,7 @@
         </div>
         <div class="combo-wrap" id="comboWrap"><b id="combo">0</b><span>COMBO</span></div>
         <div class="lanes" id="lanes">
-          <div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div>
+          <div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div>
         </div>
         <div class="hitline"></div>
         <div class="stage-life" id="stageLife" role="progressbar" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
@@ -680,19 +680,12 @@
           <b class="cb-label" id="comboBurstText"></b>
         </div>
         <div class="lane-buttons">
-          <button data-lane="0" aria-label="Lane 1, Q">Q</button>
-          <button data-lane="1" aria-label="Lane 2, W">W</button>
-          <button data-lane="2" aria-label="Lane 3, E">E</button>
-          <button data-lane="3" aria-label="Lane 4, R">R</button>
-          <button data-lane="4" aria-label="Lane 5, T">T</button>
-          <button data-lane="5" aria-label="Lane 6, Y">Y</button>
-          <button data-lane="6" aria-label="Lane 7, U">U</button>
-          <button data-lane="7" aria-label="Lane 8, I">I</button>
-          <button data-lane="8" aria-label="Lane 9, O">O</button>
-          <button data-lane="9" aria-label="Lane 10, P">P</button>
-          <button data-lane="10" aria-label="Lane 11, left bracket">[</button>
-          <button data-lane="11" aria-label="Lane 12, right bracket">]</button>
-          <button data-lane="12" aria-label="Lane 13, backslash">&#92;</button>
+          <button data-lane="0" aria-label="Lane 1, S">S</button>
+          <button data-lane="1" aria-label="Lane 2, D">D</button>
+          <button data-lane="2" aria-label="Lane 3, F">F</button>
+          <button data-lane="3" aria-label="Lane 4, J">J</button>
+          <button data-lane="4" aria-label="Lane 5, K">K</button>
+          <button data-lane="5" aria-label="Lane 6, L">L</button>
         </div>
 
         <!-- LOADING: spotlight veil while the track and clip buffer -->
@@ -809,21 +802,14 @@
     </div>
     <div class="option-row">
       <label>TOUCH CALIBRATION</label>
-      <div class="hint">Tap or press each pad (or Q W E R T Y U I O P [ ] &#92;) to check every lane responds. Hold two pads at once to test multi-touch. The readout shows how long the tap takes to paint.</div>
+      <div class="hint">Tap or press each pad (or S D F J K L) to check every lane responds. Hold two pads at once to test multi-touch. The readout shows how long the tap takes to paint.</div>
       <div class="calib-grid" id="calibGrid">
-        <button type="button" class="calib-pad" data-calib="0"><span>Q</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="1"><span>W</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="2"><span>E</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="3"><span>R</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="4"><span>T</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="5"><span>Y</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="6"><span>U</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="7"><span>I</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="8"><span>O</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="9"><span>P</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="10"><span>[</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="11"><span>]</span><em>0</em></button>
-        <button type="button" class="calib-pad" data-calib="12"><span>&#92;</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="0"><span>S</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="1"><span>D</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="2"><span>F</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="3"><span>J</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="4"><span>K</span><em>0</em></button>
+        <button type="button" class="calib-pad" data-calib="5"><span>L</span><em>0</em></button>
       </div>
       <div class="calib-readout" id="calibReadout" role="status" aria-live="polite">NO TAPS YET</div>
       <div class="actions">
@@ -859,7 +845,7 @@
         <b>CREDITS</b>
       </div>
       <p class="hint">Fan-made BINTANG RITMA KLP48. Not affiliated with or endorsed by KLP48. Original artwork, audio and charts only.</p>
-      <p class="hint">Touch the thirteen lane pads, or use Q W E R T Y U I O P [ ] &#92; on desktop. Progress stays in this browser &mdash; move it with EXPORT / IMPORT above.</p>
+      <p class="hint">Touch the six lane pads, or use S D F J K L on desktop. Progress stays in this browser &mdash; move it with EXPORT / IMPORT above.</p>
     </div>
   </div>
 </div>
@@ -996,11 +982,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217m"></script>
-<script src="js/charts.js?v=20261217m"></script>
-<script src="js/cards.js?v=20261217m"></script>
-<script src="js/save.js?v=20261217m"></script>
-<script src="js/game.js?v=20261217m"></script>
-<script src="js/app.js?v=20261217m"></script>
+<script src="js/data.js?v=20261217n"></script>
+<script src="js/charts.js?v=20261217n"></script>
+<script src="js/cards.js?v=20261217n"></script>
+<script src="js/save.js?v=20261217n"></script>
+<script src="js/game.js?v=20261217n"></script>
+<script src="js/app.js?v=20261217n"></script>
 </body>
 </html>
