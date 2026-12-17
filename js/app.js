@@ -635,21 +635,26 @@ window.KLP48 = window.KLP48 || {};
     $("shopPoints").textContent = points.toLocaleString();
 
     const left = freePackLeft();
-    $("shopFreeMeta").textContent = left > 0 ? "3 CARDS \u00b7 EVERY 6 HOURS" : "3 CARDS \u00b7 READY NOW";
+    $("shopFreeMeta").textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "READY NOW \u00b7 RESTOCKS EVERY 6H";
     const freeBtn = $("shopFreeBtn");
     freeBtn.disabled = left > 0;
-    freeBtn.textContent = left > 0 ? "FREE PACK IN " + clockText(left) : "CLAIM FREE PACK";
+    freeBtn.classList.toggle("is-locked", left > 0);
+    $("shopFreeCta").textContent = left > 0 ? "WAIT " + clockText(left) : "CLAIM FREE";
 
-    // Paid packs: the button carries the price, the meta line says what is
+    // Paid packs: the price stays on the card, the meta line says what is
     // inside or how many points are still missing.
     const single = SHOP_PACKS.single;
-    $("shopSingleBtn").disabled = points < single.cost;
+    const singleBtn = $("shopSingleBtn");
+    singleBtn.disabled = points < single.cost;
+    singleBtn.classList.toggle("is-locked", points < single.cost);
     $("shopSingleMeta").textContent = points < single.cost
       ? "NEED " + (single.cost - points).toLocaleString() + " MORE PTS"
       : "3 CARDS";
 
     const mega = SHOP_PACKS.mega;
-    $("shopMegaBtn").disabled = points < mega.cost;
+    const megaBtn = $("shopMegaBtn");
+    megaBtn.disabled = points < mega.cost;
+    megaBtn.classList.toggle("is-locked", points < mega.cost);
     $("shopMegaMeta").textContent = points < mega.cost
       ? "NEED " + (mega.cost - points).toLocaleString() + " MORE PTS"
       : "10 CARDS \u00b7 1 SR+";

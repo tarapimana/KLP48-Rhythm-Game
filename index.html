@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261216aa">
+<link rel="stylesheet" href="css/style.css?v=20261216ab">
 </head>
 <body data-screen="title">
 
@@ -198,47 +198,62 @@
   <!-- SHOP -->
   <section class="screen" id="screen-shop">
     <div class="panel shop-panel">
-      <div class="eyebrow">PACK SHOP</div>
-      <h2>Bring a pack to the stage</h2>
-      <p class="muted">Free packs restock on a timer. Paid packs open right away and spend the points you earn from songs and daily rewards.</p>
-      <div class="shop-wallet">
-        <span class="coin">P</span>
-        <b id="shopPoints">0</b>
-        <small>POINTS TO SPEND</small>
+      <div class="shop-bar">
+        <div class="shop-tabs" aria-hidden="true">
+          <span class="shop-tab">RECOMMENDED<i class="shop-tab-new">N</i></span>
+          <span class="shop-tab">FREE PACK</span>
+          <span class="shop-tab is-active">CARD PACKS</span>
+          <span class="shop-tab">POINTS</span>
+        </div>
+        <div class="shop-wallet">
+          <span class="coin">P</span>
+          <b id="shopPoints">0</b>
+          <small>PTS TO SPEND</small>
+        </div>
       </div>
-      <div class="shop-grid">
-        <article class="shop-pack is-free">
-          <div class="shop-top">
-            <span class="shop-ico"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
-            <span class="shop-tag">FREE</span>
-          </div>
-          <h3>FREE PACK</h3>
-          <p class="shop-desc">3 cards, no points spent. One pack every 6 hours.</p>
-          <div class="shop-meta" id="shopFreeMeta">3 CARDS &middot; READY NOW</div>
-          <button class="btn primary shop-buy" id="shopFreeBtn" type="button">CLAIM FREE PACK</button>
-        </article>
-        <article class="shop-pack">
-          <div class="shop-top">
-            <span class="shop-ico"><svg aria-hidden="true"><use href="#i-cards"/></svg></span>
-            <span class="shop-tag">POINTS</span>
-          </div>
-          <h3>SINGLE PACK</h3>
-          <p class="shop-desc">3 cards drawn from the full roster, with the usual rarity odds.</p>
-          <div class="shop-meta" id="shopSingleMeta">3 CARDS</div>
-          <button class="btn primary shop-buy" id="shopSingleBtn" type="button">OPEN &middot; 400 PTS</button>
-        </article>
-        <article class="shop-pack is-mega">
-          <div class="shop-top">
-            <span class="shop-ico"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
-            <span class="shop-tag">BEST VALUE</span>
-          </div>
-          <h3>MEGA PACK</h3>
-          <p class="shop-desc">10 cards, and at least one of them is SR or better.</p>
-          <div class="shop-meta" id="shopMegaMeta">10 CARDS &middot; 1 SR+</div>
-          <button class="btn primary shop-buy" id="shopMegaBtn" type="button">OPEN &middot; 1,500 PTS</button>
-        </article>
+
+      <div class="shop-hero">
+        <div class="shop-hero-art" aria-hidden="true"></div>
+        <div class="shop-hero-body">
+          <span class="shop-ribbon">KLP48 6TH SINGLE &middot; FULL ROSTER</span>
+          <span class="shop-pill">BINTANG RITMA PACK SHOP</span>
+          <h2 class="shop-title">Kerana Ku Suka</h2>
+          <div class="shop-vol">Collection vol. 1</div>
+          <p class="shop-lead">Bring a pack to the stage! Collect KLP48 member cards using points earned from songs &amp; daily rewards.</p>
+        </div>
+        <span class="shop-boost" aria-hidden="true">SR+ Drop Rate Boost!<i>+</i></span>
+
+        <button class="shop-free" id="shopFreeBtn" type="button">
+          <span class="shop-free-copy">
+            <b>FREE DAILY PACK (3 CARDS)</b>
+            <small id="shopFreeMeta">READY NOW &middot; RESTOCKS EVERY 6H</small>
+          </span>
+          <span class="shop-free-cta" id="shopFreeCta">CLAIM FREE</span>
+        </button>
+
+        <div class="shop-packs">
+          <button class="shop-pack shop-pack-single" id="shopSingleBtn" type="button">
+            <span class="shop-pack-head">
+              <b>SINGLE PACK &middot; 3</b>
+              <small id="shopSingleMeta">3 CARDS</small>
+            </span>
+            <span class="shop-pack-price"><i class="coin">P</i>400 PTS</span>
+          </button>
+          <button class="shop-pack shop-pack-mega" id="shopMegaBtn" type="button">
+            <span class="shop-pack-ribbon">SR+ 1+ GUARANTEED!</span>
+            <span class="shop-pack-head">
+              <b>MEGA PACK &middot; 10</b>
+              <small id="shopMegaMeta">10 CARDS &middot; 1 SR+</small>
+            </span>
+            <span class="shop-pack-price"><i class="coin">P</i>1,500 PTS</span>
+          </button>
+        </div>
       </div>
-      <div class="notice">Points come from song results, first clears and daily packs — nothing here costs real money.</div>
+
+      <div class="shop-foot">
+        <span>Points come from song results, first clears, and daily packs — nothing here costs real money.</span>
+        <b>BINTANG RITMA &middot; KLP48</b>
+      </div>
     </div>
   </section>
 
@@ -640,11 +655,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261216aa"></script>
-<script src="js/charts.js?v=20261216aa"></script>
-<script src="js/cards.js?v=20261216aa"></script>
-<script src="js/save.js?v=20261216aa"></script>
-<script src="js/game.js?v=20261216aa"></script>
-<script src="js/app.js?v=20261216aa"></script>
+<script src="js/data.js?v=20261216ab"></script>
+<script src="js/charts.js?v=20261216ab"></script>
+<script src="js/cards.js?v=20261216ab"></script>
+<script src="js/save.js?v=20261216ab"></script>
+<script src="js/game.js?v=20261216ab"></script>
+<script src="js/app.js?v=20261216ab"></script>
 </body>
 </html>
