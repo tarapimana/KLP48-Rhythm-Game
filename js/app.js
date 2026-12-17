@@ -114,6 +114,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyLevel) lobbyLevel.textContent = "LV " + lv.level;
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
+    const libLevelBar = $("libLevelBar");
+    if (libLevelBar) libLevelBar.style.width = lv.pct + "%";
     updateAvatar();
   }
   KLP48.refreshHeader = refreshHeader;

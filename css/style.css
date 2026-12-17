@@ -672,40 +672,99 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   overflow: hidden;
 }
 .lib-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  background: var(--letter);
-  border-bottom: 2.5px solid var(--denim-deep);
+  padding: 8px 12px;
+  background: #e3f1fb;
+  border-bottom: 1px solid #9db2c8;
 }
-.lib-back {
+.lib-head-stats { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.lib-hud {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 22px 6px 26px;
+  background: #fffdf8;
+  color: var(--denim-deep);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(29, 63, 110, 0.16), inset 0 0 0 1px rgba(29, 63, 110, 0.12);
+  transform: skewX(-8deg);
+}
+.lib-hud::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(180deg, #ff5f8a 0 48%, var(--heart-deep) 48% 78%, var(--denim-deep) 78% 100%);
+}
+.lib-hud > * { transform: skewX(8deg); }
+.lib-hud-player { display: flex; align-items: center; gap: 9px; padding: 0; color: inherit; text-align: left; }
+.lib-hud-player:hover .lib-hud-avatar { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6), 0 3px 8px rgba(224, 53, 100, 0.4); }
+.lib-hud-avatar {
+  width: 32px;
+  height: 32px;
   flex: none;
-  width: 44px;
-  height: 38px;
   display: grid;
   place-items: center;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 900;
   color: #fff;
-  background: var(--denim-deep);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  padding-right: 8px;
+  background: radial-gradient(circle at 34% 28%, #ffc2d4, var(--heart) 55%, var(--heart-deep));
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5), 0 2px 5px rgba(224, 53, 100, 0.3);
 }
-.lib-back svg { width: 18px; height: 18px; }
-.lib-back:hover { background: #2a548a; }
-.lib-title {
-  flex: none;
-  padding: 7px 26px 7px 18px;
+.lib-hud-lv { display: flex; flex-direction: column; gap: 5px; }
+.lib-hud-lv b {
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
   font-size: 15px;
-  letter-spacing: 1.2px;
-  color: #fff;
-  background: linear-gradient(90deg, var(--denim-deep) 0 92%, var(--heart) 92% 100%);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  white-space: nowrap;
+  letter-spacing: .4px;
+  line-height: 1;
 }
-.lib-head-stats { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.lib-hud-bar {
+  display: block;
+  width: 96px;
+  height: 8px;
+  border-radius: 999px;
+  background: #eef3f9;
+  box-shadow: inset 0 0 0 1.5px #a9bfd6;
+  overflow: hidden;
+}
+.lib-hud-bar i { display: block; width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f7fd0, #5b9be0 55%, #ff5f8a); }
+.lib-hud > .lib-hud-sep { width: 2px; height: 28px; flex: none; border-radius: 2px; background: #c3d3e3; transform: rotate(18deg); }
+.lib-hud-item { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.lib-hud-coin {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45), 0 2px 5px rgba(29, 63, 110, 0.18);
+}
+.lib-hud-coin.is-pts { color: #8a5a08; background: radial-gradient(circle at 34% 30%, #ffeaa8, var(--gold) 62%, var(--gold-deep)); }
+.lib-hud-coin.is-cards { background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
+.lib-hud-item b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--denim-deep);
+  font-variant-numeric: tabular-nums;
+}
+.lib-hud-item small { font-size: 9px; font-weight: 900; letter-spacing: .8px; color: #55708f; }
 .lib-chip {
   display: inline-flex;
   align-items: center;
@@ -750,6 +809,23 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .lib-menu:hover { background: #2a548a; }
 .lib-menu svg { width: 19px; height: 19px; }
+.lib-head .lib-back,
+.lib-head .lib-menu {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--denim-deep);
+  background: #fffdf8;
+  border-radius: 11px;
+  box-shadow: 0 3px 8px rgba(29, 63, 110, 0.16), inset 0 0 0 1.5px rgba(29, 63, 110, 0.2);
+  clip-path: none;
+}
+.lib-head .lib-back:hover,
+.lib-head .lib-menu:hover { background: #fff; filter: brightness(.98); }
+.lib-head .lib-back svg { width: 17px; height: 17px; }
+.lib-head .lib-menu svg { width: 19px; height: 19px; }
 
 .lib { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 18px; align-items: stretch; padding: 16px; }
 .lib > * { min-width: 0; }
@@ -2540,8 +2616,20 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .lobby-action-live { order: -1; flex: 1 1 100%; }
   .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .detail-card { grid-template-columns: 104px minmax(0, 1fr); }
-  .lib-head { gap: 6px; padding: 8px 10px; }
-  .lib-title { font-size: 12px; padding: 6px 20px 6px 12px; }
+  .lib-head { gap: 6px; padding: 6px 8px; }
+  .lib-head .lib-back, .lib-head .lib-menu { width: 34px; height: 34px; border-radius: 9px; }
+  .lib-hud { gap: 8px; padding: 4px 10px 4px 16px; border-radius: 8px; }
+  .lib-hud::before { width: 7px; }
+  .lib-hud-player { gap: 6px; }
+  .lib-hud-avatar { width: 24px; height: 24px; font-size: 10px; }
+  .lib-hud-lv { gap: 3px; }
+  .lib-hud-lv b { font-size: 12px; }
+  .lib-hud-bar { width: 54px; height: 6px; }
+  .lib-hud > .lib-hud-sep { height: 22px; }
+  .lib-hud-item { gap: 4px; }
+  .lib-hud-coin { width: 20px; height: 20px; font-size: 9px; }
+  .lib-hud-item b { font-size: 13px; }
+  .lib-hud-item small { display: none; }
   .lib-chip { padding: 3px 9px 3px 4px; gap: 4px; font-size: 10px; }
   .lib-chip small { display: none; }
   .lib-chip b { font-size: 10.5px; }
@@ -2609,9 +2697,19 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   main { padding-block: 6px 10px; }
   .topbar { padding-block: 6px; }
   .lib-frame { border-radius: 14px; }
-  .lib-head { padding: 5px 8px; gap: 6px; }
-  .lib-back { width: 36px; height: 30px; }
-  .lib-title { font-size: 11px; padding: 4px 18px 4px 10px; }
+  .lib-head { padding: 4px 8px; gap: 6px; }
+  .lib-head .lib-back, .lib-head .lib-menu { width: 32px; height: 30px; border-radius: 8px; }
+  .lib-hud { gap: 9px; padding: 3px 12px 3px 18px; }
+  .lib-hud::before { width: 7px; }
+  .lib-hud-avatar { width: 24px; height: 24px; font-size: 10px; }
+  .lib-hud-lv { gap: 3px; }
+  .lib-hud-lv b { font-size: 12px; }
+  .lib-hud-bar { width: 64px; height: 6px; }
+  .lib-hud > .lib-hud-sep { height: 22px; }
+  .lib-hud-item { gap: 5px; }
+  .lib-hud-coin { width: 20px; height: 20px; font-size: 9px; }
+  .lib-hud-item b { font-size: 13px; }
+  .lib-hud-item small { font-size: 8px; }
   .lib-chip { padding: 2px 8px 2px 3px; }
   .lib-chip small { display: none; }
   .lib-chip b { font-size: 9.5px; }

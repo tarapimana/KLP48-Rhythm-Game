@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217b">
+<link rel="stylesheet" href="css/style.css?v=20261217c">
 </head>
 <body data-screen="title">
 
@@ -176,22 +176,28 @@
     <div class="lib-frame">
       <header class="lib-head">
         <button class="lib-back" id="libBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
-        <span class="lib-title">MUSIC SELECT</span>
         <div class="lib-head-stats">
-          <button class="lib-chip lib-chip-player" id="libPlayerChip" type="button" aria-label="Open my profile">
-            <i class="lib-chip-ico is-heart" id="libAvatar">K</i>
-            <b id="libLevel">LV 1</b>
-          </button>
-          <span class="lib-chip">
-            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
-            <b id="libPoints">0</b><small>PTS</small>
-          </span>
-          <span class="lib-chip">
-            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
-            <b id="libCards">0/0</b><small>CARDS</small>
-          </span>
+          <div class="lib-hud" aria-label="Player stats">
+            <button class="lib-hud-player" id="libPlayerChip" type="button" aria-label="Open my profile">
+              <i class="lib-hud-avatar" id="libAvatar">K</i>
+              <span class="lib-hud-lv">
+                <b id="libLevel">LV 1</b>
+                <span class="lib-hud-bar" aria-hidden="true"><i id="libLevelBar"></i></span>
+              </span>
+            </button>
+            <span class="lib-hud-sep" aria-hidden="true"></span>
+            <span class="lib-hud-item">
+              <i class="lib-hud-coin is-pts" aria-hidden="true">P</i>
+              <b id="libPoints">0</b><small>PTS</small>
+            </span>
+            <span class="lib-hud-sep" aria-hidden="true"></span>
+            <span class="lib-hud-item">
+              <i class="lib-hud-coin is-cards" aria-hidden="true">C</i>
+              <b id="libCards">0/0</b>
+            </span>
+          </div>
         </div>
-        <button class="lib-menu" id="libMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <button class="lib-menu" id="libMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
       </header>
 
       <div class="lib">
@@ -795,11 +801,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217b"></script>
-<script src="js/charts.js?v=20261217b"></script>
-<script src="js/cards.js?v=20261217b"></script>
-<script src="js/save.js?v=20261217b"></script>
-<script src="js/game.js?v=20261217b"></script>
-<script src="js/app.js?v=20261217b"></script>
+<script src="js/data.js?v=20261217c"></script>
+<script src="js/charts.js?v=20261217c"></script>
+<script src="js/cards.js?v=20261217c"></script>
+<script src="js/save.js?v=20261217c"></script>
+<script src="js/game.js?v=20261217c"></script>
+<script src="js/app.js?v=20261217c"></script>
 </body>
 </html>
