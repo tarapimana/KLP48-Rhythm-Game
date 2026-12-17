@@ -480,17 +480,56 @@ KLP48.Game = (function () {
     return { name: name, R: of("R"), SR: of("SR"), SSR: of("SSR") };
   }
 
+  // Cards saved in the player's active UNIT DECK, strongest first. Empty when
+  // no deck has been applied yet, in which case the stage falls back to the
+  // oshi's auto trio.
+  function activeDeckCards() {
+    const save = KLP48.Save && KLP48.Save.data;
+    const prof = save && save.profile;
+    if (!prof || !Array.isArray(prof.decks)) return [];
+    const idx = typeof prof.activeDeck === "number" && prof.activeDeck >= 0 && prof.activeDeck < prof.decks.length ? Math.floor(prof.activeDeck) : 0;
+    const ids = Array.isArray(prof.decks[idx]) ? prof.decks[idx] : [];
+    return ids.map(function (id) { return KLP48.Cards.get(id); })
+      .filter(function (c) { return c && KLP48.Cards.owned(c.id) > 0; })
+      .slice(0, 5)
+      .sort(function (a, b) { return b.appeal - a.appeal; });
+  }
+
   function renderStageCards(song, difficulty) {
     const wrap = document.getElementById("stageCards");
     if (!wrap) return;
+    const deck = activeDeckCards();
+    const cards = wrap.querySelectorAll(".sc-card");
+    const order = ["R", "SSR", "SR"]; // left, centre, right
+    if (deck.length) {
+      // Fan the three strongest deck cards with the best in the centre.
+      const assign = [deck[1] || null, deck[0], deck[2] || null];
+      cards.forEach(function (el, i) {
+        const card = assign[i];
+        if (!card) { el.style.display = "none"; return; }
+        el.style.display = "";
+        el.dataset.rarity = card.rarity;
+        const img = el.querySelector("img");
+        img.src = card.art;
+        img.alt = card.name + " " + card.rarity;
+        const tag = el.querySelector(".sc-tag");
+        if (tag) {
+          tag.textContent = card.rarity;
+          tag.style.color = KLP48.Cards.RARITIES[card.rarity].color;
+        }
+      });
+      state.cardBonus = KLP48.Cards.deckBonusPercent(deck.map(function (c) { return c.id; })) / 100;
+      const bonus = document.getElementById("scBonus");
+      if (bonus) bonus.textContent = "+" + Math.round(state.cardBonus * 100) + "%";
+      wrap.hidden = false;
+      return;
+    }
     const trio = equippedTrio(song, difficulty);
     if (!trio) {
       wrap.hidden = true;
       state.cardBonus = 0;
       return;
     }
-    const cards = wrap.querySelectorAll(".sc-card");
-    const order = ["R", "SSR", "SR"]; // left, centre, right
     cards.forEach(function (el, i) {
       const rarity = order[i];
       const card = trio[rarity];
@@ -1239,7 +1278,8 @@ KLP48.Game = (function () {
     // Results portrait: the equipped member's top card, so the sheet reads like
     // a postcard from the member whose stage just wrapped.
     const trio = equippedTrio(state.song, state.difficulty);
-    const card = trio ? trio.SSR || trio.SR || trio.R : null;
+    const deckCards = activeDeckCards();
+    const card = deckCards[0] || (trio ? trio.SSR || trio.SR || trio.R : null);
     const portrait = document.getElementById("resultMember");
     if (portrait) {
       if (card) { portrait.src = card.art; portrait.alt = card.name + " " + card.rarity; }

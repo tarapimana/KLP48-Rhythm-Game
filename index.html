@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217d">
+<link rel="stylesheet" href="css/style.css?v=20261217e">
 </head>
 <body data-screen="title">
 
@@ -416,7 +416,7 @@
         <button class="lib-menu cards-menu" id="cardsMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
       </header>
 
-      <div class="cards-body">
+      <div class="cards-body" id="cardsBody">
         <aside class="cards-side">
           <div class="cards-side-head">
             <span class="cards-side-ribbon">SELECTED CARD &middot; KLP48</span>
@@ -455,11 +455,47 @@
             </div>
             <div class="cards-owned-pill"><b id="cardsOwned">0</b><span>/</span><b id="cardsTotal">0</b><em>OWNED</em></div>
           </div>
-          <div class="cards-unit-note" id="cardsUnitNote" hidden></div>
           <div class="cards-grid-wrap">
             <div class="cards-grid" id="cardGrid"></div>
           </div>
         </section>
+      </div>
+
+      <div class="unit-view" id="cardsUnitView" hidden>
+        <div class="unit-top">
+          <span class="unit-label" id="unitLabel">UNIT 1 &middot; KERANA KU SUKA</span>
+          <div class="unit-pips" id="unitPips" role="tablist" aria-label="Unit decks">
+            <button class="unit-pip is-on" type="button" data-unit="0" role="tab" aria-label="Unit 1" aria-selected="true"></button>
+            <button class="unit-pip" type="button" data-unit="1" role="tab" aria-label="Unit 2" aria-selected="false"></button>
+            <button class="unit-pip" type="button" data-unit="2" role="tab" aria-label="Unit 3" aria-selected="false"></button>
+            <button class="unit-pip" type="button" data-unit="3" role="tab" aria-label="Unit 4" aria-selected="false"></button>
+            <button class="unit-pip" type="button" data-unit="4" role="tab" aria-label="Unit 5" aria-selected="false"></button>
+          </div>
+        </div>
+
+        <div class="unit-tray">
+          <div class="unit-tray-stripe" aria-hidden="true"></div>
+          <div class="unit-tray-row">
+            <button class="unit-arrow" id="unitPrev" type="button" aria-label="Previous unit"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+            <div class="unit-slots" id="unitSlots"></div>
+            <button class="unit-arrow unit-arrow-next" id="unitNext" type="button" aria-label="Next unit"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+          </div>
+          <div class="unit-status">
+            <span class="unit-status-left">&#10022; UNIT STATUS &middot; <b id="unitCount">0</b> / 5 EQUIPPED</span>
+            <div class="unit-status-pills">
+              <span class="unit-pill">TOTAL APPEAL: <b id="unitAppeal">0</b></span>
+              <span class="unit-pill">STAGE BONUS: <b id="unitBonus">+0%</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="unit-actions">
+          <div class="unit-actions-left">
+            <button class="unit-btn unit-btn-navy" id="unitAutoBtn" type="button"><span>&#10022; AUTO EQUIP</span></button>
+            <button class="unit-btn unit-btn-light" id="unitClearBtn" type="button"><span>CLEAR ALL</span></button>
+          </div>
+          <button class="unit-btn unit-btn-pink" id="unitSaveBtn" type="button"><span id="unitSaveLabel">SAVE &amp; APPLY</span></button>
+        </div>
       </div>
     </div>
   </section>
@@ -771,6 +807,20 @@
 </div>
 
 <!-- CARD DETAIL MODAL -->
+<div class="modal-backdrop" id="unitPickModal" role="dialog" aria-modal="true" aria-labelledby="unitPickTitle">
+  <div class="modal">
+    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
+    <div class="eyebrow">EQUIP CARD</div>
+    <h2 id="unitPickTitle">SLOT 1</h2>
+    <p class="muted">Pick an owned card for this unit slot.</p>
+    <div class="unit-pick-grid" id="unitPickGrid"></div>
+    <div class="actions">
+      <button class="btn ghost" id="unitPickRemove" type="button">REMOVE</button>
+      <button class="btn ghost" data-close-modal type="button">CLOSE</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalName">
   <div class="modal">
     <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
@@ -821,11 +871,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217d"></script>
-<script src="js/charts.js?v=20261217d"></script>
-<script src="js/cards.js?v=20261217d"></script>
-<script src="js/save.js?v=20261217d"></script>
-<script src="js/game.js?v=20261217d"></script>
-<script src="js/app.js?v=20261217d"></script>
+<script src="js/data.js?v=20261217e"></script>
+<script src="js/charts.js?v=20261217e"></script>
+<script src="js/cards.js?v=20261217e"></script>
+<script src="js/save.js?v=20261217e"></script>
+<script src="js/game.js?v=20261217e"></script>
+<script src="js/app.js?v=20261217e"></script>
 </body>
 </html>

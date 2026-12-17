@@ -163,6 +163,22 @@ KLP48.Cards = (function () {
     return { ok: true, points: points, streak: streak, cards: cards };
   }
 
+  // Stage-unit deck totals. Every 100 appeal across the equipped unit adds
+  // +1% to the rhythm score multiplier; the game reads the same helpers.
+  function deckTotalAppeal(ids) {
+    if (!Array.isArray(ids)) return 0;
+    let total = 0;
+    ids.slice(0, 5).forEach(function (id) {
+      const card = get(id);
+      if (card) total += card.appeal;
+    });
+    return total;
+  }
+
+  function deckBonusPercent(ids) {
+    return Math.round(deckTotalAppeal(ids) / 100);
+  }
+
   return {
     RARITIES: RARITIES,
     POOL: POOL,
@@ -172,6 +188,8 @@ KLP48.Cards = (function () {
     openPack: openPack,
     canClaim: canClaim,
     claimDaily: claimDaily,
-    timeUntilNextClaim: timeUntilNextClaim
+    timeUntilNextClaim: timeUntilNextClaim,
+    deckTotalAppeal: deckTotalAppeal,
+    deckBonusPercent: deckBonusPercent
   };
 })();

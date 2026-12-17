@@ -13,7 +13,12 @@ KLP48.Save = (function () {
       points: 0,        // wallet: earned from plays, first clears and daily packs
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
-      profile: { name: "KLP48 FAN", oshi: null }, // player name + favourite member
+      profile: {
+        name: "KLP48 FAN",
+        oshi: null,
+        decks: [[], [], [], [], []], // five 5-card unit deck slots
+        activeDeck: 0
+      }, // player name + favourite member
       // The mission board rotates daily. "base" snapshots the lifetime counters
       // when the day starts so progress only counts today's activity.
       missions: {
@@ -53,6 +58,26 @@ KLP48.Save = (function () {
     return out;
   }
 
+  // Keeps only known, owned, de-duplicated card ids in five 5-card slots.
+  function normalizeDecks(decks, cards) {
+    const out = [];
+    for (let i = 0; i < 5; i++) {
+      const src = Array.isArray(decks) ? decks[i] : null;
+      const slot = [];
+      if (Array.isArray(src)) {
+        for (const id of src) {
+          if (typeof id !== "string" || slot.indexOf(id) >= 0) continue;
+          if (KLP48.Cards && !KLP48.Cards.get(id)) continue;
+          if (!cards || !(cards[id] > 0)) continue;
+          slot.push(id);
+          if (slot.length >= 5) break;
+        }
+      }
+      out.push(slot);
+    }
+    return out;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -74,6 +99,9 @@ KLP48.Save = (function () {
           if (data.profile.oshi && KLP48.MEMBERS.indexOf(data.profile.oshi) < 0) data.profile.oshi = null;
           if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
+          data.profile.decks = normalizeDecks(data.profile.decks, data.cards);
+          data.profile.activeDeck = typeof data.profile.activeDeck === "number" && isFinite(data.profile.activeDeck) &&
+            data.profile.activeDeck >= 0 && data.profile.activeDeck < 5 ? Math.floor(data.profile.activeDeck) : 0;
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
           // Saves from Phase 1/2 had no points wallet: seed it from best scores.
           if (typeof parsed.points !== "number") data.points = sumOfBest();
@@ -364,6 +392,20 @@ KLP48.Save = (function () {
           errors.push('"profile.oshi" must be a KLP48 member or null.');
         } else {
           clean.profile.oshi = p.oshi;
+        }
+      }
+      if (p.decks != null) {
+        if (!Array.isArray(p.decks)) {
+          errors.push('"profile.decks" must be an array of unit slots.');
+        } else {
+          clean.profile.decks = normalizeDecks(p.decks, clean.cards);
+        }
+      }
+      if (p.activeDeck != null) {
+        if (typeof p.activeDeck !== "number" || !isFinite(p.activeDeck) || p.activeDeck < 0 || p.activeDeck > 4) {
+          errors.push('"profile.activeDeck" must be between 0 and 4.');
+        } else {
+          clean.profile.activeDeck = Math.floor(p.activeDeck);
         }
       }
     }
