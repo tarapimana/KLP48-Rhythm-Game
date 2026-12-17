@@ -433,65 +433,49 @@ KLP48.CHARTS = {
 //   "slide" — gold full-width long note; same drag rule across all 13 lanes
 //             (dir 1 = left to right, dir -1 = right to left)
 //
-// The hand-authored bed above uses four lanes. expandLanes slides that
-// four-lane window across the thirteen-lane field: every ~14 seconds the
-// whole pattern shifts one lane over (the four-lane block slides through
-// phases 0..9), always landing the shift on a note boundary where the jump
-// between consecutive notes is smallest. Patterns inside a section keep their
-// exact shape and relative spacing, so trills, stairs and chords stay readable
-// while all thirteen keys get played across the chart.
+// The hand-authored bed above uses four lanes. expandLanes walks that pattern
+// across the full thirteen-lane field: authored lanes are spaced two playable
+// lanes apart and each time group advances the field one lane along a
+// reflecting path, so every key from 0..12 is played instead of trapping each
+// phrase inside a four-lane window. Patterns keep their relative intervals
+// (trills, stairs and chords stay readable) while the whole chart snakes across
+// the road.
+function foldLane(raw, lanes) {
+  const period = 2 * (lanes - 1);
+  const x = ((raw % period) + period) % period;
+  return x <= lanes - 1 ? x : period - x;
+}
+
 function expandLanes(notes) {
   const LANES = KLP48.LANES;
-  const WINDOW = LANES - 3;             // how many slide phases fit (10)
-  const SWAP_EVERY = 14;                // seconds between phase slides
-  const LOOKAHEAD = 1.5;                // search window for a smooth shift
   const groups = [];
   notes.forEach(function (n) {
     const last = groups[groups.length - 1];
     if (last && last.time === n.time) last.items.push(n);
     else groups.push({ time: n.time, items: [n] });
   });
-  const switchAt = new Map();
-  let phase = 0;
-  let nextAt = SWAP_EVERY;
-  let gi = 0;
-  while (gi < groups.length) {
-    if (groups[gi].time < nextAt) { gi++; continue; }
-    let best = -1;
-    let bestScore = Infinity;
-    let bestPhase = 0;
-    for (let c = gi; c < groups.length && groups[c].time <= groups[gi].time + LOOKAHEAD; c++) {
-      const prev = groups[c - 1];
-      if (!prev) continue;
-      for (let p = 0; p < WINDOW; p++) {
-        if (p === phase) continue;
-        const a = prev.items.map(function (n) { return n.lane + phase; });
-        const b = groups[c].items.map(function (n) { return n.lane + p; });
-        let jump = 0;
-        let sum = 0;
-        b.forEach(function (bl) {
-          let nearest = Infinity;
-          a.forEach(function (al) { nearest = Math.min(nearest, Math.abs(al - bl)); });
-          jump = Math.max(jump, nearest);
-          sum += nearest;
-        });
-        const gap = groups[c].time - prev.time;
-        const score = jump * 10 + sum - (gap > 0.3 ? 3 : 0) - gap * 2;
-        if (score < bestScore) { bestScore = score; best = c; bestPhase = p; }
+  groups.forEach(function (g, step) {
+    const used = new Set();
+    g.items.forEach(function (n) {
+      let lane = foldLane(n.lane * 2 + step, LANES);
+      if (used.has(lane)) {
+        // Reflecting at the road edge can fold two chord lanes onto one spot;
+        // move the second note to the nearest free lane instead of stacking.
+        for (let dist = 1; dist < LANES; dist++) {
+          let found = -1;
+          for (const sign of [1, -1]) {
+            const cand = lane + sign * dist;
+            if (cand >= 0 && cand < LANES && !used.has(cand)) { found = cand; break; }
+          }
+          if (found >= 0) { lane = found; break; }
+        }
       }
-    }
-    if (best < 0) { nextAt = groups[gi].time + 1; gi++; continue; }
-    switchAt.set(best, bestPhase);
-    phase = bestPhase;
-    nextAt = groups[best].time + SWAP_EVERY;
-    gi = best + 1;
-  }
-  phase = 0;
-  groups.forEach(function (g, i) {
-    if (switchAt.has(i)) phase = switchAt.get(i);
-    g.items.forEach(function (n) { n.lane += phase; });
+      used.add(lane);
+      n.lane = lane;
+    });
   });
 }
+
 KLP48.buildChart = function (songId, difficulty) {
   const base = KLP48.CHARTS[songId] && KLP48.CHARTS[songId][difficulty];
   if (!base) return null;
