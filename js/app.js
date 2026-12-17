@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "menu", "library", "cards", "daily", "shop", "profile", "game"];
-  const BACK_TARGET = { library: "menu", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
+  const SCREENS = ["title", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game"];
+  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   // Shop packs: free one restocks on a timer, paid ones spend the point wallet.
   const SHOP_FREE_GAP = 6 * 60 * 60 * 1000;
@@ -48,6 +48,7 @@ window.KLP48 = window.KLP48 || {};
     $("optionBtn").hidden = name === "game";
     if (name !== "library") stopPreview();
     if (name === "library") renderLibrary();
+    if (name === "prep") renderStagePrep();
     if (name === "cards") renderCards();
     if (name === "daily") { updateDaily(); renderMissions(); }
     if (name === "shop") renderShop();
@@ -95,6 +96,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyAvatar) lobbyAvatar.textContent = avatarLetter();
     const cardsAvatar = $("cardsAvatar");
     if (cardsAvatar) cardsAvatar.textContent = avatarLetter();
+    const prepAvatar = $("prepAvatar");
+    if (prepAvatar) prepAvatar.textContent = avatarLetter();
   }
 
   function refreshHeader() {
@@ -106,6 +109,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyPoints) lobbyPoints.textContent = points.toLocaleString();
     const cardsPoints = $("cardsPoints");
     if (cardsPoints) cardsPoints.textContent = points.toLocaleString();
+    const prepPoints = $("prepPoints");
+    if (prepPoints) prepPoints.textContent = points.toLocaleString();
     const owned = ownedCardCount();
     const total = KLP48.Cards.POOL.length;
     const headerCards = $("headerCards");
@@ -116,6 +121,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyCards) lobbyCards.textContent = owned + "/" + total;
     const cardsCards = $("cardsCards");
     if (cardsCards) cardsCards.textContent = owned + " / " + total;
+    const prepCards = $("prepCards");
+    if (prepCards) prepCards.textContent = owned + " / " + total;
     const lv = fanLevel();
     const lvEl = $("playerLevel");
     if (lvEl) lvEl.textContent = "LV " + lv.level;
@@ -125,6 +132,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyLevel) lobbyLevel.textContent = "LV " + lv.level;
     const cardsLevel = $("cardsLevel");
     if (cardsLevel) cardsLevel.textContent = "LV " + lv.level;
+    const prepLevel = $("prepLevel");
+    if (prepLevel) prepLevel.textContent = "LV " + lv.level;
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
     const libLevelBar = $("libLevelBar");
@@ -417,6 +426,117 @@ window.KLP48 = window.KLP48 || {};
     $("detailCombo").textContent = e && e.combo ? e.combo : "\u2014";
     $("detailPlays").textContent = e ? e.plays || 0 : 0;
     play.disabled = !chart || !chart.notes.length;
+  }
+
+  /* ---------- stage details: pre-start briefing ---------- */
+
+  function prepUnitIndex() {
+    const prof = KLP48.Save.data.profile;
+    return typeof prof.activeDeck === "number" && prof.activeDeck >= 0 && prof.activeDeck < 5
+      ? Math.floor(prof.activeDeck) : 0;
+  }
+
+  function prepDeckIds(index) {
+    const prof = KLP48.Save.data.profile;
+    const decks = Array.isArray(prof.decks) ? prof.decks : [];
+    const saved = Array.isArray(decks[index]) ? decks[index] : [];
+    return saved.filter(function (id) {
+      return KLP48.Cards.get(id) && KLP48.Cards.owned(id) > 0;
+    }).slice(0, 5);
+  }
+
+  function setPrepUnit(index) {
+    const next = ((index % 5) + 5) % 5;
+    const prof = KLP48.Save.data.profile;
+    if (!Array.isArray(prof.decks)) prof.decks = [[], [], [], [], []];
+    prof.activeDeck = next;
+    unitIndex = next;
+    KLP48.Save.save();
+    renderStagePrep();
+  }
+
+  function setPrepDifficulty(diff) {
+    const song = currentSong();
+    if (!song || !song.difficulties.includes(diff)) return;
+    selectedDifficulty = diff;
+    renderStagePrep();
+  }
+
+  function renderStagePrep() {
+    const song = currentSong();
+    if (!song) return;
+    if (!song.difficulties.includes(selectedDifficulty)) selectedDifficulty = song.difficulties[0];
+    const chart = KLP48.getChart(song.id, selectedDifficulty);
+    const diffMeta = KLP48.DIFFICULTY_META[selectedDifficulty];
+
+    $("prepCover").src = song.cover;
+    $("prepCover").alt = song.title + " cover";
+    $("prepSingle").textContent = "KLP48 " + (song.single || "SINGLE") + " \u00b7 " + KLP48.formatDuration(song.duration);
+    $("prepSongTitle").textContent = song.title;
+    $("prepBestName").textContent = playerName();
+
+    const entry = KLP48.Save.entry(song.id, selectedDifficulty);
+    if (entry && entry.score) {
+      $("prepBestScore").textContent = entry.score.toLocaleString();
+      $("prepBestAcc").textContent = entry.accuracy ? entry.accuracy.toFixed(1) + "%" : "\u2014";
+    } else {
+      $("prepBestScore").textContent = "NO ENTRY";
+      $("prepBestAcc").textContent = "NO ENTRY";
+    }
+
+    $("prepDiffBtn").textContent = diffMeta.label;
+    $("prepDiffBtn").style.setProperty("--diff-color", diffMeta.color);
+    $("prepDiffBtn").disabled = song.difficulties.length < 2;
+    $("prepDiffDots").innerHTML = song.difficulties.map(function (d) {
+      const on = d === selectedDifficulty;
+      const meta = KLP48.DIFFICULTY_META[d];
+      return '<button class="prep-dot' + (on ? " is-on" : "") + '" type="button" data-diff="' + d + '"' +
+        ' style="--diff-color:' + meta.color + '" aria-label="' + meta.label + ' difficulty"' +
+        ' aria-pressed="' + (on ? "true" : "false") + '"></button>';
+    }).join("");
+
+    const active = prepUnitIndex();
+    $("prepUnitLabel").textContent = "UNIT " + (active + 1) + " \u00b7 EQUIPPED";
+    $("prepUnitPips").innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+      const on = i === active;
+      return '<button class="unit-pip' + (on ? " is-on" : "") + '" type="button" role="tab" data-unit="' + i + '"' +
+        ' aria-label="Unit ' + (i + 1) + '" aria-selected="' + (on ? "true" : "false") + '"></button>';
+    }).join("");
+
+    const ids = prepDeckIds(active);
+    let slots = "";
+    for (let i = 0; i < 5; i++) {
+      const card = ids[i] ? KLP48.Cards.get(ids[i]) : null;
+      if (card) {
+        slots +=
+          '<div class="unit-slot is-filled rarity-' + card.rarity + '" role="img" aria-label="' + escapeHtml(card.name) + '">' +
+            '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
+            '<span class="unit-slot-badge">' + card.rarity + '</span>' +
+            '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + '</b><em>' + card.appeal.toLocaleString() + '</em></span>' +
+          '</div>';
+      } else {
+        slots +=
+          '<div class="unit-slot is-empty" aria-label="Empty unit slot">' +
+            '<span class="unit-slot-plus" aria-hidden="true">+</span>' +
+            '<span class="unit-slot-hint">EMPTY SLOT</span>' +
+          '</div>';
+      }
+    }
+    $("prepUnitSlots").innerHTML = slots;
+    $("prepUnitCount").textContent = ids.length;
+    $("prepAppeal").textContent = KLP48.Cards.deckTotalAppeal(ids).toLocaleString();
+    $("prepBonus").textContent = "+" + KLP48.Cards.deckBonusPercent(ids) + "%";
+
+    $("prepStartBtn").disabled = !chart || !chart.notes.length;
+  }
+
+  function openStagePrep() {
+    const song = currentSong();
+    if (!song) return;
+    const chart = KLP48.getChart(song.id, selectedDifficulty);
+    if (!chart || !chart.notes.length) return;
+    stopPreview();
+    showScreen("prep");
   }
 
   function startLive() {
@@ -1391,8 +1511,29 @@ window.KLP48 = window.KLP48 || {};
 
     $("songSearch").addEventListener("input", renderLibrary);
     $("songSort").addEventListener("change", renderLibrary);
-    $("playSongBtn").addEventListener("click", startLive);
+    $("playSongBtn").addEventListener("click", openStagePrep);
     $("goalsBtn").addEventListener("click", openGoals);
+    $("prepBackBtn").addEventListener("click", function () { showScreen("library"); });
+    $("prepMenuBtn").addEventListener("click", openOptions);
+    $("prepPlayerChip").addEventListener("click", openProfile);
+    $("prepGoalsBtn").addEventListener("click", openGoals);
+    $("prepStartBtn").addEventListener("click", startLive);
+    $("prepDiffBtn").addEventListener("click", function () {
+      const song = currentSong();
+      if (!song || song.difficulties.length < 2) return;
+      const i = song.difficulties.indexOf(selectedDifficulty);
+      setPrepDifficulty(song.difficulties[(i + 1) % song.difficulties.length]);
+    });
+    $("prepDiffDots").addEventListener("click", function (e) {
+      const dot = e.target.closest("[data-diff]");
+      if (dot) setPrepDifficulty(dot.dataset.diff);
+    });
+    $("prepUnitPrev").addEventListener("click", function () { setPrepUnit(prepUnitIndex() - 1); });
+    $("prepUnitNext").addEventListener("click", function () { setPrepUnit(prepUnitIndex() + 1); });
+    $("prepUnitPips").addEventListener("click", function (e) {
+      const pip = e.target.closest("[data-unit]");
+      if (pip) setPrepUnit(parseInt(pip.dataset.unit, 10));
+    });
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
@@ -1415,10 +1556,10 @@ window.KLP48 = window.KLP48 || {};
         const next = Math.max(0, Math.min(song.difficulties.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)));
         if (next !== i) { e.preventDefault(); selectDifficulty(song.difficulties[next]); }
       } else if (e.key === "Enter") {
-        // focused buttons keep their own click; anything else starts the live
+        // focused buttons keep their own click; anything else opens the stage briefing
         if (tag === "BUTTON" && !target.classList.contains("song-row")) return;
         e.preventDefault();
-        startLive();
+        openStagePrep();
       }
     });
 

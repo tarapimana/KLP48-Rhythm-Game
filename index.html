@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217g">
+<link rel="stylesheet" href="css/style.css?v=20261217h">
 </head>
 <body data-screen="title">
 
@@ -246,6 +246,86 @@
             <button class="btn ghost lib-goals-btn" id="goalsBtn" type="button"><svg aria-hidden="true"><use href="#i-heart"/></svg>SONG GOALS</button>
             <button class="btn primary big" id="playSongBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>START LIVE</span></button>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE DETAILS: pre-start briefing between song select and the live -->
+  <section class="screen" id="screen-prep" aria-label="Stage details">
+    <div class="prep-frame">
+      <header class="prep-head">
+        <button class="prep-back" id="prepBackBtn" type="button" aria-label="Back to song select"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="prep-head-title">STAGE DETAILS</span>
+        <div class="prep-stats">
+          <button class="lib-chip lib-chip-player" id="prepPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="prepAvatar">K</i>
+            <b id="prepLevel">LV 1</b>
+          </button>
+          <span class="lib-chip">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <b id="prepPoints">0</b><small>PTS</small>
+          </span>
+          <span class="lib-chip">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <b id="prepCards">0 / 0</b>
+          </span>
+        </div>
+        <button class="prep-menu" id="prepMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+      </header>
+
+      <div class="prep-body">
+        <section class="prep-stage-card" aria-labelledby="prepSongTitle">
+          <div class="prep-stage-stripe" aria-hidden="true"></div>
+          <div class="prep-stage-main">
+            <div class="prep-jacket"><img id="prepCover" alt=""></div>
+            <div class="prep-info">
+              <div class="prep-info-top">
+                <span class="prep-single" id="prepSingle"></span>
+                <span class="prep-heart" aria-hidden="true"><svg><use href="#i-heart"/></svg></span>
+              </div>
+              <h2 class="prep-song-title" id="prepSongTitle">&mdash;</h2>
+              <div class="prep-record">
+                <span class="prep-record-tag">RECORD</span>
+                <div class="prep-record-grid">
+                  <div class="prep-rec">
+                    <span class="prep-rec-label is-blue">BEST SCORE</span>
+                    <div class="prep-rec-body"><small id="prepBestName">KLP48 FAN</small><b id="prepBestScore">NO ENTRY</b></div>
+                  </div>
+                  <div class="prep-rec">
+                    <span class="prep-rec-label is-red">MY BEST</span>
+                    <div class="prep-rec-body"><small>ACCURACY</small><b id="prepBestAcc">NO ENTRY</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="prep-side">
+              <button class="prep-diff" id="prepDiffBtn" type="button" aria-label="Change difficulty">NORMAL</button>
+              <div class="prep-diff-dots" id="prepDiffDots" aria-label="Difficulty"></div>
+              <button class="prep-goals" id="prepGoalsBtn" type="button">SONG GOALS</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="prep-bottom">
+          <div class="prep-unit">
+            <div class="prep-unit-head">
+              <span class="unit-label" id="prepUnitLabel">UNIT 1 &middot; EQUIPPED</span>
+              <div class="unit-pips" id="prepUnitPips" role="tablist" aria-label="Unit presets"></div>
+            </div>
+            <div class="unit-tray prep-unit-tray">
+              <div class="unit-tray-row">
+                <button class="unit-arrow prep-unit-arrow" id="prepUnitPrev" type="button" aria-label="Previous unit"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+                <div class="unit-slots prep-slots" id="prepUnitSlots"></div>
+                <button class="unit-arrow unit-arrow-next prep-unit-arrow" id="prepUnitNext" type="button" aria-label="Next unit"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+              </div>
+              <div class="unit-status prep-unit-status">
+                <span class="unit-status-left">&#10022; UNIT STATUS &middot; <b id="prepUnitCount">0</b> / 5</span>
+                <span class="prep-unit-totals">TOTAL APPEAL <b id="prepAppeal">0</b> <i>|</i> BONUS <em id="prepBonus">+0%</em></span>
+              </div>
+            </div>
+          </div>
+          <button class="prep-start" id="prepStartBtn" type="button" aria-label="Start live"><span class="prep-start-inner"><svg aria-hidden="true"><use href="#i-play"/></svg><b>START</b></span></button>
         </div>
       </div>
     </div>
@@ -867,11 +947,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217g"></script>
-<script src="js/charts.js?v=20261217g"></script>
-<script src="js/cards.js?v=20261217g"></script>
-<script src="js/save.js?v=20261217g"></script>
-<script src="js/game.js?v=20261217g"></script>
-<script src="js/app.js?v=20261217g"></script>
+<script src="js/data.js?v=20261217h"></script>
+<script src="js/charts.js?v=20261217h"></script>
+<script src="js/cards.js?v=20261217h"></script>
+<script src="js/save.js?v=20261217h"></script>
+<script src="js/game.js?v=20261217h"></script>
+<script src="js/app.js?v=20261217h"></script>
 </body>
 </html>
