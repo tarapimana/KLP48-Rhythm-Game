@@ -313,7 +313,6 @@ window.KLP48 = window.KLP48 || {};
     if (!songs.length) {
       list.innerHTML = '<div class="empty-state">No songs match "' + escapeHtml($("songSearch").value.trim()) + '".</div>';
       renderDetail(null);
-      renderRail();
       return;
     }
     if (!songs.some(function (s) { return s.id === selectedSongId; })) selectedSongId = songs[0].id;
@@ -324,7 +323,6 @@ window.KLP48 = window.KLP48 || {};
     });
     const song = currentSong();
     renderDetail(song);
-    renderRail();
     if (song) startPreview(song);
   }
 
@@ -436,40 +434,6 @@ window.KLP48 = window.KLP48 || {};
     const i = listSongs.findIndex(function (s) { return s.id === selectedSongId; });
     const next = Math.max(0, Math.min(listSongs.length - 1, (i < 0 ? 0 : i) + step));
     selectSong(listSongs[next].id, true);
-  }
-
-  // Gold-trimmed rail: your strongest owned cards, padlocked slots for the rest.
-  function renderRail() {
-    const rail = $("shelfRail");
-    if (!rail) return;
-    const order = { SSR: 0, SR: 1, R: 2 };
-    const owned = KLP48.Cards.POOL
-      .filter(function (c) { return KLP48.Cards.owned(c.id) > 0; })
-      .sort(function (a, b) {
-        return order[a.rarity] - order[b.rarity] || b.appeal - a.appeal || a.name.localeCompare(b.name);
-      });
-    const SLOTS = 12;
-    let sparkle = 0;
-    const shown = owned.slice(0, SLOTS);
-    shown.forEach(function (c) { sparkle += c.appeal || 0; });
-    const cells = shown.map(function (c) {
-      return (
-        '<button class="slot r-' + c.rarity + '" data-card="' + c.id + '" title="' + escapeHtml(c.name + " [" + c.rarity + "]") + '">' +
-          '<img src="' + c.art + '" alt="' + escapeHtml(c.name) + ' card" loading="lazy">' +
-          '<span class="slot-r">' + c.rarity + "</span>" +
-          '<span class="slot-tag">' + escapeHtml(c.name) + "</span>" +
-        "</button>"
-      );
-    }).join("");
-    const empties = new Array(Math.max(0, SLOTS - shown.length)).fill(
-      '<span class="slot locked"><span class="slot-lock">' + LOCK_SVG + "</span></span>"
-    ).join("");
-    rail.innerHTML = cells + empties;
-    rail.querySelectorAll(".slot[data-card]").forEach(function (el) {
-      el.addEventListener("click", function () { openCardModal(el.dataset.card); });
-    });
-    $("railCount").textContent = owned.length + "/" + KLP48.Cards.POOL.length;
-    $("railSparkle").textContent = "sparkle " + sparkle.toLocaleString() + " \u00b7 display only";
   }
 
   /* ---------- my cards ---------- */
