@@ -8,10 +8,10 @@
 // STATUS: designed charts — verify timing and patterns in a human playtest and
 // edit this file directly to calibrate.
 // Note format: [timeSeconds, lane] where lane is 0..3 for the hand-authored
-// four-lane bed, which buildChart spreads over the six playable lanes 0..5
-// (S D F J K L).
+// four-lane bed, which buildChart spreads over the thirteen playable lanes
+// 0..12 (Q W E R T Y U I O P [ ] \).
 window.KLP48 = window.KLP48 || {};
-KLP48.LANES = 6;
+KLP48.LANES = 13;
 KLP48.CHARTS = {
   "kerana-ku-suka": {
     easy: { level: 2, notes: [
@@ -430,19 +430,19 @@ KLP48.CHARTS = {
 //   "tap"   — short note, one lane press
 //   "hold"  — pink long note, press its head, then drag from `lane` to `toLane`
 //             as the body crosses the judgement line
-//   "slide" — gold full-width long note; same drag rule across all six lanes
+//   "slide" — gold full-width long note; same drag rule across all 13 lanes
 //             (dir 1 = left to right, dir -1 = right to left)
 //
 // The hand-authored bed above uses four lanes. expandLanes slides that
-// four-lane window across the six-lane field: every ~14 seconds the whole
-// pattern shifts one lane over (left block 0..3 -> centre 1..4 -> right 2..5,
-// then wraps back), always landing the shift on a note boundary where the
-// jump between consecutive notes is smallest. Patterns inside a section keep
-// their exact shape and relative spacing, so trills, stairs and chords stay
-// readable while all six keys get played across the chart.
+// four-lane window across the thirteen-lane field: every ~14 seconds the
+// whole pattern shifts one lane over (the four-lane block slides through
+// phases 0..9), always landing the shift on a note boundary where the jump
+// between consecutive notes is smallest. Patterns inside a section keep their
+// exact shape and relative spacing, so trills, stairs and chords stay readable
+// while all thirteen keys get played across the chart.
 function expandLanes(notes) {
   const LANES = KLP48.LANES;
-  const WINDOW = LANES - 3;             // how many slide phases fit (3)
+  const WINDOW = LANES - 3;             // how many slide phases fit (10)
   const SWAP_EVERY = 14;                // seconds between phase slides
   const LOOKAHEAD = 1.5;                // search window for a smooth shift
   const groups = [];

@@ -1,5 +1,5 @@
 "use strict";
-// BINTANG RITMA KLP48 — six-lane rhythm gameplay engine.
+// BINTANG RITMA KLP48 — thirteen-lane rhythm gameplay engine.
 // Preserves the v03 playtest behaviour (judgement windows, scoring, combo) but
 // is driven by the song registry + static chart data instead of a built-in chart.
 window.KLP48 = window.KLP48 || {};
@@ -14,8 +14,8 @@ KLP48.Game = (function () {
   // Note height in road-plane pixels; keep in step with --note-h in css/style.css
   // so a note is centred on the judgement line exactly when it is judged.
   const NOTE_H = 64;
-  // Keyboard columns for the six lanes: S D F J K L.
-  const LANE_KEYS = ["s", "d", "f", "j", "k", "l"];
+  // Keyboard columns for the thirteen lanes: Q W E R T Y U I O P [ ] \.
+  const LANE_KEYS = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "\\"];
 
   let audio, lanesEl, feedbackEl, feedbackTextEl;
   let burstTimer = 0;

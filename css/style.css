@@ -1505,7 +1505,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   bottom: var(--road-bottom);
   height: var(--road-h);
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(13, 1fr);
   overflow: hidden;
   touch-action: none;
   transform-origin: 50% 100%;
@@ -1640,8 +1640,8 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   right: var(--road-inset);
   bottom: calc(14px + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(13, 1fr);
+  gap: clamp(3px, .45vw, 6px);
   touch-action: none;
 }
 .lane-buttons button {
@@ -1668,8 +1668,8 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   content: "";
   position: absolute;
   z-index: -1;
-  left: -7px;
-  right: -7px;
+  left: -3px;
+  right: -3px;
   top: -40px;
   bottom: -14px;
 }
@@ -2463,24 +2463,24 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 .switch-row input[type="checkbox"] { width: 30px; height: 30px; accent-color: var(--heart); }
 
 /* touch calibration test pads */
-.calib-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.calib-grid { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
 .calib-pad {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 56px;
-  padding: 8px 6px 6px;
+  min-height: 52px;
+  padding: 7px 1px 5px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--letter);
   color: var(--denim-deep);
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: 16px;
-  letter-spacing: 1px;
+  font-size: 12px;
+  letter-spacing: 0;
   box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.3);
   touch-action: none;
   transition: transform .1s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
@@ -2604,7 +2604,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .combo-wrap b { font-size: clamp(22px, 6vw, 32px); }
   .combo-burst { top: 36%; }
   .feedback { top: calc(36% - 36px); font-size: clamp(13px, 2.6vw, 17px); }
-  .lane-buttons { bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
+  .lane-buttons { bottom: calc(12px + env(safe-area-inset-bottom)); gap: 5px; }
   .hud { gap: 6px; }
   .hud .row { font-size: 7.5px; letter-spacing: 0; }
   .hud .panel { padding: 8px 10px 9px; }
@@ -2641,7 +2641,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   .combo-wrap b { font-size: clamp(22px, 3.8vw, 34px); }
   .combo-burst { top: 38%; }
   .feedback { top: calc(38% - 42px); font-size: clamp(13px, 2.6vw, 18px); }
-  .lane-buttons { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
+  .lane-buttons { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 4px; }
   .lane-buttons button { height: 50px; font-size: 13px; }
   .hud { gap: 6px; }
   .hud .panel { padding: 8px 10px; }
@@ -2743,7 +2743,7 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
 /* ---------- portrait gate: turn the phone to play ---------- */
 /* The live stage is built for landscape; on a phone held upright show a
    full-screen prompt to rotate (or go fullscreen) instead of squeezing the
-   six-lane field into a portrait column. Hidden everywhere else. */
+   lane field into a portrait column. Hidden everywhere else. */
 .rotate-gate { display: none; }
 .rotate-gate {
   position: fixed;
@@ -5221,7 +5221,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .note-slide.holding::before { background: radial-gradient(circle at 50% 48%, #ffffff 0 11%, #0a0d12 11% 44%, #ffe58f 44% 62%, #d2a542 62% 69%, rgba(242, 209, 102, 0.35) 69% 78%, transparent 79%); }
 
 /* glowing round hit pads on the judgement line; letters stay a keyboard hint */
-.lane-buttons { bottom: calc(10px + env(safe-area-inset-bottom)); gap: 12px; }
+.lane-buttons { bottom: calc(10px + env(safe-area-inset-bottom)); gap: clamp(3px, .45vw, 6px); }
 .lane-buttons button {
   height: clamp(54px, 9.5vh, 80px);
   display: flex;
@@ -5241,10 +5241,11 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   position: absolute;
   z-index: -1;
   left: 50%;
-  top: -8px;
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
+  top: -4px;
+  width: min(42px, 86%);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 48%, #fff 0 26%, #dfe3e8 50%, rgba(255, 255, 255, 0.42) 68%, rgba(255, 255, 255, 0.1) 78%, transparent 80%);
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
@@ -5253,7 +5254,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 .lane-buttons button:active::after,
 .lane-buttons button.pressed::after {
-  transform: scale(1.2);
+  transform: translateX(-50%) scale(1.2);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 0 24px rgba(255, 255, 255, 0.9);
 }
 .lane-buttons button:active,
@@ -5281,7 +5282,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .combo-wrap { top: 66px; right: 14px; left: auto; align-items: flex-end; text-align: right; }
   .combo-wrap b { font-size: 28px; }
   .combo-burst { top: 74px; left: auto; right: 46px; }
-  .lane-buttons button::after { width: 38px; height: 38px; margin-left: -19px; top: -5px; }
+  .lane-buttons button::after { width: min(34px, 88%); top: -3px; }
 }
 
 @media (max-width: 760px) and (orientation: portrait) {
@@ -5314,9 +5315,9 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .feedback { top: calc(38% - 34px); }
   .stage-cards { top: 6px; transform: translateX(-50%) scale(0.58); }
   .sc-bonus { margin-top: 2px; padding: 2px 10px; font-size: 8px; }
-  .lane-buttons { bottom: calc(4px + env(safe-area-inset-bottom)); gap: 8px; }
+  .lane-buttons { bottom: calc(4px + env(safe-area-inset-bottom)); gap: 4px; }
   .lane-buttons button { height: 46px; font-size: 10px; padding-bottom: 2px; }
-  .lane-buttons button::after { width: 32px; height: 32px; margin-left: -16px; top: -4px; }
+  .lane-buttons button::after { width: min(28px, 88%); top: -3px; }
 }
 
 
