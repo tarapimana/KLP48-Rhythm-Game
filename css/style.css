@@ -3318,7 +3318,6 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .shop-foot b { font-family: var(--display); font-style: italic; font-size: 9px; letter-spacing: .8px; color: #16294a; white-space: nowrap; }
 
 .shop-free-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-top: 14px; }
-.shop-free-layout.is-points { grid-template-columns: 1fr; }
 .free-hero {
   position: relative;
   overflow: hidden;

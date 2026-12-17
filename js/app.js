@@ -14,7 +14,7 @@ window.KLP48 = window.KLP48 || {};
     mega: { cost: 1500, cards: 10, minRarity: "SR", eyebrow: "MEGA PACK OPENED", sub: "Ten cards, with an SR or better inside." }
   };
   // Tabs either open their own panel or share the card-pack banner.
-  const SHOP_VIEW_FOR_TAB = { recommended: "cards", free: "free", cards: "cards", points: "points" };
+  const SHOP_VIEW_FOR_TAB = { recommended: "cards", free: "free", cards: "cards" };
   let currentScreen = "title";
   let selectedSongId = null;
   let selectedDifficulty = "normal";
@@ -651,7 +651,6 @@ window.KLP48 = window.KLP48 || {};
   function renderShop() {
     const points = KLP48.Save.points();
     $("shopPoints").textContent = points.toLocaleString();
-    $("shopPointsSub").textContent = points.toLocaleString() + " PTS";
 
     const left = freePackLeft();
     const clock = clockText(left > 0 ? left : SHOP_FREE_GAP);
