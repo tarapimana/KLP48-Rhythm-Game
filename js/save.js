@@ -16,6 +16,7 @@ KLP48.Save = (function () {
       profile: {
         name: "KLP48 FAN",
         oshi: null,
+        favoritePicked: false, // first-run favourite member screen shown once
         decks: [[], [], [], [], []], // five 5-card unit deck slots
         activeDeck: 0
       }, // player name + favourite member
@@ -97,6 +98,15 @@ KLP48.Save = (function () {
           if (typeof data.missions.best !== "number" || !isFinite(data.missions.best) || data.missions.best < 0) data.missions.best = 0;
           // A save can name a member who is no longer on the roster.
           if (data.profile.oshi && KLP48.MEMBERS.indexOf(data.profile.oshi) < 0) data.profile.oshi = null;
+          // Older saves predate the first-run favourite screen: anyone with
+          // progress or a chosen oshi has already started playing.
+          if (parsed.profile && parsed.profile.favoritePicked === undefined) {
+            data.profile.favoritePicked = !!(parsed.profile.oshi ||
+              (parsed.stats && parsed.stats.totalPlays > 0) ||
+              (parsed.bestScores && Object.keys(parsed.bestScores).length > 0) ||
+              (parsed.cards && Object.keys(parsed.cards).length > 0));
+          }
+          if (typeof data.profile.favoritePicked !== "boolean") data.profile.favoritePicked = false;
           if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.profile.decks = normalizeDecks(data.profile.decks, data.cards);
@@ -393,6 +403,12 @@ KLP48.Save = (function () {
         } else {
           clean.profile.oshi = p.oshi;
         }
+      }
+      if (p.favoritePicked != null) {
+        if (typeof p.favoritePicked !== "boolean") errors.push('"profile.favoritePicked" must be true or false.');
+        else clean.profile.favoritePicked = p.favoritePicked;
+      } else {
+        clean.profile.favoritePicked = !!(p.oshi || clean.points > 0 || Object.keys(clean.bestScores).length > 0 || Object.keys(clean.cards).length > 0);
       }
       if (p.decks != null) {
         if (!Array.isArray(p.decks)) {

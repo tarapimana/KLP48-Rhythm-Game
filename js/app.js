@@ -4,7 +4,7 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game"];
+  const SCREENS = ["title", "favorite", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game"];
   const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   // Shop packs: free one restocks on a timer, paid ones spend the point wallet.
@@ -31,6 +31,7 @@ window.KLP48 = window.KLP48 || {};
   let unitSaveTimer = null;
   let weekSig = "";
   let profileReturn = "menu";
+  let favoriteChoice = null;
   let shopTab = "cards";
 
   /* ---------- navigation ---------- */
@@ -47,6 +48,7 @@ window.KLP48 = window.KLP48 || {};
     $("backBtn").hidden = !BACK_TARGET[name];
     $("optionBtn").hidden = name === "game";
     if (name !== "library") stopPreview();
+    if (name === "favorite") renderFavoriteSelect();
     if (name === "library") renderLibrary();
     if (name === "prep") renderStagePrep();
     if (name === "cards") renderCards();
@@ -141,6 +143,55 @@ window.KLP48 = window.KLP48 || {};
     updateAvatar();
   }
   KLP48.refreshHeader = refreshHeader;
+
+  /* ---------- first-run favorite member picker ---------- */
+
+  // Shown once after START, before the home lobby. The chosen member becomes
+  // the profile oshi, so the lobby hero, avatar and stage bonus follow it.
+  function renderFavoriteSelect() {
+    const grid = $("favGrid");
+    if (!grid) return;
+    const saved = KLP48.Save.data.profile.oshi;
+    if (!favoriteChoice || KLP48.MEMBERS.indexOf(favoriteChoice) < 0) {
+      favoriteChoice = saved && KLP48.MEMBERS.indexOf(saved) >= 0 ? saved : KLP48.MEMBERS[0];
+    }
+    grid.innerHTML = KLP48.MEMBERS.map(function (member) {
+      const on = member === favoriteChoice;
+      const card = KLP48.Cards.POOL.find(function (c) { return c.name === member; });
+      return (
+        '<button class="fav-card' + (on ? " is-selected" : "") + '" type="button" role="radio" aria-checked="' + on + '"' +
+        ' data-member="' + escapeHtml(member) + '" aria-label="' + escapeHtml(member) + '">' +
+          '<span class="fav-card-art">' +
+            (card ? '<img class="fav-card-img" src="' + card.art + '" alt="" loading="lazy">' : "") +
+            '<span class="fav-card-mono" aria-hidden="true">' + escapeHtml(member.slice(0, 1)) + "</span>" +
+            '<span class="fav-card-oshi">OSHI</span>' +
+          "</span>" +
+          '<span class="fav-card-foot"><b>' + escapeHtml(member.toUpperCase()) + "</b><small>KLP48</small></span>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function selectFavorite(member) {
+    if (KLP48.MEMBERS.indexOf(member) < 0) return;
+    favoriteChoice = member;
+    const grid = $("favGrid");
+    if (!grid) return;
+    grid.querySelectorAll(".fav-card").forEach(function (card) {
+      const on = card.dataset.member === member;
+      card.classList.toggle("is-selected", on);
+      card.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  }
+
+  function confirmFavorite() {
+    if (!favoriteChoice || KLP48.MEMBERS.indexOf(favoriteChoice) < 0) return;
+    const prof = KLP48.Save.data.profile;
+    prof.oshi = favoriteChoice;
+    prof.favoritePicked = true;
+    KLP48.Save.save();
+    showScreen("menu");
+  }
 
   /* ---------- home hero (the oshi picked in the profile) ---------- */
 
@@ -1463,7 +1514,7 @@ window.KLP48 = window.KLP48 || {};
       leaving = true;
       clearTimers();
       film.classList.add("out");
-      showScreen("menu");
+      showScreen(KLP48.Save.data.profile.favoritePicked ? "menu" : "favorite");
       timers.push(setTimeout(function () {
         film.hidden = true;
         document.body.classList.remove("intro-on");
@@ -1508,6 +1559,11 @@ window.KLP48 = window.KLP48 || {};
     KLP48.Game.init();
     bindOptions();
     bindSaveData();
+    $("favGrid").addEventListener("click", function (e) {
+      const card = e.target.closest(".fav-card");
+      if (card) selectFavorite(card.dataset.member);
+    });
+    $("favOkBtn").addEventListener("click", confirmFavorite);
 
     $("songSearch").addEventListener("input", renderLibrary);
     $("songSort").addEventListener("change", renderLibrary);

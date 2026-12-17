@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217h">
+<link rel="stylesheet" href="css/style.css?v=20261217i">
 </head>
 <body data-screen="title">
 
@@ -88,6 +88,23 @@
   <!-- TITLE: the album backdrop under the opening film / start card -->
   <section class="screen active" id="screen-title">
     <div class="title-art" aria-hidden="true"></div>
+  </section>
+
+  <!-- FIRST RUN: choose your favorite member before the home lobby -->
+  <section class="screen" id="screen-favorite" aria-label="Choose your favorite member">
+    <div class="fav-frame">
+      <header class="fav-head">
+        <svg aria-hidden="true"><use href="#i-heart"/></svg>
+        <h1>CHOOSE YOUR FAVORITE MEMBER</h1>
+        <svg aria-hidden="true"><use href="#i-heart"/></svg>
+      </header>
+      <div class="fav-panel">
+        <div class="fav-grid" id="favGrid" role="radiogroup" aria-label="KLP48 members"></div>
+        <footer class="fav-foot">
+          <button class="fav-ok" id="favOkBtn" type="button"><span>OK</span></button>
+        </footer>
+      </div>
+    </div>
   </section>
 
   <!-- HOME: live-show lobby -->
@@ -947,11 +964,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217h"></script>
-<script src="js/charts.js?v=20261217h"></script>
-<script src="js/cards.js?v=20261217h"></script>
-<script src="js/save.js?v=20261217h"></script>
-<script src="js/game.js?v=20261217h"></script>
-<script src="js/app.js?v=20261217h"></script>
+<script src="js/data.js?v=20261217i"></script>
+<script src="js/charts.js?v=20261217i"></script>
+<script src="js/cards.js?v=20261217i"></script>
+<script src="js/save.js?v=20261217i"></script>
+<script src="js/game.js?v=20261217i"></script>
+<script src="js/app.js?v=20261217i"></script>
 </body>
 </html>
