@@ -5810,6 +5810,35 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.58) 0 14px, transparent 14px 28px),
     #d9e9fa;
 }
+.fav-gens {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.fav-gen {
+  min-width: clamp(104px, 13vw, 150px);
+  min-height: clamp(30px, 4.6vh, 40px);
+  padding: 0 18px;
+  border: 2.5px solid var(--denim-deep);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--denim-deep);
+  box-shadow: 0 3px 0 rgba(29, 63, 110, 0.24);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(10px, 1.2vw, 14px);
+  letter-spacing: 1px;
+  transition: transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+.fav-gen:hover { transform: translateY(-1px); }
+.fav-gen:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(29, 63, 110, 0.24); }
+.fav-gen.is-selected {
+  color: #fff;
+  background: linear-gradient(180deg, #ff6d8e, var(--heart-deep));
+  border-color: var(--denim-deep);
+  box-shadow: 0 3px 0 rgba(224, 53, 100, 0.32);
+}
 .fav-grid {
   flex: 1;
   min-height: 0;
@@ -5883,9 +5912,13 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
   height: 100%;
   object-fit: cover;
   object-position: center 32%;
-  display: none;
+  display: block;
+  filter: grayscale(1) contrast(.95) brightness(.92);
+  opacity: .86;
   z-index: 1;
+  transition: filter .16s ease, opacity .16s ease;
 }
+.fav-card-art.has-img .fav-card-mono { display: none; }
 .fav-card-oshi {
   position: absolute;
   top: 5px;
@@ -5942,7 +5975,7 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
 }
 .fav-card.is-selected .fav-card-art { background: #ffdbe5; }
 .fav-card.is-selected .fav-card-art::before { background: linear-gradient(135deg, #ff6d8e 0 49%, transparent 50%); }
-.fav-card.is-selected .fav-card-img { display: block; }
+.fav-card.is-selected .fav-card-img { display: block; filter: none; opacity: 1; }
 .fav-card.is-selected .fav-card-mono { display: none; }
 .fav-card.is-selected .fav-card-oshi { display: inline-flex; }
 .fav-card.is-selected .fav-card-foot {
@@ -5980,6 +6013,13 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
 }
 .fav-ok:hover { filter: brightness(1.06); transform: skewX(-8deg) translateY(-1px); }
 .fav-ok:active { transform: skewX(-8deg) translateY(2px); box-shadow: 0 2px 0 rgba(29, 63, 110, 0.34); }
+.fav-ok:disabled {
+  opacity: .45;
+  filter: grayscale(.5);
+  cursor: default;
+  transform: skewX(-8deg);
+  box-shadow: 0 3px 0 rgba(29, 63, 110, 0.24);
+}
 
 @media (max-width: 980px) {
   .fav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
@@ -5992,6 +6032,8 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
   .fav-head h1 { font-size: 13px; letter-spacing: 1.2px; }
   .fav-head > svg { width: 12px; height: 12px; }
   .fav-panel { padding: 7px 9px 8px; gap: 5px; border-width: 2px; border-radius: 0 0 9px 9px; }
+  .fav-gens { gap: 6px; }
+  .fav-gen { min-width: 92px; min-height: 26px; padding: 0 12px; border-width: 2px; font-size: 10px; letter-spacing: .6px; box-shadow: 0 2px 0 rgba(29, 63, 110, 0.24); }
   .fav-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-auto-rows: minmax(52px, 1fr);
@@ -6013,7 +6055,8 @@ body[data-screen="favorite"] #screen-favorite.active { display: flex; flex-direc
 @media (max-width: 680px) and (orientation: portrait) {
   .fav-head h1 { font-size: clamp(11px, 3.2vw, 15px); }
   .fav-panel { padding: 8px; }
-  .fav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; grid-auto-rows: minmax(76px, 1fr); }
+  .fav-gen { min-width: 96px; min-height: 32px; padding: 0 12px; font-size: 11px; }
+  .fav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; grid-auto-rows: minmax(76px, 1fr); }
   .fav-card-foot b { font-size: 7px; }
   .fav-card-foot small { display: none; }
   .fav-card-mono { width: 28px; height: 28px; font-size: 13px; border-width: 2px; }

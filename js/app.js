@@ -32,6 +32,7 @@ window.KLP48 = window.KLP48 || {};
   let weekSig = "";
   let profileReturn = "menu";
   let favoriteChoice = null;
+  let favoriteGen = null;
   let packResults = [];
   let rewardHighQueue = [];
   let rewardHighOpen = false;
@@ -150,6 +151,27 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- first-run favorite member picker ---------- */
 
+  function favoriteGenOf(member) {
+    const card = KLP48.Cards.POOL.find(function (c) { return c.name === member; });
+    return card && card.gen === "2nd Generation" ? "2nd" : "1st";
+  }
+
+  function paintFavoriteGenTabs() {
+    const tabs = $("favGens");
+    if (!tabs) return;
+    tabs.querySelectorAll(".fav-gen").forEach(function (tab) {
+      const on = tab.dataset.gen === favoriteGen;
+      tab.classList.toggle("is-selected", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function paintFavoriteOk() {
+    const ok = $("favOkBtn");
+    if (!ok) return;
+    ok.disabled = !favoriteChoice;
+  }
+
   // Shown once after START, before the home lobby. The chosen member becomes
   // the profile oshi, so the lobby hero, avatar and stage bonus follow it.
   function renderFavoriteSelect() {
@@ -159,13 +181,19 @@ window.KLP48 = window.KLP48 || {};
     if (!favoriteChoice || KLP48.MEMBERS.indexOf(favoriteChoice) < 0) {
       favoriteChoice = saved && KLP48.MEMBERS.indexOf(saved) >= 0 ? saved : KLP48.MEMBERS[0];
     }
-    grid.innerHTML = KLP48.MEMBERS.map(function (member) {
+    if (!favoriteGen) favoriteGen = favoriteGenOf(favoriteChoice);
+    if (favoriteChoice && favoriteGenOf(favoriteChoice) !== favoriteGen) favoriteChoice = null;
+    paintFavoriteGenTabs();
+    paintFavoriteOk();
+    const members = KLP48.MEMBERS.filter(function (m) { return favoriteGenOf(m) === favoriteGen; });
+    grid.setAttribute("aria-label", "KLP48 " + (favoriteGen === "1st" ? "1st" : "2nd") + " generation members");
+    grid.innerHTML = members.map(function (member) {
       const on = member === favoriteChoice;
       const card = KLP48.Cards.POOL.find(function (c) { return c.name === member; });
       return (
         '<button class="fav-card' + (on ? " is-selected" : "") + '" type="button" role="radio" aria-checked="' + on + '"' +
         ' data-member="' + escapeHtml(member) + '" aria-label="' + escapeHtml(member) + '">' +
-          '<span class="fav-card-art">' +
+          '<span class="fav-card-art' + (card ? " has-img" : "") + '">' +
             (card ? '<img class="fav-card-img" src="' + card.art + '" alt="" loading="lazy">' : "") +
             '<span class="fav-card-mono" aria-hidden="true">' + escapeHtml(member.slice(0, 1)) + "</span>" +
             '<span class="fav-card-oshi">OSHI</span>' +
@@ -176,8 +204,16 @@ window.KLP48 = window.KLP48 || {};
     }).join("");
   }
 
+  function selectFavoriteGen(gen) {
+    if (gen !== "1st" && gen !== "2nd") return;
+    favoriteGen = gen;
+    if (favoriteChoice && favoriteGenOf(favoriteChoice) !== gen) favoriteChoice = null;
+    renderFavoriteSelect();
+  }
+
   function selectFavorite(member) {
     if (KLP48.MEMBERS.indexOf(member) < 0) return;
+    if (favoriteGenOf(member) !== favoriteGen) return;
     favoriteChoice = member;
     const grid = $("favGrid");
     if (!grid) return;
@@ -186,6 +222,7 @@ window.KLP48 = window.KLP48 || {};
       card.classList.toggle("is-selected", on);
       card.setAttribute("aria-checked", on ? "true" : "false");
     });
+    paintFavoriteOk();
   }
 
   function confirmFavorite() {
@@ -1654,6 +1691,10 @@ window.KLP48 = window.KLP48 || {};
     KLP48.Game.init();
     bindOptions();
     bindSaveData();
+    $("favGens").addEventListener("click", function (e) {
+      const tab = e.target.closest(".fav-gen");
+      if (tab) selectFavoriteGen(tab.dataset.gen);
+    });
     $("favGrid").addEventListener("click", function (e) {
       const card = e.target.closest(".fav-card");
       if (card) selectFavorite(card.dataset.member);
