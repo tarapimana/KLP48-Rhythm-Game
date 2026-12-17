@@ -2714,6 +2714,18 @@ body.intro-on { overflow: hidden; }
 .intro-film.run .intro-logo i:nth-child(4) { animation-delay: .69s, 1.6s; }
 .intro-film.run .intro-logo i:nth-child(5) { animation-delay: .78s, 1.6s; }
 
+.intro-logo-img {
+  display: block;
+  width: min(clamp(180px, 34vw, 360px), 46vh);
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(18px) scale(.94);
+  filter: drop-shadow(0 10px 26px rgba(4, 15, 28, 0.5));
+  transition: opacity .7s ease .3s, transform .9s cubic-bezier(.16, 1, .3, 1) .3s;
+}
+.intro-film.run .intro-logo-img { opacity: 1; transform: none; }
+
 .intro-rule {
   position: relative;
   display: block;
