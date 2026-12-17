@@ -682,7 +682,10 @@ window.KLP48 = window.KLP48 || {};
       return;
     }
     const count = KLP48.Cards.owned(card.id);
-    const locked = count === 0;
+    // Collection is the gallery: every card shows its real art, name and
+    // details even before it is earned. MY CARDS is the owned-only shelf.
+    const gallery = cardsTab === "collection";
+    const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     plate.className = "col-card cards-preview rarity-" + card.rarity + (locked ? " locked" : "");
     plate.innerHTML = colCardHtml(card, locked, { gen: true });
@@ -876,11 +879,13 @@ window.KLP48 = window.KLP48 || {};
         return order[a.rarity] - order[b.rarity] || a.name.localeCompare(b.name);
       });
 
+    const gallery = cardsTab === "collection";
     $("cardGrid").innerHTML = cards.length ? cards.map(function (c) {
       const count = KLP48.Cards.owned(c.id);
+      const locked = !gallery && count === 0;
       return (
-        '<button class="col-card rarity-' + c.rarity + (count ? "" : " locked") + '" type="button" data-card="' + c.id + '">' +
-          colCardHtml(c, count === 0) +
+        '<button class="col-card rarity-' + c.rarity + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
+          colCardHtml(c, locked) +
         "</button>"
       );
     }).join("") : '<p class="cards-empty">' +
@@ -913,14 +918,16 @@ window.KLP48 = window.KLP48 || {};
     const card = KLP48.Cards.get(cardId);
     if (!card) return;
     const count = KLP48.Cards.owned(card.id);
+    const gallery = cardsTab === "collection";
+    const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
-    $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (count ? "" : " locked");
-    $("cardModalVisual").innerHTML = cardVisual(card, count, count === 0);
+    $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (locked ? " locked" : "");
+    $("cardModalVisual").innerHTML = cardVisual(card, count, locked);
     $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + shortGen(card.gen);
     $("cardModalRarity").style.color = rarity.color;
-    $("cardModalName").textContent = count ? card.name : "???";
-    $("cardModalFlavor").textContent = count ? '"' + card.flavor + '"' : "Not collected yet. Open daily packs and clear songs to find it.";
-    $("cardModalAppeal").textContent = count ? card.appeal : "—";
+    $("cardModalName").textContent = locked ? "???" : card.name;
+    $("cardModalFlavor").textContent = locked ? "Not collected yet. Open daily packs and clear songs to find it." : '"' + card.flavor + '"';
+    $("cardModalAppeal").textContent = locked ? "—" : card.appeal;
     $("cardModalCount").textContent = count;
     $("cardModal").classList.add("show");
   }
