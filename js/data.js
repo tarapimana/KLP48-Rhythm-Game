@@ -71,6 +71,8 @@ KLP48.SONGS = [
     id: "kerana-ku-suka",
     title: "Kerana Ku Suka",
     artist: "KLP48",
+    single: "6TH SINGLE",
+    featured: true,
     bpm: 108,
     duration: 90,     // the playable cut is the first 90 seconds
     clipEnd: 90,      // the rest of the track ships later as a separate song
@@ -85,6 +87,7 @@ KLP48.SONGS = [
     id: "heavy-rotation",
     title: "Heavy Rotation",
     artist: "KLP48",
+    single: "1ST SINGLE",
     bpm: 178,
     duration: 118,    // playable cut is the first 1:58 of the full track
     clipEnd: 118,

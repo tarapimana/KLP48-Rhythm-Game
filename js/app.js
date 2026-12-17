@@ -84,18 +84,26 @@ window.KLP48 = window.KLP48 || {};
   function updateAvatar() {
     const avatar = $("playerAvatar");
     if (avatar) avatar.textContent = avatarLetter();
+    const libAvatar = $("libAvatar");
+    if (libAvatar) libAvatar.textContent = avatarLetter();
   }
 
   function refreshHeader() {
     const points = KLP48.Save.points();
     $("pointsValue").textContent = points.toLocaleString();
+    const libPoints = $("libPoints");
+    if (libPoints) libPoints.textContent = points.toLocaleString();
     const owned = ownedCardCount();
     const total = KLP48.Cards.POOL.length;
     const headerCards = $("headerCards");
     if (headerCards) headerCards.textContent = owned + "/" + total;
+    const libCards = $("libCards");
+    if (libCards) libCards.textContent = owned + "/" + total;
     const lv = fanLevel();
     const lvEl = $("playerLevel");
     if (lvEl) lvEl.textContent = "LV " + lv.level;
+    const libLevel = $("libLevel");
+    if (libLevel) libLevel.textContent = "LV " + lv.level;
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
     updateAvatar();
@@ -174,24 +182,31 @@ window.KLP48 = window.KLP48 || {};
     });
   }
 
-  // One slanted plate per song: duration line, title, cleared diamonds, best score.
-  function rowHtml(song, i) {
-    const best = bestScore(song);
+  // One card per song: colour band (single + duration / bpm or featured),
+  // title, artist, cleared diamonds and a play marker on the selected row.
+  function rowHtml(song) {
     const diamonds = song.difficulties.map(function (d) {
       const e = KLP48.Save.entry(song.id, d);
       return "<i" + (e && e.cleared ? ' class="on"' : "") + "></i>";
     }).join("");
     const on = song.id === selectedSongId;
+    const bandLeft = (song.single || song.artist) + " \u00b7 " + KLP48.formatDuration(song.duration);
+    const bandRight = song.featured ? "\u2665 FEATURED" : song.bpm + " BPM";
     return (
-      '<button class="song-row' + (on ? " on" : "") + '" data-song="' + song.id + '" role="option" aria-selected="' + (on ? "true" : "false") + '">' +
-        '<span class="row-num">' + String(i + 1).padStart(2, "0") + "</span>" +
-        '<span class="row-main">' +
-          '<span class="row-artist">' + KLP48.formatDuration(song.duration) + "</span>" +
-          '<span class="row-title">' + escapeHtml(song.title) + "</span>" +
+      '<button class="song-row' + (on ? " on" : "") + (song.featured ? " is-featured" : "") + '" data-song="' + song.id + '" role="option" aria-selected="' + (on ? "true" : "false") + '">' +
+        '<span class="row-band">' +
+          '<span class="row-band-left">' + escapeHtml(bandLeft) + "</span>" +
+          '<span class="row-band-right">' + escapeHtml(bandRight) + "</span>" +
         "</span>" +
-        '<span class="row-side">' +
-          '<span class="row-diamonds">' + diamonds + "</span>" +
-          '<span class="row-best">' + (best ? best.score.toLocaleString() : "\u2014") + "</span>" +
+        '<span class="row-body">' +
+          '<span class="row-main">' +
+            '<span class="row-title">' + escapeHtml(song.title) + "</span>" +
+            '<span class="row-artist">' + escapeHtml(song.artist) + "</span>" +
+          "</span>" +
+          '<span class="row-side">' +
+            '<span class="row-diamonds">' + diamonds + "</span>" +
+            '<span class="row-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>' +
+          "</span>" +
         "</span>" +
       "</button>"
     );
@@ -300,6 +315,30 @@ window.KLP48 = window.KLP48 || {};
     renderDetail(song);
   }
 
+  // Song goals: one real goal per difficulty, driven by the saved clear flags.
+  function openGoals() {
+    const song = currentSong();
+    if (!song) return;
+    $("goalsEyebrow").textContent = "SONG GOALS";
+    $("goalsTitle").textContent = song.title;
+    $("goalsSub").textContent = "Clear each difficulty to claim its first-clear KLP48 card reward.";
+    $("goalsList").innerHTML = song.difficulties.map(function (d) {
+      const meta = KLP48.DIFFICULTY_META[d];
+      const e = KLP48.Save.entry(song.id, d);
+      const done = !!(e && e.cleared);
+      const chart = KLP48.getChart(song.id, d);
+      return (
+        '<div class="goal-row' + (done ? " is-done" : "") + '">' +
+          '<span class="goal-ico" style="--goal-color:' + meta.color + '"><svg aria-hidden="true"><use href="#' + (done ? "i-star" : "i-play") + '"/></svg></span>' +
+          '<div class="goal-body"><b>Clear ' + meta.label + "</b>" +
+            "<small>Lv " + (chart ? chart.level : "\u2014") + " \u00b7 " + (done ? "Cleared \u2014 card reward claimed" : "First clear: 1 KLP48 card") + "</small></div>" +
+          '<span class="goal-state">' + (done ? "DONE" : "OPEN") + "</span>" +
+        "</div>"
+      );
+    }).join("");
+    $("goalsModal").classList.add("show");
+  }
+
   // Right-hand plate: difficulty tabs, jacket, staged member, record and START LIVE.
   function renderDetail(song) {
     const play = $("playSongBtn");
@@ -338,7 +377,7 @@ window.KLP48 = window.KLP48 || {};
     $("detailCover").alt = song.title + " cover";
     $("detailArtist").textContent = song.bpm + " BPM";
     $("detailTitle").textContent = song.title;
-    $("detailSub").textContent = KLP48.formatDuration(song.duration);
+    $("detailSub").textContent = (song.single ? song.single + " \u00b7 " : "") + KLP48.formatDuration(song.duration);
 
     const e = KLP48.Save.entry(song.id, selectedDifficulty);
     $("detailBest").textContent = e ? e.score.toLocaleString() : "\u2014";
@@ -1175,6 +1214,7 @@ window.KLP48 = window.KLP48 || {};
     $("songSearch").addEventListener("input", renderLibrary);
     $("songSort").addEventListener("change", renderLibrary);
     $("playSongBtn").addEventListener("click", startLive);
+    $("goalsBtn").addEventListener("click", openGoals);
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
@@ -1209,13 +1249,17 @@ window.KLP48 = window.KLP48 || {};
       if (target) showScreen(target);
     });
     $("optionBtn").addEventListener("click", openOptions);
+    $("libBackBtn").addEventListener("click", function () { showScreen("menu"); });
+    $("libMenuBtn").addEventListener("click", openOptions);
 
-    // The top-bar level badge is the way into the profile; back returns to
-    // whatever screen the player opened it from.
-    $("playerChip").addEventListener("click", function () {
+    // The header level badge is the way into the profile; back returns to
+    // whatever screen the player opened it from. The library header mirrors it.
+    function openProfile() {
       if (currentScreen !== "profile") profileReturn = currentScreen === "game" ? "menu" : currentScreen;
       showScreen("profile");
-    });
+    }
+    $("playerChip").addEventListener("click", openProfile);
+    $("libPlayerChip").addEventListener("click", openProfile);
     $("profileName").addEventListener("input", function () {
       if (this.value.length > 16) this.value = this.value.slice(0, 16);
       setPlayerName(this.value);

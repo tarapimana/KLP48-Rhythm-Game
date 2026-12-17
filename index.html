@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261216ae">
+<link rel="stylesheet" href="css/style.css?v=20261217a">
 </head>
 <body data-screen="title">
 
@@ -62,6 +62,8 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.9l6.1-.8z" fill="currentColor"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 14.6 3.5 8.9C3.5 5.9 5.9 4 8.4 4c1.6 0 2.9.8 3.6 2 .7-1.2 2-2 3.6-2 2.5 0 4.9 1.9 4.9 4.9 0 5.7-8.5 11.6-8.5 11.6z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 </defs></svg>
 
 <header class="topbar">
@@ -123,46 +125,80 @@
 
   <!-- SONG SELECT -->
   <section class="screen" id="screen-library">
-    <div class="lib">
-      <div class="lib-list">
-        <div class="lib-toolbar">
-          <input id="songSearch" type="search" placeholder="Search songs..." aria-label="Search songs">
-          <select id="songSort" aria-label="Sort songs">
-            <option value="az">TITLE A&rarr;Z</option>
-            <option value="za">TITLE Z&rarr;A</option>
-            <option value="bpm-asc">BPM LOW&rarr;HIGH</option>
-            <option value="bpm-desc">BPM HIGH&rarr;LOW</option>
-            <option value="diff-asc">EASY&rarr;HARD</option>
-            <option value="diff-desc">HARD&rarr;EASY</option>
-          </select>
-          <span class="lib-count" id="libCount">0 songs</span>
+    <div class="lib-frame">
+      <header class="lib-head">
+        <button class="lib-back" id="libBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="lib-title">MUSIC SELECT</span>
+        <div class="lib-head-stats">
+          <button class="lib-chip lib-chip-player" id="libPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="libAvatar">K</i>
+            <b id="libLevel">LV 1</b>
+          </button>
+          <span class="lib-chip">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <b id="libPoints">0</b><small>PTS</small>
+          </span>
+          <span class="lib-chip">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <b id="libCards">0/0</b><small>CARDS</small>
+          </span>
         </div>
-        <div class="song-list" id="songList"></div>
-      </div>
-      <div class="lib-detail">
-        <div class="diff-tabs" id="diffTabs" role="tablist" aria-label="Difficulty"></div>
-        <div class="jacket">
-          <div class="jacket-art"><img id="detailCover" alt=""></div>
-          <div class="jacket-side">
-            <div class="eyebrow" id="detailArtist">KLP48</div>
-            <div class="detail-title" id="detailTitle">&mdash;</div>
-            <div class="detail-sub" id="detailSub"></div>
+        <button class="lib-menu" id="libMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </header>
+
+      <div class="lib">
+        <div class="lib-list">
+          <div class="lib-toolbar">
+            <span class="lib-search-ico" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
+            <input id="songSearch" type="search" placeholder="Search songs..." aria-label="Search songs">
+          </div>
+          <div class="song-list" id="songList"></div>
+          <div class="lib-foot">
+            <select id="songSort" aria-label="Sort songs">
+              <option value="az">TITLE A&rarr;Z</option>
+              <option value="za">TITLE Z&rarr;A</option>
+              <option value="bpm-asc">BPM LOW&rarr;HIGH</option>
+              <option value="bpm-desc">BPM HIGH&rarr;LOW</option>
+              <option value="diff-asc">EASY&rarr;HARD</option>
+              <option value="diff-desc">HARD&rarr;EASY</option>
+            </select>
+            <span class="lib-count" id="libCount">0 songs</span>
           </div>
         </div>
-        <div class="detail-stats">
-          <div class="stat"><b id="detailBest">&mdash;</b><small>BEST SCORE</small></div>
-          <div class="stat"><b id="detailAcc">&mdash;</b><small>ACCURACY</small></div>
-          <div class="stat"><b id="detailCombo">&mdash;</b><small>MAX COMBO</small></div>
-          <div class="stat"><b id="detailPlays">0</b><small>PLAYS</small></div>
-        </div>
-        <div class="rail-head">
-          <span class="eyebrow">MY CARDS</span>
-          <b id="railCount">0/0</b>
-          <small id="railSparkle">sparkle 0 &middot; display only</small>
-        </div>
-        <div class="member-rail" id="shelfRail"></div>
-        <div class="detail-actions">
-          <button class="btn primary big" id="playSongBtn"><svg><use href="#i-play"/></svg>START LIVE</button>
+
+        <div class="lib-detail">
+          <div class="lib-detail-top">
+            <span class="lib-bonus">&#9733; FIRST CLEAR BONUS: CARD!</span>
+            <div class="diff-tabs" id="diffTabs" role="tablist" aria-label="Difficulty"></div>
+          </div>
+
+          <div class="detail-card">
+            <div class="jacket-art"><img id="detailCover" alt=""></div>
+            <div class="detail-info">
+              <span class="detail-pill" id="detailSub"></span>
+              <div class="detail-title" id="detailTitle">&mdash;</div>
+              <div class="eyebrow" id="detailArtist">KLP48</div>
+              <div class="detail-stats">
+                <div class="stat"><b id="detailBest">&mdash;</b><small>BEST SCORE</small></div>
+                <div class="stat"><b id="detailAcc">&mdash;</b><small>ACCURACY</small></div>
+                <div class="stat"><b id="detailCombo">&mdash;</b><small>MAX COMBO</small></div>
+                <div class="stat"><b id="detailPlays">0</b><small>PLAYS</small></div>
+              </div>
+              <div class="detail-cards">
+                <div class="rail-head">
+                  <span class="eyebrow">MY CARDS</span>
+                  <b id="railCount">0/0</b>
+                  <small id="railSparkle">sparkle 0 &middot; display only</small>
+                </div>
+                <div class="member-rail" id="shelfRail"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn ghost lib-goals-btn" id="goalsBtn" type="button"><svg aria-hidden="true"><use href="#i-heart"/></svg>SONG GOALS</button>
+            <button class="btn primary big" id="playSongBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>START LIVE</span></button>
+          </div>
         </div>
       </div>
     </div>
@@ -682,6 +718,20 @@
   </div>
 </div>
 
+<!-- SONG GOALS MODAL -->
+<div class="modal-backdrop" id="goalsModal" role="dialog" aria-modal="true" aria-labelledby="goalsTitle">
+  <div class="modal">
+    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
+    <div class="eyebrow" id="goalsEyebrow">SONG GOALS</div>
+    <h2 id="goalsTitle">&mdash;</h2>
+    <p class="muted" id="goalsSub"></p>
+    <div class="goals-list" id="goalsList"></div>
+    <div class="actions">
+      <button class="btn ghost" data-close-modal>CLOSE</button>
+    </div>
+  </div>
+</div>
+
 <!-- DAILY REWARD MODAL -->
 <div class="modal-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
   <div class="modal">
@@ -697,11 +747,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261216ae"></script>
-<script src="js/charts.js?v=20261216ae"></script>
-<script src="js/cards.js?v=20261216ae"></script>
-<script src="js/save.js?v=20261216ae"></script>
-<script src="js/game.js?v=20261216ae"></script>
-<script src="js/app.js?v=20261216ae"></script>
+<script src="js/data.js?v=20261217a"></script>
+<script src="js/charts.js?v=20261217a"></script>
+<script src="js/cards.js?v=20261217a"></script>
+<script src="js/save.js?v=20261217a"></script>
+<script src="js/game.js?v=20261217a"></script>
+<script src="js/app.js?v=20261217a"></script>
 </body>
 </html>
