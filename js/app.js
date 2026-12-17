@@ -7,8 +7,7 @@ window.KLP48 = window.KLP48 || {};
   const SCREENS = ["title", "favorite", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game"];
   const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
-  // Shop packs: free one restocks on a timer, paid ones spend the point wallet.
-  const SHOP_FREE_GAP = 6 * 60 * 60 * 1000;
+  // Shop packs: free one resets daily at midnight, paid ones spend points.
   const SHOP_PACKS = {
     single: { cost: 400, cards: 3, minRarity: null, eyebrow: "SINGLE PACK OPENED", sub: "Three cards from the full roster." },
     mega: { cost: 1500, cards: 10, minRarity: "SR", eyebrow: "MEGA PACK OPENED", sub: "Ten cards, with an SR or better inside." }
@@ -1067,8 +1066,21 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- shop ---------- */
 
+  function msUntilNextMidnight() {
+    const now = Date.now();
+    const d = new Date(now);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - now;
+  }
+
+  // The free pack resets at 12:00 AM local time: once claimed today it stays
+  // locked until tomorrow's midnight.
   function freePackLeft() {
-    return Math.max(0, (KLP48.Save.data.shop.freeAt || 0) + SHOP_FREE_GAP - Date.now());
+    const freeAt = KLP48.Save.data.shop.freeAt || 0;
+    const now = Date.now();
+    const d = new Date(now);
+    const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (freeAt < midnight) return 0;
+    return Math.max(0, new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - now);
   }
 
   function clockText(ms) {
@@ -1099,7 +1111,7 @@ window.KLP48 = window.KLP48 || {};
     $("shopPoints").textContent = points.toLocaleString();
 
     const left = freePackLeft();
-    const clock = clockText(left > 0 ? left : SHOP_FREE_GAP);
+    const clock = clockText(msUntilNextMidnight());
 
     // FREE PACK tab: the same timer drives the badge, big button and schedule.
     const freeBig = $("shopFreeBigBtn");
@@ -1135,12 +1147,12 @@ window.KLP48 = window.KLP48 || {};
     if (freePackLeft() > 0) return;
     KLP48.Save.data.shop.freeAt = Date.now();
     KLP48.Save.save();
-    const cards = KLP48.Cards.openPack(3);
+    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS);
     refreshHeader();
     renderShop();
     openRewardModal({ points: 0, cards: cards }, {
       eyebrow: "FREE PACK OPENED",
-      sub: "Free pack claimed. The next one restocks in 6 hours."
+      sub: "Free pack claimed. The next one resets at 12:00 AM."
     });
   }
 

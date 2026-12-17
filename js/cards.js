@@ -161,7 +161,11 @@ KLP48.Cards = (function () {
     KLP48.Save.data.points += points;
     KLP48.Save.save();
 
-    const cards = [grantRandom(), grantRandom(), grantRandom()];
+    const cards = [
+      grantRandom(null, STARTER_WEIGHTS),
+      grantRandom(null, STARTER_WEIGHTS),
+      grantRandom(null, STARTER_WEIGHTS)
+    ];
     return { ok: true, points: points, streak: streak, cards: cards };
   }
 
