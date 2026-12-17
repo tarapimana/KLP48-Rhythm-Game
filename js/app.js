@@ -13,6 +13,8 @@ window.KLP48 = window.KLP48 || {};
     single: { cost: 400, cards: 3, minRarity: null, eyebrow: "SINGLE PACK OPENED", sub: "Three cards from the full roster." },
     mega: { cost: 1500, cards: 10, minRarity: "SR", eyebrow: "MEGA PACK OPENED", sub: "Ten cards, with an SR or better inside." }
   };
+  // Tabs either open their own panel or share the card-pack banner.
+  const SHOP_VIEW_FOR_TAB = { recommended: "cards", free: "free", cards: "cards", points: "points" };
   let currentScreen = "title";
   let selectedSongId = null;
   let selectedDifficulty = "normal";
@@ -24,6 +26,7 @@ window.KLP48 = window.KLP48 || {};
   let featuredCardId = null;
   let weekSig = "";
   let profileReturn = "menu";
+  let shopTab = "cards";
 
   /* ---------- navigation ---------- */
 
@@ -630,16 +633,44 @@ window.KLP48 = window.KLP48 || {};
     return h + ":" + m + ":" + s;
   }
 
+  function showShopTab(tab) {
+    const view = SHOP_VIEW_FOR_TAB[tab];
+    if (!view) return;
+    shopTab = tab;
+    document.querySelectorAll(".shop-tab[data-shop-tab]").forEach(function (btn) {
+      const on = btn.dataset.shopTab === tab;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".shop-view[data-shop-view]").forEach(function (el) {
+      el.hidden = el.dataset.shopView !== view;
+    });
+    renderShop();
+  }
+
   function renderShop() {
     const points = KLP48.Save.points();
     $("shopPoints").textContent = points.toLocaleString();
+    $("shopPointsSub").textContent = points.toLocaleString() + " PTS";
 
     const left = freePackLeft();
+    const clock = clockText(left > 0 ? left : SHOP_FREE_GAP);
     $("shopFreeMeta").textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "READY NOW \u00b7 RESTOCKS EVERY 6H";
     const freeBtn = $("shopFreeBtn");
     freeBtn.disabled = left > 0;
     freeBtn.classList.toggle("is-locked", left > 0);
     $("shopFreeCta").textContent = left > 0 ? "WAIT " + clockText(left) : "CLAIM FREE";
+
+    // FREE PACK tab: the same timer drives the badge, big button and schedule.
+    const freeBig = $("shopFreeBigBtn");
+    freeBig.disabled = left > 0;
+    freeBig.classList.toggle("is-locked", left > 0);
+    $("shopFreeBigText").textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "CLAIM FREE PACK";
+    $("freeReadyPill").textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "READY TO CLAIM NOW";
+    $("freeReadyPill").classList.toggle("is-locked", left > 0);
+    $("freeSchedStatus").textContent = left > 0 ? clockText(left) : "READY";
+    $("freeSchedStatus").classList.toggle("is-wait", left > 0);
+    $("freeSchedClock").textContent = clock;
 
     // Paid packs: the price stays on the card, the meta line says what is
     // inside or how many points are still missing.
@@ -1246,8 +1277,12 @@ window.KLP48 = window.KLP48 || {};
     });
 
     $("shopFreeBtn").addEventListener("click", claimFreeShopPack);
+    $("shopFreeBigBtn").addEventListener("click", claimFreeShopPack);
     $("shopSingleBtn").addEventListener("click", function () { buyShopPack("single"); });
     $("shopMegaBtn").addEventListener("click", function () { buyShopPack("mega"); });
+    document.querySelectorAll(".shop-tab[data-shop-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () { showShopTab(btn.dataset.shopTab); });
+    });
     setInterval(function () {
       updateDaily();
       if (currentScreen === "shop") renderShop();

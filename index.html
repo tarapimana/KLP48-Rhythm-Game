@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261216ab">
+<link rel="stylesheet" href="css/style.css?v=20261216ac">
 </head>
 <body data-screen="title">
 
@@ -57,6 +57,7 @@
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM4 10l1-4h14l1 4M12 10v10M9.5 6C7 6 6.5 3.5 9 3.5S12 6 12 6m2.5 0c2.5 0 3-2.5.5-2.5S12 6 12 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.5H6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8V6.2a3 3 0 016 0V8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 12.2v4.2M9.9 14.3h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.9l6.1-.8z" fill="currentColor"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -199,11 +200,11 @@
   <section class="screen" id="screen-shop">
     <div class="panel shop-panel">
       <div class="shop-bar">
-        <div class="shop-tabs" aria-hidden="true">
-          <span class="shop-tab">RECOMMENDED<i class="shop-tab-new">N</i></span>
-          <span class="shop-tab">FREE PACK</span>
-          <span class="shop-tab is-active">CARD PACKS</span>
-          <span class="shop-tab">POINTS</span>
+        <div class="shop-tabs" role="tablist" aria-label="Shop sections">
+          <button class="shop-tab" type="button" data-shop-tab="recommended" role="tab" aria-selected="false">RECOMMENDED<i class="shop-tab-new" aria-hidden="true">N</i></button>
+          <button class="shop-tab" type="button" data-shop-tab="free" role="tab" aria-selected="false">FREE PACK<i class="shop-tab-clock" aria-hidden="true"><svg><use href="#i-clock"/></svg></i></button>
+          <button class="shop-tab is-active" type="button" data-shop-tab="cards" role="tab" aria-selected="true">CARD PACKS</button>
+          <button class="shop-tab" type="button" data-shop-tab="points" role="tab" aria-selected="false">POINTS</button>
         </div>
         <div class="shop-wallet">
           <span class="coin">P</span>
@@ -212,6 +213,7 @@
         </div>
       </div>
 
+      <div class="shop-view" data-shop-view="cards">
       <div class="shop-hero">
         <div class="shop-hero-art" aria-hidden="true"></div>
         <div class="shop-hero-body">
@@ -253,6 +255,71 @@
       <div class="shop-foot">
         <span>Points come from song results, first clears, and daily packs — nothing here costs real money.</span>
         <b>BINTANG RITMA &middot; KLP48</b>
+      </div>
+      </div>
+
+      <div class="shop-view" data-shop-view="free" role="tabpanel" hidden>
+        <div class="shop-free-layout">
+          <div class="free-hero">
+            <span class="free-ribbon">FREE REWARD &middot; EVERY 6 HOURS</span>
+            <div class="free-hero-main">
+              <div class="free-card-art" aria-hidden="true">
+                <div class="free-pack-card">
+                  <div class="fpc-img"><span class="fpc-heart"><svg><use href="#i-heart"/></svg></span></div>
+                  <b>FREE PACK</b>
+                  <small>3 CARDS &middot; 0 PTS</small>
+                </div>
+              </div>
+              <div class="free-hero-copy">
+                <span class="free-ready" id="freeReadyPill">READY TO CLAIM NOW</span>
+                <h2 class="shop-title">Daily Free Pack</h2>
+                <p class="shop-lead">Open <b>3 KLP48 member cards</b> for free! No points spent&mdash;restocks automatically every <b>6 hours</b>.</p>
+                <button class="free-claim-btn" id="shopFreeBigBtn" type="button">
+                  <span id="shopFreeBigText">CLAIM FREE PACK</span><i>0 PTS</i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="free-side">
+            <section class="free-box">
+              <div class="free-box-head"><h3>Pack contents &amp; odds</h3><span>3 CARDS / PACK</span></div>
+              <div class="free-odds">
+                <div class="free-odd is-r"><i>R</i><b>70%</b><small>Rare</small></div>
+                <div class="free-odd is-sr"><i>SR</i><b>25%</b><small>Super Rare</small></div>
+                <div class="free-odd is-ssr"><i>SSR</i><b>5%</b><small>Special Rare</small></div>
+              </div>
+            </section>
+            <section class="free-box">
+              <div class="free-box-head"><h3>Free pack schedule</h3><span>6H COOLDOWN</span></div>
+              <div class="free-sched">
+                <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-heart"/></svg>Current Free Pack (3 Cards)</span><b id="freeSchedStatus">READY</b></div>
+                <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-clock"/></svg>Next Free Restock</span><b id="freeSchedClock">06:00:00</b></div>
+                <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-star"/></svg>Duplicate Cards &mdash; Kept in Collection</span><b>+COPY</b></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="shop-foot">
+          <span>Free packs restock every 6 hours — open them anytime to grow your KLP48 card collection!</span>
+          <b>BINTANG RITMA &middot; KLP48</b>
+        </div>
+      </div>
+
+      <div class="shop-view" data-shop-view="points" role="tabpanel" hidden>
+        <div class="shop-free-layout is-points">
+          <section class="free-box">
+            <div class="free-box-head"><h3>How to earn points</h3><span id="shopPointsSub">0 PTS</span></div>
+            <div class="free-sched">
+              <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-music"/></svg>Clearing songs and lives</span><b>+PTS</b></div>
+              <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-star"/></svg>First-clear bonuses</span><b>+PTS</b></div>
+              <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-gift"/></svg>Daily packs and missions</span><b>+PTS</b></div>
+            </div>
+          </section>
+        </div>
+        <div class="shop-foot">
+          <span>Points are earned by playing — nothing in the shop costs real money.</span>
+          <b>BINTANG RITMA &middot; KLP48</b>
+        </div>
       </div>
     </div>
   </section>
@@ -655,11 +722,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261216ab"></script>
-<script src="js/charts.js?v=20261216ab"></script>
-<script src="js/cards.js?v=20261216ab"></script>
-<script src="js/save.js?v=20261216ab"></script>
-<script src="js/game.js?v=20261216ab"></script>
-<script src="js/app.js?v=20261216ab"></script>
+<script src="js/data.js?v=20261216ac"></script>
+<script src="js/charts.js?v=20261216ac"></script>
+<script src="js/cards.js?v=20261216ac"></script>
+<script src="js/save.js?v=20261216ac"></script>
+<script src="js/game.js?v=20261216ac"></script>
+<script src="js/app.js?v=20261216ac"></script>
 </body>
 </html>
