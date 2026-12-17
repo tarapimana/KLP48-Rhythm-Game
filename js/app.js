@@ -232,6 +232,16 @@ window.KLP48 = window.KLP48 || {};
     prof.favoritePicked = true;
     KLP48.Save.save();
     showScreen("menu");
+    if (!prof.starterPackGiven) {
+      prof.starterPackGiven = true;
+      KLP48.Save.earn(50);
+      const cards = KLP48.Cards.openPack(3);
+      refreshHeader();
+      openRewardModal({ points: 50, cards: cards }, {
+        eyebrow: "STARTER PACK OPENED",
+        sub: "Free starter pack \u2014 3 cards and +50 points!"
+      });
+    }
   }
 
   /* ---------- home hero (the oshi picked in the profile) ---------- */

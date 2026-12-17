@@ -17,6 +17,7 @@ KLP48.Save = (function () {
         name: "KLP48 FAN",
         oshi: null,
         favoritePicked: false, // first-run favourite member screen shown once
+        starterPackGiven: false, // free 3-card starter pack after picking the oshi
         decks: [[], [], [], [], []], // five 5-card unit deck slots
         activeDeck: 0
       }, // player name + favourite member
@@ -107,6 +108,10 @@ KLP48.Save = (function () {
               (parsed.cards && Object.keys(parsed.cards).length > 0));
           }
           if (typeof data.profile.favoritePicked !== "boolean") data.profile.favoritePicked = false;
+          if (!parsed.profile || parsed.profile.starterPackGiven === undefined) {
+            data.profile.starterPackGiven = data.profile.favoritePicked;
+          }
+          if (typeof data.profile.starterPackGiven !== "boolean") data.profile.starterPackGiven = false;
           if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.profile.decks = normalizeDecks(data.profile.decks, data.cards);
@@ -409,6 +414,12 @@ KLP48.Save = (function () {
         else clean.profile.favoritePicked = p.favoritePicked;
       } else {
         clean.profile.favoritePicked = !!(p.oshi || clean.points > 0 || Object.keys(clean.bestScores).length > 0 || Object.keys(clean.cards).length > 0);
+      }
+      if (p.starterPackGiven != null) {
+        if (typeof p.starterPackGiven !== "boolean") errors.push('"profile.starterPackGiven" must be true or false.');
+        else clean.profile.starterPackGiven = p.starterPackGiven;
+      } else {
+        clean.profile.starterPackGiven = clean.profile.favoritePicked;
       }
       if (p.decks != null) {
         if (!Array.isArray(p.decks)) {
