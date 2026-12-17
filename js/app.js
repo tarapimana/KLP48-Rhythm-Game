@@ -32,6 +32,10 @@ window.KLP48 = window.KLP48 || {};
   let weekSig = "";
   let profileReturn = "menu";
   let favoriteChoice = null;
+  let packResults = [];
+  let rewardHighQueue = [];
+  let rewardHighOpen = false;
+  let rewardHighTimer = null;
   let shopTab = "cards";
 
   /* ---------- navigation ---------- */
@@ -1098,19 +1102,42 @@ window.KLP48 = window.KLP48 || {};
     openRewardModal({ points: 0, cards: cards }, { eyebrow: pack.eyebrow, sub: pack.sub });
   }
 
+  const PACK_BURST_SVG =
+    '<svg class="flip-burst" viewBox="0 0 120 120" aria-hidden="true">' +
+      '<g stroke="rgba(255,255,255,0.62)" stroke-width="2.4" stroke-linecap="round">' +
+        '<path d="M60 16v34M60 70v34M22 60h34M64 60h34M34 34l24 24M86 34L62 58M34 86l24-24M86 86L62 62"/>' +
+      "</g>" +
+      '<path d="M16 104c20-8 20-30 36-36 12-5 24 0 36-12 8-8 12-18 16-28" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 8"/>' +
+    "</svg>";
+
   function openRewardModal(result, note) {
     note = note || {};
-    $("rewardEyebrow").textContent = note.eyebrow || "DAILY PACK OPENED";
-    $("rewardTitle").textContent = (result.points > 0 ? "+" + result.points + " POINTS \u00b7 " : "") + result.cards.length + " CARDS";
+    packResults = result.cards || [];
+    rewardHighQueue = [];
+    rewardHighOpen = false;
+    if (rewardHighTimer) { clearTimeout(rewardHighTimer); rewardHighTimer = null; }
+    $("highTierModal").classList.remove("show");
+    const count = packResults.length;
+    $("rewardEyebrow").textContent = (note.eyebrow || "DAILY PACK OPENED") + " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") +
+      (result.points > 0 ? " \u00b7 +" + result.points + " PTS" : "");
+    $("rewardTitle").textContent = "TAP EACH CARD TO REVEAL!";
     $("rewardSub").textContent = note.sub ||
-      (result.streak > 1 ? result.streak + "-day streak! Bonus points included." : "Daily pack opened.");
+      (result.streak > 1
+        ? "Daily pack opened \u2014 " + result.streak + "-day streak" + (result.points > 0 ? " with +" + result.points + " bonus points" : "") + "!"
+        : "Daily pack opened" + (result.points > 0 ? " \u2014 +" + result.points + " points!" : "."));
     // Big packs get a denser grid so a 10-card mega pack still fits the modal.
-    $("rewardCards").className = "reward-cards" + (result.cards.length > 6 ? " is-many" : "");
-    $("rewardCards").innerHTML = result.cards.map(function (r) {
+    $("rewardCards").className = "pack-cards" + (count > 6 ? " is-many" : "");
+    $("rewardCards").innerHTML = packResults.map(function (r) {
+      const rarity = KLP48.Cards.RARITIES[r.card.rarity];
+      const backLabel = r.card.rarity === "SSR" ? "\u2605 SSR \u2605" : rarity.label;
       return (
-        '<button class="flip-card" aria-label="Reveal card">' +
+        '<button class="flip-card rarity-' + r.card.rarity + '" type="button" aria-label="Reveal card">' +
           '<span class="flip-inner">' +
-            '<span class="flip-face flip-back"><span class="flip-logo">KLP48</span></span>' +
+            '<span class="flip-face flip-back">' +
+              PACK_BURST_SVG +
+              '<span class="flip-logo">KLP48</span>' +
+              '<span class="flip-rarity">' + backLabel + "</span>" +
+            "</span>" +
             '<span class="flip-face flip-front">' +
               '<span class="card rarity-' + r.card.rarity + '">' + cardVisual(r.card, 1, false) + "</span>" +
               (r.isNew ? '<span class="new-tag">NEW!</span>' : "") +
@@ -1119,10 +1146,71 @@ window.KLP48 = window.KLP48 || {};
         "</button>"
       );
     }).join("");
-    $("rewardCards").querySelectorAll(".flip-card").forEach(function (el) {
-      el.addEventListener("click", function () { el.classList.add("flipped"); });
+    $("rewardCards").querySelectorAll(".flip-card").forEach(function (el, i) {
+      el.addEventListener("click", function () { revealPackCard(el, packResults[i]); });
     });
+    updatePackFooter();
     $("rewardModal").classList.add("show");
+  }
+
+  function revealPackCard(el, item) {
+    if (!el || !item || el.classList.contains("flipped")) return;
+    el.classList.add("flipped");
+    el.setAttribute("aria-label", "Revealed " + item.card.name + " " + item.card.rarity);
+    if (item.card.rarity === "SSR" && !el.dataset.highShown) {
+      el.dataset.highShown = "1";
+      rewardHighQueue.push(item);
+      if (!rewardHighOpen && !rewardHighTimer) {
+        rewardHighTimer = setTimeout(function () {
+          rewardHighTimer = null;
+          showNextHighTier();
+        }, 520);
+      }
+    }
+    updatePackFooter();
+  }
+
+  function updatePackFooter() {
+    const cards = $("rewardCards").querySelectorAll(".flip-card");
+    const done = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
+      return c.classList.contains("flipped");
+    });
+    const btn = $("rewardRevealAll");
+    if (!btn) return;
+    btn.classList.toggle("is-done", done);
+    btn.querySelector("span").textContent = done ? "AWESOME!" : "SKIP \u00b7 REVEAL ALL";
+  }
+
+  function showNextHighTier() {
+    if (!$("rewardModal").classList.contains("show")) {
+      rewardHighQueue = [];
+      rewardHighOpen = false;
+      return;
+    }
+    if (!rewardHighQueue.length) { rewardHighOpen = false; return; }
+    const item = rewardHighQueue.shift();
+    const card = item.card;
+    rewardHighOpen = true;
+    $("highTierCard").innerHTML =
+      '<span class="card rarity-' + card.rarity + '">' + cardVisual(card, 1, false) + "</span>" +
+      (item.isNew ? '<span class="new-tag high-new">NEW!</span>' : "");
+    $("highTierCard").setAttribute("aria-label", card.name + " " + card.rarity + " card");
+    $("highTierModal").classList.add("show");
+  }
+
+  function closeHighTier() {
+    $("highTierModal").classList.remove("show");
+    rewardHighOpen = false;
+    if (rewardHighQueue.length && $("rewardModal").classList.contains("show")) {
+      setTimeout(showNextHighTier, 180);
+    }
+  }
+
+  function resetRewardOverlays() {
+    if (rewardHighTimer) { clearTimeout(rewardHighTimer); rewardHighTimer = null; }
+    rewardHighQueue = [];
+    rewardHighOpen = false;
+    $("highTierModal").classList.remove("show");
   }
 
   /* ---------- profile: name, oshi and lifetime stats ---------- */
@@ -1593,8 +1681,14 @@ window.KLP48 = window.KLP48 || {};
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
-      const open = document.querySelector(".modal-backdrop.show");
-      if (open && open.id !== "resultModal") open.classList.remove("show");
+      const opens = document.querySelectorAll(".modal-backdrop.show");
+      const open = opens.length ? opens[opens.length - 1] : null;
+      if (!open || open.id === "resultModal") return;
+      if (open.id === "highTierModal") closeHighTier();
+      else {
+        if (open.id === "rewardModal") resetRewardOverlays();
+        open.classList.remove("show");
+      }
     });
 
     // song select: arrows walk the list and the difficulty tabs, Enter starts the live
@@ -1770,15 +1864,34 @@ window.KLP48 = window.KLP48 || {};
 
     document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
       backdrop.addEventListener("click", function (e) {
-        if (e.target === backdrop && backdrop.id !== "resultModal") backdrop.classList.remove("show");
+        if (e.target !== backdrop || backdrop.id === "resultModal") return;
+        if (backdrop.id === "highTierModal") { closeHighTier(); return; }
+        if (backdrop.id === "rewardModal") resetRewardOverlays();
+        backdrop.classList.remove("show");
       });
     });
     document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const modal = btn.closest(".modal-backdrop");
-        if (modal) modal.classList.remove("show");
+        if (!modal) return;
+        if (modal.id === "rewardModal") resetRewardOverlays();
+        modal.classList.remove("show");
       });
     });
+    $("rewardRevealAll").addEventListener("click", function () {
+      const cards = $("rewardCards").querySelectorAll(".flip-card");
+      const allDone = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
+        return c.classList.contains("flipped");
+      });
+      if (allDone) {
+        resetRewardOverlays();
+        $("rewardModal").classList.remove("show");
+        return;
+      }
+      Array.prototype.forEach.call(cards, function (el, i) { revealPackCard(el, packResults[i]); });
+      updatePackFooter();
+    });
+    $("highTierOkBtn").addEventListener("click", closeHighTier);
 
     $("rotateGateBtn").addEventListener("click", enterLandscapeMode);
     $("rotateGateSkip").addEventListener("click", function () {

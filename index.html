@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217i">
+<link rel="stylesheet" href="css/style.css?v=20261217j">
 </head>
 <body data-screen="title">
 
@@ -949,26 +949,44 @@
   </div>
 </div>
 
-<!-- DAILY REWARD MODAL -->
-<div class="modal-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
-  <div class="modal">
-    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <div class="eyebrow" id="rewardEyebrow">DAILY PACK OPENED</div>
-    <h2 id="rewardTitle"></h2>
-    <p class="muted" id="rewardSub"></p>
-    <div class="reward-cards" id="rewardCards"></div>
-    <p class="muted">Tap each card to reveal it.</p>
-    <div class="actions">
-      <button class="btn primary" data-close-modal>AWESOME</button>
-    </div>
+<!-- CARD PACK REVEAL MODAL -->
+<div class="modal-backdrop pack-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+  <div class="pack-modal">
+    <span class="pack-shape shape-a" aria-hidden="true"></span>
+    <span class="pack-shape shape-b" aria-hidden="true"></span>
+    <span class="pack-shape shape-c" aria-hidden="true"></span>
+    <span class="pack-shape shape-d" aria-hidden="true"></span>
+    <button class="pack-close" data-close-modal aria-label="Close">&#10005;</button>
+    <header class="pack-head">
+      <div class="pack-eyebrow" id="rewardEyebrow">DAILY PACK OPENED</div>
+      <h2 id="rewardTitle">TAP EACH CARD TO REVEAL!</h2>
+      <p class="pack-sub" id="rewardSub"></p>
+    </header>
+    <div class="pack-cards" id="rewardCards"></div>
+    <footer class="pack-foot">
+      <button class="pack-reveal-all" id="rewardRevealAll" type="button"><span>SKIP &middot; REVEAL ALL</span></button>
+    </footer>
   </div>
 </div>
 
-<script src="js/data.js?v=20261217i"></script>
-<script src="js/charts.js?v=20261217i"></script>
-<script src="js/cards.js?v=20261217i"></script>
-<script src="js/save.js?v=20261217i"></script>
-<script src="js/game.js?v=20261217i"></script>
-<script src="js/app.js?v=20261217i"></script>
+<!-- HIGH TIER CARD REVEAL -->
+<div class="modal-backdrop high-backdrop" id="highTierModal" role="dialog" aria-modal="true" aria-labelledby="highTierBadge">
+  <div class="high-modal">
+    <span class="pack-shape shape-a" aria-hidden="true"></span>
+    <span class="pack-shape shape-b" aria-hidden="true"></span>
+    <span class="pack-shape shape-c" aria-hidden="true"></span>
+    <span class="pack-shape shape-d" aria-hidden="true"></span>
+    <div class="high-badge" id="highTierBadge"><span>&#9733; HIGH TIER CARD REVEAL &#9733;</span></div>
+    <div class="high-card-wrap" id="highTierCard"></div>
+    <button class="high-ok" id="highTierOkBtn" type="button"><span>AWESOME!</span></button>
+  </div>
+</div>
+
+<script src="js/data.js?v=20261217j"></script>
+<script src="js/charts.js?v=20261217j"></script>
+<script src="js/cards.js?v=20261217j"></script>
+<script src="js/save.js?v=20261217j"></script>
+<script src="js/game.js?v=20261217j"></script>
+<script src="js/app.js?v=20261217j"></script>
 </body>
 </html>
