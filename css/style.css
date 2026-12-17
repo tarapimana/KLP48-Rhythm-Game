@@ -5010,3 +5010,319 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .pause-resume { min-height: 46px !important; font-size: 15px; }
   .pause-row .btn { min-height: 38px; }
 }
+
+/* ---------- gameplay redesign v2: pause block, HP + combo, gold ring notes ---------- */
+.stage-head {
+  top: 14px;
+  left: 20px;
+  right: 20px;
+  align-items: flex-start;
+  gap: 12px;
+}
+#endGameBtn.stage-pause-btn {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(10, 18, 30, 0.38);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 7px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  transition: background .12s ease, transform .12s ease;
+}
+#endGameBtn.stage-pause-btn:hover { background: rgba(10, 18, 30, 0.55); }
+#endGameBtn.stage-pause-btn:active { transform: scale(.94); }
+.stage-pause-btn svg { width: 20px; height: 20px; }
+.stage-score { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-style: normal; text-shadow: 0 2px 8px rgba(4, 12, 24, 0.8); }
+.stage-score-row { display: flex; align-items: baseline; gap: 12px; }
+.stage-score-row small {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 1px;
+  opacity: .95;
+}
+.stage-score-row b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: .3px;
+  font-variant-numeric: tabular-nums;
+}
+.stage-meta-row { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; letter-spacing: .6px; white-space: nowrap; }
+#gameSongTitle { color: #a9b9ff; font-family: var(--display); font-style: normal; font-weight: 900; }
+#gameDiff {
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: #ff6d8e !important;
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: .6px;
+}
+#timer {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .7px;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.8);
+}
+
+/* HP meter top-right, above a right-aligned combo tally */
+.stage-life {
+  top: 42px;
+  right: 26px;
+  left: auto;
+  width: min(236px, 24vw);
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.life-icon { display: flex; align-items: center; gap: 4px; color: #ff7a9d; font-size: 11px; line-height: 1; }
+.life-icon::after { content: "HP"; font-family: var(--display); font-weight: 900; font-size: 10px; letter-spacing: .7px; color: #fff; }
+.life-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #10161e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.life-track i {
+  background-image: linear-gradient(90deg, #ffb0c6, #ff5f8a);
+  box-shadow: none;
+  transition: width .18s ease;
+}
+.stage-life.mid .life-track i { background-image: linear-gradient(90deg, #ffe08a, #e8b43c); box-shadow: none; }
+.stage-life.low .life-track i { background-image: linear-gradient(90deg, #ff8a9e, #e03564); box-shadow: none; }
+.combo-wrap {
+  top: 84px;
+  left: auto;
+  right: 26px;
+  align-items: flex-end;
+  text-align: right;
+}
+.combo-wrap span {
+  order: 1;
+  margin: 0 0 2px;
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: 1;
+  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.8);
+}
+.combo-wrap b {
+  order: 2;
+  font-family: var(--display);
+  font-style: normal;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+.combo-wrap.hot b { text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 22px rgba(217, 165, 58, 0.9); }
+.combo-burst { top: 122px; left: auto; right: 70px; }
+
+/* equipped fan + gradient stage-bonus pill */
+.stage-cards { top: 28px; }
+.sc-card { width: 46px; height: 60px; border-width: 2px; border-color: #fff; border-radius: 5px; }
+.sc-center { width: 56px; height: 72px; }
+.sc-left { transform: translateY(6px) rotate(-24deg); }
+.sc-right { transform: translateY(6px) rotate(24deg); }
+.sc-card::after { box-shadow: inset 0 0 0 3px var(--rarity); }
+.sc-bonus {
+  margin-top: 2px;
+  padding: 5px 18px;
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: .4px;
+  color: #103544;
+  background: linear-gradient(95deg, #35c9a2, #e8c84a);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* flat note field: the redesign preview shows round notes on upright lanes */
+.stage .lanes {
+  top: var(--road-top);
+  bottom: var(--road-bottom);
+  height: auto;
+  transform: none;
+}
+
+/* tap notes: glowing black disc with a gold ring and white centre dot */
+.note { background: none; box-shadow: none; clip-path: none; display: grid; place-items: center; }
+.note:not(.note-hold):not(.note-slide)::after {
+  content: "";
+  width: min(56px, 92%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #f7de8a;
+  background: radial-gradient(circle at 50% 48%,
+    #ffffff 0 9%, #0a0d12 9% 42%,
+    #f2d166 42% 60%, #b78422 60% 67%,
+    rgba(242, 209, 102, 0.35) 67% 76%, transparent 77%);
+  box-shadow: 0 0 18px rgba(242, 209, 102, 0.8);
+}
+
+/* long notes: a gold band linking a small tail ring to the gold-ring head */
+.note-hold::after,
+.note-slide::after {
+  left: 0;
+  right: 0;
+  width: auto;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 50% 50%,
+      #ffffff 0 9%, #0a0d12 9% 42%,
+      #f2d166 42% 60%, rgba(242, 209, 102, 0.35) 60% 70%, transparent 71%) 50% 0 / 38px 38px no-repeat,
+    linear-gradient(180deg, #f7de8a, #c99932) 50% 0 / 14px 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 8px rgba(242, 209, 102, 0.45));
+  transform-origin: 50% 100%;
+  transform: skewX(var(--sweep-skew, 0deg));
+}
+.note-hold::before,
+.note-slide::before {
+  content: "";
+  left: 50%;
+  right: auto;
+  width: min(56px, 92%);
+  height: auto;
+  aspect-ratio: 1;
+  margin-left: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1.5px solid #f7de8a;
+  font-size: 0;
+  color: transparent;
+  text-shadow: none;
+  background: radial-gradient(circle at 50% 48%,
+    #ffffff 0 9%, #0a0d12 9% 42%,
+    #f2d166 42% 60%, #b78422 60% 67%,
+    rgba(242, 209, 102, 0.35) 67% 76%, transparent 77%);
+  box-shadow: 0 0 18px rgba(242, 209, 102, 0.8);
+  clip-path: none;
+}
+.note-hold.holding::before,
+.note-slide.holding::before { background: radial-gradient(circle at 50% 48%, #ffffff 0 11%, #0a0d12 11% 44%, #ffe58f 44% 62%, #d2a542 62% 69%, rgba(242, 209, 102, 0.35) 69% 78%, transparent 79%); }
+
+/* glowing round hit pads on the judgement line; letters stay a keyboard hint */
+.lane-buttons { bottom: calc(10px + env(safe-area-inset-bottom)); gap: 12px; }
+.lane-buttons button {
+  height: clamp(54px, 9.5vh, 80px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 3px;
+  color: #fff;
+  font-family: var(--display);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .6px;
+  text-shadow: 0 2px 8px rgba(6, 21, 39, 0.95);
+}
+.lane-buttons button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -8px;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 48%, #fff 0 26%, #dfe3e8 50%, rgba(255, 255, 255, 0.42) 68%, rgba(255, 255, 255, 0.1) 78%, transparent 80%);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+  transition: transform .08s ease, box-shadow .08s ease;
+  pointer-events: none;
+}
+.lane-buttons button:active::after,
+.lane-buttons button.pressed::after {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 0 24px rgba(255, 255, 255, 0.9);
+}
+.lane-buttons button:active,
+.lane-buttons button.pressed { background-image: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  .lane-buttons button,
+  .lane-buttons button:active,
+  .lane-buttons button.pressed { color: transparent; }
+}
+
+@media (max-width: 900px) {
+  .stage-head { top: 10px; left: 12px; right: 12px; gap: 8px; }
+  #endGameBtn.stage-pause-btn { width: 36px; height: 36px; }
+  .stage-pause-btn svg { width: 17px; height: 17px; }
+  .stage-score-row { gap: 8px; }
+  .stage-score-row small { font-size: 10px; }
+  .stage-score-row b { font-size: 21px; }
+  .stage-meta-row { gap: 6px; font-size: 10px; }
+  #gameDiff { font-size: 10px; }
+  #timer { font-size: 9px; }
+  .stage-cards { top: 24px; }
+  .stage-life { top: 34px; right: 14px; width: min(170px, 34vw); }
+  .life-track { height: 8px; }
+  .combo-wrap { top: 66px; right: 14px; left: auto; align-items: flex-end; text-align: right; }
+  .combo-wrap b { font-size: 28px; }
+  .combo-burst { top: 74px; left: auto; right: 46px; }
+  .lane-buttons button::after { width: 38px; height: 38px; margin-left: -19px; top: -5px; }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .stage-cards { top: 34px; }
+  .stage-life { top: 56px; right: 12px; width: 140px; }
+  .combo-wrap { top: 90px; left: 12px; right: auto; align-items: flex-start; text-align: left; }
+  .combo-burst { top: 96px; left: 46px; right: auto; }
+  .feedback { top: calc(90px - 32px); font-size: 13px; }
+}
+
+@media (max-height: 600px) {
+  .stage-head { top: 7px; left: 12px; right: 12px; gap: 7px; }
+  #endGameBtn.stage-pause-btn { width: 30px; height: 30px; border-width: 1.5px; border-radius: 5px; }
+  .stage-pause-btn svg { width: 14px; height: 14px; }
+  .stage-score { gap: 2px; }
+  .stage-score-row { gap: 7px; }
+  .stage-score-row small { font-size: 8px; letter-spacing: .5px; }
+  .stage-score-row b { font-size: 16px; }
+  .stage-meta-row { gap: 5px; font-size: 8px; letter-spacing: .4px; }
+  #gameDiff { font-size: 8px; }
+  #timer { top: 0; font-size: 8px; }
+  .stage-life { top: 8px; right: 12px; width: min(150px, 26vw); gap: 2px; }
+  .life-icon { font-size: 8px; }
+  .life-icon::after { font-size: 7.5px; }
+  .life-track { height: 6px; border-width: 1.5px; }
+  .combo-wrap { top: 42px; left: auto; right: 12px; align-items: flex-end; text-align: right; }
+  .combo-wrap span { font-size: 8px; margin-bottom: 1px; }
+  .combo-wrap b { font-size: 24px; }
+  .combo-burst { top: 42px; left: auto; right: 45px; }
+  .feedback { top: calc(38% - 34px); }
+  .stage-cards { top: 6px; transform: translateX(-50%) scale(0.58); }
+  .sc-bonus { margin-top: 2px; padding: 2px 10px; font-size: 8px; }
+  .lane-buttons { bottom: calc(4px + env(safe-area-inset-bottom)); gap: 8px; }
+  .lane-buttons button { height: 46px; font-size: 10px; padding-bottom: 2px; }
+  .lane-buttons button::after { width: 32px; height: 32px; margin-left: -16px; top: -4px; }
+}

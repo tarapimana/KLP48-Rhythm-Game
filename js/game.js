@@ -412,7 +412,7 @@ KLP48.Game = (function () {
   }
 
   function render() {
-    dom.score.textContent = String(state.score).padStart(6, "0");
+    dom.score.textContent = state.score.toLocaleString("en-US");
     dom.combo.textContent = state.combo;
     if (dom.maxCombo) dom.maxCombo.textContent = state.maxCombo;
     if (dom.comboWrap) {
@@ -520,7 +520,7 @@ KLP48.Game = (function () {
       });
       state.cardBonus = KLP48.Cards.deckBonusPercent(deck.map(function (c) { return c.id; })) / 100;
       const bonus = document.getElementById("scBonus");
-      if (bonus) bonus.textContent = "+" + Math.round(state.cardBonus * 100) + "%";
+      if (bonus) bonus.textContent = "\u2726 +" + Math.round(state.cardBonus * 100) + "% STAGE BONUS";
       wrap.hidden = false;
       return;
     }
@@ -549,7 +549,7 @@ KLP48.Game = (function () {
     // Bonus scales with the equipped card's appeal (SSR 500-599 -> +41%..+51%).
     state.cardBonus = centre ? Math.round(centre.appeal / 10 - 9) / 100 : 0;
     const bonus = document.getElementById("scBonus");
-    if (bonus) bonus.textContent = "+" + Math.round(state.cardBonus * 100) + "%";
+    if (bonus) bonus.textContent = "\u2726 +" + Math.round(state.cardBonus * 100) + "% STAGE BONUS";
     wrap.hidden = false;
   }
 

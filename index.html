@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217f">
+<link rel="stylesheet" href="css/style.css?v=20261217g">
 </head>
 <body data-screen="title">
 
@@ -549,10 +549,13 @@
         </div>
         <div class="stage-lights"></div>
         <div class="stage-head">
-          <button class="chip-btn sm" id="endGameBtn">EXIT</button>
-          <span class="head-score"><small>SCORE</small><b id="score">000000</b></span>
-          <span id="gameSongTitle">KERANA KU SUKA</span>
-          <em id="gameDiff">NORMAL</em>
+          <button class="stage-pause-btn" id="endGameBtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+          </button>
+          <div class="stage-score">
+            <div class="stage-score-row"><small>SCORE</small><b id="score">0</b></div>
+            <div class="stage-meta-row"><span id="gameSongTitle">KERANA KU SUKA</span><em id="gameDiff">NORMAL</em></div>
+          </div>
           <span id="timer">READY</span>
         </div>
         <div class="gauge"><i id="progressBar"></i></div>
@@ -562,7 +565,7 @@
             <div class="sc-card sc-center" data-rarity="SSR"><img alt=""><span class="sc-tag"></span></div>
             <div class="sc-card sc-right" data-rarity="SR"><img alt=""><span class="sc-tag"></span></div>
           </div>
-          <span class="sc-bonus" id="scBonus">+0%</span>
+          <span class="sc-bonus" id="scBonus">&#10022; +0% STAGE BONUS</span>
         </div>
         <div class="combo-wrap" id="comboWrap"><b id="combo">0</b><span>COMBO</span></div>
         <div class="lanes" id="lanes">
@@ -864,11 +867,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217f"></script>
-<script src="js/charts.js?v=20261217f"></script>
-<script src="js/cards.js?v=20261217f"></script>
-<script src="js/save.js?v=20261217f"></script>
-<script src="js/game.js?v=20261217f"></script>
-<script src="js/app.js?v=20261217f"></script>
+<script src="js/data.js?v=20261217g"></script>
+<script src="js/charts.js?v=20261217g"></script>
+<script src="js/cards.js?v=20261217g"></script>
+<script src="js/save.js?v=20261217g"></script>
+<script src="js/game.js?v=20261217g"></script>
+<script src="js/app.js?v=20261217g"></script>
 </body>
 </html>
