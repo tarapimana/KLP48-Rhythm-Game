@@ -86,6 +86,8 @@ window.KLP48 = window.KLP48 || {};
     if (avatar) avatar.textContent = avatarLetter();
     const libAvatar = $("libAvatar");
     if (libAvatar) libAvatar.textContent = avatarLetter();
+    const lobbyAvatar = $("lobbyAvatar");
+    if (lobbyAvatar) lobbyAvatar.textContent = avatarLetter();
   }
 
   function refreshHeader() {
@@ -93,17 +95,23 @@ window.KLP48 = window.KLP48 || {};
     $("pointsValue").textContent = points.toLocaleString();
     const libPoints = $("libPoints");
     if (libPoints) libPoints.textContent = points.toLocaleString();
+    const lobbyPoints = $("lobbyPoints");
+    if (lobbyPoints) lobbyPoints.textContent = points.toLocaleString();
     const owned = ownedCardCount();
     const total = KLP48.Cards.POOL.length;
     const headerCards = $("headerCards");
     if (headerCards) headerCards.textContent = owned + "/" + total;
     const libCards = $("libCards");
     if (libCards) libCards.textContent = owned + "/" + total;
+    const lobbyCards = $("lobbyCards");
+    if (lobbyCards) lobbyCards.textContent = owned + "/" + total;
     const lv = fanLevel();
     const lvEl = $("playerLevel");
     if (lvEl) lvEl.textContent = "LV " + lv.level;
     const libLevel = $("libLevel");
     if (libLevel) libLevel.textContent = "LV " + lv.level;
+    const lobbyLevel = $("lobbyLevel");
+    if (lobbyLevel) lobbyLevel.textContent = "LV " + lv.level;
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
     updateAvatar();
@@ -121,6 +129,16 @@ window.KLP48 = window.KLP48 || {};
     return picked || pool.find(function (c) { return c.rarity === "SSR"; }) || null;
   }
 
+  // Free pack promo card at the bottom of the lobby: truthful ready/countdown state.
+  function paintLobbyFree() {
+    const title = $("lobbyPromoTitle");
+    const ribbon = $("lobbyPromoRibbon");
+    if (!title) return;
+    const left = freePackLeft();
+    title.textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "FREE PACK READY!";
+    if (ribbon) ribbon.textContent = left > 0 ? "VIEW" : "OPEN NOW";
+  }
+
   function paintHero() {
     const card = heroCard();
     if (!card) return;
@@ -129,6 +147,7 @@ window.KLP48 = window.KLP48 || {};
     const img = art.querySelector("img");
     requestAnimationFrame(function () { img.classList.add("on"); });
     $("heroName").textContent = card.name.toUpperCase();
+    paintLobbyFree();
     updateAvatar();
   }
 
@@ -1260,6 +1279,7 @@ window.KLP48 = window.KLP48 || {};
     }
     $("playerChip").addEventListener("click", openProfile);
     $("libPlayerChip").addEventListener("click", openProfile);
+    $("lobbyPlayerChip").addEventListener("click", openProfile);
     $("profileName").addEventListener("input", function () {
       if (this.value.length > 16) this.value = this.value.slice(0, 16);
       setPlayerName(this.value);
@@ -1275,8 +1295,16 @@ window.KLP48 = window.KLP48 || {};
     });
     $("oshiClearBtn").addEventListener("click", function () { setOshi(null); });
 
+    function openShopFree() {
+      showShopTab("free");
+      showScreen("shop");
+    }
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
     $("tileDaily").addEventListener("click", function () { showScreen("daily"); });
+    $("lobbyDailyBtn").addEventListener("click", function () { showScreen("daily"); });
+    $("lobbyFreeBtn").addEventListener("click", openShopFree);
+    $("lobbyPromoBtn").addEventListener("click", openShopFree);
+    $("lobbyMenuBtn").addEventListener("click", openOptions);
     $("tileCards").addEventListener("click", function () { showScreen("cards"); });
     $("tileShop").addEventListener("click", function () { showScreen("shop"); });
 

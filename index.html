@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217a">
+<link rel="stylesheet" href="css/style.css?v=20261217b">
 </head>
 <body data-screen="title">
 
@@ -92,34 +92,82 @@
 
   <!-- HOME: live-show lobby -->
   <section class="screen" id="screen-menu">
-    <div class="lobby">
-      <div class="lobby-backdrop" aria-hidden="true">
-        <span class="lobby-script">music&hearts;</span>
-        <span class="lobby-notes">&#9834; &#9835; &#9839; &#9834; &#9836; &#9835; &#9834;</span>
-      </div>
+    <div class="lobby-frame">
+      <header class="lobby-head">
+        <span class="lobby-brand">BINTANG RITMA &middot; KLP48</span>
+        <div class="lobby-head-stats">
+          <button class="lib-chip lib-chip-player" id="lobbyPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="lobbyAvatar">K</i>
+            <b id="lobbyLevel">LV 1</b>
+          </button>
+          <span class="lib-chip">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <b id="lobbyPoints">0</b><small>PTS</small>
+          </span>
+          <span class="lib-chip">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <b id="lobbyCards">0/0</b><small>CARDS</small>
+          </span>
+        </div>
+        <button class="lib-menu lobby-menu-btn" id="lobbyMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+      </header>
 
-      <div class="lobby-copy">
-        <h2 id="heroName">&mdash;</h2>
-      </div>
+      <div class="lobby-playfield">
+        <div class="lobby-backdrop" aria-hidden="true">
+          <span class="lobby-notes">&#9834; &#9835; &#9839; &#9834; &#9836; &#9835; &#9834;</span>
+        </div>
 
-      <div class="lobby-hero" id="heroArt"></div>
+        <nav class="lobby-menu" aria-label="Home menu">
+          <button class="lobby-checkin" id="tileDaily" type="button" aria-label="Check in &amp; Mission — daily pack and backstage tasks">
+            <img src="assets/ui/check-in-mission-button.png?v=1" alt="Check in &amp; Mission">
+            <i class="lobby-dot" aria-hidden="true">!</i>
+          </button>
+          <button class="lobby-menu-row" id="lobbyDailyBtn" type="button">
+            <svg aria-hidden="true"><use href="#i-star"/></svg><span>Daily Rewards</span>
+          </button>
+          <button class="lobby-menu-row" id="lobbyFreeBtn" type="button">
+            <svg aria-hidden="true"><use href="#i-music"/></svg><span>Free Pack</span>
+          </button>
+        </nav>
 
-      <div class="lobby-side">
-        <button class="side-btn" id="tileCards" aria-label="My cards — photo card collection">
-          <img src="assets/ui/my-cards-button.png?v=1" alt="">
+        <div class="lobby-hero" id="heroArt"></div>
+
+        <div class="lobby-badge">
+          <div class="lobby-ring" aria-hidden="true">
+            <span class="ring-ico r1">&#9733;</span>
+            <span class="ring-ico r2">&#9829;</span>
+            <span class="ring-ico r3">&#9834;</span>
+            <span class="ring-ico r4">&#9835;</span>
+            <span class="ring-ico r5">&#9834;</span>
+            <div class="lobby-diamond">
+              <small>KLP48</small>
+              <h2 id="heroName">&mdash;</h2>
+              <em>KERANA KU SUKA</em>
+            </div>
+          </div>
+        </div>
+
+        <button class="lobby-promo" id="lobbyPromoBtn" type="button" aria-label="Open the free pack shop">
+          <span class="lobby-promo-top">KERANA KU SUKA VOL. 1</span>
+          <b id="lobbyPromoTitle">FREE PACK READY!</b>
+          <i class="lobby-promo-ribbon" id="lobbyPromoRibbon">OPEN NOW</i>
         </button>
-        <button class="side-btn" id="tileShop" aria-label="Shop — free and point packs">
-          <img src="assets/ui/shop-button.png?v=1" alt="">
-        </button>
+
+        <div class="lobby-actions">
+          <button class="lobby-action lobby-action-shop" id="tileShop" type="button" aria-label="Shop — free and point packs">
+            <span class="lobby-action-ico"><svg aria-hidden="true"><use href="#i-shop"/></svg></span>
+            <span>SHOP</span>
+          </button>
+          <button class="lobby-action lobby-action-cards" id="tileCards" type="button" aria-label="My cards — photo card collection">
+            <span class="lobby-action-ico"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
+            <span>MY CARDS</span>
+          </button>
+          <button class="lobby-action lobby-action-live" id="tileLibrary" type="button" aria-label="Song select — start a live">
+            <span class="lobby-live-ico"><svg aria-hidden="true"><use href="#i-music"/></svg></span>
+            <span class="lobby-live-copy"><small>PLAY RHYTHM STAGE</small><b>SONG SELECT</b></span>
+          </button>
+        </div>
       </div>
-
-      <button class="lobby-live" id="tileLibrary" aria-label="Song select — start a live">
-        <img class="lobby-live-art" src="assets/ui/song-select-button.png?v=2" alt="LIVE · Song Select">
-      </button>
-
-      <button class="lobby-banner" id="tileDaily" aria-label="Check in &amp; Mission — daily pack and backstage tasks">
-        <img class="lobby-banner-art" src="assets/ui/check-in-mission-button.png?v=1" alt="Check in &amp; Mission">
-      </button>
     </div>
   </section>
 
@@ -747,11 +795,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217a"></script>
-<script src="js/charts.js?v=20261217a"></script>
-<script src="js/cards.js?v=20261217a"></script>
-<script src="js/save.js?v=20261217a"></script>
-<script src="js/game.js?v=20261217a"></script>
-<script src="js/app.js?v=20261217a"></script>
+<script src="js/data.js?v=20261217b"></script>
+<script src="js/charts.js?v=20261217b"></script>
+<script src="js/cards.js?v=20261217b"></script>
+<script src="js/save.js?v=20261217b"></script>
+<script src="js/game.js?v=20261217b"></script>
+<script src="js/app.js?v=20261217b"></script>
 </body>
 </html>
