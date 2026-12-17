@@ -655,11 +655,6 @@ window.KLP48 = window.KLP48 || {};
 
     const left = freePackLeft();
     const clock = clockText(left > 0 ? left : SHOP_FREE_GAP);
-    $("shopFreeMeta").textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "READY NOW \u00b7 RESTOCKS EVERY 6H";
-    const freeBtn = $("shopFreeBtn");
-    freeBtn.disabled = left > 0;
-    freeBtn.classList.toggle("is-locked", left > 0);
-    $("shopFreeCta").textContent = left > 0 ? "WAIT " + clockText(left) : "CLAIM FREE";
 
     // FREE PACK tab: the same timer drives the badge, big button and schedule.
     const freeBig = $("shopFreeBigBtn");
@@ -1276,7 +1271,6 @@ window.KLP48 = window.KLP48 || {};
       openRewardModal(result);
     });
 
-    $("shopFreeBtn").addEventListener("click", claimFreeShopPack);
     $("shopFreeBigBtn").addEventListener("click", claimFreeShopPack);
     $("shopSingleBtn").addEventListener("click", function () { buyShopPack("single"); });
     $("shopMegaBtn").addEventListener("click", function () { buyShopPack("mega"); });
