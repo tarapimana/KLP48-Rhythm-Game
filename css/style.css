@@ -5162,14 +5162,6 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* flat note field: the redesign preview shows round notes on upright lanes */
-.stage .lanes {
-  top: var(--road-top);
-  bottom: var(--road-bottom);
-  height: auto;
-  transform: none;
-}
-
 /* tap notes: glowing black disc with a gold ring and white centre dot */
 .note { background: none; box-shadow: none; clip-path: none; display: grid; place-items: center; }
 .note:not(.note-hold):not(.note-slide)::after {
