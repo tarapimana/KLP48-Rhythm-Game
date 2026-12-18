@@ -613,7 +613,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lobby-live-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--heart-deep); box-shadow: var(--shadow); }
 .lobby-live-ico svg { width: 17px; height: 17px; }
 .lobby-live-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.05; }
-.lobby-live-copy small { font-size: 7px; letter-spacing: 1px; opacity: .92; }
 .lobby-live-copy b { font-family: var(--display); font-style: italic; font-size: 16px; letter-spacing: .8px; }
 
 .lobby-stats {
@@ -3405,7 +3404,6 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lobby-action-live { gap: 7px; padding: 5px 14px 5px 10px; }
   .lobby-live-ico { width: 26px; height: 26px; }
   .lobby-live-ico svg { width: 13px; height: 13px; }
-  .lobby-live-copy small { font-size: 6px; }
   .lobby-live-copy b { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
