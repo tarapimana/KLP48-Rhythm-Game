@@ -117,6 +117,7 @@ window.KLP48 = window.KLP48 || {};
   let rewardHighOpen = false;
   let rewardHighTimer = null;
   let shopTab = "cards";
+  let modalCardId = null;
 
   /* ---------- navigation ---------- */
 
@@ -1478,6 +1479,7 @@ window.KLP48 = window.KLP48 || {};
         view.featured = el.dataset.card;
         updateCardsSelected(KLP48.Cards.get(view.featured), viewKey);
         markGridSelection(viewKey);
+        if (viewKey === "cards") openCardModal(view.featured, viewKey);
       });
     });
 
@@ -1517,6 +1519,8 @@ window.KLP48 = window.KLP48 || {};
       : (card.category || "").toUpperCase();
     $("cardModalAppeal").textContent = locked ? "—" : card.appeal;
     $("cardModalCount").textContent = count;
+    modalCardId = card.id;
+    $("cardModalStudioBtn").hidden = count === 0;
     $("cardModal").classList.add("show");
   }
 
@@ -2716,6 +2720,12 @@ window.KLP48 = window.KLP48 || {};
     $("cardsTabMine").addEventListener("click", function () { cardsTab = "mine"; renderCards(); });
     $("cardsStudioBtn").addEventListener("click", function () {
       if (cardViews.cards.featured) openStudio(cardViews.cards.featured);
+    });
+    $("cardModalStudioBtn").addEventListener("click", function () {
+      if (!modalCardId) return;
+      $("cardModal").classList.remove("show");
+      if (document.body.dataset.screen !== "cards") showScreen("cards");
+      openStudio(modalCardId);
     });
     $("studioCloseBtn").addEventListener("click", function () { cardsTab = "mine"; studioMessage(""); renderCards(); });
     $("studioModeTarget").addEventListener("click", function () { studioMode = "target"; renderStudio(); });

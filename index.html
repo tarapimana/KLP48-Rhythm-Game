@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220b">
+<link rel="stylesheet" href="css/style.css?v=20261220c">
 </head>
 <body data-screen="title">
 
@@ -643,9 +643,13 @@
           <button class="cards-studio-btn" id="cardsStudioBtn" type="button" hidden>CARD STUDIO &middot; POWER UP</button>
         </aside>
 
-        <section class="cards-main" id="cardsMain">
-          <div class="cards-filters-row">
-            <div class="cards-filter-chips">
+        <section class="cards-main album-main" id="cardsMain">
+          <div class="album-bar">
+            <div class="album-title">
+              <small>KLP48 &middot; COLLECTION INVENTORY</small>
+              <h1>MY CARDS &middot; MEMBER ALBUM</h1>
+            </div>
+            <div class="album-tools">
               <div class="filter-chips" id="cardFilters" aria-label="Filter by rarity">
                 <button class="chip selected" data-filter="all" type="button">ALL</button>
                 <button class="chip" data-filter="C" type="button">C</button>
@@ -660,10 +664,10 @@
                 <button class="chip" data-gen="2nd Generation" type="button">KERANA KU SUKA</button>
                 <button class="chip" data-gen="Graduated" type="button">GREEN FLASH</button>
               </div>
+              <div class="cards-owned-pill"><b id="cardsOwned">0</b><span>/</span><b id="cardsTotal">0</b><em>OWNED</em></div>
             </div>
-            <div class="cards-owned-pill"><b id="cardsOwned">0</b><span>/</span><b id="cardsTotal">0</b><em>OWNED</em></div>
           </div>
-          <div class="cards-grid-wrap">
+          <div class="cards-grid-wrap album-grid-wrap">
             <div class="cards-grid" id="cardGrid"></div>
           </div>
         </section>
@@ -1241,6 +1245,7 @@
       </div>
     </div>
     <div class="actions">
+      <button class="btn primary" id="cardModalStudioBtn" type="button" hidden>CARD STUDIO &middot; POWER UP</button>
       <button class="btn ghost" data-close-modal>CLOSE</button>
     </div>
   </div>
@@ -1393,11 +1398,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261220b"></script>
-<script src="js/charts.js?v=20261220b"></script>
-<script src="js/cards.js?v=20261220b"></script>
-<script src="js/save.js?v=20261220b"></script>
-<script src="js/game.js?v=20261220b"></script>
-<script src="js/app.js?v=20261220b"></script>
+<script src="js/data.js?v=20261220c"></script>
+<script src="js/charts.js?v=20261220c"></script>
+<script src="js/cards.js?v=20261220c"></script>
+<script src="js/save.js?v=20261220c"></script>
+<script src="js/game.js?v=20261220c"></script>
+<script src="js/app.js?v=20261220c"></script>
 </body>
 </html>
