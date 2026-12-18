@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261218v">
+<link rel="stylesheet" href="css/style.css?v=20261218w">
 </head>
 <body data-screen="title">
 
@@ -91,6 +91,27 @@
   </section>
 
   <!-- FIRST RUN: choose your favorite member before the home lobby -->
+  <!-- ONBOARDING: nickname first, then the favourite member pick -->
+  <section class="screen" id="screen-nickname" aria-label="Choose your nickname">
+    <div class="fav-frame">
+      <header class="fav-head">
+        <svg aria-hidden="true"><use href="#i-heart"/></svg>
+        <h1>YOUR NICKNAME</h1>
+        <svg aria-hidden="true"><use href="#i-heart"/></svg>
+      </header>
+      <div class="fav-panel nick-panel">
+        <form class="nick-card" id="nickForm" novalidate>
+          <span class="nick-eyebrow">FIRST THINGS FIRST</span>
+          <p class="nick-prompt">WHAT SHOULD WE CALL YOU?</p>
+          <input class="nick-input" id="nickInput" type="text" maxlength="12" autocomplete="nickname" spellcheck="false" placeholder="YOUR NAME" aria-label="Your nickname" aria-describedby="nickHint">
+          <small class="nick-hint" id="nickHint">2 TO 12 CHARACTERS &middot; SHOWN ON YOUR RECORDS</small>
+          <div class="nick-error" id="nickError" role="status" aria-live="polite"></div>
+          <button class="fav-ok nick-next" id="nickNextBtn" type="submit" disabled><span>NEXT</span></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <section class="screen" id="screen-favorite" aria-label="Choose your favorite member">
     <div class="fav-frame">
       <header class="fav-head">
@@ -1078,11 +1099,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261218v"></script>
-<script src="js/charts.js?v=20261218v"></script>
-<script src="js/cards.js?v=20261218v"></script>
-<script src="js/save.js?v=20261218v"></script>
-<script src="js/game.js?v=20261218v"></script>
-<script src="js/app.js?v=20261218v"></script>
+<script src="js/data.js?v=20261218w"></script>
+<script src="js/charts.js?v=20261218w"></script>
+<script src="js/cards.js?v=20261218w"></script>
+<script src="js/save.js?v=20261218w"></script>
+<script src="js/game.js?v=20261218w"></script>
+<script src="js/app.js?v=20261218w"></script>
 </body>
 </html>

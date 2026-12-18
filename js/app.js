@@ -4,7 +4,7 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "favorite", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game", "calibration"];
+  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game", "calibration"];
   const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   const MAIL_SVG =
@@ -108,6 +108,7 @@ window.KLP48 = window.KLP48 || {};
     $("optionBtn").hidden = name === "game";
     if (name !== "library") stopPreview();
     if (name === "favorite") renderFavoriteSelect();
+    if (name === "nickname") renderNickname();
     if (name === "library") renderLibrary();
     if (name === "prep") renderStagePrep();
     if (name === "cards") renderCards();
@@ -225,6 +226,62 @@ window.KLP48 = window.KLP48 || {};
     const ok = $("favOkBtn");
     if (!ok) return;
     ok.disabled = !favoriteChoice;
+  }
+
+  /* ---------- onboarding: nickname before the favourite pick ---------- */
+
+  const NICK_MIN = 2;
+  const NICK_MAX = 12;
+
+  function cleanNickname(value) {
+    return String(value || "").replace(/\s+/g, " ").trim();
+  }
+
+  function nickValid(name) {
+    return name.length >= NICK_MIN && name.length <= NICK_MAX;
+  }
+
+  function paintNickname() {
+    const input = $("nickInput");
+    const next = $("nickNextBtn");
+    if (!input || !next) return;
+    next.disabled = !nickValid(cleanNickname(input.value));
+  }
+
+  function renderNickname() {
+    const input = $("nickInput");
+    if (!input) return;
+    const prof = KLP48.Save.data.profile;
+    input.value = prof.nameSet ? prof.name : "";
+    $("nickError").textContent = "";
+    paintNickname();
+    setTimeout(function () {
+      if (currentScreen === "nickname") input.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  function submitNickname() {
+    const input = $("nickInput");
+    if (!input) return;
+    const name = cleanNickname(input.value);
+    if (!nickValid(name)) {
+      $("nickError").textContent = "USE " + NICK_MIN + " TO " + NICK_MAX + " CHARACTERS.";
+      input.focus();
+      return;
+    }
+    const prof = KLP48.Save.data.profile;
+    prof.name = name;
+    prof.nameSet = true;
+    KLP48.Save.save();
+    $("nickError").textContent = "";
+    showScreen(prof.favoritePicked ? "menu" : "favorite");
+  }
+
+  // START lands on nickname for a brand-new player, then the oshi picker.
+  function afterStartScreen() {
+    const prof = KLP48.Save.data.profile;
+    if (!prof.nameSet) return "nickname";
+    return prof.favoritePicked ? "menu" : "favorite";
   }
 
   // Shown once after START, before the home lobby. The chosen member becomes
@@ -1806,7 +1863,7 @@ window.KLP48 = window.KLP48 || {};
       leaving = true;
       clearTimers();
       film.classList.add("out");
-      showScreen(KLP48.Save.data.profile.favoritePicked ? "menu" : "favorite");
+      showScreen(afterStartScreen());
       timers.push(setTimeout(function () {
         film.hidden = true;
         document.body.classList.remove("intro-on");
@@ -1860,6 +1917,11 @@ window.KLP48 = window.KLP48 || {};
       if (card) selectFavorite(card.dataset.member);
     });
     $("favOkBtn").addEventListener("click", confirmFavorite);
+    $("nickForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      submitNickname();
+    });
+    $("nickInput").addEventListener("input", paintNickname);
 
     $("songSearch").addEventListener("input", renderLibrary);
     $("songSort").addEventListener("change", renderLibrary);

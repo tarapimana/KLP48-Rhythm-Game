@@ -15,6 +15,7 @@ KLP48.Save = (function () {
       cards: {},        // { cardId: copyCount }
       profile: {
         name: "KLP48 FAN",
+        nameSet: false, // first-run nickname step completed
         oshi: null,
         favoritePicked: false, // first-run favourite member screen shown once
         starterPackGiven: false, // free 10-card starter pack after picking the oshi
@@ -113,6 +114,17 @@ KLP48.Save = (function () {
           }
           if (typeof data.profile.starterPackGiven !== "boolean") data.profile.starterPackGiven = false;
           if (typeof data.profile.name !== "string" || !data.profile.name.trim()) data.profile.name = defaults().profile.name;
+          // Saves from before the nickname step: anyone who renamed, picked an
+          // oshi or already played has finished onboarding.
+          if (!parsed.profile || parsed.profile.nameSet === undefined) {
+            data.profile.nameSet = data.profile.favoritePicked ||
+              data.profile.name !== defaults().profile.name ||
+              (parsed.stats && parsed.stats.totalPlays > 0) ||
+              (parsed.bestScores && Object.keys(parsed.bestScores).length > 0) ||
+              (parsed.cards && Object.keys(parsed.cards).length > 0) ||
+              (typeof parsed.points === "number" && parsed.points > 0);
+          }
+          if (typeof data.profile.nameSet !== "boolean") data.profile.nameSet = false;
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.profile.decks = normalizeDecks(data.profile.decks, data.cards);
           data.profile.activeDeck = typeof data.profile.activeDeck === "number" && isFinite(data.profile.activeDeck) &&
@@ -429,6 +441,16 @@ KLP48.Save = (function () {
         else clean.profile.starterPackGiven = p.starterPackGiven;
       } else {
         clean.profile.starterPackGiven = clean.profile.favoritePicked;
+      }
+      if (p.nameSet != null) {
+        if (typeof p.nameSet !== "boolean") errors.push('"profile.nameSet" must be true or false.');
+        else clean.profile.nameSet = p.nameSet;
+      } else {
+        clean.profile.nameSet = clean.profile.favoritePicked ||
+          clean.profile.name !== defaults().profile.name ||
+          clean.points > 0 ||
+          Object.keys(clean.bestScores).length > 0 ||
+          Object.keys(clean.cards).length > 0;
       }
       if (p.decks != null) {
         if (!Array.isArray(p.decks)) {
