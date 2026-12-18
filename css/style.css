@@ -1880,17 +1880,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.load-who-text small {
-  font-size: clamp(7px, 0.85vw, 10px);
-  font-weight: 900;
-  letter-spacing: .8px;
-  color: #8fc7ee;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.load-row.is-best .load-who-text small { color: #f0cf8a; }
 .load-score {
   font-family: var(--display);
   font-style: italic;

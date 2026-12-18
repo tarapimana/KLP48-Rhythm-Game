@@ -694,13 +694,9 @@ KLP48.Game = (function () {
     });
     const bestScore = document.getElementById("loadBestScore");
     if (bestScore) bestScore.textContent = hasBest ? allBest.toLocaleString() : "\u2014";
-    const bestMeta = document.getElementById("loadBestMeta");
-    if (bestMeta) bestMeta.textContent = "LOCAL BEST \u00b7 ALL DIFFICULTIES";
     const mine = KLP48.Save.entry(song.id, difficulty);
     const myScore = document.getElementById("loadMyScore");
     if (myScore) myScore.textContent = mine ? mine.score.toLocaleString() : "\u2014";
-    const myMeta = document.getElementById("loadMyMeta");
-    if (myMeta) myMeta.textContent = meta.label + " BEST" + (mine ? " \u00b7 " + mine.plays + " PLAY" + (mine.plays === 1 ? "" : "S") : " \u00b7 NO RECORD YET");
     const bar = document.getElementById("loadBar");
     bar.style.width = "6%";
     const loadNow = document.getElementById("loadNow");
