@@ -2148,6 +2148,146 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   background: linear-gradient(180deg, #2f5e9e, var(--denim-deep));
   border: 1px solid rgba(255, 255, 255, 0.4);
 }
+/* generation frames: Kerana Ku Suka (gen2) in sky blue, Green Flash (gen1)
+   in mint, with the same pastel inner plate and name tag as the unit deck */
+.intro-deck-card.is-gen1,
+.intro-deck-card.is-gen2 {
+  background: linear-gradient(160deg, #a4dcfa 0%, #85c9f2 55%, #68b5e7 100%);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 6px 14px rgba(2, 8, 18, 0.42);
+}
+.intro-deck-card.is-gen1 { background: linear-gradient(160deg, #c8f3dd 0%, #aeeac9 55%, #93ddb5 100%); }
+.intro-deck-card.is-gen1::before,
+.intro-deck-card.is-gen2::before {
+  content: "";
+  position: absolute;
+  inset: 4% 4% 15%;
+  z-index: 0;
+  border: 1.5px solid #fff;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fff9ec 0%, #fbf5e9 22%, #eaf3f8 55%, #d3ebf9 78%, #b9e2fb 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px #fff;
+}
+.intro-deck-card.is-gen1::before {
+  border-color: #c3a6e2;
+  background: linear-gradient(180deg, #fefcf6 0%, #fbf9ef 22%, #eefaf2 55%, #e1f7ec 78%, #cdf2df 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(246, 236, 255, 0.95);
+}
+.intro-deck-card.is-gen1 img,
+.intro-deck-card.is-gen2 img {
+  position: absolute;
+  top: 6%;
+  left: 7%;
+  width: 86%;
+  height: 76%;
+  margin: 0;
+  z-index: 1;
+  object-fit: cover;
+  object-position: top center;
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  background: #f8f2e6;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.82);
+}
+.intro-deck-card.is-gen1 .intro-deck-badge,
+.intro-deck-card.is-gen2 .intro-deck-badge {
+  top: 5px;
+  left: 7px;
+  min-width: 0;
+  z-index: 4;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: clamp(14px, 1.5vw, 20px);
+  line-height: 1;
+  letter-spacing: -0.4px;
+  color: #f2fafe;
+  -webkit-text-stroke: 1.5px #3f8fcf;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
+}
+.intro-deck-card.is-gen1 .intro-deck-badge {
+  color: #8fe3b2;
+  -webkit-text-stroke: 1.5px #fff;
+  filter: drop-shadow(0 0 0.5px #4f9f70) drop-shadow(0 1px 0 #4f9f70) drop-shadow(1px 0 0 #4f9f70) drop-shadow(-1px 0 0 #4f9f70);
+}
+.intro-deck-card.is-gen1 .intro-deck-name,
+.intro-deck-card.is-gen2 .intro-deck-name {
+  left: 6%;
+  right: 6%;
+  bottom: 4%;
+  max-width: none;
+  z-index: 4;
+  padding: 3px 4px;
+  border: 1.5px solid #fff;
+  border-radius: 5px;
+  text-align: center;
+  background: linear-gradient(180deg, #5aa6de 0%, #3b86c7 100%);
+  box-shadow: 0 2px 4px rgba(20, 50, 90, 0.22);
+}
+.intro-deck-card.is-gen1 .intro-deck-name { background: linear-gradient(180deg, #7fdca7 0%, #58bd86 100%); }
+.intro-deck-card.is-gen1 .intro-deck-heart,
+.intro-deck-card.is-gen2 .intro-deck-heart {
+  left: auto;
+  right: 7px;
+  top: 7px;
+  bottom: auto;
+  z-index: 4;
+  font-size: 10px;
+}
+/* SR keeps the mint/sky frame but swaps the inner plate edge to gold */
+.intro-deck-card.is-gen1.rarity-SR::before,
+.intro-deck-card.is-gen2.rarity-SR::before {
+  border-color: #d9b46a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 247, 228, 0.95);
+}
+.intro-deck-card.is-gen1.rarity-SR .intro-deck-badge,
+.intro-deck-card.is-gen2.rarity-SR .intro-deck-badge {
+  color: #fff7e6;
+  background: linear-gradient(180deg, #fffaf0 0%, #e8cb93 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #b8924f;
+}
+.intro-deck-card.is-gen1.rarity-SR .intro-deck-name,
+.intro-deck-card.is-gen2.rarity-SR .intro-deck-name {
+  background: linear-gradient(180deg, #e4bf77 0%, #c69c4e 100%);
+  border-color: #f7e8c4;
+}
+/* SSR: holographic pastel edge and cream nameplate */
+.intro-deck-card.is-gen1.rarity-SSR::before,
+.intro-deck-card.is-gen2.rarity-SSR::before {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg, #fffbfd 0%, #fdf3f8 20%, #f0f7fb 46%, #e2f3fc 72%, #cce9fb 100%) padding-box,
+    linear-gradient(140deg, #ffe2b0 0%, #ffc9da 18%, #dfc6ff 36%, #b9dcff 54%, #b7f0e4 72%, #ffe8b0 88%, #ffc9da 100%) border-box;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 0 0 1px #fff;
+}
+.intro-deck-card.is-gen1.rarity-SSR::before {
+  background:
+    linear-gradient(180deg, #fefcf6 0%, #fbf9ef 22%, #eefaf2 55%, #e1f7ec 78%, #cdf2df 100%) padding-box,
+    linear-gradient(140deg, #f0d49a 0%, #f6c9de 28%, #d9c4f0 55%, #b9e6cf 80%, #f0d49a 100%) border-box;
+}
+.intro-deck-card.is-gen1.rarity-SSR .intro-deck-badge,
+.intro-deck-card.is-gen2.rarity-SSR .intro-deck-badge {
+  color: #ffd7e6;
+  background: linear-gradient(96deg, #ffb0cf 0%, #ffe2a0 26%, #bff2c2 46%, #a5d6ff 66%, #d6b8ff 86%, #ffb0cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #e9cd9a;
+}
+.intro-deck-card.is-gen1.rarity-SSR .intro-deck-badge { -webkit-text-stroke-color: #ffffff; }
+.intro-deck-card.is-gen1.rarity-SSR .intro-deck-name,
+.intro-deck-card.is-gen2.rarity-SSR .intro-deck-name {
+  background: linear-gradient(180deg, #fdf2dc 0%, #fbe1c6 100%);
+  border-color: #e2bd7c;
+  color: #1f3c68;
+}
+.intro-deck-card.is-gen1.rarity-SSR .intro-deck-name { color: #1f5e42; }
+
 .intro-deck-empty {
   grid-column: 1 / -1;
   margin: 0;

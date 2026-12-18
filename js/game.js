@@ -781,7 +781,7 @@ KLP48.Game = (function () {
       grid.innerHTML = "";
       introCards.forEach(function (card) {
         const cell = document.createElement("div");
-        cell.className = "intro-deck-card";
+        cell.className = "intro-deck-card" + (card.gen === "2nd Generation" ? " is-gen2" : " is-gen1");
         cell.dataset.rarity = card.rarity;
         const img = document.createElement("img");
         img.src = card.art;
