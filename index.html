@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261218x">
+<link rel="stylesheet" href="css/style.css?v=20261218y">
 </head>
 <body data-screen="title">
 
@@ -393,23 +393,23 @@
       </div>
       <div class="calib-lanes" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i><i></i>
+        <div class="calib-notes" id="calibNotes"></div>
+        <span class="calib-hitline"></span>
       </div>
       <span class="calib-gauge" aria-hidden="true"><i id="calibMeter"></i></span>
-      <div class="calib-center" aria-hidden="true">
-        <span class="calib-target"><i></i></span>
-      </div>
+      <div class="calib-judge" id="calibJudge"></div>
       <div class="calib-bottom">
         <div class="calib-grid" id="calibGrid">
-          <button type="button" class="calib-pad" data-calib="0" aria-label="Calibrate lane S"><span>S</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="1" aria-label="Calibrate lane D"><span>D</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="2" aria-label="Calibrate lane F"><span>F</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="3" aria-label="Calibrate lane J"><span>J</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="4" aria-label="Calibrate lane K"><span>K</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="5" aria-label="Calibrate lane L"><span>L</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="0" aria-label="Lane S pad"><span>S</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="1" aria-label="Lane D pad"><span>D</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="2" aria-label="Lane F pad"><span>F</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="3" aria-label="Lane J pad"><span>J</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="4" aria-label="Lane K pad"><span>K</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="5" aria-label="Lane L pad"><span>L</span><em>0</em></button>
         </div>
-        <div class="calib-prompt">TAP EACH LANE OR PRESS S D F J K L &middot; HOLD TWO PADS FOR MULTI-TOUCH</div>
+        <div class="calib-prompt">HIT EACH NOTE AS IT REACHES THE LINE &middot; S D F J K L OR TAP THE PADS</div>
         <div class="calib-actions">
-          <button class="calib-reset" id="calibResetBtn" type="button">RESET COUNTERS</button>
+          <button class="calib-reset" id="calibStartBtn" type="button">RESTART 20s RUN</button>
         </div>
       </div>
     </div>
@@ -1099,11 +1099,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261218x"></script>
-<script src="js/charts.js?v=20261218x"></script>
-<script src="js/cards.js?v=20261218x"></script>
-<script src="js/save.js?v=20261218x"></script>
-<script src="js/game.js?v=20261218x"></script>
-<script src="js/app.js?v=20261218x"></script>
+<script src="js/data.js?v=20261218y"></script>
+<script src="js/charts.js?v=20261218y"></script>
+<script src="js/cards.js?v=20261218y"></script>
+<script src="js/save.js?v=20261218y"></script>
+<script src="js/game.js?v=20261218y"></script>
+<script src="js/app.js?v=20261218y"></script>
 </body>
 </html>

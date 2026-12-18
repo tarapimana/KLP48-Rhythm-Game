@@ -98,6 +98,7 @@ window.KLP48 = window.KLP48 || {};
   function showScreen(name) {
     if (!SCREENS.includes(name)) return;
     if (currentScreen === "game" && name !== "game" && KLP48.Game.isRunning()) KLP48.Game.stop();
+    if (currentScreen === "calibration" && name !== "calibration") stopCalibRun();
     currentScreen = name;
     document.body.dataset.screen = name;
     SCREENS.forEach(function (s) {
@@ -1527,7 +1528,7 @@ window.KLP48 = window.KLP48 || {};
   let calibrationReturn = "menu";
 
   function renderCalibration() {
-    // The test uses the current song's real cover and metadata as its stage.
+    // The test uses the current song's real cover, metadata and chart excerpt.
     const song = currentSong() || (KLP48.SONGS && KLP48.SONGS[0]);
     if (song) {
       const bg = $("calibBg");
@@ -1537,7 +1538,7 @@ window.KLP48 = window.KLP48 || {};
       const bpmEl = $("calibBpm");
       if (bpmEl) bpmEl.textContent = song.bpm + " BPM";
     }
-    resetCalib();
+    startCalibRun();
   }
 
   function openCalibration() {
@@ -1554,7 +1555,6 @@ window.KLP48 = window.KLP48 || {};
     $("audioOffset").value = s.audioOffset || 0;
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     $("saveStatus").textContent = "";
-    resetCalib();
     $("optionModal").classList.add("show");
   }
 
@@ -1614,41 +1614,97 @@ window.KLP48 = window.KLP48 || {};
     });
   }
 
-  /* ---------- touch calibration test ---------- */
-  // Each pad counts taps so dead spots show up. The readout measures how long
-  // the tap takes to reach the next paint (input latency) and flags multi-touch.
+  /* ---------- touch calibration: a 20-second gameplay excerpt ---------- */
+  // The test plays the first twenty seconds of the current song's chart so all
+  // six lanes, multi-touch and timing can be checked on a real run.
   const CALIB_LANES = ["S", "D", "F", "J", "K", "L"];
-  const calibPointers = new Map();
-  let calibPaintToken = 0;
+  const CALIB_RUN_MS = 20000;
+  const CALIB_APPROACH = 1800;
+  const CALIB_PERFECT = 55;
+  const CALIB_GREAT = 110;
+  const CALIB_GOOD = 175;
+  const CALIB_MISS = 230;
+  let calibRun = null;
+  let calibAudio = null;
+  let calibJudgeTimer = 0;
 
   function calibPad(lane) {
     return document.querySelector('#calibGrid [data-calib="' + lane + '"]');
   }
 
-  function updateCalibReadout(lane, ms) {
+  function calibStatus(text, ok) {
     const el = $("calibReadout");
     if (!el) return;
-    const active = new Set(calibPointers.values());
-    let text;
-    if (active.size >= 2) {
-      text = "MULTI-TOUCH OK \u00b7 " + active.size + " PADS";
-    } else if (typeof lane === "number") {
-      text = "LANE " + CALIB_LANES[lane] + " OK";
-      if (typeof ms === "number") text += " \u00b7 " + Math.round(ms) + " MS TO PAINT";
-    } else {
-      text = "NO TAPS YET";
-    }
     el.textContent = text;
-    el.classList.toggle("ok", text.indexOf("OK") !== -1);
-    // The meter and its label report the same measured paint time, so the
-    // gauge is feedback rather than decoration.
-    if (typeof ms === "number") {
-      const shown = Math.round(ms);
-      const msEl = $("calibMs");
-      if (msEl) msEl.textContent = shown + " ms";
-      const meter = $("calibMeter");
-      if (meter) meter.style.top = Math.max(4, Math.min(62, 4 + shown * 0.45)) + "%";
+    el.classList.toggle("ok", !!ok);
+  }
+
+  function calibShowMs(text) {
+    const el = $("calibMs");
+    if (el) el.textContent = text;
+  }
+
+  // The top bar is the run's progress, not a decoration.
+  function calibProgress(pct) {
+    const meter = $("calibMeter");
+    if (!meter) return;
+    meter.style.width = (Math.max(0, Math.min(1, pct)) * 100) + "%";
+  }
+
+  function flashCalibJudge(text, ok) {
+    const el = $("calibJudge");
+    if (!el) return;
+    if (!text) { el.classList.remove("show"); return; }
+    el.textContent = text;
+    el.classList.toggle("is-miss", !ok);
+    el.classList.add("show");
+    clearTimeout(calibJudgeTimer);
+    calibJudgeTimer = setTimeout(function () { el.classList.remove("show"); }, 420);
+  }
+
+  // First twenty seconds of the song's chart. The lanes follow a serpentine
+  // walk across all six pads so the short run exercises every touch lane while
+  // keeping the song's real rhythm.
+  function calibExcerpt(song) {
+    if (!song) return [];
+    const diffs = song.difficulties || [];
+    const order = diffs.indexOf("normal") >= 0 ? ["normal", "easy"] : diffs.slice(0, 2);
+    let chart = null;
+    for (let i = 0; i < order.length && !chart; i++) chart = KLP48.getChart(song.id, order[i]);
+    if (!chart || !chart.notes || !chart.notes.length) return [];
+    let cursor = 0;
+    let dir = 1;
+    return chart.notes
+      .filter(function (n) { return n.time >= 0 && n.time * 1000 <= CALIB_RUN_MS - 700; })
+      .map(function (n) {
+        const lane = cursor;
+        cursor += dir;
+        if (cursor > CALIB_LANES.length - 1) { cursor = CALIB_LANES.length - 2; dir = -1; }
+        else if (cursor < 0) { cursor = 1; dir = 1; }
+        return { t: Math.round(n.time * 1000), lane: lane, el: null, done: false };
+      });
+  }
+
+  function calibStartAudio(song) {
+    calibStopAudio();
+    if (!song || !song.audio) return;
+    try {
+      calibAudio = new Audio(song.audio);
+      calibAudio.volume = 0.55;
+      const played = calibAudio.play();
+      if (played && played.catch) played.catch(function () {});
+    } catch (err) {
+      calibAudio = null;
     }
+  }
+
+  function calibStopAudio() {
+    if (!calibAudio) return;
+    try {
+      calibAudio.pause();
+      calibAudio.currentTime = 0;
+    } catch (err) { /* audio may already be released */ }
+    calibAudio = null;
   }
 
   function calibHit(lane) {
@@ -1662,19 +1718,143 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function resetCalib() {
-    calibPaintToken++;
-    calibPointers.clear();
     document.querySelectorAll("#calibGrid .calib-pad").forEach(function (pad) {
       pad.dataset.hits = "0";
       const count = pad.querySelector("em");
       if (count) count.textContent = "0";
       pad.classList.remove("tested", "pressed");
     });
-    const msEl = $("calibMs");
-    if (msEl) msEl.textContent = "0 ms";
-    const meter = $("calibMeter");
-    if (meter) meter.style.top = "4%";
-    updateCalibReadout();
+    const layer = $("calibNotes");
+    if (layer) layer.innerHTML = "";
+    calibShowMs("0 ms");
+    calibProgress(0);
+    flashCalibJudge("");
+  }
+
+  function stopCalibRun() {
+    if (calibRun) {
+      calibRun.active = false;
+      if (calibRun.raf) cancelAnimationFrame(calibRun.raf);
+    }
+    calibRun = null;
+    calibStopAudio();
+    const layer = $("calibNotes");
+    if (layer) layer.innerHTML = "";
+  }
+
+  function startCalibRun() {
+    stopCalibRun();
+    resetCalib();
+    const song = currentSong() || (KLP48.SONGS && KLP48.SONGS[0]);
+    const notes = calibExcerpt(song);
+    const layer = $("calibNotes");
+    if (!notes.length) {
+      calibStatus("NO CHART FOR THIS SONG", false);
+      return;
+    }
+    calibRun = {
+      active: true,
+      notes: notes,
+      hits: 0,
+      offsetSum: 0,
+      t0: 0,
+      raf: 0
+    };
+    calibStatus("20 SECOND RUN \u00b7 " + notes.length + " NOTES", false);
+    calibShowMs("0 ms");
+    const btn = $("calibStartBtn");
+    if (btn) btn.textContent = "RESTART 20s RUN";
+    calibStartAudio(song);
+    calibRun.t0 = performance.now();
+    calibRun.raf = requestAnimationFrame(calibFrame);
+    if (layer) layer.innerHTML = "";
+  }
+
+  function calibMissNote(note) {
+    note.done = true;
+    if (!note.el) return;
+    const el = note.el;
+    note.el = null;
+    el.classList.add("missed");
+    setTimeout(function () { el.remove(); }, 220);
+  }
+
+  function calibFrame(now) {
+    const run = calibRun;
+    if (!run || !run.active) return;
+    const elapsed = now - run.t0;
+    const layer = $("calibNotes");
+    if (!layer) return;
+    run.notes.forEach(function (note) {
+      if (note.done) return;
+      const until = note.t - elapsed;
+      if (!note.el && until <= CALIB_APPROACH && until >= -CALIB_MISS) {
+        const el = document.createElement("b");
+        el.className = "calib-note";
+        el.style.left = ((note.lane + 0.5) / CALIB_LANES.length * 100) + "%";
+        el.textContent = CALIB_LANES[note.lane];
+        note.el = el;
+        layer.appendChild(el);
+      }
+      if (note.el) {
+        const pct = Math.max(0, Math.min(1.13, 1 - until / CALIB_APPROACH));
+        note.el.style.top = (pct * 100) + "%";
+      }
+      if (until < -CALIB_MISS) calibMissNote(note);
+    });
+    calibProgress(Math.min(1, elapsed / CALIB_RUN_MS));
+    if (elapsed >= CALIB_RUN_MS) {
+      finishCalibRun();
+      return;
+    }
+    run.raf = requestAnimationFrame(calibFrame);
+  }
+
+  function judgeCalibLane(lane) {
+    const run = calibRun;
+    if (!run || !run.active) return;
+    const now = performance.now() - run.t0;
+    let best = null;
+    let bestAbs = Infinity;
+    run.notes.forEach(function (note) {
+      if (note.done || note.lane !== lane) return;
+      const d = Math.abs(now - note.t);
+      if (d < bestAbs) { bestAbs = d; best = note; }
+    });
+    if (!best || bestAbs > CALIB_GOOD) {
+      flashCalibJudge("MISS", false);
+      calibStatus("MISS \u00b7 LANE " + CALIB_LANES[lane], false);
+      return;
+    }
+    const offset = Math.round(now - best.t);
+    best.done = true;
+    if (best.el) { best.el.remove(); best.el = null; }
+    run.hits++;
+    run.offsetSum += offset;
+    calibHit(lane);
+    const label = bestAbs <= CALIB_PERFECT ? "PERFECT" : bestAbs <= CALIB_GREAT ? "GREAT" : "GOOD";
+    const signed = (offset > 0 ? "+" : "") + offset;
+    flashCalibJudge(label, true);
+    calibStatus(label + " \u00b7 LANE " + CALIB_LANES[lane] + " \u00b7 " + signed + " MS", true);
+    calibShowMs(signed + " ms");
+  }
+
+  function finishCalibRun() {
+    const run = calibRun;
+    if (!run) return;
+    run.active = false;
+    if (run.raf) cancelAnimationFrame(run.raf);
+    calibStopAudio();
+    const layer = $("calibNotes");
+    if (layer) layer.innerHTML = "";
+    calibProgress(1);
+    const total = run.notes.length;
+    const avg = run.hits ? Math.round(run.offsetSum / run.hits) : 0;
+    calibStatus("RUN COMPLETE \u00b7 " + run.hits + "/" + total + " HITS", true);
+    calibShowMs(run.hits ? "AVG " + (avg > 0 ? "+" : "") + avg + " ms" : "NO HITS");
+    flashCalibJudge("DONE", true);
+    const btn = $("calibStartBtn");
+    if (btn) btn.textContent = "RUN AGAIN";
   }
 
   function bindCalibration() {
@@ -1684,42 +1864,28 @@ window.KLP48 = window.KLP48 || {};
       const lane = Number(pad.dataset.calib);
       pad.addEventListener("pointerdown", function (e) {
         e.preventDefault();
-        calibPointers.set(e.pointerId, lane);
         pad.classList.add("pressed");
-        calibHit(lane);
-        // Report the lane at once so a quick tap still registers even if the
-        // finger lifts before the next frame paints.
-        updateCalibReadout(calibPointers.size >= 2 ? undefined : lane);
-        const t0 = performance.now();
-        const token = calibPaintToken;
-        requestAnimationFrame(function () {
-          if (token !== calibPaintToken) return;
-          if (calibPointers.size >= 2) updateCalibReadout();
-          else updateCalibReadout(lane, performance.now() - t0);
-        });
+        judgeCalibLane(lane);
       });
       ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
         pad.addEventListener(ev, function (e) {
-          calibPointers.delete(e.pointerId);
           pad.classList.remove("pressed");
-          if (calibPointers.size >= 2) updateCalibReadout();
         });
       });
     });
-    $("calibResetBtn").addEventListener("click", resetCalib);
+    $("calibStartBtn").addEventListener("click", startCalibRun);
     document.addEventListener("keydown", function (e) {
       if (currentScreen !== "calibration") return;
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const lane = ["s", "d", "f", "j", "k", "l"].indexOf(e.key.toLowerCase());
       if (lane < 0 || e.repeat) return;
       e.preventDefault();
-      calibHit(lane);
-      updateCalibReadout(lane);
       const pad = calibPad(lane);
       if (pad) {
         pad.classList.add("pressed");
-        setTimeout(function () { pad.classList.remove("pressed"); }, 140);
+        setTimeout(function () { pad.classList.remove("pressed"); }, 120);
       }
+      judgeCalibLane(lane);
     });
     resetCalib();
   }
