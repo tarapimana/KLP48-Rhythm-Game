@@ -28,6 +28,9 @@
   --mint: #3ec9a0;
   --mint-deep: #178f6c;
   /* rarity */
+  --r-C: #8fa3b8;
+  --r-B: #3f9a72;
+  --r-A: #7a63b8;
   --r-R: #1f7ac2;
   --r-SR: #b07f14;
   --r-SSR: #e03564;
@@ -1339,6 +1342,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   transition: transform .12s ease, box-shadow .12s ease;
 }
 .card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(29, 63, 110, 0.26), inset 0 0 0 2.5px var(--rarity); }
+.card.rarity-C { --rarity: var(--r-C); }
+.card.rarity-B { --rarity: var(--r-B); }
+.card.rarity-A { --rarity: var(--r-A); }
 .card.rarity-SR { --rarity: var(--r-SR); }
 .card.rarity-SSR { --rarity: var(--r-SSR); }
 .card .card-art { position: absolute; inset: 3px; background-size: cover; background-position: top center; border-radius: 7px; }
@@ -2835,6 +2841,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   box-shadow: 0 6px 14px rgba(2, 8, 18, 0.38);
   --rarity: rgba(255, 255, 255, 0.7);
 }
+.intro-deck-card[data-rarity="C"] { --rarity: var(--r-C); }
+.intro-deck-card[data-rarity="B"] { --rarity: var(--r-B); }
+.intro-deck-card[data-rarity="A"] { --rarity: var(--r-A); }
 .intro-deck-card[data-rarity="R"] { --rarity: var(--r-R); }
 .intro-deck-card[data-rarity="SR"] { --rarity: var(--r-SR); }
 .intro-deck-card[data-rarity="SSR"] { --rarity: var(--r-SSR); }
@@ -5023,6 +5032,19 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   text-shadow: none;
 }
 
+/* C / B / A (2nd gen): cool, plain frames with a tinted badge and nameplate.
+   These sit below the gen-1 mint identity on purpose, so graduated cards keep
+   their mint-and-lilac look. */
+.col-card.rarity-C .col-card-top { border-color: #cfdae5; }
+.col-card.rarity-C .col-card-badge { color: #f4f8fb; -webkit-text-stroke-color: #8fa3b8; }
+.col-card.rarity-C .col-card-foot { background: linear-gradient(180deg, #a9bccd 0%, #8097ac 100%); }
+.col-card.rarity-B .col-card-top { border-color: #b3e0c9; }
+.col-card.rarity-B .col-card-badge { color: #f0fbf5; -webkit-text-stroke-color: #3f9a72; }
+.col-card.rarity-B .col-card-foot { background: linear-gradient(180deg, #6fc39e 0%, #3f9a72 100%); }
+.col-card.rarity-A .col-card-top { border-color: #d3c6ef; }
+.col-card.rarity-A .col-card-badge { color: #f6f2ff; -webkit-text-stroke-color: #7a63b8; }
+.col-card.rarity-A .col-card-foot { background: linear-gradient(180deg, #a690d8 0%, #7a63b8 100%); }
+
 /* Graduated (1st generation): mint & lilac pastel letter card. */
 .col-card.is-gen1 {
   background: linear-gradient(160deg, #c8f3dd 0%, #aeeac9 55%, #93ddb5 100%);
@@ -5330,6 +5352,9 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   text-align: left;
   transition: transform .12s ease, box-shadow .12s ease;
 }
+.unit-slot.rarity-C { --rarity: var(--r-C); }
+.unit-slot.rarity-B { --rarity: var(--r-B); }
+.unit-slot.rarity-A { --rarity: var(--r-A); }
 .unit-slot.rarity-SR { --rarity: var(--r-SR); }
 .unit-slot.rarity-SSR { --rarity: var(--r-SSR); }
 .unit-slot.is-empty {
@@ -8119,6 +8144,9 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   border-radius: 12px;
   box-shadow: 0 12px 20px rgba(29, 63, 110, 0.28), inset 0 0 0 3px rgba(255, 255, 255, 0.35);
 }
+.pack-cards .flip-card.rarity-C .flip-back { background: linear-gradient(160deg, #bccbd9 0%, #8da3b8 65%, #6f869c 100%); }
+.pack-cards .flip-card.rarity-B .flip-back { background: linear-gradient(160deg, #74cba4 0%, #3f9a72 65%, #2c7a57 100%); }
+.pack-cards .flip-card.rarity-A .flip-back { background: linear-gradient(160deg, #b3a0e0 0%, #7a63b8 65%, #5d4796 100%); }
 .pack-cards .flip-card.rarity-R .flip-back { background: linear-gradient(160deg, #6db0ee 0%, #3585cf 65%, #2469a8 100%); }
 .pack-cards .flip-card.rarity-SR .flip-back { background: linear-gradient(160deg, #ff85a5 0%, #ec4572 65%, #bd2a55 100%); }
 .pack-cards .flip-card.rarity-SSR .flip-back {

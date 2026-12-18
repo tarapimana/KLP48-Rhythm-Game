@@ -729,7 +729,7 @@ window.KLP48 = window.KLP48 || {};
           '<button class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Change card in slot ' + (i + 1) + ': ' + escapeHtml(card.name) + '">' +
             '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
             '<span class="unit-slot-badge">' + card.rarity + '</span>' +
-            (gen2 ? (card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
+            (gen2 ? (KLP48.Cards.isHigh(card.rarity) ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
               : '<span class="unit-slot-bow" aria-hidden="true">' + MINT_BOW_SVG + "</span>") +
             '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + '</b><em>' + card.appeal.toLocaleString() + '</em></span>' +
           '</button>';
@@ -808,7 +808,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
-    const dressed = gen2 && card.rarity !== "R";
+    const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     return (
       '<span class="col-card-top">' +
@@ -819,7 +819,7 @@ window.KLP48 = window.KLP48 || {};
       "</span>" +
       (gen2
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
-        : (card.rarity !== "R" ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
+        : (KLP48.Cards.isHigh(card.rarity) ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
           '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
       (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
@@ -891,12 +891,14 @@ window.KLP48 = window.KLP48 || {};
     });
   }
 
-  const RARITY_ORDER = { SSR: 0, SR: 1, R: 2 };
+  // Collection sorting follows the same low-to-high tier ladder as the packs.
+  const RARITY_ORDER = {};
+  KLP48.Cards.RARITY_ORDER.forEach(function (r, i) { RARITY_ORDER[r] = i; });
 
   function ownedPool() {
     return KLP48.Cards.POOL.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; })
       .slice()
-      .sort(function (a, b) { return RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity] || b.appeal - a.appeal; });
+      .sort(function (a, b) { return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity] || b.appeal - a.appeal; });
   }
 
   function loadUnitDrafts() {
@@ -931,7 +933,7 @@ window.KLP48 = window.KLP48 || {};
           '<button class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ": " + escapeHtml(card.name) + '">' +
             '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
             '<span class="unit-slot-badge">' + card.rarity + "</span>" +
-            (gen2 ? (card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
+            (gen2 ? (KLP48.Cards.isHigh(card.rarity) ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
               : '<span class="unit-slot-bow" aria-hidden="true">' + MINT_BOW_SVG + "</span>") +
             '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + "</b><em>" + card.appeal.toLocaleString() + "</em></span>" +
           "</button>";
@@ -1058,7 +1060,7 @@ window.KLP48 = window.KLP48 || {};
       })
       .slice()
       .sort(function (a, b) {
-        return order[a.rarity] - order[b.rarity] || a.name.localeCompare(b.name);
+        return order[b.rarity] - order[a.rarity] || a.name.localeCompare(b.name);
       });
 
     const gallery = cardsTab === "collection";

@@ -6,13 +6,23 @@
 window.KLP48 = window.KLP48 || {};
 
 KLP48.Cards = (function () {
+  // Tier ladder, low to high. Free packs lean hard on the bottom tiers; paid
+  // packs roll the same ladder with better odds, and shop packs can set a
+  // floor. Every pack walks this order, so collecting climbs C -> SSR.
+  const RARITY_ORDER = ["C", "B", "A", "R", "SR", "SSR"];
   const RARITIES = {
-    R:   { id: "R",   label: "RARE",         stars: 1, color: "#1f7ac2", weight: 70, appeal: [100, 199] },
-    SR:  { id: "SR",  label: "SUPER RARE",   stars: 2, color: "#b07f14", weight: 25, appeal: [300, 399] },
-    SSR: { id: "SSR", label: "SPECIAL RARE", stars: 3, color: "#e03564", weight: 5,  appeal: [500, 599] }
+    C:   { id: "C",   label: "COMMON",       stars: 0, color: "#8fa3b8", weight: 7,  appeal: [10, 39] },
+    B:   { id: "B",   label: "UNCOMMON",     stars: 1, color: "#3f9a72", weight: 10, appeal: [40, 69] },
+    A:   { id: "A",   label: "ADVANCED",     stars: 2, color: "#7a63b8", weight: 8,  appeal: [70, 99] },
+    R:   { id: "R",   label: "RARE",         stars: 3, color: "#1f7ac2", weight: 45, appeal: [100, 199] },
+    SR:  { id: "SR",  label: "SUPER RARE",   stars: 4, color: "#b07f14", weight: 25, appeal: [300, 399] },
+    SSR: { id: "SSR", label: "SPECIAL RARE", stars: 5, color: "#e03564", weight: 5,  appeal: [500, 599] }
   };
-  // Starter pack has much lower high-rarity odds than normal packs.
-  const STARTER_WEIGHTS = { R: 90, SR: 8, SSR: 2 };
+  // Free pack odds: the daily pack, missions, the starter pack and both free
+  // shop packs. Bottom tiers dominate, SSR is a 1 in 100 dream. Paid shop packs
+  // fall back to the RARITIES weights above, which stay R-heavy with a floor
+  // option for the guaranteed mega pack.
+  const STARTER_WEIGHTS = { C: 46, B: 26, A: 16, R: 8, SR: 3, SSR: 1 };
   // Free pack categories: 2nd generation "Kerana Ku Suka" and 1st generation
   // "Green Flash". Both are obtained for free through the starter pack, daily
   // packs and missions; the shop's daily free pack draws from Kerana Ku Suka.
@@ -61,7 +71,7 @@ KLP48.Cards = (function () {
   // Fixed pool: every member x every rarity.
   const POOL = [];
   KLP48.MEMBERS.forEach(function (member, i) {
-    ["R", "SR", "SSR"].forEach(function (rarity) {
+    RARITY_ORDER.forEach(function (rarity) {
       const theme = MEMBER_THEMES[member] || { gen: "2nd Generation", colors: ["#8be7d2", "#2b6f77"], flavor: "" };
       POOL.push({
         id: slug(member) + "-" + rarity.toLowerCase(),
@@ -95,22 +105,26 @@ KLP48.Cards = (function () {
   function pickWeightedRarity(weights) {
     const roll = Math.random() * 100;
     let acc = 0;
-    for (const key of ["R", "SR", "SSR"]) {
+    for (const key of RARITY_ORDER) {
       acc += weights ? (weights[key] || 0) : RARITIES[key].weight;
       if (roll < acc) return key;
     }
-    return "R";
+    return RARITY_ORDER[RARITY_ORDER.length - 1];
   }
 
   // Rarity roll that never returns anything below `min` (used by the shop's
   // guaranteed packs): keep rolling the normal odds until the floor is met.
   function pickRarityAtLeast(min, weights) {
-    const order = ["R", "SR", "SSR"];
-    const floor = Math.max(0, order.indexOf(min));
+    const floor = Math.max(0, RARITY_ORDER.indexOf(min));
     let rarity = pickWeightedRarity(weights);
     let guard = 0;
-    while (order.indexOf(rarity) < floor && guard++ < 200) rarity = pickWeightedRarity(weights);
-    return order.indexOf(rarity) < floor ? order[floor] : rarity;
+    while (RARITY_ORDER.indexOf(rarity) < floor && guard++ < 200) rarity = pickWeightedRarity(weights);
+    return RARITY_ORDER.indexOf(rarity) < floor ? RARITY_ORDER[floor] : rarity;
+  }
+
+  // Cards at SR and above carry the extra bows, sparkles and foil sweep.
+  function isHigh(rarity) {
+    return RARITY_ORDER.indexOf(rarity) >= RARITY_ORDER.indexOf("SR");
   }
 
   // Grants one random card (rarity-weighted) and records ownership.
@@ -201,6 +215,7 @@ KLP48.Cards = (function () {
 
   return {
     RARITIES: RARITIES,
+    RARITY_ORDER: RARITY_ORDER,
     STARTER_WEIGHTS: STARTER_WEIGHTS,
     FREE_CATEGORY: FREE_CATEGORY,
     FREE_CATEGORIES: FREE_CATEGORIES,
@@ -212,6 +227,7 @@ KLP48.Cards = (function () {
     owned: owned,
     grantRandom: grantRandom,
     openPack: openPack,
+    isHigh: isHigh,
     canClaim: canClaim,
     todayStr: todayStr,
     yesterdayStr: yesterdayStr,
