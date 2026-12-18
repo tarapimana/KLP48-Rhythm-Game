@@ -1415,6 +1415,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .modal.daily-modal .close-x:active { transform: scale(.94); }
 .daily-modal .daily-board { margin: 0; }
+/* the popup holds both boards but each lobby entry shows only its own */
+#dailyModal[data-pane="checkin"] .mission-card { display: none; }
+#dailyModal[data-pane="mission"] .daily-board { display: none; }
 .daily-board {
   max-width: none;
   margin: 0;

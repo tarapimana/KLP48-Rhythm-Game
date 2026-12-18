@@ -1124,9 +1124,14 @@ window.KLP48 = window.KLP48 || {};
     return 50 + Math.min((day - 1) * 10, 60);
   }
 
-  function openDaily() {
+  function openDaily(pane) {
     const modal = $("dailyModal");
     if (!modal) return;
+    // the lobby has one entry for the check-in board and one for the mission
+    // board, so the popup only shows the board that was asked for
+    const view = pane === "mission" ? "mission" : "checkin";
+    modal.dataset.pane = view;
+    $("dailyModalTitle").textContent = view === "mission" ? "DAILY MISSIONS" : "DAILY LOGIN BONUS";
     modal.classList.add("show");
     modal.scrollTop = 0;
     updateDaily();
@@ -2271,8 +2276,8 @@ window.KLP48 = window.KLP48 || {};
       showScreen("shop");
     }
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
-    $("tileDaily").addEventListener("click", openDaily);
-    $("lobbyDailyBtn").addEventListener("click", openDaily);
+    $("tileDaily").addEventListener("click", function () { openDaily("checkin"); });
+    $("tileMissions").addEventListener("click", function () { openDaily("mission"); });
     $("lobbyFreeBtn").addEventListener("click", openShopFree);
     $("lobbyPromoBtn").addEventListener("click", openShopFree);
     $("lobbyMenuBtn").addEventListener("click", openOptions);
