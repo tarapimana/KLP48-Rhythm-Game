@@ -550,19 +550,6 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lobby-diamond em {
-  font-style: normal;
-  font-size: 7px;
-  font-weight: 900;
-  letter-spacing: .8px;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: var(--denim-deep);
-  background: #eaf4fd;
-  box-shadow: inset 0 0 0 1px rgba(47, 94, 158, 0.25);
-  white-space: nowrap;
-}
 
 .lobby-promo {
   grid-area: promo;
@@ -4098,7 +4085,6 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lobby-ring { width: clamp(120px, 30vh, 168px); }
   .lobby-diamond h2 { font-size: clamp(13px, 3.4vh, 18px); max-width: 104px; }
   .lobby-diamond small { font-size: 6.5px; }
-  .lobby-diamond em { font-size: 6px; padding: 1px 6px; }
   .lobby-promo { padding: 9px 8px 7px; gap: 5px; }
   .lobby-promo::before { height: 4px; }
   .lobby-promo-card { margin-top: 4px; padding: 6px 6px 7px; }
