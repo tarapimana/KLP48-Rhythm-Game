@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game", "calibration"];
-  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
+  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "shop", "profile", "game", "calibration"];
+  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   const MAIL_SVG =
     '<svg viewBox="0 0 64 46" aria-hidden="true">' +
@@ -113,7 +113,6 @@ window.KLP48 = window.KLP48 || {};
     if (name === "library") renderLibrary();
     if (name === "prep") renderStagePrep();
     if (name === "cards") renderCards();
-    if (name === "daily") { updateDaily(); renderMissions(); }
     if (name === "shop") renderShop();
     if (name === "profile") renderProfile();
     if (name === "calibration") renderCalibration();
@@ -1118,6 +1117,15 @@ window.KLP48 = window.KLP48 || {};
   // Same curve as Cards.claimDaily(): +50, then +10 a day up to +110.
   function dailyBonus(day) {
     return 50 + Math.min((day - 1) * 10, 60);
+  }
+
+  function openDaily() {
+    const modal = $("dailyModal");
+    if (!modal) return;
+    modal.classList.add("show");
+    modal.scrollTop = 0;
+    updateDaily();
+    renderMissions();
   }
 
   function updateDaily() {
@@ -2184,8 +2192,13 @@ window.KLP48 = window.KLP48 || {};
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
-      const opens = document.querySelectorAll(".modal-backdrop.show");
-      const open = opens.length ? opens[opens.length - 1] : null;
+      const opens = Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop.show"));
+      // close the top-most layer first: the pack reveal sits above the daily popup
+      const open = opens.length ? opens.reduce(function (a, b) {
+        const za = parseInt(getComputedStyle(a).zIndex, 10) || 0;
+        const zb = parseInt(getComputedStyle(b).zIndex, 10) || 0;
+        return zb > za ? b : a;
+      }) : null;
       if (!open || open.id === "resultModal") return;
       if (open.id === "highTierModal") closeHighTier();
       else {
@@ -2253,8 +2266,8 @@ window.KLP48 = window.KLP48 || {};
       showScreen("shop");
     }
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
-    $("tileDaily").addEventListener("click", function () { showScreen("daily"); });
-    $("lobbyDailyBtn").addEventListener("click", function () { showScreen("daily"); });
+    $("tileDaily").addEventListener("click", openDaily);
+    $("lobbyDailyBtn").addEventListener("click", openDaily);
     $("lobbyFreeBtn").addEventListener("click", openShopFree);
     $("lobbyPromoBtn").addEventListener("click", openShopFree);
     $("lobbyMenuBtn").addEventListener("click", openOptions);
@@ -2326,7 +2339,7 @@ window.KLP48 = window.KLP48 || {};
     });
     setInterval(function () {
       updateDaily();
-      if (currentScreen === "daily") $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
+      if ($("dailyModal").classList.contains("show")) $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
       if (currentScreen === "shop") renderShop();
     }, 1000);
 
