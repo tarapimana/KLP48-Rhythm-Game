@@ -2011,7 +2011,6 @@ body[data-screen="daily"] main { padding: 16px 14px 10px; }
   color: #fff;
   text-shadow: 0 2px 12px rgba(143, 199, 238, 0.45);
 }
-.intro-meta { font-size: 11px; letter-spacing: 1.6px; color: var(--sky); font-weight: 700; }
 .intro-diff {
   display: inline-block;
   margin-top: 6px;

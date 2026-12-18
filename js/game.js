@@ -755,7 +755,6 @@ KLP48.Game = (function () {
     cover.src = song.cover;
     cover.alt = song.title + " cover";
     document.getElementById("introTitle").textContent = song.title.toUpperCase();
-    document.getElementById("introMeta").textContent = song.artist + " · " + song.bpm + " BPM";
     const diffEl = document.getElementById("introDiff");
     diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label;
     diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
