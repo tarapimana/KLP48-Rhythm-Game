@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261217y">
+<link rel="stylesheet" href="css/style.css?v=20261218a">
 </head>
 <body data-screen="title">
 
@@ -358,7 +358,7 @@
       <div class="panel daily-card">
         <div class="eyebrow">DAILY REWARDS</div>
         <h2>COME BACK EVERY DAY</h2>
-        <p class="muted">Claim a pack of points and KLP48 cards. Consecutive days grow the bonus.</p>
+        <p class="muted">Claim a pack of points and Kerana Ku Suka cards. Consecutive days grow the bonus.</p>
         <div class="week-row" id="dailyWeek"></div>
         <div class="stats daily-stats">
           <div class="stat"><b id="dailyStreak">0</b><small>DAY STREAK</small></div>
@@ -448,7 +448,7 @@
               <div class="free-hero-copy">
                 <span class="free-ready" id="freeReadyPill">READY TO CLAIM NOW</span>
                 <h2 class="shop-title">Daily Free Pack</h2>
-                <p class="shop-lead">Open <b>3 KLP48 member cards</b> for free! No points spent&mdash;resets automatically every day at <b>12:00 AM</b>.</p>
+                <p class="shop-lead">Open <b>3 Kerana Ku Suka cards</b> for free! No points spent&mdash;resets automatically every day at <b>12:00 AM</b>.</p>
                 <button class="free-claim-btn" id="shopFreeBigBtn" type="button">
                   <span id="shopFreeBigText">CLAIM FREE PACK</span><i>0 PTS</i>
                 </button>
@@ -520,6 +520,7 @@
             <div class="cards-info">
               <h2 id="cardsSelName">&mdash;</h2>
               <div class="cards-sel-meta" id="cardsSelMeta">&mdash;</div>
+              <div class="cards-sel-row"><small>CATEGORY</small><b id="cardsSelCategory">&mdash;</b></div>
               <div class="cards-sel-row"><small>APPEAL</small><b id="cardsSelAppeal">&mdash;</b></div>
               <div class="cards-sel-row"><small>STARS</small><b id="cardsSelStars">&mdash;</b></div>
               <div class="cards-sel-row"><small>COPIES</small><b id="cardsSelCopies">0</b></div>
@@ -541,9 +542,9 @@
                 <button class="chip" data-filter="SR" type="button">SR</button>
                 <button class="chip" data-filter="SSR" type="button">SSR</button>
               </div>
-              <div class="filter-chips" id="cardGenFilters" aria-label="Filter by generation">
-                <button class="chip selected" data-gen="all" type="button">ALL GEN</button>
-                <button class="chip" data-gen="2nd Generation" type="button">2ND GEN</button>
+              <div class="filter-chips" id="cardGenFilters" aria-label="Filter by category">
+                <button class="chip selected" data-gen="all" type="button">ALL CARDS</button>
+                <button class="chip" data-gen="2nd Generation" type="button">KERANA KU SUKA</button>
               </div>
             </div>
             <div class="cards-owned-pill"><b id="cardsOwned">0</b><span>/</span><b id="cardsTotal">0</b><em>OWNED</em></div>
@@ -926,6 +927,7 @@
         <div class="eyebrow" id="cardModalRarity"></div>
         <h2 id="cardModalName"></h2>
         <p class="muted" id="cardModalFlavor"></p>
+        <p class="card-modal-cat" id="cardModalCategory"></p>
         <div class="stats">
           <div class="stat"><b id="cardModalAppeal">0</b><small>APPEAL</small></div>
           <div class="stat"><b id="cardModalCount">0</b><small>COPIES</small></div>
@@ -985,11 +987,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261217y"></script>
-<script src="js/charts.js?v=20261217y"></script>
-<script src="js/cards.js?v=20261217y"></script>
-<script src="js/save.js?v=20261217y"></script>
-<script src="js/game.js?v=20261217y"></script>
-<script src="js/app.js?v=20261217y"></script>
+<script src="js/data.js?v=20261218a"></script>
+<script src="js/charts.js?v=20261218a"></script>
+<script src="js/cards.js?v=20261218a"></script>
+<script src="js/save.js?v=20261218a"></script>
+<script src="js/game.js?v=20261218a"></script>
+<script src="js/app.js?v=20261218a"></script>
 </body>
 </html>

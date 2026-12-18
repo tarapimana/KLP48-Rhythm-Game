@@ -13,6 +13,9 @@ KLP48.Cards = (function () {
   };
   // Starter pack has much lower high-rarity odds than normal packs.
   const STARTER_WEIGHTS = { R: 90, SR: 8, SSR: 2 };
+  // Free pack category: the 2nd generation "Kerana Ku Suka" card set. It is
+  // obtained for free through the starter pack, daily packs and missions.
+  const FREE_CATEGORY = "Kerana Ku Suka";
 
   // Per-member card theme: generation (from the "Member Kabesha" photo set
   // folder structure), monogram colors + flavour line. Original text.
@@ -62,6 +65,7 @@ KLP48.Cards = (function () {
         id: slug(member) + "-" + rarity.toLowerCase(),
         name: member,
         gen: theme.gen,
+        category: theme.gen === "2nd Generation" ? FREE_CATEGORY : "1st Generation",
         rarity: rarity,
         art: ART_DIR + slug(member) + ".webp",
         colors: theme.colors,
@@ -70,6 +74,9 @@ KLP48.Cards = (function () {
       });
     });
   });
+
+  // Free pack pool: only the Kerana Ku Suka category cards.
+  const FREE_POOL = POOL.filter(function (c) { return c.category === FREE_CATEGORY; });
 
   function get(id) {
     return POOL.find(function (c) { return c.id === id; }) || null;
@@ -101,9 +108,10 @@ KLP48.Cards = (function () {
   }
 
   // Grants one random card (rarity-weighted) and records ownership.
-  function grantRandom(minRarity, weights) {
+  function grantRandom(minRarity, weights, pool) {
+    const source = pool || POOL;
     const rarity = minRarity ? pickRarityAtLeast(minRarity, weights) : pickWeightedRarity(weights);
-    const candidates = POOL.filter(function (c) { return c.rarity === rarity; });
+    const candidates = source.filter(function (c) { return c.rarity === rarity; });
     const card = candidates[Math.floor(Math.random() * candidates.length)];
     const isNew = owned(card.id) === 0;
     KLP48.Save.data.cards[card.id] = owned(card.id) + 1;
@@ -112,10 +120,10 @@ KLP48.Cards = (function () {
   }
 
   // Opens a shop pack: `count` cards, with the first one at least `minRarity`.
-  function openPack(count, minRarity, weights) {
+  function openPack(count, minRarity, weights, pool) {
     const cards = [];
     for (let i = 0; i < count; i++) {
-      cards.push(grantRandom(i === 0 ? minRarity : null, weights));
+      cards.push(grantRandom(i === 0 ? minRarity : null, weights, pool));
     }
     return cards;
   }
@@ -162,9 +170,9 @@ KLP48.Cards = (function () {
     KLP48.Save.save();
 
     const cards = [
-      grantRandom(null, STARTER_WEIGHTS),
-      grantRandom(null, STARTER_WEIGHTS),
-      grantRandom(null, STARTER_WEIGHTS)
+      grantRandom(null, STARTER_WEIGHTS, FREE_POOL),
+      grantRandom(null, STARTER_WEIGHTS, FREE_POOL),
+      grantRandom(null, STARTER_WEIGHTS, FREE_POOL)
     ];
     return { ok: true, points: points, streak: streak, cards: cards };
   }
@@ -188,7 +196,9 @@ KLP48.Cards = (function () {
   return {
     RARITIES: RARITIES,
     STARTER_WEIGHTS: STARTER_WEIGHTS,
+    FREE_CATEGORY: FREE_CATEGORY,
     POOL: POOL,
+    FREE_POOL: FREE_POOL,
     get: get,
     owned: owned,
     grantRandom: grantRandom,

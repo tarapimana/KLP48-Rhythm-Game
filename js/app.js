@@ -275,11 +275,11 @@ window.KLP48 = window.KLP48 || {};
     if (!prof.starterPackGiven) {
       prof.starterPackGiven = true;
       KLP48.Save.earn(50);
-      const cards = KLP48.Cards.openPack(10, null, KLP48.Cards.STARTER_WEIGHTS);
+      const cards = KLP48.Cards.openPack(10, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
       refreshHeader();
       openRewardModal({ points: 50, cards: cards }, {
         eyebrow: "STARTER PACK OPENED",
-        sub: "Free starter pack \u2014 10 cards and +50 points!"
+        sub: "Free starter pack \u2014 10 Kerana Ku Suka cards and +50 points!"
       });
     }
   }
@@ -769,6 +769,7 @@ window.KLP48 = window.KLP48 || {};
       $("cardsSelName").textContent = "NO CARDS";
       $("cardsSelMeta").textContent = "THIS VIEW IS EMPTY";
       $("cardsSelMeta").style.color = "";
+      $("cardsSelCategory").textContent = "\u2014";
       $("cardsSelAppeal").textContent = "\u2014";
       $("cardsSelStars").textContent = "\u2014";
       $("cardsSelCopies").textContent = "0";
@@ -788,6 +789,7 @@ window.KLP48 = window.KLP48 || {};
     $("cardsSelName").textContent = locked ? "???" : card.name.toUpperCase();
     $("cardsSelMeta").textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
     $("cardsSelMeta").style.color = rarity.color;
+    $("cardsSelCategory").textContent = card.category ? card.category.toUpperCase() : "\u2014";
     $("cardsSelAppeal").textContent = locked ? "\u2014" : card.appeal.toLocaleString();
     $("cardsSelStars").textContent = "\u2605".repeat(rarity.stars);
     $("cardsSelCopies").textContent = count;
@@ -1023,6 +1025,9 @@ window.KLP48 = window.KLP48 || {};
     $("cardModalRarity").style.color = rarity.color;
     $("cardModalName").textContent = locked ? "???" : card.name;
     $("cardModalFlavor").textContent = locked ? "Not collected yet. Open daily packs and clear songs to find it." : '"' + card.flavor + '"';
+    $("cardModalCategory").textContent = card.category === KLP48.Cards.FREE_CATEGORY
+      ? card.category.toUpperCase() + " \u00b7 FREE PACK \u00b7 STARTER PACK, DAILY PACK & MISSIONS"
+      : (card.category || "").toUpperCase();
     $("cardModalAppeal").textContent = locked ? "—" : card.appeal;
     $("cardModalCount").textContent = count;
     $("cardModal").classList.add("show");
@@ -1091,7 +1096,7 @@ window.KLP48 = window.KLP48 || {};
         '<article class="mission-item' + (isDone ? " is-claimed" : ready ? " is-ready" : "") + '">' +
           '<span class="mission-ico"><svg aria-hidden="true"><use href="#' + m.icon + '"/></svg></span>' +
           '<div class="mission-body">' +
-            '<div class="mission-top"><b>' + m.title + "</b><em>+" + m.reward + " PTS</em></div>" +
+            '<div class="mission-top"><b>' + m.title + "</b><em>+" + m.reward + " PTS &middot; +1 CARD</em></div>" +
             "<small>" + m.desc + "</small>" +
             '<span class="mission-bar"><i style="width:' + pct + '%"></i></span>' +
           "</div>" +
@@ -1110,8 +1115,13 @@ window.KLP48 = window.KLP48 || {};
     if (missionMetric(mission.metric) < mission.target) return;
     KLP48.Save.data.missions.claimed[id] = true;
     KLP48.Save.earn(mission.reward);
+    const card = KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
     refreshHeader();
     renderMissions();
+    openRewardModal({ points: mission.reward, cards: [card] }, {
+      eyebrow: "MISSION COMPLETE",
+      sub: mission.title + " cleared \u2014 +" + mission.reward + " points and 1 Kerana Ku Suka card!"
+    });
   }
 
   /* ---------- shop ---------- */
@@ -1197,12 +1207,12 @@ window.KLP48 = window.KLP48 || {};
     if (freePackLeft() > 0) return;
     KLP48.Save.data.shop.freeAt = Date.now();
     KLP48.Save.save();
-    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS);
+    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
     refreshHeader();
     renderShop();
     openRewardModal({ points: 0, cards: cards }, {
       eyebrow: "FREE PACK OPENED",
-      sub: "Free pack claimed. The next one resets at 12:00 AM."
+      sub: "Kerana Ku Suka free pack claimed. The next one resets at 12:00 AM."
     });
   }
 
