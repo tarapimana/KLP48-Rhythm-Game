@@ -759,7 +759,8 @@ window.KLP48 = window.KLP48 || {};
       "</span>" +
       (gen2
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
-        : '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
+        : (card.rarity !== "R" ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
+          '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
       (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
       '<span class="col-card-foot">' +
