@@ -6263,9 +6263,10 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
   gap: 10px;
 }
 .prep-unit-tray .unit-slot { border-radius: 10px; }
-.prep-unit-tray .unit-slot.is-empty { cursor: default; }
+.prep-unit-tray .unit-slot { cursor: pointer; }
+.prep-unit-tray .unit-slot:hover { border-color: var(--sky-deep); }
 .prep-unit-tray .unit-slot.is-empty:hover { background: #edf6fd; border-color: #8fb8dc; }
-.prep-unit-tray .unit-slot.is-filled:hover { transform: none; box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22); }
+.prep-unit-tray .unit-slot.is-filled:hover { transform: none; box-shadow: 0 0 0 2px var(--sky-deep), 0 4px 10px rgba(15, 35, 64, 0.22); }
 .prep-unit-status { padding: 9px 16px; font-size: 10.5px; }
 .prep-unit-totals { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .prep-unit-totals b,

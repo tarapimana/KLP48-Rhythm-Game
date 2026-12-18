@@ -663,19 +663,19 @@ window.KLP48 = window.KLP48 || {};
       if (card) {
         const gen2 = card.gen === "2nd Generation";
         slots +=
-          '<div class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" role="img" aria-label="' + escapeHtml(card.name) + '">' +
+          '<button class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Change card in slot ' + (i + 1) + ': ' + escapeHtml(card.name) + '">' +
             '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
             '<span class="unit-slot-badge">' + card.rarity + '</span>' +
             (gen2 ? (card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
               : '<span class="unit-slot-bow" aria-hidden="true">' + MINT_BOW_SVG + "</span>") +
             '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + '</b><em>' + card.appeal.toLocaleString() + '</em></span>' +
-          '</div>';
+          '</button>';
       } else {
         slots +=
-          '<div class="unit-slot is-empty" aria-label="Empty unit slot">' +
+          '<button class="unit-slot is-empty" type="button" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ': empty, change cards">' +
             '<span class="unit-slot-plus" aria-hidden="true">+</span>' +
             '<span class="unit-slot-hint">EMPTY SLOT</span>' +
-          '</div>';
+          '</button>';
       }
     }
     $("prepUnitSlots").innerHTML = slots;
@@ -1841,6 +1841,11 @@ window.KLP48 = window.KLP48 || {};
     $("prepUnitPips").addEventListener("click", function (e) {
       const pip = e.target.closest("[data-unit]");
       if (pip) setPrepUnit(parseInt(pip.dataset.unit, 10));
+    });
+    $("prepUnitSlots").addEventListener("click", function (e) {
+      if (!e.target.closest(".unit-slot")) return;
+      cardsTab = "unit";
+      showScreen("cards");
     });
 
     document.addEventListener("keydown", function (e) {
