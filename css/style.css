@@ -9618,8 +9618,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 #screen-cards .album-grid-wrap .cards-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
 }
 #screen-cards .album-grid-wrap .cards-empty { margin: 10px 0; }
 
@@ -9642,7 +9642,7 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   #screen-cards .album-title h1 { font-size: 15px; }
   #screen-cards .album-title small { display: none; }
   #screen-cards .album-grid-wrap { padding: 9px; border-radius: 12px; }
-  #screen-cards .album-grid-wrap .cards-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+  #screen-cards .album-grid-wrap .cards-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
   #screen-cards .album-main .chip { padding: 4px 8px; font-size: 8.5px; }
   #screen-cards .album-main .cards-owned-pill { padding: 3px 9px; font-size: 10px; }
 }
