@@ -842,34 +842,116 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   font-variant-numeric: tabular-nums;
 }
 .lib-hud-item small { font-size: 9px; font-weight: 900; letter-spacing: .8px; color: #55708f; }
+/* header stat banners: white angled card, medal on the left edge, small label
+   over a big value with an accent rule, coral end-cap on the right */
 .lib-chip {
+  --chip-h: 42px;
+  --chip-ico: 30px;
+  --chip-pad-l: 40px;
+  --chip-pad-r: 22px;
+  --chip-slab: 14px;
+  --chip-cap: 18px;
+  --chip-skew: -11deg;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px 4px 5px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.4);
+  justify-content: center;
+  min-height: var(--chip-h);
+  padding: 5px var(--chip-pad-r) 7px var(--chip-pad-l);
   font-size: 11px;
   white-space: nowrap;
   color: var(--ink);
+  isolation: isolate;
 }
-.lib-chip b { font-family: var(--display); font-style: italic; font-weight: 900; font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.lib-chip small { font-size: 8.5px; font-weight: 900; letter-spacing: .8px; color: var(--ink-2); }
-.lib-chip-player { cursor: pointer; }
-.lib-chip-player:hover { box-shadow: var(--shadow), inset 0 0 0 1.5px var(--heart); }
+/* the white slab, skewed so the card leans like a banner */
+.lib-chip::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: var(--chip-slab);
+  right: var(--chip-cap);
+  background: #fff;
+  border: 2.5px solid var(--denim-deep);
+  border-radius: 2px;
+  box-shadow: 2px 3px 0 rgba(22, 48, 79, 0.13);
+  transform: skewX(var(--chip-skew));
+}
+/* coral wedge peeking out at the right end */
+.lib-chip::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 1px;
+  right: 0;
+  width: calc(var(--chip-cap) + 8px);
+  background: linear-gradient(180deg, #ff7596, var(--heart-deep));
+  border-radius: 2px;
+  transform: skewX(var(--chip-skew));
+}
+.lib-chip-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lib-chip small {
+  display: block;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  line-height: 1;
+  color: #55708f;
+  text-transform: uppercase;
+}
+.lib-chip-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding-bottom: 3px;
+  border-bottom: 3px solid var(--sky-deep);
+}
+.lib-chip b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lib-chip em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .6px;
+  color: var(--ink-2);
+}
 .lib-chip-ico {
-  width: 22px;
-  height: 22px;
-  flex: none;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 50%;
+  width: var(--chip-ico);
+  height: var(--chip-ico);
   display: grid;
   place-items: center;
   border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--denim-deep), 0 3px 6px rgba(22, 48, 79, 0.28);
+  transform: translateY(-50%);
   font-style: normal;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 900;
   color: #fff;
 }
+.lib-chip-player { cursor: pointer; }
+.lib-chip-player:hover::before { border-color: var(--heart-deep); }
+.lib-chip-player .lib-chip-val,
+.lib-chip-cards .lib-chip-val { border-bottom-color: var(--heart); }
+.lib-chip-pts .lib-chip-val { border-bottom-color: var(--sky-deep); }
 .lib-chip-ico.is-heart { background: radial-gradient(circle at 34% 28%, #ffc2d4, var(--heart) 55%, var(--heart-deep)); }
 .lib-chip-ico.is-pts { color: var(--ink); background: radial-gradient(circle at 34% 30%, #f7e6bb, var(--gold) 62%, var(--gold-deep)); }
 .lib-chip-ico.is-cards { background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
@@ -3884,10 +3966,13 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lib-hud-coin { width: 20px; height: 20px; font-size: 9px; }
   .lib-hud-item b { font-size: 13px; }
   .lib-hud-item small { display: none; }
-  .lib-chip { padding: 3px 9px 3px 4px; gap: 4px; font-size: 10px; }
+  .lib-chip { --chip-h: 34px; --chip-ico: 22px; --chip-pad-l: 33px; --chip-pad-r: 16px; --chip-slab: 12px; --chip-cap: 12px; }
   .lib-chip small { display: none; }
-  .lib-chip b { font-size: 10.5px; }
-  .lib-chip-ico { width: 19px; height: 19px; font-size: 8.5px; }
+  .lib-chip b { font-size: 12px; }
+  .lib-chip em { font-size: 8px; }
+  .lib-chip-val { padding-bottom: 2px; border-bottom-width: 2.5px; }
+  .lib-chip::before { border-width: 2px; }
+  .lib-chip-ico { border-width: 2px; font-size: 9px; }
   .lib-menu { width: 38px; height: 32px; }
   .lib-goals-btn { min-height: 46px; padding: 10px 14px; font-size: 10px; letter-spacing: 1px; }
   .detail-actions .btn.primary.big { min-height: 48px; padding: 12px 16px; font-size: 15px; letter-spacing: 1.2px; }
@@ -3963,10 +4048,9 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lib-hud-coin { width: 20px; height: 20px; font-size: 9px; }
   .lib-hud-item b { font-size: 13px; }
   .lib-hud-item small { font-size: 8px; }
-  .lib-chip { padding: 2px 8px 2px 3px; }
-  .lib-chip small { display: none; }
-  .lib-chip b { font-size: 9.5px; }
-  .lib-chip-ico { width: 17px; height: 17px; font-size: 7.5px; }
+  .lib-chip { --chip-h: 30px; --chip-ico: 20px; --chip-pad-l: 27px; --chip-pad-r: 14px; --chip-slab: 9px; --chip-cap: 10px; }
+  .lib-chip b { font-size: 11px; }
+  .lib-chip-ico { font-size: 8px; }
   .lib-menu { width: 36px; height: 28px; }
   .lib { gap: 10px; padding: 8px; }
   .lib-list { min-height: 0; padding: 8px; gap: 6px; }
@@ -4537,7 +4621,6 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-tab-unit { color: var(--denim-deep); background: #fffdf8; box-shadow: inset 0 0 0 2px var(--denim-deep), 0 3px 8px rgba(29, 63, 110, 0.16); }
 .cards-tab.is-active { color: #fff; background: linear-gradient(180deg, #ff6d8e, var(--heart-deep)); box-shadow: 0 3px 8px rgba(224, 53, 100, 0.32); }
 .cards-head-stats { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
-.cards-head-stats .lib-chip { padding: 4px 12px 4px 5px; }
 .cards-menu { flex: none; width: 42px; height: 34px; }
 
 .cards-body { flex: 1 1 auto; min-height: 0; display: flex; }
@@ -5592,10 +5675,13 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .cards-tabs { order: 3; width: 100%; gap: 6px; }
   .cards-tab { flex: 1 1 0; padding: 7px 8px; font-size: 10px; }
   .cards-head-stats { gap: 4px; margin-left: auto; }
-  .cards-head-stats .lib-chip { padding: 3px 9px 3px 4px; gap: 4px; font-size: 10px; }
+  .cards-head-stats .lib-chip { --chip-h: 34px; --chip-ico: 22px; --chip-pad-l: 33px; --chip-pad-r: 16px; --chip-slab: 12px; --chip-cap: 12px; }
   .cards-head-stats .lib-chip small { display: none; }
-  .cards-head-stats .lib-chip b { font-size: 10px; }
-  .cards-head-stats .lib-chip-ico { width: 19px; height: 19px; font-size: 8px; }
+  .cards-head-stats .lib-chip b { font-size: 12px; }
+  .cards-head-stats .lib-chip em { font-size: 8px; }
+  .cards-head-stats .lib-chip-val { padding-bottom: 2px; border-bottom-width: 2.5px; }
+  .cards-head-stats .lib-chip::before { border-width: 2px; }
+  .cards-head-stats .lib-chip-ico { border-width: 2px; font-size: 9px; }
   .cards-menu { width: 36px; height: 30px; }
   .cards-body { flex-direction: column; overflow: hidden; }
   .cards-side {
@@ -5642,10 +5728,9 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .cards-tabs { gap: 6px; }
   .cards-tab { padding: 5px 11px; font-size: 9px; }
   .cards-head-stats { gap: 4px; }
-  .cards-head-stats .lib-chip { padding: 2px 8px 2px 3px; }
-  .cards-head-stats .lib-chip small { display: none; }
-  .cards-head-stats .lib-chip b { font-size: 9.5px; }
-  .cards-head-stats .lib-chip-ico { width: 17px; height: 17px; font-size: 7.5px; }
+  .cards-head-stats .lib-chip { --chip-h: 30px; --chip-ico: 20px; --chip-pad-l: 27px; --chip-pad-r: 14px; --chip-slab: 9px; --chip-cap: 10px; }
+  .cards-head-stats .lib-chip b { font-size: 11px; }
+  .cards-head-stats .lib-chip-ico { font-size: 8px; }
   .cards-menu { width: 34px; height: 27px; }
   .cards-side { width: 210px; min-width: 190px; gap: 6px; padding: 8px; }
   .cards-side-ribbon { padding: 5px 18px 5px 10px; font-size: 8.5px; }
@@ -7103,8 +7188,8 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
   min-width: 0;
   flex-wrap: wrap;
 }
-.prep-stats .lib-chip {
-  box-shadow: 0 2px 6px rgba(29, 63, 110, 0.14), inset 0 0 0 2px var(--denim-deep);
+.prep-stats .lib-chip::before {
+  box-shadow: 2px 3px 0 rgba(22, 48, 79, 0.16);
 }
 
 .prep-body {
@@ -7359,7 +7444,8 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
 .prep-start:disabled { opacity: .5; filter: saturate(.4); }
 
 @media (max-width: 980px) {
-  .prep-stats .lib-chip small { display: none; }
+  .prep-stats .lib-chip { --chip-h: 36px; --chip-ico: 24px; --chip-pad-l: 33px; --chip-pad-r: 17px; --chip-slab: 11px; --chip-cap: 13px; }
+  .prep-stats .lib-chip b { font-size: 14px; }
   .prep-stage-main { gap: 12px; padding: 12px 14px 14px; }
   .prep-jacket { width: 112px; }
   .prep-song-title { font-size: 22px; }
@@ -7389,10 +7475,10 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
   .prep-menu svg { width: 15px; height: 15px; }
   .prep-head-title { padding: 6px 16px; font-size: 10.5px; }
   .prep-stats { gap: 6px; }
-  .prep-stats .lib-chip { padding: 2px 9px 2px 4px; gap: 4px; font-size: 9px; }
+  .prep-stats .lib-chip { --chip-h: 30px; --chip-ico: 20px; --chip-pad-l: 27px; --chip-pad-r: 14px; --chip-slab: 9px; --chip-cap: 10px; }
   .prep-stats .lib-chip small { display: none; }
-  .prep-stats .lib-chip-ico { width: 18px; height: 18px; font-size: 8px; }
-  .prep-stats .lib-chip b { font-size: 10px; }
+  .prep-stats .lib-chip-ico { font-size: 8px; }
+  .prep-stats .lib-chip b { font-size: 11px; }
   .prep-body { padding: 8px 10px 10px; gap: 8px; }
   .prep-stage-stripe { height: 8px; }
   .prep-stage-main { padding: 8px 12px 10px; gap: 10px; }
