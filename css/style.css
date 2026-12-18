@@ -5569,6 +5569,48 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   text-overflow: ellipsis;
 }
 .col-card.is-plain .col-card-stars { display: none; }
+
+/* B cards keep the plate but sit on pale blue stripes inside a dashed navy
+   frame, with the song line under a pink heart. */
+.col-card.is-lined {
+  --card-frame: #3f6ea8;
+  --card-mark: #24466f;
+  --card-badge: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgba(152, 197, 236, 0.55) 0 5.4cqw, rgba(255, 255, 255, 0) 5.4cqw 10.8cqw),
+    linear-gradient(180deg, #f6fbff 0%, #e8f3fd 100%);
+}
+.col-card.is-lined .col-card-top {
+  margin: 3.2cqw 3.2cqw 0;
+  padding: 3.6cqw;
+  overflow: visible;
+  background: none;
+  border: 1.5px dashed #3f6ea8;
+  border-radius: 7px;
+}
+.col-card.is-lined .col-card-art {
+  inset: 3.6cqw;
+  border: 1px solid #d5e7f8;
+  border-radius: 5px;
+}
+.col-card.is-lined .col-card-caption {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(5.5px, 4.4cqw, 10px);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #24466f;
+}
+.col-card-heart {
+  flex: none;
+  width: 4.8cqw;
+  height: 4.8cqw;
+  color: var(--heart-deep, #e03564);
+}
+.col-card.is-lined .col-card-name { font-size: clamp(6.5px, 5.2cqw, 11.5px); }
 @container (max-width: 156px) {
   .col-card.is-plain .col-card-caption { display: none; }
 }

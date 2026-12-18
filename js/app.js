@@ -803,7 +803,14 @@ window.KLP48 = window.KLP48 || {};
     return card.gen === "2nd Generation" ? " is-gen2" : " is-gen1";
   }
 
-  // C cards use the plain paper plate; every other tier keeps the classic
+  // C wears the plain plate, B the striped one; the other tiers stay classic.
+  function plateClassOf(card) {
+    if (card.rarity === "C") return " is-plain";
+    if (card.rarity === "B") return " is-plain is-lined";
+    return "";
+  }
+
+  // C and B cards use the paper plate; A, R, SR and SSR keep the classic
   // framed card with the oversized letter mark and the tinted name plate.
   function colCardHtml(card, locked, opts) {
     opts = opts || {};
@@ -813,14 +820,20 @@ window.KLP48 = window.KLP48 || {};
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     const plain = card.rarity === "C";
+    const lined = card.rarity === "B";
+    const plate = plain || lined;
+    const caption = plain
+      ? '<span class="col-card-caption">KLP48 &middot; KERANA KU SUKA</span>'
+      : '<span class="col-card-caption"><svg class="col-card-heart" aria-hidden="true"><use href="#i-heart"/></svg><em>' +
+        escapeHtml(card.category || "KERANA KU SUKA") + "</em></span>";
     return (
       '<span class="col-card-top">' +
         (locked ? "" : '<span class="col-card-art" style="background-image:url(' + card.art + ')"></span>') +
-        (plain || locked ? "" : '<span class="col-card-badge">' + card.rarity + "</span>") +
-        (opts.gen && !plain ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
+        (plate || locked ? "" : '<span class="col-card-badge">' + card.rarity + "</span>") +
+        (opts.gen && !plate ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
         (locked ? '<span class="col-card-lock">' + LOCK_SVG + "</span>" : "") +
       "</span>" +
-      (plain ? '<span class="col-card-badge">' + card.rarity + "</span>" : "") +
+      (plate ? '<span class="col-card-badge">' + card.rarity + "</span>" : "") +
       (gen2
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
         : (KLP48.Cards.isHigh(card.rarity) ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
@@ -828,7 +841,7 @@ window.KLP48 = window.KLP48 || {};
       (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
       '<span class="col-card-foot">' +
-        (plain ? '<span class="col-card-caption">KLP48 &middot; KERANA KU SUKA</span>' : "") +
+        (plate ? caption : "") +
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
       "</span>"
@@ -871,7 +884,7 @@ window.KLP48 = window.KLP48 || {};
     const gallery = cardsTab === "collection";
     const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
-    plate.className = "col-card cards-preview rarity-" + card.rarity + genClassOf(card) + (card.rarity === "C" ? " is-plain" : "") + (locked ? " locked" : "");
+    plate.className = "col-card cards-preview rarity-" + card.rarity + genClassOf(card) + (plateClassOf(card)) + (locked ? " locked" : "");
     plate.innerHTML = colCardHtml(card, locked, { gen: true });
     $("cardsSelName").textContent = locked ? "???" : card.name.toUpperCase();
     $("cardsSelMeta").textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
@@ -970,7 +983,7 @@ window.KLP48 = window.KLP48 || {};
     const current = (unitDrafts[unitIndex] || [])[slot] || null;
     const owned = ownedPool();
     $("unitPickGrid").innerHTML = owned.length ? owned.map(function (c) {
-      return '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (c.rarity === "C" ? " is-plain" : "") + (c.id === current ? " is-equipped" : "") + '" type="button" data-pick="' + c.id + '">' +
+      return '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (plateClassOf(c)) + (c.id === current ? " is-equipped" : "") + '" type="button" data-pick="' + c.id + '">' +
         colCardHtml(c, false) +
       "</button>";
     }).join("") : '<p class="unit-pick-empty">NO OWNED CARDS YET \u00b7 CLAIM A DAILY PACK OR OPEN A SHOP PACK FIRST.</p>';
@@ -1074,7 +1087,7 @@ window.KLP48 = window.KLP48 || {};
       const count = KLP48.Cards.owned(c.id);
       const locked = !gallery && count === 0;
       return (
-        '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (c.rarity === "C" ? " is-plain" : "") + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
+        '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (plateClassOf(c)) + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
           colCardHtml(c, locked) +
         "</button>"
       );
