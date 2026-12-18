@@ -3573,6 +3573,8 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .flip-logo { font-family: var(--script); font-weight: 900; letter-spacing: 2px; color: #fff; font-size: 15px; }
 .flip-front { transform: rotateY(180deg); }
 .flip-front .card { width: 100%; height: 100%; aspect-ratio: auto; }
+/* Keep the NEW badge clear of the rarity pill and the star count. */
+.pack-cards .flip-front .new-tag { left: auto; right: 5%; top: 50%; transform: translateY(-50%) rotate(-4deg); }
 .new-tag {
   position: absolute;
   top: 6px;

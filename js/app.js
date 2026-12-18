@@ -787,7 +787,7 @@ window.KLP48 = window.KLP48 || {};
     return (
       '<span class="card-art" style="background-image:url(' + card.art + ')"></span>' +
       glow +
-      '<span class="card-rarity" style="color:' + (locked ? "#ffffff8c" : rarity.color) + '">' + card.rarity + "</span>" +
+      '<span class="card-rarity">' + card.rarity + "</span>" +
       '<span class="card-stars" style="color:' + (locked ? "#ffffff8c" : rarity.color) + '">' + stars + "</span>" +
       '<span class="card-mono" style="background:' +
         (locked ? "linear-gradient(140deg,#4b3a68,#241536)" : "linear-gradient(140deg," + card.colors[0] + "," + card.colors[1] + ")") +
