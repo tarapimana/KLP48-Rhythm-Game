@@ -831,21 +831,23 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .lib-hud-item small { font-size: 9px; font-weight: 900; letter-spacing: .8px; color: #55708f; }
 /* header stat banners: white angled card, medal on the left edge, small label
-   over a big value with an accent rule, coral end-cap on the right */
+   over a big value with an accent rule and a thin coral stripe inside the
+   right edge */
 .lib-chip {
-  --chip-h: 42px;
-  --chip-ico: 30px;
-  --chip-pad-l: 40px;
-  --chip-pad-r: 22px;
-  --chip-slab: 14px;
-  --chip-cap: 18px;
-  --chip-skew: -11deg;
+  --chip-h: 34px;
+  --chip-ico: 26px;
+  --chip-pad-l: 36px;
+  --chip-pad-r: 24px;
+  --chip-slab: 12px;
+  --chip-cap: 13px;
+  --chip-reveal: 6px;
+  --chip-skew: -10deg;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: var(--chip-h);
-  padding: 5px var(--chip-pad-r) 7px var(--chip-pad-l);
+  padding: 3px var(--chip-pad-r) 5px var(--chip-pad-l);
   font-size: 11px;
   white-space: nowrap;
   color: var(--ink);
@@ -860,23 +862,10 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   bottom: 0;
   left: var(--chip-slab);
   right: var(--chip-cap);
-  background: #fff;
-  border: 2.5px solid var(--denim-deep);
-  border-radius: 2px;
+  background: linear-gradient(90deg, #fff calc(100% - var(--chip-reveal)), #ff7596 calc(100% - var(--chip-reveal)));
+  border: 2px solid var(--denim-deep);
+  border-radius: 4px;
   box-shadow: 2px 3px 0 rgba(22, 48, 79, 0.13);
-  transform: skewX(var(--chip-skew));
-}
-/* coral wedge peeking out at the right end */
-.lib-chip::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 3px;
-  bottom: 1px;
-  right: 0;
-  width: calc(var(--chip-cap) + 8px);
-  background: linear-gradient(180deg, #ff7596, var(--heart-deep));
-  border-radius: 2px;
   transform: skewX(var(--chip-skew));
 }
 .lib-chip-body {
@@ -888,9 +877,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .lib-chip small {
   display: block;
-  font-size: 8px;
+  font-size: 7.5px;
   font-weight: 900;
-  letter-spacing: 1.2px;
+  letter-spacing: .8px;
   line-height: 1;
   color: #55708f;
   text-transform: uppercase;
@@ -898,23 +887,23 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lib-chip-val {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding-bottom: 3px;
-  border-bottom: 3px solid var(--sky-deep);
+  gap: 4px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--sky-deep);
 }
 .lib-chip b {
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .lib-chip em {
   font-style: normal;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: .6px;
+  letter-spacing: .4px;
   color: var(--ink-2);
 }
 .lib-chip-ico {
@@ -927,11 +916,11 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 3px solid #fff;
+  border: 2.5px solid #fff;
   box-shadow: 0 0 0 2px var(--denim-deep), 0 3px 6px rgba(22, 48, 79, 0.28);
   transform: translateY(-50%);
   font-style: normal;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
   color: #fff;
 }
@@ -4000,7 +3989,9 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lobby-head { padding: 8px 10px; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
   .lobby-brand-logo { width: min(58vw, 230px); }
   .lobby-menu-btn { order: 2; margin-left: auto; }
-  .lobby-head-stats { order: 3; flex: 1 1 100%; margin-left: 0; }
+  .lobby-head-stats { order: 3; flex: 1 1 100%; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
+  .lobby-head-stats .lib-chip { width: 100%; justify-content: flex-start; }
+  .lobby-head-stats .lib-chip:last-child { width: auto; }
   .lobby-playfield {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -4036,10 +4027,10 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lib-hud-coin { width: 20px; height: 20px; font-size: 9px; }
   .lib-hud-item b { font-size: 13px; }
   .lib-hud-item small { display: none; }
-  .lib-chip { --chip-h: 34px; --chip-ico: 22px; --chip-pad-l: 33px; --chip-pad-r: 16px; --chip-slab: 12px; --chip-cap: 12px; }
+  .lib-chip { --chip-h: 29px; --chip-ico: 20px; --chip-pad-l: 29px; --chip-pad-r: 18px; --chip-slab: 9px; --chip-cap: 9px; --chip-reveal: 4px; }
   .lib-chip small { display: none; }
-  .lib-chip b { font-size: 12px; }
-  .lib-chip em { font-size: 8px; }
+  .lib-chip b { font-size: 11.5px; }
+  .lib-chip em { font-size: 7.5px; }
   .lib-chip-val { padding-bottom: 2px; border-bottom-width: 2.5px; }
   .lib-chip::before { border-width: 2px; }
   .lib-chip-ico { border-width: 2px; font-size: 9px; }
@@ -4123,8 +4114,8 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lib-hud-coin { width: 20px; height: 20px; font-size: 9px; }
   .lib-hud-item b { font-size: 13px; }
   .lib-hud-item small { font-size: 8px; }
-  .lib-chip { --chip-h: 30px; --chip-ico: 20px; --chip-pad-l: 27px; --chip-pad-r: 14px; --chip-slab: 9px; --chip-cap: 10px; }
-  .lib-chip b { font-size: 11px; }
+  .lib-chip { --chip-h: 26px; --chip-ico: 18px; --chip-pad-l: 25px; --chip-pad-r: 16px; --chip-slab: 8px; --chip-cap: 9px; --chip-reveal: 4px; }
+  .lib-chip b { font-size: 10.5px; }
   .lib-chip-ico { font-size: 8px; }
   .lib-menu { width: 36px; height: 28px; }
   .lobby-menu-btn { width: 37px; height: 33px; border-radius: 10px; }
@@ -5770,10 +5761,10 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .cards-tabs { order: 3; width: 100%; gap: 6px; }
   .cards-tab { flex: 1 1 0; padding: 7px 8px; font-size: 10px; }
   .cards-head-stats { gap: 4px; margin-left: auto; }
-  .cards-head-stats .lib-chip { --chip-h: 34px; --chip-ico: 22px; --chip-pad-l: 33px; --chip-pad-r: 16px; --chip-slab: 12px; --chip-cap: 12px; }
+  .cards-head-stats .lib-chip { --chip-h: 29px; --chip-ico: 20px; --chip-pad-l: 29px; --chip-pad-r: 18px; --chip-slab: 9px; --chip-cap: 10px; --chip-reveal: 5px; }
   .cards-head-stats .lib-chip small { display: none; }
-  .cards-head-stats .lib-chip b { font-size: 12px; }
-  .cards-head-stats .lib-chip em { font-size: 8px; }
+  .cards-head-stats .lib-chip b { font-size: 11.5px; }
+  .cards-head-stats .lib-chip em { font-size: 7.5px; }
   .cards-head-stats .lib-chip-val { padding-bottom: 2px; border-bottom-width: 2.5px; }
   .cards-head-stats .lib-chip::before { border-width: 2px; }
   .cards-head-stats .lib-chip-ico { border-width: 2px; font-size: 9px; }
@@ -5823,8 +5814,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .cards-tabs { gap: 6px; }
   .cards-tab { padding: 5px 11px; font-size: 9px; }
   .cards-head-stats { gap: 4px; }
-  .cards-head-stats .lib-chip { --chip-h: 30px; --chip-ico: 20px; --chip-pad-l: 27px; --chip-pad-r: 14px; --chip-slab: 9px; --chip-cap: 10px; }
-  .cards-head-stats .lib-chip b { font-size: 11px; }
+  .cards-head-stats .lib-chip { --chip-h: 26px; --chip-ico: 18px; --chip-pad-l: 25px; --chip-pad-r: 16px; --chip-slab: 8px; --chip-cap: 9px; --chip-reveal: 4px; }
+  .cards-head-stats .lib-chip b { font-size: 10.5px; }
   .cards-head-stats .lib-chip-ico { font-size: 8px; }
   .cards-menu { width: 34px; height: 27px; }
   .cards-side { width: 210px; min-width: 190px; gap: 6px; padding: 8px; }
@@ -7539,8 +7530,8 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
 .prep-start:disabled { opacity: .5; filter: saturate(.4); }
 
 @media (max-width: 980px) {
-  .prep-stats .lib-chip { --chip-h: 36px; --chip-ico: 24px; --chip-pad-l: 33px; --chip-pad-r: 17px; --chip-slab: 11px; --chip-cap: 13px; }
-  .prep-stats .lib-chip b { font-size: 14px; }
+  .prep-stats .lib-chip { --chip-h: 32px; --chip-ico: 22px; --chip-pad-l: 31px; --chip-pad-r: 20px; --chip-slab: 10px; --chip-cap: 10px; --chip-reveal: 5px; }
+  .prep-stats .lib-chip b { font-size: 12.5px; }
   .prep-stage-main { gap: 12px; padding: 12px 14px 14px; }
   .prep-jacket { width: 112px; }
   .prep-song-title { font-size: 22px; }
@@ -7570,10 +7561,10 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
   .prep-menu svg { width: 15px; height: 15px; }
   .prep-head-title { padding: 6px 16px; font-size: 10.5px; }
   .prep-stats { gap: 6px; }
-  .prep-stats .lib-chip { --chip-h: 30px; --chip-ico: 20px; --chip-pad-l: 27px; --chip-pad-r: 14px; --chip-slab: 9px; --chip-cap: 10px; }
+  .prep-stats .lib-chip { --chip-h: 26px; --chip-ico: 18px; --chip-pad-l: 25px; --chip-pad-r: 16px; --chip-slab: 8px; --chip-cap: 9px; --chip-reveal: 4px; }
   .prep-stats .lib-chip small { display: none; }
   .prep-stats .lib-chip-ico { font-size: 8px; }
-  .prep-stats .lib-chip b { font-size: 11px; }
+  .prep-stats .lib-chip b { font-size: 10.5px; }
   .prep-body { padding: 8px 10px 10px; gap: 8px; }
   .prep-stage-stripe { height: 8px; }
   .prep-stage-main { padding: 8px 12px 10px; gap: 10px; }
