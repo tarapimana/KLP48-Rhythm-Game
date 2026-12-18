@@ -349,8 +349,8 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lobby-brand-logo {
   flex: none;
   display: block;
-  height: clamp(56px, 8.5vh, 74px);
-  width: auto;
+  width: clamp(220px, 30vw, 400px);
+  height: auto;
 }
 .lobby-head-stats { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 .lobby-menu-btn svg { width: 18px; height: 18px; }
@@ -3211,8 +3211,10 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .avatar { width: 22px; height: 22px; font-size: 10px; }
   /* lobby stacks on small screens */
   .lobby-frame { border-radius: 16px; }
-  .lobby-head { padding: 8px 10px; gap: 6px; }
-  .lobby-brand-logo { height: clamp(52px, 8vh, 64px); }
+  .lobby-head { padding: 8px 10px; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
+  .lobby-brand-logo { width: min(74vw, 300px); }
+  .lobby-menu-btn { order: 2; margin-left: auto; }
+  .lobby-head-stats { order: 3; flex: 1 1 100%; margin-left: 0; }
   .lobby-playfield {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -3361,7 +3363,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   /* lobby fits the remaining height in one view, no scrolling */
   .lobby-frame { border-radius: 14px; }
   .lobby-head { padding: 5px 10px; gap: 6px; }
-  .lobby-brand-logo { height: 40px; }
+  .lobby-brand-logo { width: 260px; }
   .lobby-playfield {
     grid-template-columns: minmax(150px, 190px) minmax(150px, 230px) minmax(160px, 1fr);
     gap: 6px 10px;
