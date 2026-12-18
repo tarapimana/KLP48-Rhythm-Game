@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261218g">
+<link rel="stylesheet" href="css/style.css?v=20261218h">
 </head>
 <body data-screen="title">
 
@@ -435,47 +435,48 @@
 
       <div class="shop-view" data-shop-view="free" role="tabpanel" hidden>
         <div class="shop-free-layout">
-          <div class="free-heroes">
-          <div class="free-hero">
+          <div class="free-hero is-combo">
             <span class="free-ribbon">FREE REWARD &middot; EVERY DAY</span>
-            <div class="free-hero-main">
-              <div class="free-card-art" aria-hidden="true">
-                <div class="free-pack-card">
-                  <div class="fpc-img"><span class="fpc-heart"><svg><use href="#i-heart"/></svg></span></div>
-                  <b>FREE PACK</b>
-                  <small>3 CARDS &middot; 0 PTS</small>
-                </div>
-              </div>
-              <div class="free-hero-copy">
-                <span class="free-ready" id="freeReadyPill">READY TO CLAIM NOW</span>
-                <h2 class="shop-title">Daily Free Pack</h2>
-                <p class="shop-lead">Open <b>3 Kerana Ku Suka cards</b> for free! No points spent&mdash;resets automatically every day at <b>12:00 AM</b>.</p>
-                <button class="free-claim-btn" id="shopFreeBigBtn" type="button">
-                  <span id="shopFreeBigText">CLAIM FREE PACK</span><i>0 PTS</i>
-                </button>
-              </div>
+            <div class="free-combo-head">
+              <h2 class="shop-title">Daily Free Packs</h2>
+              <p class="shop-lead">Open <b>3 Kerana Ku Suka cards</b> and <b>3 Green Flash cards</b> for free! No points spent&mdash;each pack resets automatically every day at <b>12:00 AM</b>.</p>
             </div>
-          </div>
-          <div class="free-hero is-green">
-            <span class="free-ribbon">FREE REWARD &middot; EVERY DAY</span>
-            <div class="free-hero-main">
-              <div class="free-card-art" aria-hidden="true">
-                <div class="free-pack-card">
-                  <div class="fpc-img"><span class="fpc-heart"><svg><use href="#i-star"/></svg></span></div>
-                  <b>GREEN FLASH</b>
-                  <small>3 CARDS &middot; 0 PTS</small>
+            <div class="free-combo-grid">
+              <article class="free-pack-option">
+                <div class="free-card-art" aria-hidden="true">
+                  <div class="free-pack-card">
+                    <div class="fpc-img"><span class="fpc-heart"><svg><use href="#i-heart"/></svg></span></div>
+                    <b>FREE PACK</b>
+                    <small>3 CARDS &middot; 0 PTS</small>
+                  </div>
                 </div>
-              </div>
-              <div class="free-hero-copy">
-                <span class="free-ready" id="freeGreenReadyPill">READY TO CLAIM NOW</span>
-                <h2 class="shop-title">Green Flash Free Pack</h2>
-                <p class="shop-lead">Open <b>3 Green Flash cards</b> for free! No points spent&mdash;resets automatically every day at <b>12:00 AM</b>.</p>
-                <button class="free-claim-btn" id="shopFreeGreenBtn" type="button">
-                  <span id="shopFreeGreenBigText">CLAIM FREE PACK</span><i>0 PTS</i>
-                </button>
-              </div>
+                <div class="free-pack-copy">
+                  <span class="free-ready" id="freeReadyPill">READY TO CLAIM NOW</span>
+                  <h3 class="free-pack-title">Kerana Ku Suka Pack</h3>
+                  <p class="free-pack-note">3 Kerana Ku Suka cards &middot; free daily</p>
+                  <button class="free-claim-btn" id="shopFreeBigBtn" type="button">
+                    <span id="shopFreeBigText">CLAIM FREE PACK</span><i>0 PTS</i>
+                  </button>
+                </div>
+              </article>
+              <article class="free-pack-option is-green">
+                <div class="free-card-art" aria-hidden="true">
+                  <div class="free-pack-card">
+                    <div class="fpc-img"><span class="fpc-heart"><svg><use href="#i-star"/></svg></span></div>
+                    <b>GREEN FLASH</b>
+                    <small>3 CARDS &middot; 0 PTS</small>
+                  </div>
+                </div>
+                <div class="free-pack-copy">
+                  <span class="free-ready" id="freeGreenReadyPill">READY TO CLAIM NOW</span>
+                  <h3 class="free-pack-title">Green Flash Pack</h3>
+                  <p class="free-pack-note">3 Green Flash cards &middot; free daily</p>
+                  <button class="free-claim-btn" id="shopFreeGreenBtn" type="button">
+                    <span id="shopFreeGreenBigText">CLAIM FREE PACK</span><i>0 PTS</i>
+                  </button>
+                </div>
+              </article>
             </div>
-          </div>
           </div>
           <div class="free-side">
             <section class="free-box">
@@ -1011,11 +1012,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261218g"></script>
-<script src="js/charts.js?v=20261218g"></script>
-<script src="js/cards.js?v=20261218g"></script>
-<script src="js/save.js?v=20261218g"></script>
-<script src="js/game.js?v=20261218g"></script>
-<script src="js/app.js?v=20261218g"></script>
+<script src="js/data.js?v=20261218h"></script>
+<script src="js/charts.js?v=20261218h"></script>
+<script src="js/cards.js?v=20261218h"></script>
+<script src="js/save.js?v=20261218h"></script>
+<script src="js/game.js?v=20261218h"></script>
+<script src="js/app.js?v=20261218h"></script>
 </body>
 </html>
