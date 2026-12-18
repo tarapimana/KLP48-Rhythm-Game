@@ -400,7 +400,6 @@ window.KLP48 = window.KLP48 || {};
         '<span class="row-body">' +
           '<span class="row-main">' +
             '<span class="row-title">' + escapeHtml(song.title) + "</span>" +
-            '<span class="row-artist">' + escapeHtml(song.artist) + "</span>" +
           "</span>" +
           '<span class="row-side">' +
             '<span class="row-diamonds">' + diamonds + "</span>" +
@@ -543,7 +542,6 @@ window.KLP48 = window.KLP48 || {};
       $("diffTabs").innerHTML = "";
       $("detailCover").removeAttribute("src");
       $("detailCover").alt = "";
-      $("detailArtist").textContent = "";
       $("detailTitle").textContent = "\u2014";
       $("detailSub").textContent = "";
       $("detailBest").textContent = "\u2014";
@@ -572,7 +570,6 @@ window.KLP48 = window.KLP48 || {};
 
     $("detailCover").src = song.cover;
     $("detailCover").alt = song.title + " cover";
-    $("detailArtist").textContent = song.bpm + " BPM";
     $("detailTitle").textContent = song.title;
     $("detailSub").textContent = (song.single ? song.single + " \u00b7 " : "") + KLP48.formatDuration(song.duration);
 
