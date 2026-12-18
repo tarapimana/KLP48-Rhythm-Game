@@ -1628,6 +1628,22 @@ window.KLP48 = window.KLP48 || {};
   let calibAudio = null;
   let calibJudgeTimer = 0;
 
+  // The road is a plane tilted away from the player, so its plane height and
+  // camera distance follow from the free stage area (same ratios as the
+  // gameplay stage: far edge at 40% of the near edge, 52deg tilt).
+  const CALIB_ROAD_S = 0.4;
+  const CALIB_ROAD_COS = 0.6157;
+  const CALIB_ROAD_TAN = 1.2799;
+
+  function sizeCalibRoad() {
+    const stage = document.querySelector(".calib-lanes");
+    if (!stage) return;
+    const p = stage.clientHeight;
+    if (p < 40) return;
+    stage.style.setProperty("--calib-h", Math.round(p / (CALIB_ROAD_S * CALIB_ROAD_COS)) + "px");
+    stage.style.setProperty("--calib-d", Math.round(p * CALIB_ROAD_TAN / (1 - CALIB_ROAD_S)) + "px");
+  }
+
   function calibPad(lane) {
     return document.querySelector('#calibGrid [data-calib="' + lane + '"]');
   }
@@ -1748,6 +1764,7 @@ window.KLP48 = window.KLP48 || {};
     const song = currentSong() || (KLP48.SONGS && KLP48.SONGS[0]);
     const notes = calibExcerpt(song);
     const layer = $("calibNotes");
+    sizeCalibRoad();
     if (!notes.length) {
       calibStatus("NO CHART FOR THIS SONG", false);
       return;
@@ -1791,8 +1808,8 @@ window.KLP48 = window.KLP48 || {};
       if (!note.el && until <= CALIB_APPROACH && until >= -CALIB_MISS) {
         const el = document.createElement("b");
         el.className = "calib-note";
+        el.dataset.lane = String(note.lane);
         el.style.left = ((note.lane + 0.5) / CALIB_LANES.length * 100) + "%";
-        el.textContent = CALIB_LANES[note.lane];
         note.el = el;
         layer.appendChild(el);
       }
@@ -1874,6 +1891,9 @@ window.KLP48 = window.KLP48 || {};
       });
     });
     $("calibStartBtn").addEventListener("click", startCalibRun);
+    window.addEventListener("resize", function () {
+      if (currentScreen === "calibration") sizeCalibRoad();
+    });
     document.addEventListener("keydown", function (e) {
       if (currentScreen !== "calibration") return;
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;

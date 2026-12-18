@@ -2943,25 +2943,42 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
 }
 .calib-status span.ok { color: #9ff0cd; }
 
-/* stage: lane guides, falling notes and the hit line */
+/* stage: a lane road tilted away from the player, the same perspective as the
+   gameplay field. js/app.js measures the free area and sets --calib-h / --calib-d
+   so the plane's far edge stops at the top of the stage window. */
 .calib-lanes {
+  --calib-tilt: 52deg;
+  --calib-h: 400%;
+  --calib-d: 900px;
   flex: 1 1 auto;
   position: relative;
   min-height: 0;
-  width: min(760px, 100%);
-  margin: 0 auto 8px;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-items: stretch;
-  padding: 4px clamp(8px, 2vw, 20px) 0;
+  width: min(880px, 100%);
+  margin: 0 auto 6px;
+  overflow: hidden;
   pointer-events: none;
 }
-.calib-lanes i {
+.calib-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--calib-h);
+  transform-origin: 50% 100%;
+  transform: perspective(var(--calib-d)) rotateX(var(--calib-tilt));
+}
+.calib-guides {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.calib-guides i {
   justify-self: center;
   width: 2px;
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(180deg, rgba(191, 231, 255, 0) 0%, rgba(191, 231, 255, 0.34) 32%, rgba(191, 231, 255, 0.12) 100%);
+  background: linear-gradient(180deg, rgba(191, 231, 255, 0) 0%, rgba(191, 231, 255, 0.26) 42%, rgba(220, 244, 255, 0.6) 100%);
 }
 /* run progress: a thin bar across the top edge */
 .calib-gauge {
@@ -2984,31 +3001,34 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   transition: width .12s linear;
 }
 
-/* falling notes for the 20-second run. The layer is clipped at the hit line so
-   notes never overlap the pad row. */
+/* falling notes for the 20-second run: glossy discs with a gold rim, sized in
+   road pixels so the perspective shrinks them on the way down. */
 .calib-notes {
   position: absolute;
-  inset: 4px clamp(8px, 2vw, 20px) 0;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 .calib-note {
   position: absolute;
-  width: calc(100% / 6 - clamp(10px, 1.8vw, 18px));
-  height: clamp(26px, 4.2vh, 38px);
+  width: calc(100% / 6 * .58);
+  height: clamp(34px, 7vh, 62px);
   transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  border-radius: 8px;
-  background: linear-gradient(180deg, #ff8fae, var(--heart-deep));
-  color: #fff;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: clamp(13px, 1.7vw, 18px);
-  letter-spacing: .5px;
-  box-shadow: 0 0 14px rgba(255, 95, 138, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  /* gold-rimmed disc: the rim is the element itself, the dark glossy face is
+     inset, so the ring keeps the same width all the way round the ellipse */
+  background: linear-gradient(180deg, #fff1c2 0%, #f2d488 32%, #c19434 66%, #7f5c18 100%);
+  box-shadow: 0 0 18px rgba(247, 226, 160, 0.55), 0 6px 12px rgba(0, 0, 0, 0.35);
+}
+.calib-note::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background:
+    radial-gradient(58% 46% at 50% 26%, rgba(255, 255, 255, 0.6) 0 6%, rgba(255, 255, 255, 0.14) 26%, rgba(255, 255, 255, 0) 54%),
+    radial-gradient(70% 80% at 50% 68%, #1d2a3a 0%, #0a0f18 52%, #04070c 100%);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.65);
 }
 .calib-note.missed { animation: calib-note-fade .22s ease forwards; }
 @keyframes calib-note-fade { to { opacity: 0; transform: translate(-50%, -50%) scale(.72); } }
@@ -3049,63 +3069,56 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
 .calib-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(6px, 1.2vw, 12px);
-  width: min(760px, 100%);
+  width: min(880px, 100%);
   margin: 0 auto;
 }
 .calib-pad {
   position: relative;
+  justify-self: center;
+  width: min(100%, 104px, max(52px, 11vh));
+  aspect-ratio: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  min-height: clamp(66px, 12vh, 112px);
-  padding: 24px 4px 9px;
-  border: 1.5px solid rgba(191, 231, 255, 0.5);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(22, 58, 95, 0.55), rgba(6, 21, 39, 0.68));
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  border: 2px solid rgba(215, 240, 255, 0.62);
+  border-radius: 50%;
+  background:
+    radial-gradient(62% 50% at 50% 26%, rgba(255, 255, 255, 0.94) 0 4%, rgba(255, 255, 255, 0.34) 26%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(circle at 50% 62%, rgba(41, 93, 140, 0.55), rgba(7, 23, 42, 0.76) 80%);
   color: #fff;
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: clamp(20px, 3.4vw, 34px);
+  font-size: clamp(17px, 2.8vw, 27px);
   letter-spacing: 1px;
   cursor: pointer;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 22px rgba(158, 216, 255, 0.28), inset 0 -9px 18px rgba(4, 14, 27, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.4);
   transition: transform .1s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
 }
-.calib-pad::before {
-  content: "";
-  position: absolute;
-  top: clamp(8px, 1.6vh, 14px);
-  left: 50%;
-  width: 13px;
-  height: 13px;
-  margin-left: -6.5px;
-  border-radius: 50%;
-  background: #f7e7a4;
-  box-shadow: 0 0 12px rgba(247, 231, 164, 0.85), 0 0 0 2px rgba(255, 255, 255, 0.22);
-  transition: background .12s ease, box-shadow .12s ease;
-}
-.calib-pad span { line-height: 1; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.calib-pad span { line-height: 1; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
 .calib-pad em {
   font-family: var(--body);
   font-style: normal;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 900;
   letter-spacing: .8px;
-  color: rgba(255, 255, 255, 0.6);
+  line-height: 1;
+  color: rgba(220, 240, 255, 0.72);
 }
-.calib-pad.tested { border-color: rgba(255, 143, 173, 0.85); box-shadow: 0 0 16px rgba(255, 95, 138, 0.28); }
-.calib-pad.tested::before { background: var(--heart); box-shadow: 0 0 12px rgba(255, 95, 138, 0.8); }
-.calib-pad.tested em { color: #ffb7c9; }
+.calib-pad.tested { border-color: rgba(255, 143, 173, 0.9); box-shadow: 0 0 22px rgba(255, 95, 138, 0.4), inset 0 -9px 18px rgba(4, 14, 27, 0.5); }
+.calib-pad.tested em { color: #ffc2d2; }
 .calib-pad.pressed {
-  transform: translateY(2px) scale(.97);
-  background: linear-gradient(180deg, rgba(255, 126, 158, 0.9), rgba(224, 53, 100, 0.92));
+  transform: scale(.94);
+  background:
+    radial-gradient(58% 44% at 50% 26%, rgba(255, 255, 255, 0.95) 0 4%, rgba(255, 255, 255, 0.25) 34%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(circle at 50% 62%, #ff8aa9, #b8204f 78%);
   border-color: #fff;
-  box-shadow: 0 0 0 2px #fff, 0 8px 22px rgba(224, 53, 100, 0.5);
+  box-shadow: 0 0 30px rgba(255, 95, 138, 0.55), inset 0 -9px 16px rgba(120, 10, 45, 0.45);
 }
 .calib-pad.pressed em { color: #fff; }
 .calib-prompt {
@@ -3142,14 +3155,16 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .calib-info b { max-width: 42vw; font-size: 14px; }
   .calib-status span { max-width: 40vw; font-size: 8px; letter-spacing: 1px; }
   .calib-bottom { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .calib-pad { min-height: clamp(58px, 9.5vh, 84px); padding: 20px 2px 7px; }
+  .calib-pad { font-size: 16px; }
+  .calib-pad em { font-size: 8.5px; }
   .calib-prompt { font-size: 7.5px; letter-spacing: 1px; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .calib-page-hud { padding-top: 8px; padding-bottom: 6px; }
   .calib-info b { font-size: 15px; }
   .calib-status b { font-size: 16px; }
-  .calib-pad { min-height: 52px; padding-top: 17px; font-size: 20px; }
+  .calib-pad { font-size: 18px; }
+  .calib-pad em { font-size: 8.5px; }
   .calib-prompt { display: none; }
   .calib-actions { margin-top: 6px; }
   .calib-reset { padding: 6px 16px; }
