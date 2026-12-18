@@ -803,8 +803,7 @@ window.KLP48 = window.KLP48 || {};
     return card.gen === "2nd Generation" ? " is-gen2" : " is-gen1";
   }
 
-  function colCardHtml(card, locked, opts) {
-    opts = opts || {};
+  function colCardHtml(card, locked) {
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
@@ -813,10 +812,9 @@ window.KLP48 = window.KLP48 || {};
     return (
       '<span class="col-card-top">' +
         (locked ? "" : '<span class="col-card-art" style="background-image:url(' + card.art + ')"></span>') +
-        '<span class="col-card-badge">' + card.rarity + "</span>" +
-        (opts.gen ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
         (locked ? '<span class="col-card-lock">' + LOCK_SVG + "</span>" : "") +
       "</span>" +
+      '<span class="col-card-badge">' + card.rarity + "</span>" +
       (gen2
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
         : (KLP48.Cards.isHigh(card.rarity) ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
@@ -824,6 +822,7 @@ window.KLP48 = window.KLP48 || {};
       (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
       '<span class="col-card-foot">' +
+        '<span class="col-card-caption">KLP48 &middot; KERANA KU SUKA</span>' +
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
       "</span>"
@@ -845,8 +844,9 @@ window.KLP48 = window.KLP48 || {};
     if (!card) {
       plate.className = "col-card cards-preview locked";
       plate.innerHTML =
-        '<span class="col-card-top"><span class="col-card-badge">&mdash;</span><span class="col-card-lock">' + LOCK_SVG + "</span></span>" +
-        '<span class="col-card-foot"><b class="col-card-name">NO CARDS</b><span class="col-card-stars"></span></span>';
+        '<span class="col-card-top"><span class="col-card-lock">' + LOCK_SVG + "</span></span>" +
+        '<span class="col-card-badge">&mdash;</span>' +
+        '<span class="col-card-foot"><span class="col-card-caption">KLP48 &middot; KERANA KU SUKA</span><b class="col-card-name">NO CARDS</b><span class="col-card-stars"></span></span>';
       $("cardsSelName").textContent = "NO CARDS";
       $("cardsSelMeta").textContent = "THIS VIEW IS EMPTY";
       $("cardsSelMeta").style.color = "";
@@ -866,7 +866,7 @@ window.KLP48 = window.KLP48 || {};
     const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     plate.className = "col-card cards-preview rarity-" + card.rarity + genClassOf(card) + (locked ? " locked" : "");
-    plate.innerHTML = colCardHtml(card, locked, { gen: true });
+    plate.innerHTML = colCardHtml(card, locked);
     $("cardsSelName").textContent = locked ? "???" : card.name.toUpperCase();
     $("cardsSelMeta").textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
     $("cardsSelMeta").style.color = rarity.color;
