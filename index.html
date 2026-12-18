@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220c">
+<link rel="stylesheet" href="css/style.css?v=20261220d">
 </head>
 <body data-screen="title">
 
@@ -1229,24 +1229,45 @@
 </div>
 
 <div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalName">
-  <div class="modal">
+  <div class="modal card-sheet">
     <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <div class="card-detail">
-      <div class="card card-big" id="cardModalVisual"></div>
-      <div>
-        <div class="eyebrow" id="cardModalRarity"></div>
-        <h2 id="cardModalName"></h2>
-        <p class="muted" id="cardModalFlavor"></p>
-        <p class="card-modal-cat" id="cardModalCategory"></p>
-        <div class="stats">
+    <header class="card-sheet-head">
+      <div class="eyebrow">CARD DETAILS &middot; INFORMATION &amp; STATS</div>
+      <div class="card-sheet-title">
+        <h2 id="cardModalName">&mdash;</h2>
+        <span class="card-sheet-chip" id="cardModalTier">TIER &mdash;</span>
+        <span class="card-sheet-chip" id="cardModalTheme">&mdash;</span>
+        <span class="card-sheet-flag" id="cardModalStatus">UNLOCKED</span>
+      </div>
+    </header>
+    <div class="card-sheet-rule" aria-hidden="true"></div>
+    <div class="card-sheet-body">
+      <div class="card-sheet-left">
+        <div class="col-card modal-card-preview" id="cardModalVisual"></div>
+        <div class="card-sheet-stars" id="cardModalStars" aria-label="Rarity stars"></div>
+        <div class="card-sheet-owned" id="cardModalStarPill">&mdash;</div>
+      </div>
+      <div class="card-sheet-right">
+        <p class="card-sheet-flavor" id="cardModalFlavor"></p>
+        <div class="card-sheet-info">
+          <div><small>EDITION THEME</small><b id="cardModalCategory">&mdash;</b></div>
+          <div><small>CARD GRADE</small><b id="cardModalRarity">&mdash;</b></div>
+          <div><small>STATUS</small><b id="cardModalRole">&mdash;</b></div>
+          <div><small>OWNED</small><b id="cardModalOwned">&mdash;</b></div>
+        </div>
+        <div class="card-sheet-stats">
           <div class="stat"><b id="cardModalAppeal">0</b><small>APPEAL</small></div>
           <div class="stat"><b id="cardModalCount">0</b><small>COPIES</small></div>
         </div>
+        <div class="card-sheet-skill">
+          <small id="cardModalSkillHead">STAGE BONUS</small>
+          <p id="cardModalBonus"></p>
+        </div>
       </div>
     </div>
-    <div class="actions">
-      <button class="btn primary" id="cardModalStudioBtn" type="button" hidden>CARD STUDIO &middot; POWER UP</button>
-      <button class="btn ghost" data-close-modal>CLOSE</button>
+    <div class="actions card-sheet-actions">
+      <button class="btn card-sheet-upgrade" id="cardModalStudioBtn" type="button" hidden><span>UPGRADE</span><span class="card-sheet-cost" id="cardModalCost">P 60</span></button>
+      <button class="btn ghost" data-close-modal type="button">CLOSE</button>
     </div>
   </div>
 </div>
@@ -1398,11 +1419,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261220c"></script>
-<script src="js/charts.js?v=20261220c"></script>
-<script src="js/cards.js?v=20261220c"></script>
-<script src="js/save.js?v=20261220c"></script>
-<script src="js/game.js?v=20261220c"></script>
-<script src="js/app.js?v=20261220c"></script>
+<script src="js/data.js?v=20261220d"></script>
+<script src="js/charts.js?v=20261220d"></script>
+<script src="js/cards.js?v=20261220d"></script>
+<script src="js/save.js?v=20261220d"></script>
+<script src="js/game.js?v=20261220d"></script>
+<script src="js/app.js?v=20261220d"></script>
 </body>
 </html>

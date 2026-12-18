@@ -1508,19 +1508,34 @@ window.KLP48 = window.KLP48 || {};
     const gallery = cardViews[viewKey || "cards"].gallery;
     const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
-    $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (locked ? " locked" : "");
-    $("cardModalVisual").innerHTML = cardVisual(card, count, locked);
-    $("cardModalRarity").textContent = rarity.label + " · " + "★".repeat(rarity.stars) + " · " + shortGen(card.gen);
+    const visual = $("cardModalVisual");
+    visual.className = "col-card modal-card-preview rarity-" + card.rarity + genClassOf(card) + plateClassOf(card) + (locked ? " locked" : "");
+    visual.innerHTML = colCardHtml(card, locked, { gen: true });
+    const stars = KLP48.Cards.starsOf(card.id);
+    $("cardModalName").textContent = locked ? "???" : card.name.toUpperCase();
+    $("cardModalTier").textContent = "TIER " + card.rarity;
+    $("cardModalTheme").textContent = (card.category || "—").toUpperCase();
+    $("cardModalStatus").textContent = count > 0 ? "UNLOCKED" : "NOT OWNED";
+    $("cardModalStatus").classList.toggle("is-locked", count === 0);
+    $("cardModalRarity").textContent = rarity.label + " · TIER " + card.rarity;
     $("cardModalRarity").style.color = rarity.color;
-    $("cardModalName").textContent = locked ? "???" : card.name;
+    $("cardModalStars").textContent = "\u2605".repeat(rarity.stars) + "\u2606".repeat(5 - rarity.stars);
+    $("cardModalStarPill").textContent = "CARD STAR \u2605" + (count > 0 ? stars : "—") + " / \u26055";
     $("cardModalFlavor").textContent = locked ? "Not collected yet. Open daily packs and clear songs to find it." : '"' + card.flavor + '"';
-    $("cardModalCategory").textContent = KLP48.Cards.FREE_CATEGORIES.indexOf(card.category) >= 0
-      ? card.category.toUpperCase() + " \u00b7 FREE PACK \u00b7 STARTER PACK, DAILY PACK & MISSIONS"
-      : (card.category || "").toUpperCase();
+    $("cardModalCategory").textContent = (card.category || "—").toUpperCase();
+    const equipped = count > 0 && prepDeckIds(prepUnitIndex()).indexOf(card.id) >= 0;
+    $("cardModalRole").textContent = count === 0 ? "NOT OWNED" : equipped ? "EQUIPPED · UNIT " + (prepUnitIndex() + 1) : "IN COLLECTION";
+    $("cardModalOwned").textContent = locked ? "—" : "×" + count;
     $("cardModalAppeal").textContent = locked ? "—" : card.appeal;
     $("cardModalCount").textContent = count;
+    $("cardModalSkillHead").textContent = "STAGE BONUS · " + (locked ? "LOCKED" : card.name.toUpperCase());
+    $("cardModalBonus").textContent = locked
+      ? "Collect this card from packs to unlock its stage bonus details."
+      : "When " + card.name + " is your oshi, her SSR stage card boosts rhythm score by +" + stageBonusFor(card) + "%.";
     modalCardId = card.id;
+    const step = count > 0 ? KLP48.Cards.starStep(card.rarity, stars) : null;
     $("cardModalStudioBtn").hidden = count === 0;
+    $("cardModalCost").textContent = step && step.needed ? "P " + step.cost : "MAX \u2605";
     $("cardModal").classList.add("show");
   }
 
