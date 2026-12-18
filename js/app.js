@@ -1474,6 +1474,17 @@ window.KLP48 = window.KLP48 || {};
     $("audioOffset").value = s.audioOffset || 0;
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     $("saveStatus").textContent = "";
+    // The calibration backdrop follows the current song so the test feels
+    // like the stage without inventing artwork.
+    const song = currentSong() || (KLP48.SONGS && KLP48.SONGS[0]);
+    if (song) {
+      const bg = $("calibBg");
+      if (bg) bg.style.backgroundImage = "url(" + song.cover + ")";
+      const songEl = $("calibSong");
+      if (songEl) songEl.textContent = song.title.toUpperCase();
+      const bpmEl = $("calibBpm");
+      if (bpmEl) bpmEl.textContent = song.bpm + " BPM";
+    }
     resetCalib();
     $("optionModal").classList.add("show");
   }
@@ -1559,6 +1570,15 @@ window.KLP48 = window.KLP48 || {};
     }
     el.textContent = text;
     el.classList.toggle("ok", text.indexOf("OK") !== -1);
+    // The meter and its label report the same measured paint time, so the
+    // gauge is feedback rather than decoration.
+    if (typeof ms === "number") {
+      const shown = Math.round(ms);
+      const msEl = $("calibMs");
+      if (msEl) msEl.textContent = shown + " ms";
+      const meter = $("calibMeter");
+      if (meter) meter.style.top = Math.max(4, Math.min(62, 4 + shown * 0.45)) + "%";
+    }
   }
 
   function calibHit(lane) {
@@ -1579,6 +1599,10 @@ window.KLP48 = window.KLP48 || {};
       if (count) count.textContent = "0";
       pad.classList.remove("tested", "pressed");
     });
+    const msEl = $("calibMs");
+    if (msEl) msEl.textContent = "0 ms";
+    const meter = $("calibMeter");
+    if (meter) meter.style.top = "4%";
     updateCalibReadout();
   }
 
