@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261218r">
+<link rel="stylesheet" href="css/style.css?v=20261218t">
 </head>
 <body data-screen="title">
 
@@ -346,6 +346,49 @@
             </div>
           </div>
           <button class="prep-start" id="prepStartBtn" type="button" aria-label="Start live"><span class="prep-start-inner"><svg aria-hidden="true"><use href="#i-play"/></svg><b>START</b></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TOUCH CALIBRATION: full-screen six-lane timing test -->
+  <section class="screen" id="screen-calibration" aria-label="Touch calibration">
+    <div class="calib-page">
+      <span class="calib-bg" id="calibBg" aria-hidden="true"></span>
+      <div class="calib-page-hud">
+        <button class="calib-back" id="calibBackBtn" type="button" aria-label="Back">
+          <svg aria-hidden="true"><use href="#i-back"/></svg>
+        </button>
+        <div class="calib-info">
+          <small>TOUCH CALIBRATION</small>
+          <b id="calibSong">KERANA KU SUKA</b>
+          <em id="calibBpm">108 BPM</em>
+        </div>
+        <div class="calib-status">
+          <b id="calibMs">0 ms</b>
+          <span id="calibReadout" role="status" aria-live="polite">NO TAPS YET</span>
+        </div>
+      </div>
+      <div class="calib-lanes" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <span class="calib-gauge" aria-hidden="true"><i id="calibMeter"></i></span>
+      <div class="calib-center" aria-hidden="true">
+        <span class="calib-target"><i></i></span>
+      </div>
+      <div class="calib-bottom">
+        <div class="calib-grid" id="calibGrid">
+          <button type="button" class="calib-pad" data-calib="0" aria-label="Calibrate lane S"><span>S</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="1" aria-label="Calibrate lane D"><span>D</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="2" aria-label="Calibrate lane F"><span>F</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="3" aria-label="Calibrate lane J"><span>J</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="4" aria-label="Calibrate lane K"><span>K</span><em>0</em></button>
+          <button type="button" class="calib-pad" data-calib="5" aria-label="Calibrate lane L"><span>L</span><em>0</em></button>
+        </div>
+        <div class="calib-prompt">TAP EACH LANE OR PRESS S D F J K L &middot; HOLD TWO PADS FOR MULTI-TOUCH</div>
+        <div class="calib-actions">
+          <button class="calib-reset" id="calibResetBtn" type="button">RESET COUNTERS</button>
         </div>
       </div>
     </div>
@@ -864,36 +907,11 @@
       <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
       <div class="hint">Adjust if notes feel early or late compared to the music.</div>
     </div>
-    <div class="option-row calib-row">
-      <div class="calib-stage" id="calibStage">
-        <span class="calib-bg" id="calibBg" aria-hidden="true"></span>
-        <div class="calib-stage-top">
-          <span class="calib-title">TOUCH CALIBRATION</span>
-          <span class="calib-song">
-            <b id="calibSong">KERANA KU SUKA</b>
-            <em id="calibBpm">108 BPM</em>
-          </span>
-        </div>
-        <div class="calib-main">
-          <div class="calib-meter" aria-hidden="true">
-            <i id="calibMeter"></i>
-            <span id="calibMs">0 ms</span>
-          </div>
-          <div class="calib-target" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="calib-readout" id="calibReadout" role="status" aria-live="polite">NO TAPS YET</div>
-        <div class="calib-grid" id="calibGrid">
-          <button type="button" class="calib-pad" data-calib="0" aria-label="Calibrate lane S"><span>S</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="1" aria-label="Calibrate lane D"><span>D</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="2" aria-label="Calibrate lane F"><span>F</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="3" aria-label="Calibrate lane J"><span>J</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="4" aria-label="Calibrate lane K"><span>K</span><em>0</em></button>
-          <button type="button" class="calib-pad" data-calib="5" aria-label="Calibrate lane L"><span>L</span><em>0</em></button>
-        </div>
-        <div class="calib-prompt">TAP EACH LANE OR PRESS S D F J K L &middot; HOLD TWO PADS FOR MULTI-TOUCH</div>
-      </div>
-      <div class="actions calib-actions">
-        <button class="btn ghost" id="calibResetBtn">RESET COUNTERS</button>
+    <div class="option-row">
+      <label>TOUCH CALIBRATION</label>
+      <div class="hint">Open the full-screen six-lane test to check every lane, multi-touch and paint latency.</div>
+      <div class="actions">
+        <button class="btn ghost" id="openCalibBtn" type="button">OPEN CALIBRATION TEST</button>
       </div>
     </div>
     <div class="option-row switch-row">
@@ -1063,11 +1081,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261218r"></script>
-<script src="js/charts.js?v=20261218r"></script>
-<script src="js/cards.js?v=20261218r"></script>
-<script src="js/save.js?v=20261218r"></script>
-<script src="js/game.js?v=20261218r"></script>
-<script src="js/app.js?v=20261218r"></script>
+<script src="js/data.js?v=20261218t"></script>
+<script src="js/charts.js?v=20261218t"></script>
+<script src="js/cards.js?v=20261218t"></script>
+<script src="js/save.js?v=20261218t"></script>
+<script src="js/game.js?v=20261218t"></script>
+<script src="js/app.js?v=20261218t"></script>
 </body>
 </html>

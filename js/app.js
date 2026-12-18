@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "favorite", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game"];
-  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
+  const SCREENS = ["title", "favorite", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game", "calibration"];
+  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   const MAIL_SVG =
     '<svg viewBox="0 0 64 46" aria-hidden="true">' +
@@ -114,6 +114,7 @@ window.KLP48 = window.KLP48 || {};
     if (name === "daily") { updateDaily(); renderMissions(); }
     if (name === "shop") renderShop();
     if (name === "profile") renderProfile();
+    if (name === "calibration") renderCalibration();
     if (name === "menu") paintHero();
     if (name !== "game") refreshHeader();
     window.scrollTo(0, 0);
@@ -1466,16 +1467,10 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- options ---------- */
 
-  function openOptions() {
-    const s = KLP48.Save.data.settings;
-    $("noteSpeed").value = s.noteSpeed;
-    $("noteSpeedValue").textContent = s.noteSpeed;
-    $("vibrationToggle").checked = !!s.vibration;
-    $("audioOffset").value = s.audioOffset || 0;
-    $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
-    $("saveStatus").textContent = "";
-    // The calibration backdrop follows the current song so the test feels
-    // like the stage without inventing artwork.
+  let calibrationReturn = "menu";
+
+  function renderCalibration() {
+    // The test uses the current song's real cover and metadata as its stage.
     const song = currentSong() || (KLP48.SONGS && KLP48.SONGS[0]);
     if (song) {
       const bg = $("calibBg");
@@ -1485,6 +1480,23 @@ window.KLP48 = window.KLP48 || {};
       const bpmEl = $("calibBpm");
       if (bpmEl) bpmEl.textContent = song.bpm + " BPM";
     }
+    resetCalib();
+  }
+
+  function openCalibration() {
+    if (currentScreen !== "calibration") calibrationReturn = currentScreen;
+    $("optionModal").classList.remove("show");
+    showScreen("calibration");
+  }
+
+  function openOptions() {
+    const s = KLP48.Save.data.settings;
+    $("noteSpeed").value = s.noteSpeed;
+    $("noteSpeedValue").textContent = s.noteSpeed;
+    $("vibrationToggle").checked = !!s.vibration;
+    $("audioOffset").value = s.audioOffset || 0;
+    $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
+    $("saveStatus").textContent = "";
     resetCalib();
     $("optionModal").classList.add("show");
   }
@@ -1550,6 +1562,7 @@ window.KLP48 = window.KLP48 || {};
   // the tap takes to reach the next paint (input latency) and flags multi-touch.
   const CALIB_LANES = ["S", "D", "F", "J", "K", "L"];
   const calibPointers = new Map();
+  let calibPaintToken = 0;
 
   function calibPad(lane) {
     return document.querySelector('#calibGrid [data-calib="' + lane + '"]');
@@ -1592,6 +1605,7 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function resetCalib() {
+    calibPaintToken++;
     calibPointers.clear();
     document.querySelectorAll("#calibGrid .calib-pad").forEach(function (pad) {
       pad.dataset.hits = "0";
@@ -1616,9 +1630,15 @@ window.KLP48 = window.KLP48 || {};
         calibPointers.set(e.pointerId, lane);
         pad.classList.add("pressed");
         calibHit(lane);
+        // Report the lane at once so a quick tap still registers even if the
+        // finger lifts before the next frame paints.
+        updateCalibReadout(calibPointers.size >= 2 ? undefined : lane);
         const t0 = performance.now();
+        const token = calibPaintToken;
         requestAnimationFrame(function () {
-          if (calibPointers.has(e.pointerId)) updateCalibReadout(lane, performance.now() - t0);
+          if (token !== calibPaintToken) return;
+          if (calibPointers.size >= 2) updateCalibReadout();
+          else updateCalibReadout(lane, performance.now() - t0);
         });
       });
       ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
@@ -1631,7 +1651,7 @@ window.KLP48 = window.KLP48 || {};
     });
     $("calibResetBtn").addEventListener("click", resetCalib);
     document.addEventListener("keydown", function (e) {
-      if (!$("optionModal").classList.contains("show")) return;
+      if (currentScreen !== "calibration") return;
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const lane = ["s", "d", "f", "j", "k", "l"].indexOf(e.key.toLowerCase());
       if (lane < 0 || e.repeat) return;
@@ -1865,6 +1885,10 @@ window.KLP48 = window.KLP48 || {};
     $("prepUnitPips").addEventListener("click", function (e) {
       const pip = e.target.closest("[data-unit]");
       if (pip) setPrepUnit(parseInt(pip.dataset.unit, 10));
+    });
+    $("openCalibBtn").addEventListener("click", openCalibration);
+    $("calibBackBtn").addEventListener("click", function () {
+      showScreen(calibrationReturn || "menu");
     });
     $("prepUnitSlots").addEventListener("click", function (e) {
       if (!e.target.closest(".unit-slot")) return;
