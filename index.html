@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219k">
+<link rel="stylesheet" href="css/style.css?v=20261219l">
 </head>
 <body data-screen="title">
 
@@ -50,6 +50,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2A3.2 3.2 0 1012 8.8a3.2 3.2 0 000 6.4zM19.4 13a7.6 7.6 0 000-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 00-1.7-1L15 3H9l-.3 2.9a7.5 7.5 0 00-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 000 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 001.7 1L9 21h6l.3-2.9a7.5 7.5 0 001.7-1l2.4 1 2-3.4-2-1.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear-solid" viewBox="0 0 24 24"><path d="M12 16.6a4.6 4.6 0 100-9.2 4.6 4.6 0 000 9.2zM19.4 13a7.6 7.6 0 000-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 00-1.7-1L15 3H9l-.3 2.9a7.5 7.5 0 00-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 000 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 001.7 1L9 21h6l.3-2.9a7.5 7.5 0 001.7-1l2.4 1 2-3.4-2-1.7z" fill="currentColor" fill-rule="evenodd"/></symbol>
+  <symbol id="i-bow" viewBox="0 0 32 22"><path d="M14.8 10.4C11.2 5.2 6.6 4 4.4 6.8c-2.2 2.8 1 6.2 4.7 5.9 2.1-.2 4-1 5.7-2.3z" fill="currentColor"/><path d="M17.2 10.4c3.6-5.2 8.2-6.4 10.4-3.6 2.2 2.8-1 6.2-4.7 5.9-2.1-.2-4-1-5.7-2.3z" fill="currentColor"/><circle cx="16" cy="11.2" r="3.1" fill="currentColor"/></symbol>
   <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -162,7 +164,12 @@
             </span>
           </span>
         </div>
-        <button class="lib-menu lobby-menu-btn" id="lobbyMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="lib-menu lobby-menu-btn" id="lobbyMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
       </header>
 
       <div class="lobby-playfield">
@@ -1209,11 +1216,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261219k"></script>
-<script src="js/charts.js?v=20261219k"></script>
-<script src="js/cards.js?v=20261219k"></script>
-<script src="js/save.js?v=20261219k"></script>
-<script src="js/game.js?v=20261219k"></script>
-<script src="js/app.js?v=20261219k"></script>
+<script src="js/data.js?v=20261219l"></script>
+<script src="js/charts.js?v=20261219l"></script>
+<script src="js/cards.js?v=20261219l"></script>
+<script src="js/save.js?v=20261219l"></script>
+<script src="js/game.js?v=20261219l"></script>
+<script src="js/app.js?v=20261219l"></script>
 </body>
 </html>
