@@ -83,7 +83,7 @@ window.KLP48 = window.KLP48 || {};
   let unitDrafts = null; // five unit deck drafts; null = not loaded from save yet
   let unitPickSlot = -1;
   let unitSaveTimer = null;
-  let weekSig = "";
+  let dailyCalSig = "";
   let profileReturn = "menu";
   let favoriteChoice = null;
   let favoriteGen = null;
@@ -1115,28 +1115,51 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- daily rewards ---------- */
 
+  // Same curve as Cards.claimDaily(): +50, then +10 a day up to +110.
+  function dailyBonus(day) {
+    return 50 + Math.min((day - 1) * 10, 60);
+  }
+
   function updateDaily() {
     const daily = KLP48.Save.data.daily;
     const claimable = KLP48.Cards.canClaim();
+    const continues = daily.lastClaim === KLP48.Cards.yesterdayStr();
+    const doneDays = claimable ? (continues ? daily.streak : 0) : Math.max(0, daily.streak);
+    const todayDay = claimable ? (continues ? daily.streak + 1 : 1) : Math.max(1, daily.streak);
+    const next = claimable ? "READY" : KLP48.Cards.timeUntilNextClaim();
+
     $("dailyStreak").textContent = daily.streak;
     $("dailyClaims").textContent = daily.totalClaims;
-    $("dailyNext").textContent = claimable ? "READY!" : KLP48.Cards.timeUntilNextClaim();
+    $("dailyNext").textContent = next;
+    $("dailyRailNext").textContent = next;
+    $("dailyBonusNow").textContent = "+" + dailyBonus(todayDay) + " PTS";
+    $("dailyBonusNote").textContent = "DAY " + todayDay + " BONUS \u00b7 +3 CARDS";
     $("dailyClaimBtn").disabled = !claimable;
-    $("dailyClaimBtn").textContent = claimable ? "CLAIM DAILY PACK" : "CLAIMED — COME BACK TOMORROW";
+    $("dailyClaimBtn").textContent = claimable ? "CLAIM DAY " + todayDay + " PACK" : "CLAIMED \u2014 COME BACK TOMORROW";
 
-    // Streak track: 7-day cycle, same bonus curve as Cards.claimDaily().
-    const week = $("dailyWeek");
-    const doneCount = Math.max(0, Math.min(7, daily.lastClaim ? daily.streak : 0));
-    const sig = doneCount + "|" + claimable;
-    if (week && sig !== weekSig) {
-      weekSig = sig;
+    const now = new Date();
+    $("dailyDateDay").textContent = now.getDate();
+    $("dailyDateMonth").textContent = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][now.getMonth()];
+
+    // 30-cell ladder: the real points curve, with every claim's three cards.
+    const cal = $("dailyCal");
+    const sig = doneDays + "|" + todayDay + "|" + claimable;
+    if (cal && sig !== dailyCalSig) {
+      dailyCalSig = sig;
       let cells = "";
-      for (let i = 0; i < 7; i++) {
-        const bonus = 50 + Math.min(i * 10, 60);
-        const cls = i < doneCount ? "done" : i === doneCount ? "next" : "";
-        cells += '<div class="week-cell ' + cls + '"><b>' + (i < doneCount ? "\u2713" : "+" + bonus) + "</b><small>DAY " + (i + 1) + "</small></div>";
+      for (let day = 1; day <= 30; day++) {
+        const cls = "cal-cell" + (day <= doneDays ? " is-done" : "") + (day === todayDay ? " is-today" : "");
+        const flag = day === todayDay
+          ? '<span class="cal-flag">TODAY</span>'
+          : day <= doneDays ? '<span class="cal-check" aria-hidden="true">\u2713</span>' : "";
+        cells += '<div class="' + cls + '" role="img" aria-label="Day ' + day + ", plus " + dailyBonus(day) + ' points and 3 cards' + (day === todayDay ? ", today" : day <= doneDays ? ", claimed" : "") + '">' +
+          '<span class="cal-num">' + day + "</span>" + flag +
+          '<span class="cal-ico"><svg aria-hidden="true"><use href="#i-star"/></svg></span>' +
+          "<b>+" + dailyBonus(day) + "</b>" +
+          '<small><svg aria-hidden="true"><use href="#i-cards"/></svg>&times;3</small>' +
+        "</div>";
       }
-      week.innerHTML = cells;
+      cal.innerHTML = cells;
     }
   }
 

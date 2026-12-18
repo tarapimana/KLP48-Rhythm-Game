@@ -213,6 +213,8 @@ KLP48.Cards = (function () {
     grantRandom: grantRandom,
     openPack: openPack,
     canClaim: canClaim,
+    todayStr: todayStr,
+    yesterdayStr: yesterdayStr,
     claimDaily: claimDaily,
     timeUntilNextClaim: timeUntilNextClaim,
     deckTotalAppeal: deckTotalAppeal,

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219d">
+<link rel="stylesheet" href="css/style.css?v=20261219e">
 </head>
 <body data-screen="title">
 
@@ -417,31 +417,61 @@
     </div>
   </section>
 
-  <!-- DAILY + MISSIONS: postcard on the left, task board on the right -->
+  <!-- DAILY: 30-day login board, with the mission board underneath -->
   <section class="screen" id="screen-daily">
-    <div class="daily-grid">
-      <div class="panel daily-card">
-        <div class="eyebrow">DAILY REWARDS</div>
-        <h2>COME BACK EVERY DAY</h2>
-        <p class="muted">Claim a pack of points and Kerana Ku Suka or Green Flash cards. Consecutive days grow the bonus.</p>
-        <div class="week-row" id="dailyWeek"></div>
-        <div class="stats daily-stats">
+    <div class="daily-board">
+      <div class="daily-board-head">
+        <div class="daily-head-copy">
+          <small>DAILY LOGIN BONUS</small>
+          <h2>COME BACK EVERY DAY</h2>
+        </div>
+        <p class="daily-head-note">Log in daily for points and 3 free cards. Consecutive days grow the bonus.</p>
+      </div>
+
+      <div class="daily-board-body">
+        <aside class="daily-rail">
+          <div class="daily-date">
+            <b id="dailyDateDay">--</b>
+            <span id="dailyDateMonth">---</span>
+          </div>
+          <div class="daily-rail-card">
+            <small>STREAK BONUS</small>
+            <b id="dailyBonusNow">+50 PTS</b>
+            <span id="dailyBonusNote">DAY 1 BONUS &middot; +3 CARDS</span>
+          </div>
+          <div class="daily-rail-card">
+            <small>EVERY CLAIM</small>
+            <b>3 CARDS</b>
+            <span>KERANA KU SUKA &amp; GREEN FLASH</span>
+          </div>
+          <div class="daily-rail-card">
+            <small>NEXT PACK IN</small>
+            <b id="dailyRailNext">--:--:--</b>
+            <span>RESETS AT MIDNIGHT</span>
+          </div>
+        </aside>
+
+        <div class="daily-cal">
+          <div class="daily-cal-grid" id="dailyCal" aria-label="Streak bonus, day 1 to 30"></div>
+        </div>
+      </div>
+
+      <div class="daily-board-foot">
+        <div class="daily-foot-stats">
           <div class="stat"><b id="dailyStreak">0</b><small>DAY STREAK</small></div>
           <div class="stat"><b id="dailyClaims">0</b><small>TOTAL CLAIMS</small></div>
           <div class="stat"><b id="dailyNext">--:--:--</b><small>NEXT PACK IN</small></div>
         </div>
-        <div class="actions daily-action">
-          <button class="btn primary big" id="dailyClaimBtn">CLAIM DAILY PACK</button>
-        </div>
+        <button class="btn primary big daily-claim" id="dailyClaimBtn">CLAIM DAILY PACK</button>
       </div>
+    </div>
 
-      <div class="panel mission-card">
-        <div class="eyebrow">MISSIONS</div>
-        <h2>BACKSTAGE TASKS</h2>
-        <p class="muted">Five tasks, refreshed every day. Claim each one as it clears.</p>
-        <div class="mission-list" id="missionList"></div>
-        <div class="mission-foot" id="missionCount">0 / 0 CLAIMED</div>
-      </div>
+    <div class="panel mission-card">
+      <div class="eyebrow">MISSIONS</div>
+      <h2>BACKSTAGE TASKS</h2>
+      <p class="muted">Five tasks, refreshed every day. Claim each one as it clears.</p>
+      <div class="mission-list" id="missionList"></div>
+      <div class="mission-foot" id="missionCount">0 / 0 CLAIMED</div>
     </div>
   </section>
 
@@ -1101,11 +1131,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261219d"></script>
-<script src="js/charts.js?v=20261219d"></script>
-<script src="js/cards.js?v=20261219d"></script>
-<script src="js/save.js?v=20261219d"></script>
-<script src="js/game.js?v=20261219d"></script>
-<script src="js/app.js?v=20261219d"></script>
+<script src="js/data.js?v=20261219e"></script>
+<script src="js/charts.js?v=20261219e"></script>
+<script src="js/cards.js?v=20261219e"></script>
+<script src="js/save.js?v=20261219e"></script>
+<script src="js/game.js?v=20261219e"></script>
+<script src="js/app.js?v=20261219e"></script>
 </body>
 </html>
