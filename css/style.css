@@ -3582,104 +3582,54 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   text-shadow: none;
 }
 
-/* Graduated (1st generation): classic navy photo card, no pastel frame. */
+/* Graduated (1st generation): mint & lilac pastel letter card. */
 .col-card.is-gen1 {
-  --rarity: var(--r-R);
-  display: flex;
-  flex-direction: column;
-  color: #fff;
-  background: #16335a;
-  box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), inset 0 0 0 1.5px rgba(120, 160, 210, 0.45);
+  background: linear-gradient(160deg, #c8f3dd 0%, #aeeac9 55%, #93ddb5 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 4px 10px rgba(15, 35, 64, 0.22);
 }
-.col-card.is-gen1.rarity-SR { --rarity: var(--r-SR); }
-.col-card.is-gen1.rarity-SSR { --rarity: var(--r-SSR); }
 .col-card.is-gen1 .col-card-top {
-  position: relative;
-  inset: auto;
-  flex: 1 1 auto;
-  min-height: 0;
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(160deg, #23456f, #152f53);
-  box-shadow: none;
-}
-.col-card.is-gen1 .col-card-art {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  border-radius: 0;
-  background-position: top center;
-  box-shadow: none;
+  border-color: #c3a6e2;
+  background: linear-gradient(180deg, #fefcf6 0%, #fbf9ef 22%, #eefaf2 55%, #e1f7ec 78%, #cdf2df 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px rgba(246, 236, 255, 0.95);
 }
 .col-card.is-gen1 .col-card-badge {
-  top: 7px;
-  left: 7px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 9px;
-  letter-spacing: .8px;
-  color: #fff;
-  background: var(--rarity);
-  -webkit-text-stroke: 0;
-  -webkit-text-fill-color: #fff;
-  filter: none;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  top: 1%;
+  left: 2.5%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #8fe3b2;
+  font-size: clamp(18px, 23cqw, 42px);
+  letter-spacing: -1px;
+  -webkit-text-stroke: 2.6px #ffffff;
+  -webkit-text-fill-color: #8fe3b2;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1px #4f9f70) drop-shadow(0 1px 0 #4f9f70) drop-shadow(1px 0 0 #4f9f70) drop-shadow(-1px 0 0 #4f9f70);
 }
 .col-card.is-gen1 .col-card-gen {
-  top: 7px;
-  right: 7px;
-  left: auto;
-  padding: 3px 7px;
-  border-radius: 5px;
-  font-size: 7px;
-  letter-spacing: .4px;
-  color: #fff;
-  background: rgba(29, 63, 110, 0.84);
-  box-shadow: none;
-}
-.col-card.is-gen1 .col-card-mail,
-.col-card.is-gen1 .col-card-sparkles,
-.col-card.is-gen1 .col-card-bow { display: none; }
-.col-card.is-gen1 .col-card-foot {
-  position: static;
+  top: 26%;
+  left: 5%;
   right: auto;
-  bottom: auto;
-  max-width: none;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 26px;
-  padding: 6px 8px;
-  background: #122a4c;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  color: #3f8f6a;
+  background: rgba(255, 255, 255, 0.9);
 }
-.col-card.is-gen1 .col-card-foot::before { content: none; }
+.col-card.is-gen1 .col-card-mail { display: none; }
+.col-card.is-gen1 .col-card-foot {
+  background: linear-gradient(180deg, #7fdca7 0%, #58bd86 100%);
+  border-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(20, 50, 90, 0.22);
+}
 .col-card.is-gen1 .col-card-name {
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: 10.5px;
+  font-size: clamp(7px, 6.8cqw, 14px);
   letter-spacing: .3px;
   color: #fff;
-  text-shadow: none;
+  text-shadow: 0 1px 0 rgba(10, 30, 54, 0.2);
 }
-.col-card.is-gen1 .col-card-stars {
-  display: inline;
-  flex: none;
-  font-size: 8px;
-  letter-spacing: .6px;
-  color: var(--gold);
-}
-.col-card.is-gen1.locked .col-card-stars { color: #fff; }
-.col-card.is-gen1.cards-preview .col-card-badge { top: 10px; left: 10px; padding: 4px 11px; font-size: 11px; }
-.col-card.is-gen1.cards-preview .col-card-gen { top: 10px; right: 10px; padding: 4px 9px; font-size: 8px; }
-.col-card.is-gen1.cards-preview .col-card-foot { min-height: 36px; padding: 9px 11px; }
-.col-card.is-gen1.cards-preview .col-card-name { font-size: 14px; }
-.col-card.is-gen1.cards-preview .col-card-stars { font-size: 11px; }
+.col-card.is-gen1 .col-card-stars { display: none; }
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
@@ -3763,7 +3713,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-grid .col-card.rarity-SSR { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(232, 196, 128, 0.85); }
 .cards-grid .col-card.locked { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(120, 160, 210, 0.45); }
 .cards-grid .col-card.selected { box-shadow: 0 0 0 2px #ff8a3c, 0 0 0 4px #ffd35c, 0 6px 16px rgba(0, 0, 0, 0.35); }
-.cards-grid .col-card.is-gen1:not(.selected) { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), inset 0 0 0 1.5px rgba(120, 160, 210, 0.45); }
+.cards-grid .col-card.is-gen1.rarity-SR:not(.selected):not(.locked) { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(186, 150, 224, 0.8); }
+.cards-grid .col-card.is-gen1.rarity-SSR:not(.selected):not(.locked) { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(120, 200, 160, 0.85); }
 .cards-empty { grid-column: 1 / -1; margin: 18px 0; padding: 18px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .8px; color: #cfe0f4; background: rgba(255, 255, 255, 0.07); border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 
 /* ---------- unit deck: plaid stage-unit board ---------- */
@@ -3969,13 +3920,15 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   pointer-events: none;
 }
 .unit-slot-bow svg { display: block; width: 100%; height: auto; }
-.unit-slot.is-gen2.is-filled {
+.unit-slot.is-gen2.is-filled,
+.unit-slot.is-gen1.is-filled {
   background: linear-gradient(160deg, #a4dcfa 0%, #85c9f2 55%, #68b5e7 100%);
   border: 2px solid rgba(255, 255, 255, 0.75);
   color: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 4px 10px rgba(15, 35, 64, 0.22);
 }
-.unit-slot.is-gen2.is-filled::before {
+.unit-slot.is-gen2.is-filled::before,
+.unit-slot.is-gen1.is-filled::before {
   content: "";
   position: absolute;
   inset: 4% 4% 16%;
@@ -3985,7 +3938,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   background: linear-gradient(180deg, #fff9ec 0%, #fbf5e9 22%, #eaf3f8 55%, #d3ebf9 78%, #b9e2fb 100%);
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), inset 0 0 0 1.5px #fff;
 }
-.unit-slot.is-gen2 .unit-slot-art {
+.unit-slot.is-gen2 .unit-slot-art,
+.unit-slot.is-gen1 .unit-slot-art {
   inset: 6.5% 7% 20%;
   z-index: 1;
   border: 2px solid #fff;
@@ -3993,7 +3947,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   background-color: #f8f2e6;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
-.unit-slot.is-gen2 .unit-slot-badge {
+.unit-slot.is-gen2 .unit-slot-badge,
+.unit-slot.is-gen1 .unit-slot-badge {
   top: 5px;
   left: 8px;
   z-index: 4;
@@ -4038,7 +3993,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   -webkit-text-stroke: 2px #e9cd9a;
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.75));
 }
-.unit-slot.is-gen2 .unit-slot-foot {
+.unit-slot.is-gen2 .unit-slot-foot,
+.unit-slot.is-gen1 .unit-slot-foot {
   left: 6%;
   right: 6%;
   bottom: 4%;
@@ -4049,8 +4005,10 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   background: linear-gradient(180deg, #5aa6de 0%, #3b86c7 100%);
   box-shadow: 0 2px 4px rgba(20, 50, 90, 0.22);
 }
-.unit-slot.is-gen2 .unit-slot-foot b { color: #fff; text-shadow: 0 1px 0 rgba(10, 30, 54, 0.2); }
+.unit-slot.is-gen2 .unit-slot-foot b,
+.unit-slot.is-gen1 .unit-slot-foot b { color: #fff; text-shadow: 0 1px 0 rgba(10, 30, 54, 0.2); }
 .unit-slot.is-gen2 .unit-slot-foot em { color: #ffe9a8; }
+.unit-slot.is-gen1 .unit-slot-foot em { color: #eafbf2; }
 .unit-slot.is-gen2.rarity-SR .unit-slot-foot {
   background: linear-gradient(180deg, #e4bf77 0%, #c69c4e 100%);
   border-color: #f7e8c4;
@@ -4062,13 +4020,31 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 .unit-slot.is-gen2.rarity-SSR .unit-slot-foot b { color: #1f3c68; text-shadow: none; }
 .unit-slot.is-gen2.rarity-SSR .unit-slot-foot em { color: #b07f14; }
-.unit-slot.is-gen2.is-filled:hover {
+.unit-slot.is-gen2.is-filled:hover,
+.unit-slot.is-gen1.is-filled:hover {
   transform: translateY(-2px);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 6px 14px rgba(15, 35, 64, 0.3);
 }
-.prep-unit-tray .unit-slot.is-gen2.is-filled:hover {
+.prep-unit-tray .unit-slot.is-gen2.is-filled:hover,
+.prep-unit-tray .unit-slot.is-gen1.is-filled:hover {
   transform: none;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 4px 10px rgba(15, 35, 64, 0.22);
+}
+.unit-slot.is-gen1.is-filled { background: linear-gradient(160deg, #c8f3dd 0%, #aeeac9 55%, #93ddb5 100%); }
+.unit-slot.is-gen1.is-filled::before {
+  border-color: #c3a6e2;
+  background: linear-gradient(180deg, #fefcf6 0%, #fbf9ef 22%, #eefaf2 55%, #e1f7ec 78%, #cdf2df 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px rgba(246, 236, 255, 0.95);
+}
+.unit-slot.is-gen1 .unit-slot-badge {
+  color: #8fe3b2;
+  -webkit-text-stroke: 2px #ffffff;
+  -webkit-text-fill-color: #8fe3b2;
+  filter: drop-shadow(0 0 0.6px #4f9f70) drop-shadow(0 1px 0 #4f9f70) drop-shadow(1px 0 0 #4f9f70) drop-shadow(-1px 0 0 #4f9f70);
+}
+.unit-slot.is-gen1 .unit-slot-foot {
+  background: linear-gradient(180deg, #7fdca7 0%, #58bd86 100%);
+  border-color: #ffffff;
 }
 .unit-status {
   flex: none;
@@ -4289,12 +4265,6 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .col-card-name { font-size: 7px; }
   .col-card-lock svg { width: 14px; height: 14px; padding: 5px; }
   .cards-preview .col-card-lock svg { width: 14px; height: 14px; padding: 5px; }
-  .col-card.is-gen1 .col-card-foot { min-height: 18px; padding: 4px 5px; }
-  .col-card.is-gen1 .col-card-name { font-size: 7px; }
-  .col-card.is-gen1 .col-card-stars { font-size: 6px; }
-  .col-card.is-gen1 .col-card-badge { top: 4px; left: 4px; padding: 1px 5px; font-size: 7px; }
-  .col-card.is-gen1.cards-preview .col-card-badge { top: 5px; left: 5px; padding: 2px 6px; font-size: 8px; }
-  .col-card.is-gen1.cards-preview .col-card-name { font-size: 10px; }
 }
 
 /* ---------- pack shop: featured single banner with free and point packs ---------- */

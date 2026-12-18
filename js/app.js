@@ -17,17 +17,31 @@ window.KLP48 = window.KLP48 || {};
   // SSR ornaments: a sky-blue ribbon bow in the corner and a scatter of
   // four-point sparkles (gold on the frame corners, white over the art).
   const SPARKLE_D = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
-  const BOW_SVG =
-    '<svg viewBox="0 0 128 118" aria-hidden="true">' +
-      '<path d="M56 58L32 108L52 98L60 114L68 64Z" fill="#9fd3f5" stroke="#4f8ec6" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M72 58L96 108L76 98L68 114L60 64Z" fill="#b9dff9" stroke="#4f8ec6" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M61 48C50 26 26 10 10 20C-1 30 4 56 22 62C38 67 53 57 61 48Z" fill="#c6e8fc" stroke="#4f8ec6" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M67 48C78 26 102 10 118 20C129 30 124 56 106 62C90 67 75 57 67 48Z" fill="#dcf1fe" stroke="#4f8ec6" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M52 40C40 31 26 26 15 29M76 40C88 31 102 26 113 29" fill="none" stroke="#8ec2e9" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M24 30C32 24 44 27 52 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
-      '<path d="M104 30C96 24 84 27 76 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
-      '<path d="M64 66C54 56 44 49 44 39C44 32 50 28 56 28C60 28 63 31 64 34C65 31 68 28 72 28C78 28 84 32 84 39C84 49 74 56 64 66Z" fill="#eef8ff" stroke="#4f8ec6" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M64 56C58 51 52 46 52 40C52 37 55 35 57.5 35C60 35 62 37 64 39C66 37 68 35 70.5 35C73 35 76 37 76 40C76 46 70 51 64 56Z" fill="#a5d5f6"/>' +
+  function bowSvg(c) {
+    return (
+      '<svg viewBox="0 0 128 118" aria-hidden="true">' +
+        '<path d="M56 58L32 108L52 98L60 114L68 64Z" fill="' + c.a + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M72 58L96 108L76 98L68 114L60 64Z" fill="' + c.b + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M61 48C50 26 26 10 10 20C-1 30 4 56 22 62C38 67 53 57 61 48Z" fill="' + c.c + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M67 48C78 26 102 10 118 20C129 30 124 56 106 62C90 67 75 57 67 48Z" fill="' + c.d + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M52 40C40 31 26 26 15 29M76 40C88 31 102 26 113 29" fill="none" stroke="' + c.line + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M24 30C32 24 44 27 52 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+        '<path d="M104 30C96 24 84 27 76 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+        '<path d="M64 66C54 56 44 49 44 39C44 32 50 28 56 28C60 28 63 31 64 34C65 31 68 28 72 28C78 28 84 32 84 39C84 49 74 56 64 66Z" fill="' + c.knot + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M64 56C58 51 52 46 52 40C52 37 55 35 57.5 35C60 35 62 37 64 39C66 37 68 35 70.5 35C73 35 76 37 76 40C76 46 70 51 64 56Z" fill="' + c.knotIn + '"/>' +
+      "</svg>"
+    );
+  }
+  const BOW_SVG = bowSvg({ stroke: "#4f8ec6", a: "#9fd3f5", b: "#b9dff9", c: "#c6e8fc", d: "#dcf1fe", line: "#8ec2e9", knot: "#eef8ff", knotIn: "#a5d5f6" });
+  // 1st generation cards: mint & lilac ribbon bow and corner sparkles.
+  const MINT_BOW_SVG = bowSvg({ stroke: "#a184c4", a: "#8fdcb4", b: "#a8e8c6", c: "#b7efd2", d: "#d2f8e4", line: "#7cc39b", knot: "#e9fbf1", knotIn: "#93dfb7" });
+  const SPARKLES_GEN1_SVG =
+    '<svg viewBox="0 0 300 400" aria-hidden="true">' +
+      '<g fill="#7fdca7" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke fill">' +
+        '<path d="' + SPARKLE_D + '" transform="translate(52 330) scale(2.1)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(72 308) scale(.9)"/>' +
+        '<path d="M74 338c6 8 10 13 10 18a10 10 0 11-20 0c0-5 4-10 10-18z" fill="#5bbd86"/>' +
+      "</g>" +
     "</svg>";
   const SPARKLES_SVG =
     '<svg viewBox="0 0 300 400" aria-hidden="true">' +
@@ -655,7 +669,8 @@ window.KLP48 = window.KLP48 || {};
           '<div class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" role="img" aria-label="' + escapeHtml(card.name) + '">' +
             '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
             '<span class="unit-slot-badge">' + card.rarity + '</span>' +
-            (gen2 && card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "") +
+            (gen2 ? (card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
+              : '<span class="unit-slot-bow" aria-hidden="true">' + MINT_BOW_SVG + "</span>") +
             '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + '</b><em>' + card.appeal.toLocaleString() + '</em></span>' +
           '</div>';
       } else {
@@ -734,6 +749,7 @@ window.KLP48 = window.KLP48 || {};
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
     const dressed = gen2 && card.rarity !== "R";
+    const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     return (
       '<span class="col-card-top">' +
         (locked ? "" : '<span class="col-card-art" style="background-image:url(' + card.art + ')"></span>') +
@@ -741,9 +757,11 @@ window.KLP48 = window.KLP48 || {};
         (opts.gen ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
         (locked ? '<span class="col-card-lock">' + LOCK_SVG + "</span>" : "") +
       "</span>" +
-      (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
+      (gen2
+        ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
+        : '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
       (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
-      (dressed ? '<span class="col-card-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "") +
+      (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
       '<span class="col-card-foot">' +
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
@@ -852,7 +870,8 @@ window.KLP48 = window.KLP48 || {};
           '<button class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ": " + escapeHtml(card.name) + '">' +
             '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
             '<span class="unit-slot-badge">' + card.rarity + "</span>" +
-            (gen2 && card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "") +
+            (gen2 ? (card.rarity !== "R" ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
+              : '<span class="unit-slot-bow" aria-hidden="true">' + MINT_BOW_SVG + "</span>") +
             '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + "</b><em>" + card.appeal.toLocaleString() + "</em></span>" +
           "</button>";
       } else {
