@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "shop", "profile", "game", "calibration"];
-  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
+  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "gallery", "shop", "profile", "game", "calibration"];
+  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", gallery: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   const MAIL_SVG =
     '<svg viewBox="0 0 64 46" aria-hidden="true">' +
@@ -73,12 +73,31 @@ window.KLP48 = window.KLP48 || {};
   let selectedSongId = null;
   let selectedDifficulty = "normal";
   let listSongs = [];
-  let cardFilter = "all";
-  let cardGenFilter = "all";
-  // Card shown on the big showcase plate; follows the last card the player
-  // looked at, or the first card of the current filter when that card is hidden.
-  let featuredCardId = null;
-  let cardsTab = "collection";
+  // Card browsers: MY CARDS lists owned cards, GALLERY lists the whole roster.
+  // Each keeps its own filter and featured card.
+  const cardViews = {
+    cards: { gallery: false, filter: "all", gen: "all", featured: null },
+    gallery: { gallery: true, filter: "all", gen: "all", featured: null }
+  };
+  const CARD_VIEW_IDS = {
+    cards: {
+      preview: "cardsPreview", name: "cardsSelName", meta: "cardsSelMeta",
+      category: "cardsSelCategory", appeal: "cardsSelAppeal", stars: "cardsSelStars",
+      power: "cardsSelPower", copies: "cardsSelCopies", bonusHead: "cardsBonusHead",
+      bonusText: "cardsBonusText", viewBtn: "cardsViewBtn", studioBtn: "cardsStudioBtn",
+      filters: "cardFilters", genFilters: "cardGenFilters", owned: "cardsOwned",
+      total: "cardsTotal", grid: "cardGrid"
+    },
+    gallery: {
+      preview: "galleryPreview", name: "gallerySelName", meta: "gallerySelMeta",
+      category: "gallerySelCategory", appeal: "gallerySelAppeal", stars: "gallerySelStars",
+      power: "gallerySelPower", copies: "gallerySelCopies", bonusHead: "galleryBonusHead",
+      bonusText: "galleryBonusText", viewBtn: "galleryViewBtn", studioBtn: null,
+      filters: "galleryFilters", genFilters: "galleryGenFilters", owned: "galleryOwned",
+      total: "galleryTotal", grid: "galleryGrid"
+    }
+  };
+  let cardsTab = "mine";
   let unitIndex = 0;
   let unitDrafts = null; // five unit deck drafts; null = not loaded from save yet
   let unitPickSlot = -1;
@@ -119,6 +138,7 @@ window.KLP48 = window.KLP48 || {};
     if (name === "library") renderLibrary();
     if (name === "prep") renderStagePrep();
     if (name === "cards") renderCards();
+    if (name === "gallery") renderGallery();
     if (name === "shop") renderShop();
     if (name === "profile") renderProfile();
     if (name === "calibration") renderCalibration();
@@ -165,6 +185,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyAvatar) lobbyAvatar.textContent = avatarLetter();
     const cardsAvatar = $("cardsAvatar");
     if (cardsAvatar) cardsAvatar.textContent = avatarLetter();
+    const galleryAvatar = $("galleryAvatar");
+    if (galleryAvatar) galleryAvatar.textContent = avatarLetter();
     const prepAvatar = $("prepAvatar");
     if (prepAvatar) prepAvatar.textContent = avatarLetter();
   }
@@ -178,6 +200,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyPoints) lobbyPoints.textContent = points.toLocaleString();
     const cardsPoints = $("cardsPoints");
     if (cardsPoints) cardsPoints.textContent = points.toLocaleString();
+    const galleryPoints = $("galleryPoints");
+    if (galleryPoints) galleryPoints.textContent = points.toLocaleString();
     const prepPoints = $("prepPoints");
     if (prepPoints) prepPoints.textContent = points.toLocaleString();
     const owned = ownedCardCount();
@@ -190,6 +214,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyCards) lobbyCards.textContent = owned + "/" + total;
     const cardsCards = $("cardsCards");
     if (cardsCards) cardsCards.textContent = owned + " / " + total;
+    const galleryCards = $("galleryCards");
+    if (galleryCards) galleryCards.textContent = owned + " / " + total;
     const prepCards = $("prepCards");
     if (prepCards) prepCards.textContent = owned + " / " + total;
     const lv = fanLevel();
@@ -201,6 +227,8 @@ window.KLP48 = window.KLP48 || {};
     if (lobbyLevel) lobbyLevel.textContent = "LV " + lv.level;
     const cardsLevel = $("cardsLevel");
     if (cardsLevel) cardsLevel.textContent = "LV " + lv.level;
+    const galleryLevel = $("galleryLevel");
+    if (galleryLevel) galleryLevel.textContent = "LV " + lv.level;
     const prepLevel = $("prepLevel");
     if (prepLevel) prepLevel.textContent = "LV " + lv.level;
     const lvBar = $("levelBar");
@@ -869,60 +897,64 @@ window.KLP48 = window.KLP48 || {};
     return Math.round(ssr.appeal / 10 - 9);
   }
 
-  function updateCardsSelected(card) {
-    const plate = $("cardsPreview");
-    const viewBtn = $("cardsViewBtn");
+  function updateCardsSelected(card, viewKey) {
+    const view = cardViews[viewKey];
+    const ids = CARD_VIEW_IDS[viewKey];
+    const plate = $(ids.preview);
+    const viewBtn = $(ids.viewBtn);
+    const studioBtn = ids.studioBtn ? $(ids.studioBtn) : null;
     if (!card) {
       plate.className = "col-card cards-preview is-plain locked";
       plate.innerHTML =
         '<span class="col-card-top"><span class="col-card-lock">' + LOCK_SVG + "</span></span>" +
         '<span class="col-card-badge">&mdash;</span>' +
         '<span class="col-card-foot"><span class="col-card-caption">KLP48 &middot; KERANA KU SUKA</span><b class="col-card-name">NO CARDS</b><span class="col-card-stars"></span></span>';
-      $("cardsSelName").textContent = "NO CARDS";
-      $("cardsSelMeta").textContent = "THIS VIEW IS EMPTY";
-      $("cardsSelMeta").style.color = "";
-      $("cardsSelCategory").textContent = "\u2014";
-      $("cardsSelAppeal").textContent = "\u2014";
-      $("cardsSelStars").textContent = "\u2014";
-      $("cardsSelPower").textContent = "\u2014";
-      $("cardsSelCopies").textContent = "0";
-      $("cardsBonusHead").textContent = "STAGE BONUS";
-      $("cardsBonusText").textContent = "Pick a card to see its stage details.";
+      $(ids.name).textContent = "NO CARDS";
+      $(ids.meta).textContent = "THIS VIEW IS EMPTY";
+      $(ids.meta).style.color = "";
+      $(ids.category).textContent = "\u2014";
+      $(ids.appeal).textContent = "\u2014";
+      $(ids.stars).textContent = "\u2014";
+      $(ids.power).textContent = "\u2014";
+      $(ids.copies).textContent = "0";
+      $(ids.bonusHead).textContent = "STAGE BONUS";
+      $(ids.bonusText).textContent = "Pick a card to see its stage details.";
       viewBtn.disabled = true;
-      $("cardsStudioBtn").disabled = true;
+      if (studioBtn) studioBtn.disabled = true;
       return;
     }
     const count = KLP48.Cards.owned(card.id);
-    // Collection is the gallery: every card shows its real art, name and
-    // details even before it is earned. MY CARDS is the owned-only shelf.
-    const gallery = cardsTab === "collection";
-    const locked = !gallery && count === 0;
+    // GALLERY shows every card's real art, name and details even before it is
+    // earned. MY CARDS is the owned-only shelf.
+    const locked = !view.gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     plate.className = "col-card cards-preview rarity-" + card.rarity + genClassOf(card) + (plateClassOf(card)) + (locked ? " locked" : "");
     plate.innerHTML = colCardHtml(card, locked, { gen: true });
-    $("cardsSelName").textContent = locked ? "???" : card.name.toUpperCase();
-    $("cardsSelMeta").textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
-    $("cardsSelMeta").style.color = rarity.color;
-    $("cardsSelCategory").textContent = card.category ? card.category.toUpperCase() : "\u2014";
-    $("cardsSelAppeal").textContent = locked ? "\u2014" : card.appeal.toLocaleString();
-    $("cardsSelStars").textContent = "\u2605".repeat(rarity.stars);
-    $("cardsSelPower").textContent = count > 0 ? starGlyphs(KLP48.Cards.starsOf(card.id)) : "\u2014";
-    $("cardsSelCopies").textContent = count;
+    $(ids.name).textContent = locked ? "???" : card.name.toUpperCase();
+    $(ids.meta).textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
+    $(ids.meta).style.color = rarity.color;
+    $(ids.category).textContent = card.category ? card.category.toUpperCase() : "\u2014";
+    $(ids.appeal).textContent = locked ? "\u2014" : card.appeal.toLocaleString();
+    $(ids.stars).textContent = "\u2605".repeat(rarity.stars);
+    $(ids.power).textContent = count > 0 ? starGlyphs(KLP48.Cards.starsOf(card.id)) : "\u2014";
+    $(ids.copies).textContent = count;
     if (locked) {
-      $("cardsBonusHead").textContent = "STAGE BONUS \u00b7 LOCKED";
-      $("cardsBonusText").textContent = "Collect this card from packs to unlock its stage bonus details.";
+      $(ids.bonusHead).textContent = "STAGE BONUS \u00b7 LOCKED";
+      $(ids.bonusText).textContent = "Collect this card from packs to unlock its stage bonus details.";
     } else {
-      $("cardsBonusHead").textContent = "STAGE BONUS \u00b7 " + card.name.toUpperCase();
-      $("cardsBonusText").textContent =
+      $(ids.bonusHead).textContent = "STAGE BONUS \u00b7 " + card.name.toUpperCase();
+      $(ids.bonusText).textContent =
         "When " + card.name + " is your oshi, her SSR stage card boosts rhythm score by +" + stageBonusFor(card) + "%.";
     }
     viewBtn.disabled = false;
-    $("cardsStudioBtn").disabled = locked;
+    if (studioBtn) studioBtn.disabled = locked;
   }
 
-  function markGridSelection() {
-    $("cardGrid").querySelectorAll(".col-card").forEach(function (el) {
-      el.classList.toggle("selected", el.dataset.card === featuredCardId);
+  function markGridSelection(viewKey) {
+    const view = cardViews[viewKey];
+    const grid = $(CARD_VIEW_IDS[viewKey].grid);
+    grid.querySelectorAll(".col-card").forEach(function (el) {
+      el.classList.toggle("selected", el.dataset.card === view.featured);
     });
   }
 
@@ -1385,17 +1417,10 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function renderCards() {
-    const pool = KLP48.Cards.POOL;
-    const ownedIds = pool.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; });
-    $("cardsOwned").textContent = ownedIds.length;
-    $("cardsTotal").textContent = pool.length;
-
     const mineOn = cardsTab === "mine" || cardsTab === "studio";
     $("cardsTabMine").classList.toggle("is-active", mineOn);
-    $("cardsTabCollection").classList.toggle("is-active", cardsTab === "collection");
     $("cardsTabUnit").classList.toggle("is-active", cardsTab === "unit");
     $("cardsTabMine").setAttribute("aria-selected", mineOn ? "true" : "false");
-    $("cardsTabCollection").setAttribute("aria-selected", cardsTab === "collection" ? "true" : "false");
     $("cardsTabUnit").setAttribute("aria-selected", cardsTab === "unit" ? "true" : "false");
 
     const isUnit = cardsTab === "unit";
@@ -1412,59 +1437,73 @@ window.KLP48 = window.KLP48 || {};
       renderStudio();
       return;
     }
+    renderCardBrowser("cards");
+  }
+
+  function renderCardBrowser(viewKey) {
+    const view = cardViews[viewKey];
+    const ids = CARD_VIEW_IDS[viewKey];
+    const pool = KLP48.Cards.POOL;
+    const ownedIds = pool.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; });
+    $(ids.owned).textContent = ownedIds.length;
+    $(ids.total).textContent = pool.length;
 
     const order = RARITY_ORDER;
     const cards = pool
       .filter(function (c) {
-        if (cardsTab === "mine" && KLP48.Cards.owned(c.id) === 0) return false;
-        return (cardFilter === "all" || c.rarity === cardFilter) &&
-          (cardGenFilter === "all" || c.gen === cardGenFilter);
+        if (!view.gallery && KLP48.Cards.owned(c.id) === 0) return false;
+        return (view.filter === "all" || c.rarity === view.filter) &&
+          (view.gen === "all" || c.gen === view.gen);
       })
       .slice()
       .sort(function (a, b) {
         return order[b.rarity] - order[a.rarity] || a.name.localeCompare(b.name);
       });
 
-    const gallery = cardsTab === "collection";
-    $("cardGrid").innerHTML = cards.length ? cards.map(function (c) {
+    const grid = $(ids.grid);
+    grid.innerHTML = cards.length ? cards.map(function (c) {
       const count = KLP48.Cards.owned(c.id);
-      const locked = !gallery && count === 0;
+      const locked = !view.gallery && count === 0;
       return (
         '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (plateClassOf(c)) + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
           colCardHtml(c, locked) +
         "</button>"
       );
     }).join("") : '<p class="cards-empty">' +
-      (cardsTab === "mine" ? "NO CARDS YET · OPEN PACKS IN THE SHOP TO START YOUR COLLECTION." :
-       "NO CARDS MATCH THIS FILTER.") + "</p>";
+      (view.gallery ? "NO CARDS MATCH THIS FILTER." :
+       "NO CARDS YET \u00b7 OPEN PACKS IN THE SHOP TO START YOUR COLLECTION.") + "</p>";
 
-    $("cardGrid").querySelectorAll(".col-card").forEach(function (el) {
+    grid.querySelectorAll(".col-card").forEach(function (el) {
       el.addEventListener("click", function () {
-        featuredCardId = el.dataset.card;
-        updateCardsSelected(KLP48.Cards.get(featuredCardId));
-        markGridSelection();
+        view.featured = el.dataset.card;
+        updateCardsSelected(KLP48.Cards.get(view.featured), viewKey);
+        markGridSelection(viewKey);
       });
     });
 
-    const featured = cards.find(function (c) { return c.id === featuredCardId; }) ||
+    const featured = cards.find(function (c) { return c.id === view.featured; }) ||
       cards.find(function (c) { return KLP48.Cards.owned(c.id) > 0; }) || cards[0] || null;
-    featuredCardId = featured ? featured.id : null;
-    updateCardsSelected(featured);
-    markGridSelection();
+    view.featured = featured ? featured.id : null;
+    updateCardsSelected(featured, viewKey);
+    markGridSelection(viewKey);
 
-    $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
-      chip.classList.toggle("selected", chip.dataset.filter === cardFilter);
+    $(ids.filters).querySelectorAll(".chip").forEach(function (chip) {
+      chip.classList.toggle("selected", chip.dataset.filter === view.filter);
     });
-    $("cardGenFilters").querySelectorAll(".chip").forEach(function (chip) {
-      chip.classList.toggle("selected", chip.dataset.gen === cardGenFilter);
+    $(ids.genFilters).querySelectorAll(".chip").forEach(function (chip) {
+      chip.classList.toggle("selected", chip.dataset.gen === view.gen);
     });
   }
 
-  function openCardModal(cardId) {
+  function renderGallery() {
+    renderCardBrowser("gallery");
+  }
+
+  function openCardModal(cardId, viewKey) {
     const card = KLP48.Cards.get(cardId);
     if (!card) return;
     const count = KLP48.Cards.owned(card.id);
-    const gallery = cardsTab === "collection";
+    const gallery = cardViews[viewKey || "cards"].gallery;
     const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     $("cardModalVisual").className = "card card-big rarity-" + card.rarity + (locked ? " locked" : "");
@@ -2659,17 +2698,24 @@ window.KLP48 = window.KLP48 || {};
     $("lobbyPromoBtn").addEventListener("click", openShopFree);
     $("lobbyMenuBtn").addEventListener("click", openOptions);
     $("tileCards").addEventListener("click", function () { showScreen("cards"); });
+    $("tileGallery").addEventListener("click", function () { showScreen("gallery"); });
     $("tileShop").addEventListener("click", function () { showScreen("shop"); });
 
     $("cardsViewBtn").addEventListener("click", function () {
-      if (featuredCardId) openCardModal(featuredCardId);
+      if (cardViews.cards.featured) openCardModal(cardViews.cards.featured, "cards");
+    });
+    $("galleryBackBtn").addEventListener("click", function () { showScreen("menu"); });
+    $("galleryMenuBtn").addEventListener("click", openOptions);
+    $("galleryPlayerChip").addEventListener("click", openProfile);
+    $("galleryViewBtn").addEventListener("click", function () {
+      if (cardViews.gallery.featured) openCardModal(cardViews.gallery.featured, "gallery");
     });
     $("cardsBackBtn").addEventListener("click", function () { showScreen("menu"); });
     $("cardsMenuBtn").addEventListener("click", openOptions);
     $("cardsPlayerChip").addEventListener("click", openProfile);
     $("cardsTabMine").addEventListener("click", function () { cardsTab = "mine"; renderCards(); });
     $("cardsStudioBtn").addEventListener("click", function () {
-      if (featuredCardId) openStudio(featuredCardId);
+      if (cardViews.cards.featured) openStudio(cardViews.cards.featured);
     });
     $("studioCloseBtn").addEventListener("click", function () { cardsTab = "mine"; studioMessage(""); renderCards(); });
     $("studioModeTarget").addEventListener("click", function () { studioMode = "target"; renderStudio(); });
@@ -2728,7 +2774,6 @@ window.KLP48 = window.KLP48 || {};
     $("studioRecommendBtn").addEventListener("click", recommendStudioMaterials);
     $("studioTryBtn").addEventListener("click", tryStudioPowerUp);
     $("studioEvolveBtn").addEventListener("click", tryStudioEvolve);
-    $("cardsTabCollection").addEventListener("click", function () { cardsTab = "collection"; renderCards(); });
     $("cardsTabUnit").addEventListener("click", function () { cardsTab = "unit"; renderCards(); });
 
     $("unitPrev").addEventListener("click", function () { setUnitIndex(unitIndex - 1); });
@@ -2752,14 +2797,26 @@ window.KLP48 = window.KLP48 || {};
 
     $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
-        cardFilter = chip.dataset.filter;
+        cardViews.cards.filter = chip.dataset.filter;
         renderCards();
       });
     });
     $("cardGenFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
-        cardGenFilter = chip.dataset.gen;
+        cardViews.cards.gen = chip.dataset.gen;
         renderCards();
+      });
+    });
+    $("galleryFilters").querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        cardViews.gallery.filter = chip.dataset.filter;
+        renderGallery();
+      });
+    });
+    $("galleryGenFilters").querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        cardViews.gallery.gen = chip.dataset.gen;
+        renderGallery();
       });
     });
 

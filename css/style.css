@@ -657,6 +657,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lobby-action-ico svg { width: 16px; height: 16px; }
 .lobby-action-shop .lobby-action-ico { color: var(--denim-deep); background: linear-gradient(150deg, #fff4d4, #f6e0a6); }
 .lobby-action-cards .lobby-action-ico { color: var(--heart-deep); background: #fff; }
+.lobby-action-gallery .lobby-action-ico { color: var(--denim-deep); background: linear-gradient(150deg, #eaf5ff, #bcdcf5); }
 .lobby-action-label {
   display: block;
   padding: 7px 18px 6px;
@@ -4889,10 +4890,14 @@ body.intro-on { overflow: hidden; }
 .intro-film.out .intro-video { opacity: 0; }
 
 /* ---------- my cards: framed MY CARDS board ---------- */
-body[data-screen="cards"] { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
-body[data-screen="cards"] .topbar { display: none; }
-body[data-screen="cards"] main { flex: 1 1 auto; min-height: 0; display: flex; width: min(1280px, 100%); max-width: 1280px; padding: 12px 14px; }
-body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; min-height: 0; width: 100%; }
+body[data-screen="cards"],
+body[data-screen="gallery"] { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+body[data-screen="cards"] .topbar,
+body[data-screen="gallery"] .topbar { display: none; }
+body[data-screen="cards"] main,
+body[data-screen="gallery"] main { flex: 1 1 auto; min-height: 0; display: flex; width: min(1280px, 100%); max-width: 1280px; padding: 12px 14px; }
+body[data-screen="cards"] #screen-cards.active,
+body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 auto; min-height: 0; width: 100%; }
 
 .cards-frame {
   flex: 1 1 auto;
@@ -4929,6 +4934,23 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-back:hover { background: #2a548a; }
 .cards-back svg { width: 16px; height: 16px; transform: skewX(12deg); }
 .cards-tabs { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cards-title {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 20px;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(90deg, var(--denim-deep) 0 88%, var(--heart) 88% 100%);
+  box-shadow: 0 3px 8px rgba(29, 63, 110, 0.24);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: .8px;
+  white-space: nowrap;
+  transform: skewX(-10deg);
+}
+.cards-title span { display: block; transform: skewX(10deg); }
 .cards-tab {
   display: inline-flex;
   align-items: center;
@@ -4947,7 +4969,6 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-tab span { display: block; transform: skewX(10deg); }
 .cards-tab:hover { filter: brightness(1.05); }
 .cards-tab-mine { color: #fff; background: linear-gradient(90deg, var(--denim-deep) 0 88%, var(--heart) 88% 100%); box-shadow: 0 3px 8px rgba(29, 63, 110, 0.24); }
-.cards-tab-collection { color: var(--denim-deep); background: #fffdf8; box-shadow: inset 0 0 0 2px var(--denim-deep), 0 3px 8px rgba(29, 63, 110, 0.16); }
 .cards-tab-unit { color: var(--denim-deep); background: #fffdf8; box-shadow: inset 0 0 0 2px var(--denim-deep), 0 3px 8px rgba(29, 63, 110, 0.16); }
 .cards-tab.is-active { color: #fff; background: linear-gradient(180deg, #ff6d8e, var(--heart-deep)); box-shadow: 0 3px 8px rgba(224, 53, 100, 0.32); }
 .cards-head-stats { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
@@ -6295,7 +6316,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 
 @media (max-width: 900px) {
-  body[data-screen="cards"] main { padding: 8px 10px 10px; }
+  body[data-screen="cards"] main,
+  body[data-screen="gallery"] main { padding: 8px 10px 10px; }
   .cards-frame { border-radius: 15px; }
   .cards-head { flex-wrap: wrap; padding: 7px 10px; gap: 6px; }
   .cards-back { width: 38px; height: 31px; }
@@ -6343,7 +6365,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 
 @media (max-height: 600px) {
-  body[data-screen="cards"] main { padding: 6px 8px 8px; }
+  body[data-screen="cards"] main,
+  body[data-screen="gallery"] main { padding: 6px 8px 8px; }
   .cards-head { flex-wrap: nowrap; }
   .cards-tabs { order: 0; width: auto; gap: 6px; }
   .cards-tab { flex: 0 0 auto; }
@@ -7723,7 +7746,8 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 /* Very short landscape: trade the stat tiles and the duplicate VIEW CARD
    button (the featured card is itself a button) for a usable roster strip. */
 @media (max-height: 380px) {
-  body[data-screen="cards"] main { padding: 6px 8px 8px; }
+  body[data-screen="cards"] main,
+  body[data-screen="gallery"] main { padding: 6px 8px 8px; }
   .cards-showcase { padding: 9px 12px 8px; gap: 5px; border-radius: 10px; }
   .cards-showcase h2 { font-size: 16px; }
   .showcase-heading { gap: 6px; }

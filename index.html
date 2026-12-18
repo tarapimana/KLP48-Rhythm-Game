@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219x">
+<link rel="stylesheet" href="css/style.css?v=20261219y">
 </head>
 <body data-screen="title">
 
@@ -229,6 +229,10 @@
           <button class="lobby-action lobby-action-cards" id="tileCards" type="button" aria-label="My cards — photo card collection">
             <span class="lobby-action-ico"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
             <span class="lobby-action-label">MY CARDS</span>
+          </button>
+          <button class="lobby-action lobby-action-gallery" id="tileGallery" type="button" aria-label="Gallery — full card collection">
+            <span class="lobby-action-ico"><svg aria-hidden="true"><use href="#i-cards"/></svg></span>
+            <span class="lobby-action-label">GALLERY</span>
           </button>
           <button class="lobby-action lobby-action-live" id="tileLibrary" type="button" aria-label="Song select — start a live">
             <span class="lobby-live-ico"><svg aria-hidden="true"><use href="#i-music"/></svg></span>
@@ -585,8 +589,7 @@
       <header class="cards-head">
         <button class="cards-back" id="cardsBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
         <div class="cards-tabs" role="tablist" aria-label="Card views">
-          <button class="cards-tab cards-tab-mine" id="cardsTabMine" type="button" role="tab" aria-selected="false"><span>MY CARDS</span></button>
-          <button class="cards-tab cards-tab-collection is-active" id="cardsTabCollection" type="button" role="tab" aria-selected="true"><span>COLLECTION</span></button>
+          <button class="cards-tab cards-tab-mine is-active" id="cardsTabMine" type="button" role="tab" aria-selected="true"><span>MY CARDS</span></button>
           <button class="cards-tab cards-tab-unit" id="cardsTabUnit" type="button" role="tab" aria-selected="false"><span>UNIT DECK</span></button>
         </div>
         <div class="cards-head-stats">
@@ -774,6 +777,90 @@
           </div>
           <div class="studio-strip" id="studioStrip"></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY: full card collection -->
+  <section class="screen" id="screen-gallery">
+    <div class="cards-frame">
+      <header class="cards-head">
+        <button class="cards-back" id="galleryBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div class="cards-title"><span>GALLERY</span></div>
+        <div class="cards-head-stats">
+          <button class="lib-chip lib-chip-player" id="galleryPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="galleryAvatar">K</i>
+            <span class="lib-chip-body">
+              <small>FAN LEVEL</small>
+              <span class="lib-chip-val"><b id="galleryLevel">LV 1</b></span>
+            </span>
+          </button>
+          <span class="lib-chip lib-chip-pts">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <span class="lib-chip-body">
+              <small>POINTS</small>
+              <span class="lib-chip-val"><b id="galleryPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-cards">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <span class="lib-chip-body">
+              <small>COLLECTION</small>
+              <span class="lib-chip-val"><b id="galleryCards">0 / 0</b><em>CARDS</em></span>
+            </span>
+          </span>
+        </div>
+        <button class="lib-menu cards-menu" id="galleryMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+      </header>
+
+      <div class="cards-body">
+        <aside class="cards-side">
+          <div class="cards-side-head">
+            <span class="cards-side-ribbon">SELECTED CARD &middot; KLP48</span>
+          </div>
+          <div class="cards-selected">
+            <div class="col-card cards-preview" id="galleryPreview"></div>
+            <div class="cards-info">
+              <h2 id="gallerySelName">&mdash;</h2>
+              <div class="cards-sel-meta" id="gallerySelMeta">&mdash;</div>
+              <div class="cards-sel-row"><small>CATEGORY</small><b id="gallerySelCategory">&mdash;</b></div>
+              <div class="cards-sel-row"><small>APPEAL</small><b id="gallerySelAppeal">&mdash;</b></div>
+              <div class="cards-sel-row"><small>STARS</small><b id="gallerySelStars">&mdash;</b></div>
+              <div class="cards-sel-row"><small>CARD STAR</small><b id="gallerySelPower">&mdash;</b></div>
+              <div class="cards-sel-row"><small>COPIES</small><b id="gallerySelCopies">0</b></div>
+            </div>
+          </div>
+          <div class="cards-bonus">
+            <div class="cards-bonus-head" id="galleryBonusHead">STAGE BONUS</div>
+            <p id="galleryBonusText"></p>
+          </div>
+          <button class="cards-view-btn" id="galleryViewBtn" type="button">VIEW FULL CARD</button>
+        </aside>
+
+        <section class="cards-main">
+          <div class="cards-filters-row">
+            <div class="cards-filter-chips">
+              <div class="filter-chips" id="galleryFilters" aria-label="Filter by rarity">
+                <button class="chip selected" data-filter="all" type="button">ALL</button>
+                <button class="chip" data-filter="C" type="button">C</button>
+                <button class="chip" data-filter="B" type="button">B</button>
+                <button class="chip" data-filter="A" type="button">A</button>
+                <button class="chip" data-filter="R" type="button">R</button>
+                <button class="chip" data-filter="SR" type="button">SR</button>
+                <button class="chip" data-filter="SSR" type="button">SSR</button>
+              </div>
+              <div class="filter-chips" id="galleryGenFilters" aria-label="Filter by category">
+                <button class="chip selected" data-gen="all" type="button">ALL CARDS</button>
+                <button class="chip" data-gen="2nd Generation" type="button">KERANA KU SUKA</button>
+                <button class="chip" data-gen="Graduated" type="button">GREEN FLASH</button>
+              </div>
+            </div>
+            <div class="cards-owned-pill"><b id="galleryOwned">0</b><span>/</span><b id="galleryTotal">0</b><em>OWNED</em></div>
+          </div>
+          <div class="cards-grid-wrap">
+            <div class="cards-grid" id="galleryGrid"></div>
+          </div>
+        </section>
       </div>
     </div>
   </section>
@@ -1306,11 +1393,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261219x"></script>
-<script src="js/charts.js?v=20261219x"></script>
-<script src="js/cards.js?v=20261219x"></script>
-<script src="js/save.js?v=20261219x"></script>
-<script src="js/game.js?v=20261219x"></script>
-<script src="js/app.js?v=20261219x"></script>
+<script src="js/data.js?v=20261219y"></script>
+<script src="js/charts.js?v=20261219y"></script>
+<script src="js/cards.js?v=20261219y"></script>
+<script src="js/save.js?v=20261219y"></script>
+<script src="js/game.js?v=20261219y"></script>
+<script src="js/app.js?v=20261219y"></script>
 </body>
 </html>
