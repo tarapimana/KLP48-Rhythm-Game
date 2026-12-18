@@ -7,6 +7,13 @@ window.KLP48 = window.KLP48 || {};
   const SCREENS = ["title", "favorite", "menu", "library", "prep", "cards", "daily", "shop", "profile", "game"];
   const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", daily: "menu", shop: "menu", profile: "menu", game: "library" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
+  const MAIL_SVG =
+    '<svg viewBox="0 0 64 46" aria-hidden="true">' +
+      '<rect x="2" y="5" width="60" height="38" rx="2" fill="#fff" stroke="#b9c7d3" stroke-width="2"/>' +
+      '<path d="M3 8l29 20L61 8" fill="none" stroke="#b9c7d3" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M6 41l18-15M58 41L40 26" fill="none" stroke="#b9c7d3" stroke-width="1.5"/>' +
+      '<path d="M32 35c-6-5-10-8-10-12a5 5 0 0110-2 5 5 0 0110 2c0 4-4 7-10 12z" fill="#e04566"/>' +
+    "</svg>";
   // Shop packs: free one resets daily at midnight, paid ones spend points.
   const SHOP_PACKS = {
     single: { cost: 400, cards: 3, minRarity: null, eyebrow: "SINGLE PACK OPENED", sub: "Three cards from the full roster." },
@@ -692,6 +699,7 @@ window.KLP48 = window.KLP48 || {};
         (opts.gen ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
         (locked ? '<span class="col-card-lock">' + LOCK_SVG + "</span>" : "") +
       "</span>" +
+      '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" +
       '<span class="col-card-foot">' +
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
