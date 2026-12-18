@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261218h">
+<link rel="stylesheet" href="css/style.css?v=20261218i">
 </head>
 <body data-screen="title">
 
@@ -720,15 +720,50 @@
         <!-- LOADING: spotlight veil while the track and clip buffer -->
         <div class="stage-load" id="stageLoad" hidden>
           <div class="load-beams" aria-hidden="true"></div>
+          <div class="load-rings" aria-hidden="true"></div>
           <div class="load-core">
-            <div class="load-jacket">
-              <img id="loadCover" alt="">
-              <span class="load-diff" id="loadDiff">NORMAL</span>
+            <section class="load-head">
+              <div class="load-jacket">
+                <img id="loadCover" alt="">
+              </div>
+              <div class="load-head-text">
+                <div class="load-title" id="loadTitle">&mdash;</div>
+                <div class="load-single" id="loadSingle">6TH SINGLE</div>
+              </div>
+              <div class="load-head-diff">
+                <div class="load-diff" id="loadDiff">NORMAL</div>
+                <div class="load-diff-pips" id="loadDiffPips" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+            </section>
+            <section class="load-row is-best">
+              <div class="load-row-label">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18l1-10-5 4-5-7-5 7-5-4z" fill="currentColor"/></svg>
+                BEST RECORD
+              </div>
+              <div class="load-who">
+                <span class="load-avatar is-gold"><img id="loadBestAvatar" alt=""></span>
+                <span class="load-who-text">
+                  <b id="loadBestName">KLP48 FAN</b>
+                  <small id="loadBestMeta">LOCAL BEST &middot; ALL DIFFICULTIES</small>
+                </span>
+              </div>
+              <div class="load-score" id="loadBestScore">&mdash;</div>
+            </section>
+            <section class="load-row is-mine">
+              <div class="load-row-label">MY RECORD</div>
+              <div class="load-who">
+                <span class="load-avatar is-blue" id="loadMyAvatar">K</span>
+                <span class="load-who-text">
+                  <b id="loadMyName">KLP48 FAN</b>
+                  <small id="loadMyMeta">NORMAL BEST</small>
+                </span>
+              </div>
+              <div class="load-score" id="loadMyScore">&mdash;</div>
+            </section>
+            <div class="load-progress">
+              <div class="load-bar" role="progressbar" aria-label="Loading stage" aria-valuemin="0" aria-valuemax="100"><i id="loadBar"></i></div>
+              <div class="load-now" id="loadNow">NOW LOADING. 0%</div>
             </div>
-            <div class="load-artist" id="loadArtist">KLP48</div>
-            <div class="load-title" id="loadTitle">&mdash;</div>
-            <div class="load-bar" role="progressbar" aria-label="Loading stage" aria-valuemin="0" aria-valuemax="100"><i id="loadBar"></i></div>
-            <div class="load-now">NOW LOADING</div>
           </div>
         </div>
 
@@ -1012,11 +1047,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261218h"></script>
-<script src="js/charts.js?v=20261218h"></script>
-<script src="js/cards.js?v=20261218h"></script>
-<script src="js/save.js?v=20261218h"></script>
-<script src="js/game.js?v=20261218h"></script>
-<script src="js/app.js?v=20261218h"></script>
+<script src="js/data.js?v=20261218i"></script>
+<script src="js/charts.js?v=20261218i"></script>
+<script src="js/cards.js?v=20261218i"></script>
+<script src="js/save.js?v=20261218i"></script>
+<script src="js/game.js?v=20261218i"></script>
+<script src="js/app.js?v=20261218i"></script>
 </body>
 </html>
