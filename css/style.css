@@ -346,18 +346,11 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   background: var(--letter);
   border-bottom: 2.5px solid var(--denim-deep);
 }
-.lobby-brand {
+.lobby-brand-logo {
   flex: none;
-  padding: 7px 26px 7px 18px;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 14px;
-  letter-spacing: 1.2px;
-  color: #fff;
-  background: linear-gradient(90deg, var(--denim-deep) 0 92%, var(--heart) 92% 100%);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  white-space: nowrap;
+  display: block;
+  height: clamp(56px, 8.5vh, 74px);
+  width: auto;
 }
 .lobby-head-stats { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 .lobby-menu-btn svg { width: 18px; height: 18px; }
@@ -3196,7 +3189,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   /* lobby stacks on small screens */
   .lobby-frame { border-radius: 16px; }
   .lobby-head { padding: 8px 10px; gap: 6px; }
-  .lobby-brand { padding: 5px 20px 5px 12px; font-size: 11px; letter-spacing: .8px; }
+  .lobby-brand-logo { height: clamp(52px, 8vh, 64px); }
   .lobby-playfield {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -3345,7 +3338,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   /* lobby fits the remaining height in one view, no scrolling */
   .lobby-frame { border-radius: 14px; }
   .lobby-head { padding: 5px 10px; gap: 6px; }
-  .lobby-brand { padding: 4px 18px 4px 10px; font-size: 11px; }
+  .lobby-brand-logo { height: 40px; }
   .lobby-playfield {
     grid-template-columns: minmax(150px, 190px) minmax(150px, 230px) minmax(160px, 1fr);
     gap: 6px 10px;
