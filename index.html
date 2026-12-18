@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219e">
+<link rel="stylesheet" href="css/style.css?v=20261219f">
 </head>
 <body data-screen="title">
 
@@ -466,13 +466,51 @@
       </div>
     </div>
 
-    <div class="panel mission-card">
-      <div class="eyebrow">MISSIONS</div>
-      <h2>BACKSTAGE TASKS</h2>
-      <p class="muted">Five tasks, refreshed every day. Claim each one as it clears.</p>
-      <div class="mission-list" id="missionList"></div>
-      <div class="mission-foot" id="missionCount">0 / 0 CLAIMED</div>
-    </div>
+    <section class="mission-card" aria-labelledby="missionTitle">
+      <div class="mission-head">
+        <div class="mission-head-copy">
+          <small>DAILY MISSIONS &middot; KERANA KU SUKA &amp; GREEN FLASH</small>
+          <h2 id="missionTitle">BACKSTAGE TASKS</h2>
+        </div>
+        <p class="mission-head-note">Five tasks, refreshed every day. Claim each one as it clears.</p>
+      </div>
+
+      <div class="mission-board-body">
+        <aside class="mission-rail">
+          <div class="mission-clear">
+            <b id="missionClearBig">0/5</b>
+            <small>TASKS CLEARED</small>
+            <span class="mission-clear-bar"><i id="missionClearBar" style="width:0%"></i></span>
+          </div>
+          <div class="mission-rail-card">
+            <small>REWARDS LEFT</small>
+            <b id="missionLeftPts">+0 PTS</b>
+            <span id="missionLeftNote">0 TASKS STILL OPEN</span>
+          </div>
+          <div class="mission-rail-card">
+            <small>EVERY CLAIM</small>
+            <b>1 CARD</b>
+            <span>KERANA KU SUKA &amp; GREEN FLASH</span>
+          </div>
+          <div class="mission-rail-card">
+            <small>DAILY RESET IN</small>
+            <b id="missionResetIn">--:--:--</b>
+            <span>ALL 5 TASKS RESET DAILY</span>
+          </div>
+        </aside>
+
+        <div class="mission-list" id="missionList"></div>
+      </div>
+
+      <div class="mission-board-foot">
+        <div class="mission-foot-stats">
+          <div class="stat"><b id="missionStatClaimed">0 / 5</b><small>TASKS CLAIMED</small></div>
+          <div class="stat"><b id="missionStatPoints">+0 PTS</b><small>POINTS EARNED</small></div>
+          <div class="stat"><b id="missionStatCards">+0 CARDS</b><small>CARDS EARNED</small></div>
+        </div>
+        <div class="mission-state" id="missionState">0/5 CLAIMED &mdash; COMPLETE TASKS</div>
+      </div>
+    </section>
   </section>
 
   <!-- SHOP -->
@@ -1131,11 +1169,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261219e"></script>
-<script src="js/charts.js?v=20261219e"></script>
-<script src="js/cards.js?v=20261219e"></script>
-<script src="js/save.js?v=20261219e"></script>
-<script src="js/game.js?v=20261219e"></script>
-<script src="js/app.js?v=20261219e"></script>
+<script src="js/data.js?v=20261219f"></script>
+<script src="js/charts.js?v=20261219f"></script>
+<script src="js/cards.js?v=20261219f"></script>
+<script src="js/save.js?v=20261219f"></script>
+<script src="js/game.js?v=20261219f"></script>
+<script src="js/app.js?v=20261219f"></script>
 </body>
 </html>

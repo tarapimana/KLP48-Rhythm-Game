@@ -1188,15 +1188,16 @@ window.KLP48 = window.KLP48 || {};
   function renderMissions() {
     const list = todayMissions();
     const claimed = KLP48.Save.data.missions.claimed;
-    let done = 0;
-    $("missionList").innerHTML = list.map(function (m) {
+    let done = 0, earned = 0, cards = 0, leftPts = 0;
+    $("missionList").innerHTML = list.map(function (m, i) {
       const value = Math.min(missionMetric(m.metric), m.target);
       const isDone = !!claimed[m.id];
       const ready = !isDone && value >= m.target;
-      if (isDone) done++;
-      const pct = m.target ? Math.round(value / m.target * 100) : 100;
+      if (isDone) { done++; earned += m.reward; cards++; } else { leftPts += m.reward; }
+      const pct = isDone ? 100 : (m.target ? Math.round(value / m.target * 100) : 100);
       return (
         '<article class="mission-item' + (isDone ? " is-claimed" : ready ? " is-ready" : "") + '">' +
+          '<span class="mission-num" aria-hidden="true">' + (i + 1) + "</span>" +
           '<span class="mission-ico"><svg aria-hidden="true"><use href="#' + m.icon + '"/></svg></span>' +
           '<div class="mission-body">' +
             '<div class="mission-top"><b>' + m.title + "</b><em>+" + m.reward + " PTS &middot; +1 CARD</em></div>" +
@@ -1204,12 +1205,26 @@ window.KLP48 = window.KLP48 || {};
             '<span class="mission-bar"><i style="width:' + pct + '%"></i></span>' +
           "</div>" +
           '<button class="mission-claim" type="button" data-mission="' + m.id + '"' + (ready ? "" : " disabled") + ">" +
-            (isDone ? "CLAIMED" : ready ? "CLAIM" : value + "/" + m.target) +
+            (isDone ? "CLAIMED" : ready ? "CLAIM" : value.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US")) +
           "</button>" +
         "</article>"
       );
     }).join("");
-    $("missionCount").textContent = done + " / " + list.length + " CLAIMED";
+
+    const total = list.length;
+    $("missionClearBig").textContent = done + "/" + total;
+    $("missionClearBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+    $("missionStatClaimed").textContent = done + " / " + total;
+    $("missionStatPoints").textContent = "+" + earned.toLocaleString("en-US") + " PTS";
+    $("missionStatCards").textContent = "+" + cards + " CARDS";
+    $("missionLeftPts").textContent = "+" + leftPts.toLocaleString("en-US") + " PTS";
+    $("missionLeftNote").textContent = (total - done) + " TASK" + (total - done === 1 ? "" : "S") + " STILL OPEN";
+    $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
+    const state = $("missionState");
+    state.textContent = done === total
+      ? "ALL " + total + " TASKS CLEARED"
+      : done + "/" + total + " CLAIMED \u2014 COMPLETE TASKS";
+    state.classList.toggle("is-clear", done === total);
   }
 
   function claimMission(id) {
@@ -2311,6 +2326,7 @@ window.KLP48 = window.KLP48 || {};
     });
     setInterval(function () {
       updateDaily();
+      if (currentScreen === "daily") $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
       if (currentScreen === "shop") renderShop();
     }, 1000);
 
