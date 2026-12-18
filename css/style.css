@@ -4449,6 +4449,8 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .pack-cards .flip-card.flipped .flip-back,
+  .pack-cards .flip-card.flipped .flip-front { transition-delay: 0s !important; }
   .card.rarity-SR .card-glow::after, .card.rarity-SSR .card-glow::after { display: none; }
 }
 
@@ -9174,6 +9176,12 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 .pack-cards .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
 .pack-cards .flip-card:hover:not(.flipped) .flip-inner { transform: translateY(-4px); }
 .pack-cards .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: block; }
+/* Swap faces explicitly at the halfway point: some mobile browsers keep the
+   back face painted after a 3D flip inside the blurred modal backdrop, which
+   let its KLP48 pill show through the revealed card. */
+.pack-cards .flip-front { opacity: 0; visibility: hidden; }
+.pack-cards .flip-card.flipped .flip-back { opacity: 0; visibility: hidden; transition: opacity 0s linear .13s, visibility 0s linear .13s; }
+.pack-cards .flip-card.flipped .flip-front { opacity: 1; visibility: visible; transition: opacity 0s linear .13s, visibility 0s linear .13s; }
 .pack-cards .flip-back {
   display: flex;
   flex-direction: column;
