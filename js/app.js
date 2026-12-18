@@ -1158,8 +1158,8 @@ window.KLP48 = window.KLP48 || {};
 
   // The free pack resets at 12:00 AM local time: once claimed today it stays
   // locked until tomorrow's midnight.
-  function freePackLeft() {
-    const freeAt = KLP48.Save.data.shop.freeAt || 0;
+  function freePackLeft(field) {
+    const freeAt = KLP48.Save.data.shop[field || "freeAt"] || 0;
     const now = Date.now();
     const d = new Date(now);
     const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -1208,6 +1208,16 @@ window.KLP48 = window.KLP48 || {};
     $("freeSchedStatus").classList.toggle("is-wait", left > 0);
     $("freeSchedClock").textContent = clock;
 
+    const leftGreen = freePackLeft("freeGreenAt");
+    const greenBig = $("shopFreeGreenBtn");
+    greenBig.disabled = leftGreen > 0;
+    greenBig.classList.toggle("is-locked", leftGreen > 0);
+    $("shopFreeGreenBigText").textContent = leftGreen > 0 ? "NEXT PACK IN " + clockText(leftGreen) : "CLAIM FREE PACK";
+    $("freeGreenReadyPill").textContent = leftGreen > 0 ? "NEXT PACK IN " + clockText(leftGreen) : "READY TO CLAIM NOW";
+    $("freeGreenReadyPill").classList.toggle("is-locked", leftGreen > 0);
+    $("freeGreenSchedStatus").textContent = leftGreen > 0 ? clockText(leftGreen) : "READY";
+    $("freeGreenSchedStatus").classList.toggle("is-wait", leftGreen > 0);
+
     // Paid packs: the price stays on the card, the meta line says what is
     // inside or how many points are still missing.
     const single = SHOP_PACKS.single;
@@ -1227,16 +1237,19 @@ window.KLP48 = window.KLP48 || {};
       : "10 CARDS \u00b7 1 SR+";
   }
 
-  function claimFreeShopPack() {
-    if (freePackLeft() > 0) return;
-    KLP48.Save.data.shop.freeAt = Date.now();
+  function claimFreeShopPack(kind) {
+    const green = kind === "green";
+    const field = green ? "freeGreenAt" : "freeAt";
+    if (freePackLeft(field) > 0) return;
+    KLP48.Save.data.shop[field] = Date.now();
     KLP48.Save.save();
-    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.KERANA_POOL);
+    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS,
+      green ? KLP48.Cards.GREEN_POOL : KLP48.Cards.KERANA_POOL);
     refreshHeader();
     renderShop();
     openRewardModal({ points: 0, cards: cards }, {
-      eyebrow: "FREE PACK OPENED",
-      sub: "Kerana Ku Suka free pack claimed. The next one resets at 12:00 AM."
+      eyebrow: green ? "GREEN FLASH PACK OPENED" : "FREE PACK OPENED",
+      sub: (green ? "Green Flash" : "Kerana Ku Suka") + " free pack claimed. The next one resets at 12:00 AM."
     });
   }
 
@@ -1968,7 +1981,8 @@ window.KLP48 = window.KLP48 || {};
       openRewardModal(result);
     });
 
-    $("shopFreeBigBtn").addEventListener("click", claimFreeShopPack);
+    $("shopFreeBigBtn").addEventListener("click", function () { claimFreeShopPack("kerana"); });
+    $("shopFreeGreenBtn").addEventListener("click", function () { claimFreeShopPack("green"); });
     $("shopSingleBtn").addEventListener("click", function () { buyShopPack("single"); });
     $("shopMegaBtn").addEventListener("click", function () { buyShopPack("mega"); });
     document.querySelectorAll(".shop-tab[data-shop-tab]").forEach(function (btn) {

@@ -30,7 +30,7 @@ KLP48.Save = (function () {
         best: 0
       },
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
-      shop: { freeAt: 0 }, // ms timestamp of the last free shop pack
+      shop: { freeAt: 0, freeGreenAt: 0 }, // ms timestamps of the last free shop packs
       settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
       stats: { totalPlays: 0 }
     };
@@ -347,11 +347,20 @@ KLP48.Save = (function () {
 
     if (src.shop != null && !isObj(src.shop)) {
       errors.push('"shop" must be an object.');
-    } else if (isObj(src.shop) && src.shop.freeAt != null) {
-      if (typeof src.shop.freeAt !== "number" || !isFinite(src.shop.freeAt) || src.shop.freeAt < 0) {
-        errors.push('"shop.freeAt" is invalid.');
-      } else {
-        clean.shop.freeAt = clampInt(src.shop.freeAt, 0, Date.now() + 864e5);
+    } else if (isObj(src.shop)) {
+      if (src.shop.freeAt != null) {
+        if (typeof src.shop.freeAt !== "number" || !isFinite(src.shop.freeAt) || src.shop.freeAt < 0) {
+          errors.push('"shop.freeAt" is invalid.');
+        } else {
+          clean.shop.freeAt = clampInt(src.shop.freeAt, 0, Date.now() + 864e5);
+        }
+      }
+      if (src.shop.freeGreenAt != null) {
+        if (typeof src.shop.freeGreenAt !== "number" || !isFinite(src.shop.freeGreenAt) || src.shop.freeGreenAt < 0) {
+          errors.push('"shop.freeGreenAt" is invalid.');
+        } else {
+          clean.shop.freeGreenAt = clampInt(src.shop.freeGreenAt, 0, Date.now() + 864e5);
+        }
       }
     }
 

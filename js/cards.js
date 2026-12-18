@@ -78,9 +78,11 @@ KLP48.Cards = (function () {
   });
 
   // Free pack pools: FREE_POOL covers both free categories for the starter
-  // pack, daily packs and missions; KERANA_POOL feeds the shop free pack.
+  // pack, daily packs and missions; KERANA_POOL and GREEN_POOL feed the
+  // two daily shop free packs.
   const FREE_POOL = POOL.filter(function (c) { return FREE_CATEGORIES.indexOf(c.category) >= 0; });
   const KERANA_POOL = POOL.filter(function (c) { return c.category === FREE_CATEGORY; });
+  const GREEN_POOL = POOL.filter(function (c) { return c.category === FREE_CATEGORIES[1]; });
 
   function get(id) {
     return POOL.find(function (c) { return c.id === id; }) || null;
@@ -205,6 +207,7 @@ KLP48.Cards = (function () {
     POOL: POOL,
     FREE_POOL: FREE_POOL,
     KERANA_POOL: KERANA_POOL,
+    GREEN_POOL: GREEN_POOL,
     get: get,
     owned: owned,
     grantRandom: grantRandom,
