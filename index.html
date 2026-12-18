@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219g">
+<link rel="stylesheet" href="css/style.css?v=20261219h">
 </head>
 <body data-screen="title">
 
@@ -55,6 +55,7 @@
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="10" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4h9a2 2 0 012 2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM4 10l1-4h14l1 4M12 10v10M9.5 6C7 6 6.5 3.5 9 3.5S12 6 12 6m2.5 0c2.5 0 3-2.5.5-2.5S12 6 12 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.8" y="5.5" width="18.4" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.6 7l8.4 6 8.4-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4.2 17.6l5.4-4.6M19.8 17.6l-5.4-4.6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.5H6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8V6.2a3 3 0 016 0V8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 12.2v4.2M9.9 14.3h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -160,15 +161,18 @@
         </div>
 
         <nav class="lobby-menu" aria-label="Home menu">
-          <button class="lobby-checkin" id="tileDaily" type="button" aria-label="Check in &amp; Mission — daily pack and backstage tasks">
-            <img src="assets/ui/check-in-mission-button.png?v=1" alt="Check in &amp; Mission">
+          <button class="lobby-ribbon lobby-ribbon-checkin" id="tileDaily" type="button" aria-label="Check in &amp; Mission — daily pack and backstage tasks">
+            <span class="lobby-ribbon-badge" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>
+            <b>CHECK IN &amp; MISSION</b>
             <i class="lobby-dot" aria-hidden="true">!</i>
           </button>
-          <button class="lobby-menu-row" id="lobbyDailyBtn" type="button">
-            <svg aria-hidden="true"><use href="#i-star"/></svg><span>Daily Rewards</span>
+          <button class="lobby-ribbon" id="lobbyDailyBtn" type="button">
+            <span class="lobby-ribbon-badge" aria-hidden="true"><svg><use href="#i-star"/></svg></span>
+            <b>DAILY REWARDS</b>
           </button>
-          <button class="lobby-menu-row" id="lobbyFreeBtn" type="button">
-            <svg aria-hidden="true"><use href="#i-music"/></svg><span>Free Pack</span>
+          <button class="lobby-ribbon" id="lobbyFreeBtn" type="button">
+            <span class="lobby-ribbon-badge" aria-hidden="true"><svg><use href="#i-gift"/></svg></span>
+            <b>FREE PACK</b>
           </button>
         </nav>
 
@@ -190,19 +194,24 @@
         </div>
 
         <button class="lobby-promo" id="lobbyPromoBtn" type="button" aria-label="Open the free pack shop">
-          <span class="lobby-promo-top">KERANA KU SUKA VOL. 1</span>
-          <b id="lobbyPromoTitle">FREE PACK READY!</b>
-          <i class="lobby-promo-ribbon" id="lobbyPromoRibbon">OPEN NOW</i>
+          <span class="lobby-promo-card">
+            <span class="lobby-promo-top">KERANA KU SUKA VOL. 1</span>
+            <span class="lobby-promo-label" id="lobbyPromoLabel">NEXT PACK IN</span>
+            <b id="lobbyPromoTitle">--:--:--</b>
+          </span>
+          <span class="lobby-promo-foot">
+            <i class="lobby-promo-view" id="lobbyPromoRibbon">VIEW PACK</i>
+          </span>
         </button>
 
         <div class="lobby-actions">
           <button class="lobby-action lobby-action-shop" id="tileShop" type="button" aria-label="Shop — free and point packs">
             <span class="lobby-action-ico"><svg aria-hidden="true"><use href="#i-shop"/></svg></span>
-            <span>SHOP</span>
+            <span class="lobby-action-label">SHOP</span>
           </button>
           <button class="lobby-action lobby-action-cards" id="tileCards" type="button" aria-label="My cards — photo card collection">
             <span class="lobby-action-ico"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
-            <span>MY CARDS</span>
+            <span class="lobby-action-label">MY CARDS</span>
           </button>
           <button class="lobby-action lobby-action-live" id="tileLibrary" type="button" aria-label="Song select — start a live">
             <span class="lobby-live-ico"><svg aria-hidden="true"><use href="#i-music"/></svg></span>
@@ -1173,11 +1182,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261219g"></script>
-<script src="js/charts.js?v=20261219g"></script>
-<script src="js/cards.js?v=20261219g"></script>
-<script src="js/save.js?v=20261219g"></script>
-<script src="js/game.js?v=20261219g"></script>
-<script src="js/app.js?v=20261219g"></script>
+<script src="js/data.js?v=20261219h"></script>
+<script src="js/charts.js?v=20261219h"></script>
+<script src="js/cards.js?v=20261219h"></script>
+<script src="js/save.js?v=20261219h"></script>
+<script src="js/game.js?v=20261219h"></script>
+<script src="js/app.js?v=20261219h"></script>
 </body>
 </html>

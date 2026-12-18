@@ -370,11 +370,16 @@ window.KLP48 = window.KLP48 || {};
   // Free pack promo card at the bottom of the lobby: truthful ready/countdown state.
   function paintLobbyFree() {
     const title = $("lobbyPromoTitle");
-    const ribbon = $("lobbyPromoRibbon");
+    const label = $("lobbyPromoLabel");
+    const view = $("lobbyPromoRibbon");
     if (!title) return;
     const left = freePackLeft();
-    title.textContent = left > 0 ? "NEXT PACK IN " + clockText(left) : "FREE PACK READY!";
-    if (ribbon) ribbon.textContent = left > 0 ? "VIEW" : "OPEN NOW";
+    const ready = left <= 0;
+    if (label) label.textContent = ready ? "FREE PACK READY" : "NEXT PACK IN";
+    title.textContent = ready ? "OPEN NOW" : clockText(left);
+    if (view) view.textContent = ready ? "OPEN PACK" : "VIEW PACK";
+    const dot = document.querySelector("#tileDaily .lobby-dot");
+    if (dot) dot.hidden = !KLP48.Cards.canClaim();
   }
 
   function paintHero() {
@@ -2340,6 +2345,7 @@ window.KLP48 = window.KLP48 || {};
     setInterval(function () {
       updateDaily();
       if ($("dailyModal").classList.contains("show")) $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
+      if (currentScreen === "menu") paintLobbyFree();
       if (currentScreen === "shop") renderShop();
     }, 1000);
 
