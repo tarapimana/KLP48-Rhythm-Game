@@ -803,14 +803,16 @@ window.KLP48 = window.KLP48 || {};
     return card.gen === "2nd Generation" ? " is-gen2" : " is-gen1";
   }
 
-  // C wears the plain plate, B the striped one; the other tiers stay classic.
+  // C wears the plain plate, B the striped one, A the checked one; R and
+  // above stay classic.
   function plateClassOf(card) {
     if (card.rarity === "C") return " is-plain";
     if (card.rarity === "B") return " is-plain is-lined";
+    if (card.rarity === "A") return " is-plain is-check";
     return "";
   }
 
-  // C and B cards use the paper plate; A, R, SR and SSR keep the classic
+  // C, B and A cards use the paper plate; R, SR and SSR keep the classic
   // framed card with the oversized letter mark and the tinted name plate.
   function colCardHtml(card, locked, opts) {
     opts = opts || {};
@@ -821,11 +823,15 @@ window.KLP48 = window.KLP48 || {};
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     const plain = card.rarity === "C";
     const lined = card.rarity === "B";
-    const plate = plain || lined;
+    const checked = card.rarity === "A";
+    const plate = plain || lined || checked;
     const caption = plain
       ? '<span class="col-card-caption">KLP48 &middot; KERANA KU SUKA</span>'
-      : '<span class="col-card-caption"><svg class="col-card-heart" aria-hidden="true"><use href="#i-heart"/></svg><em>' +
-        escapeHtml(card.category || "KERANA KU SUKA") + "</em></span>";
+      : '<span class="col-card-caption">' +
+        (checked
+          ? '<svg class="col-card-env" aria-hidden="true"><use href="#i-mail"/></svg>'
+          : '<svg class="col-card-heart" aria-hidden="true"><use href="#i-heart"/></svg>') +
+        "<em>" + escapeHtml(card.category || "KERANA KU SUKA") + "</em></span>";
     return (
       '<span class="col-card-top">' +
         (locked ? "" : '<span class="col-card-art" style="background-image:url(' + card.art + ')"></span>') +
@@ -838,7 +844,7 @@ window.KLP48 = window.KLP48 || {};
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
         : (KLP48.Cards.isHigh(card.rarity) ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
           '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
-      (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
+      (gen2 && !checked ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
       '<span class="col-card-foot">' +
         (plate ? caption : "") +
