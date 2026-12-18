@@ -349,7 +349,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lobby-brand-logo {
   flex: none;
   display: block;
-  width: clamp(220px, 30vw, 400px);
+  width: clamp(180px, 23vw, 310px);
   height: auto;
 }
 .lobby-head-stats { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
@@ -3227,7 +3227,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   /* lobby stacks on small screens */
   .lobby-frame { border-radius: 16px; }
   .lobby-head { padding: 8px 10px; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
-  .lobby-brand-logo { width: min(74vw, 300px); }
+  .lobby-brand-logo { width: min(58vw, 230px); }
   .lobby-menu-btn { order: 2; margin-left: auto; }
   .lobby-head-stats { order: 3; flex: 1 1 100%; margin-left: 0; }
   .lobby-playfield {
@@ -3378,7 +3378,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   /* lobby fits the remaining height in one view, no scrolling */
   .lobby-frame { border-radius: 14px; }
   .lobby-head { padding: 5px 10px; gap: 6px; }
-  .lobby-brand-logo { width: 260px; }
+  .lobby-brand-logo { width: 210px; }
   .lobby-playfield {
     grid-template-columns: minmax(150px, 190px) minmax(150px, 230px) minmax(160px, 1fr);
     gap: 6px 10px;
