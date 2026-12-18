@@ -1612,6 +1612,8 @@ window.KLP48 = window.KLP48 || {};
     $("vibrationToggle").checked = !!s.vibration;
     $("audioOffset").value = s.audioOffset || 0;
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
+    paintRange($("noteSpeed"));
+    paintRange($("audioOffset"));
     $("saveStatus").textContent = "";
     $("optionModal").classList.add("show");
   }
@@ -1973,6 +1975,7 @@ window.KLP48 = window.KLP48 || {};
     $("noteSpeed").addEventListener("input", function () {
       KLP48.Save.data.settings.noteSpeed = Number(this.value);
       $("noteSpeedValue").textContent = this.value;
+      paintRange(this);
       KLP48.Save.save();
     });
     $("vibrationToggle").addEventListener("change", function () {
@@ -1983,9 +1986,19 @@ window.KLP48 = window.KLP48 || {};
       const v = Number(this.value);
       KLP48.Save.data.settings.audioOffset = v;
       $("audioOffsetValue").textContent = v > 0 ? "+" + v : v;
+      paintRange(this);
       KLP48.Save.save();
     });
     $("optionFullscreenBtn").addEventListener("click", toggleFullscreen);
+  }
+
+  /* coral fill up to the thumb, so the track matches the lobby accents */
+  function paintRange(el) {
+    if (!el) return;
+    const min = Number(el.min) || 0;
+    const max = Number(el.max) || 100;
+    const pct = max > min ? ((Number(el.value) - min) / (max - min)) * 100 : 0;
+    el.style.setProperty("--pct", pct + "%");
   }
 
   function toggleFullscreen() {

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219r">
+<link rel="stylesheet" href="css/style.css?v=20261219s">
 </head>
 <body data-screen="title">
 
@@ -932,57 +932,68 @@
 
 <!-- OPTION MODAL -->
 <div class="modal-backdrop" id="optionModal" role="dialog" aria-modal="true" aria-labelledby="optionTitle">
-  <div class="modal">
-    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <div class="eyebrow">SETTINGS</div>
-    <h2 id="optionTitle">OPTION</h2>
-    <div class="option-row">
-      <label for="noteSpeed">NOTE SPEED <b id="noteSpeedValue">5</b></label>
-      <input type="range" id="noteSpeed" min="1" max="10" step="1" value="5">
-      <div class="hint">Higher = notes fall faster (timing and score stay the same).</div>
-    </div>
-    <div class="option-row">
-      <label for="audioOffset">AUDIO OFFSET <b id="audioOffsetValue">0</b> MS</label>
-      <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
-      <div class="hint">Adjust if notes feel early or late compared to the music.</div>
-    </div>
-    <div class="option-row">
-      <label>TOUCH CALIBRATION</label>
-      <div class="hint">Open the full-screen six-lane test to check every lane, multi-touch and paint latency.</div>
-      <div class="actions">
-        <button class="btn ghost" id="openCalibBtn" type="button">OPEN CALIBRATION TEST</button>
+  <div class="modal option-modal">
+    <header class="option-head">
+      <div class="option-head-copy">
+        <div class="eyebrow">SETTINGS</div>
+        <h2 id="optionTitle">OPTION</h2>
       </div>
-    </div>
-    <div class="option-row switch-row">
-      <div>
-        <label for="vibrationToggle">VIBRATION</label>
-        <div class="hint">Short vibration on hits and misses (supported devices).</div>
-      </div>
-      <input type="checkbox" id="vibrationToggle" checked>
-    </div>
-    <div class="option-row">
-      <label>DISPLAY</label>
-      <div class="actions">
-        <button class="btn ghost" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
-      </div>
-    </div>
-    <div class="option-row">
-      <label>SAVE DATA</label>
-      <div class="hint">Move your progress to another device: best scores, cards, points, daily streak and settings. Importing replaces the progress on this device.</div>
-      <div class="actions">
-        <button class="btn ghost" id="exportBtn">EXPORT PROGRESS</button>
-        <button class="btn ghost" id="importBtn">IMPORT PROGRESS</button>
-      </div>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <div class="notice" id="saveStatus" role="status"></div>
-    </div>
-    <div class="option-row credits-row">
-      <div class="credits-tile">
-        <span class="credits-ico"><svg aria-hidden="true"><use href="#i-info"/></svg></span>
-        <b>CREDITS</b>
-      </div>
-      <p class="hint">Fan-made BINTANG RITMA KLP48. Not affiliated with or endorsed by KLP48. Original artwork, audio and charts only.</p>
-      <p class="hint">Touch the six lane pads, or use S D F J K L on desktop. Progress stays in this browser &mdash; move it with EXPORT / IMPORT above.</p>
+      <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
+    </header>
+
+    <div class="option-grid">
+      <section class="option-card">
+        <span class="option-no" aria-hidden="true">01</span>
+        <label class="option-title" for="noteSpeed">NOTE SPEED <b id="noteSpeedValue">5</b></label>
+        <input type="range" id="noteSpeed" min="1" max="10" step="1" value="5">
+        <p class="hint">Higher = notes fall faster (timing and score stay the same).</p>
+      </section>
+
+      <section class="option-card">
+        <span class="option-no" aria-hidden="true">02</span>
+        <label class="option-title" for="audioOffset">AUDIO OFFSET <span class="option-value"><b id="audioOffsetValue">0</b> MS</span></label>
+        <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
+        <p class="hint">Adjust if notes feel early or late compared to the music.</p>
+      </section>
+
+      <section class="option-card">
+        <span class="option-no" aria-hidden="true">03</span>
+        <div class="option-title">TOUCH CALIBRATION</div>
+        <p class="hint">Open the full-screen six-lane test to check every lane, multi-touch and paint latency.</p>
+        <button class="option-btn is-solid" id="openCalibBtn" type="button">OPEN CALIBRATION TEST</button>
+      </section>
+
+      <section class="option-card">
+        <span class="option-no" aria-hidden="true">04</span>
+        <div class="option-title">VIBRATION &amp; DISPLAY</div>
+        <div class="option-switch">
+          <label for="vibrationToggle">VIBRATION</label>
+          <input type="checkbox" id="vibrationToggle" checked>
+        </div>
+        <p class="hint">Short vibration on hits and misses (supported devices).</p>
+        <button class="option-btn" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
+      </section>
+
+      <section class="option-card">
+        <span class="option-no" aria-hidden="true">05</span>
+        <div class="option-title">SAVE DATA</div>
+        <p class="hint">Move your progress to another device: best scores, cards, points, daily streak and settings. Importing replaces the progress on this device.</p>
+        <div class="option-pair">
+          <button class="option-btn" id="exportBtn">EXPORT PROGRESS</button>
+          <button class="option-btn" id="importBtn">IMPORT PROGRESS</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <div class="notice option-status" id="saveStatus" role="status"></div>
+      </section>
+
+      <section class="option-card option-credits">
+        <span class="option-no" aria-hidden="true">06</span>
+        <div class="option-title">CREDITS
+          <span class="option-credits-ico" aria-hidden="true"><svg><use href="#i-info"/></svg></span>
+        </div>
+        <p class="hint">Fan-made BINTANG RITMA KLP48. Not affiliated with or endorsed by KLP48. Original artwork, audio and charts only.</p>
+        <p class="hint">Touch the six lane pads, or use S D F J K L on desktop. Progress stays in this browser &mdash; move it with EXPORT / IMPORT.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -1220,11 +1231,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261219r"></script>
-<script src="js/charts.js?v=20261219r"></script>
-<script src="js/cards.js?v=20261219r"></script>
-<script src="js/save.js?v=20261219r"></script>
-<script src="js/game.js?v=20261219r"></script>
-<script src="js/app.js?v=20261219r"></script>
+<script src="js/data.js?v=20261219s"></script>
+<script src="js/charts.js?v=20261219s"></script>
+<script src="js/cards.js?v=20261219s"></script>
+<script src="js/save.js?v=20261219s"></script>
+<script src="js/game.js?v=20261219s"></script>
+<script src="js/app.js?v=20261219s"></script>
 </body>
 </html>
