@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261219w">
+<link rel="stylesheet" href="css/style.css?v=20261219x">
 </head>
 <body data-screen="title">
 
@@ -628,6 +628,7 @@
               <div class="cards-sel-row"><small>CATEGORY</small><b id="cardsSelCategory">&mdash;</b></div>
               <div class="cards-sel-row"><small>APPEAL</small><b id="cardsSelAppeal">&mdash;</b></div>
               <div class="cards-sel-row"><small>STARS</small><b id="cardsSelStars">&mdash;</b></div>
+              <div class="cards-sel-row"><small>CARD STAR</small><b id="cardsSelPower">&mdash;</b></div>
               <div class="cards-sel-row"><small>COPIES</small><b id="cardsSelCopies">0</b></div>
             </div>
           </div>
@@ -636,6 +637,7 @@
             <p id="cardsBonusText"></p>
           </div>
           <button class="cards-view-btn" id="cardsViewBtn" type="button">VIEW FULL CARD</button>
+          <button class="cards-studio-btn" id="cardsStudioBtn" type="button" hidden>CARD STUDIO &middot; POWER UP</button>
         </aside>
 
         <section class="cards-main" id="cardsMain">
@@ -698,6 +700,79 @@
             <button class="unit-btn unit-btn-light" id="unitClearBtn" type="button"><span>CLEAR ALL</span></button>
           </div>
           <button class="unit-btn unit-btn-pink" id="unitSaveBtn" type="button"><span id="unitSaveLabel">SAVE &amp; APPLY</span></button>
+        </div>
+      </div>
+
+      <div class="studio-view" id="cardsStudioView" hidden>
+        <header class="studio-head">
+          <div class="studio-head-text">
+            <span class="studio-eyebrow" id="studioEyebrow">KLP48 &middot; CARD STUDIO</span>
+            <h2 class="studio-title">CARD POWER UP &amp; TIER UPGRADE</h2>
+          </div>
+          <button class="studio-close" id="studioCloseBtn" type="button" aria-label="Close card studio">&#10005;</button>
+        </header>
+
+        <p class="studio-empty" id="studioEmpty" hidden>NO OWNED CARDS YET &middot; CLAIM A DAILY PACK OR OPEN A SHOP PACK TO START YOUR COLLECTION.</p>
+
+        <div class="studio-body" id="studioBody">
+          <section class="studio-panel studio-target" aria-label="Selected card">
+            <div class="studio-target-top">
+              <div class="col-card cards-preview studio-preview" id="studioPreview"></div>
+              <div class="studio-info">
+                <h3 id="studioName">&mdash;</h3>
+                <div class="studio-meta" id="studioMeta">&mdash;</div>
+                <div class="studio-stats">
+                  <span class="studio-stat"><b id="studioAppeal">0</b><small>APPEAL</small></span>
+                  <span class="studio-stat"><b id="studioCopies">0</b><small>COPIES</small></span>
+                </div>
+                <div class="studio-theme"><small>THEME COLLECTION</small><b id="studioCategory">&mdash;</b></div>
+              </div>
+            </div>
+            <div class="studio-starline">
+              <span class="studio-starline-label">CARD STAR</span>
+              <span class="studio-star-pips" id="studioStarPips" aria-hidden="true"></span>
+              <b id="studioStarsLabel">0 / 5</b>
+            </div>
+            <div class="studio-evolve">
+              <div class="studio-block-head"><span>TIER EVOLUTION</span><small>LOWEST &rarr; HIGHEST</small></div>
+              <div class="studio-tiers" id="studioTiers"></div>
+              <p class="studio-evolve-note" id="studioEvolveNote">REACH &#9733;5 TO TIER UP.</p>
+            </div>
+            <div class="studio-target-actions">
+              <button class="studio-lock-btn" id="studioLockBtn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-lock"/></svg><span id="studioLockLabel">CARD UNLOCKED</span></button>
+              <button class="studio-evolve-btn" id="studioEvolveBtn" type="button">TIER UP</button>
+            </div>
+          </section>
+
+          <section class="studio-panel studio-material" aria-label="Material cards">
+            <div class="studio-mat-head"><b>MATERIAL CARD</b><span id="studioSlotCount">0 / 5 SLOTTED</span></div>
+            <div class="studio-slots" id="studioSlots"></div>
+            <div class="studio-chance">
+              <div class="studio-chance-head"><small>CHANCE OF SUCCESSFUL POWER UP:</small><b id="studioChance">0%</b></div>
+              <div class="studio-chance-bar"><i id="studioChanceFill"></i></div>
+              <p class="studio-chance-note" id="studioChanceNote">&mdash;</p>
+            </div>
+            <div class="studio-upgrade" id="studioUpgrade">
+              <span class="studio-upgrade-stars"><b id="studioFromStar">&#9733;0</b><i>&rarr;</i><b id="studioToStar">&#9733;1</b></span>
+              <span class="studio-upgrade-cost" id="studioCost">0 PTS</span>
+            </div>
+            <p class="studio-msg" id="studioMsg" role="status"></p>
+            <div class="studio-actions">
+              <button class="studio-rec-btn" id="studioRecommendBtn" type="button">RECOMMEND</button>
+              <button class="studio-try-btn" id="studioTryBtn" type="button">TRY POWER UP</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="studio-tray" id="studioTray">
+          <div class="studio-tray-head">
+            <div class="studio-modes">
+              <button class="studio-mode is-on" id="studioModeTarget" type="button" data-mode="target" aria-pressed="true">TAP: TARGET</button>
+              <button class="studio-mode" id="studioModeMaterial" type="button" data-mode="material" aria-pressed="false">TAP: MATERIAL</button>
+            </div>
+            <div class="studio-tray-count" id="studioTrayCount">0 / 0</div>
+          </div>
+          <div class="studio-strip" id="studioStrip"></div>
         </div>
       </div>
     </div>
@@ -1231,11 +1306,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261219w"></script>
-<script src="js/charts.js?v=20261219w"></script>
-<script src="js/cards.js?v=20261219w"></script>
-<script src="js/save.js?v=20261219w"></script>
-<script src="js/game.js?v=20261219w"></script>
-<script src="js/app.js?v=20261219w"></script>
+<script src="js/data.js?v=20261219x"></script>
+<script src="js/charts.js?v=20261219x"></script>
+<script src="js/cards.js?v=20261219x"></script>
+<script src="js/save.js?v=20261219x"></script>
+<script src="js/game.js?v=20261219x"></script>
+<script src="js/app.js?v=20261219x"></script>
 </body>
 </html>

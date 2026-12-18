@@ -83,6 +83,12 @@ window.KLP48 = window.KLP48 || {};
   let unitDrafts = null; // five unit deck drafts; null = not loaded from save yet
   let unitPickSlot = -1;
   let unitSaveTimer = null;
+  // Card studio: the card being upgraded, the spare copies slotted as material
+  // (one id per copy) and which tap mode the bottom strip is in.
+  let studioTargetId = null;
+  let studioMaterials = [];
+  let studioMode = "target";
+  let studioMsg = "";
   let dailyCalSig = "";
   let profileReturn = "menu";
   let favoriteChoice = null;
@@ -878,10 +884,12 @@ window.KLP48 = window.KLP48 || {};
       $("cardsSelCategory").textContent = "\u2014";
       $("cardsSelAppeal").textContent = "\u2014";
       $("cardsSelStars").textContent = "\u2014";
+      $("cardsSelPower").textContent = "\u2014";
       $("cardsSelCopies").textContent = "0";
       $("cardsBonusHead").textContent = "STAGE BONUS";
       $("cardsBonusText").textContent = "Pick a card to see its stage details.";
       viewBtn.disabled = true;
+      $("cardsStudioBtn").disabled = true;
       return;
     }
     const count = KLP48.Cards.owned(card.id);
@@ -898,6 +906,7 @@ window.KLP48 = window.KLP48 || {};
     $("cardsSelCategory").textContent = card.category ? card.category.toUpperCase() : "\u2014";
     $("cardsSelAppeal").textContent = locked ? "\u2014" : card.appeal.toLocaleString();
     $("cardsSelStars").textContent = "\u2605".repeat(rarity.stars);
+    $("cardsSelPower").textContent = count > 0 ? starGlyphs(KLP48.Cards.starsOf(card.id)) : "\u2014";
     $("cardsSelCopies").textContent = count;
     if (locked) {
       $("cardsBonusHead").textContent = "STAGE BONUS \u00b7 LOCKED";
@@ -908,6 +917,7 @@ window.KLP48 = window.KLP48 || {};
         "When " + card.name + " is your oshi, her SSR stage card boosts rhythm score by +" + stageBonusFor(card) + "%.";
     }
     viewBtn.disabled = false;
+    $("cardsStudioBtn").disabled = locked;
   }
 
   function markGridSelection() {
@@ -1055,24 +1065,351 @@ window.KLP48 = window.KLP48 || {};
     unitSaveTimer = setTimeout(function () { label.textContent = "SAVE & APPLY"; }, 1400);
   }
 
+  /* ---------- card studio: power up & tier upgrade ---------- */
+
+  function starGlyphs(n) {
+    return "\u2605".repeat(n) + "\u2606".repeat(Math.max(0, 5 - n));
+  }
+
+  function studioTarget() {
+    const card = studioTargetId ? KLP48.Cards.get(studioTargetId) : null;
+    if (card && KLP48.Cards.owned(card.id) > 0) return card;
+    return ownedPool()[0] || null;
+  }
+
+  function studioNeeded(card) {
+    return KLP48.Cards.starStep(card.rarity, KLP48.Cards.starsOf(card.id)).needed;
+  }
+
+  // Drops slotted copies that stopped being valid: wrong tier, locked or gone.
+  function studioCleanMaterials() {
+    const card = studioTarget();
+    if (!card) { studioMaterials = []; return; }
+    const needed = studioNeeded(card);
+    const used = {};
+    const out = [];
+    for (const id of studioMaterials) {
+      if (out.length >= needed) break;
+      const m = KLP48.Cards.get(id);
+      if (!m || m.rarity !== card.rarity || KLP48.Cards.lockedOf(id)) continue;
+      const next = (used[id] || 0) + 1;
+      if (next > KLP48.Cards.spareOf(id)) continue;
+      used[id] = next;
+      out.push(id);
+    }
+    studioMaterials = out;
+  }
+
+  // Spare copies in the target's tier that can still take a slot.
+  function studioCandidates(card) {
+    const slotted = {};
+    for (const id of studioMaterials) slotted[id] = (slotted[id] || 0) + 1;
+    return ownedPool().filter(function (c) {
+      if (c.rarity !== card.rarity) return false;
+      if (KLP48.Cards.lockedOf(c.id)) return false;
+      return KLP48.Cards.spareOf(c.id) - (slotted[c.id] || 0) > 0;
+    });
+  }
+
+  function studioMessage(text) {
+    studioMsg = text || "";
+    const el = $("studioMsg");
+    if (el) el.textContent = studioMsg;
+  }
+
+  function openStudio(cardId) {
+    const card = KLP48.Cards.get(cardId);
+    if (!card || KLP48.Cards.owned(card.id) === 0) return;
+    studioTargetId = card.id;
+    studioMaterials = [];
+    studioMode = "target";
+    studioMessage("");
+    cardsTab = "studio";
+    renderCards();
+  }
+
+  function toggleStudioMaterial(id) {
+    const card = studioTarget();
+    if (!card) return;
+    const at = studioMaterials.indexOf(id);
+    if (at >= 0) {
+      studioMaterials.splice(at, 1);
+      studioMessage("");
+      renderStudio();
+      return;
+    }
+    const m = KLP48.Cards.get(id);
+    if (!m || m.rarity !== card.rarity) return;
+    if (KLP48.Cards.lockedOf(id)) {
+      studioMessage("CARD IS LOCKED \u00b7 UNLOCK IT TO USE AS MATERIAL");
+      renderStudio();
+      return;
+    }
+    const used = studioMaterials.filter(function (x) { return x === id; }).length;
+    if (used >= KLP48.Cards.spareOf(id)) {
+      studioMessage("NO SPARE COPIES LEFT FOR THIS CARD");
+      renderStudio();
+      return;
+    }
+    if (studioMaterials.length >= studioNeeded(card)) {
+      studioMessage("ALL SLOTS ARE FULL");
+      renderStudio();
+      return;
+    }
+    studioMaterials.push(id);
+    studioMessage("");
+    renderStudio();
+  }
+
+  // Fills the slots with the cheapest unlocked spares in the target's tier,
+  // keeping the target's own duplicates for last.
+  function recommendStudioMaterials() {
+    const card = studioTarget();
+    if (!card) return;
+    const needed = studioNeeded(card);
+    if (!needed) return;
+    studioMaterials = [];
+    const tierOwned = ownedPool().filter(function (c) {
+      return c.rarity === card.rarity && !KLP48.Cards.lockedOf(c.id);
+    });
+    tierOwned.sort(function (a, b) {
+      const at = a.id === card.id ? 1 : 0;
+      const bt = b.id === card.id ? 1 : 0;
+      return at - bt || a.appeal - b.appeal || a.name.localeCompare(b.name);
+    });
+    for (const c of tierOwned) {
+      let spare = KLP48.Cards.spareOf(c.id);
+      while (spare > 0 && studioMaterials.length < needed) {
+        studioMaterials.push(c.id);
+        spare--;
+      }
+    }
+    studioMessage(studioMaterials.length < needed ? "NOT ENOUGH SPARE COPIES IN THIS TIER" : "");
+    renderStudio();
+  }
+
+  function tryStudioPowerUp() {
+    const card = studioTarget();
+    if (!card) return;
+    const res = KLP48.Cards.powerUp(card.id, studioMaterials.slice());
+    if (!res.ok) {
+      studioMessage({
+        points: "NOT ENOUGH POINTS",
+        materials: "SLOT THE MATERIAL CARDS FIRST",
+        locked: "MATERIAL CARD IS LOCKED",
+        max: "ALREADY AT \u26055"
+      }[res.error] || "POWER UP FAILED");
+      renderStudio();
+      return;
+    }
+    studioMaterials = [];
+    studioMessage("POWER UP COMPLETE \u00b7 \u2605" + res.stars);
+    refreshHeader();
+    renderStudio();
+  }
+
+  function tryStudioEvolve() {
+    const card = studioTarget();
+    if (!card) return;
+    const res = KLP48.Cards.evolveTier(card.id);
+    if (!res.ok) {
+      studioMessage({
+        stars: "REACH \u26055 TO TIER UP",
+        points: "NOT ENOUGH POINTS",
+        "max-tier": "THIS CARD IS ALREADY AT ITS HIGHEST TIER"
+      }[res.error] || "TIER UP FAILED");
+      renderStudio();
+      return;
+    }
+    studioTargetId = res.card.id;
+    studioMaterials = [];
+    studioMode = "target";
+    studioMessage("TIER UP COMPLETE \u00b7 " + res.card.rarity);
+    refreshHeader();
+    renderStudio();
+  }
+
+  function renderStudio() {
+    const card = studioTarget();
+    studioTargetId = card ? card.id : null;
+    studioCleanMaterials();
+
+    const has = !!card;
+    $("studioBody").hidden = !has;
+    $("studioTray").hidden = !has;
+    $("studioEmpty").hidden = has;
+    if (!has) return;
+
+    const rarity = KLP48.Cards.RARITIES[card.rarity];
+    const stars = KLP48.Cards.starsOf(card.id);
+    const step = KLP48.Cards.starStep(card.rarity, stars);
+    const needed = step.needed;
+    const slotted = studioMaterials.length;
+    const ready = needed > 0 && slotted >= needed;
+    const points = KLP48.Save.points();
+    const tier = KLP48.Cards.tierUpInfo(card);
+    const locked = KLP48.Cards.lockedOf(card.id);
+
+    $("studioEyebrow").textContent = "KLP48 \u00b7 " + (card.category || "CARD").toUpperCase() + " CARD STUDIO";
+    $("studioPreview").className = "col-card cards-preview studio-preview rarity-" + card.rarity + genClassOf(card) + plateClassOf(card);
+    $("studioPreview").innerHTML = colCardHtml(card, false);
+    $("studioName").textContent = card.name.toUpperCase();
+    $("studioMeta").textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
+    $("studioMeta").style.color = rarity.color;
+    $("studioAppeal").textContent = card.appeal.toLocaleString();
+    $("studioCopies").textContent = KLP48.Cards.owned(card.id);
+    $("studioCategory").textContent = card.category ? card.category.toUpperCase() : "\u2014";
+
+    let pips = "";
+    for (let i = 0; i < 5; i++) pips += '<i class="' + (i < stars ? "is-on" : "") + '">\u2605</i>';
+    $("studioStarPips").innerHTML = pips;
+    $("studioStarsLabel").textContent = "\u2605" + stars + " / \u26055";
+
+    // Tier ladder for this member: owned tiers open as targets, the current
+    // tier is lit, and the next tier waits for a five-star card.
+    const nextRarity = KLP48.Cards.nextRarity(card.rarity);
+    $("studioTiers").innerHTML = KLP48.Cards.RARITY_ORDER.map(function (r) {
+      const tierCard = KLP48.Cards.POOL.find(function (c) { return c.name === card.name && c.rarity === r; });
+      const owned = tierCard ? KLP48.Cards.owned(tierCard.id) > 0 : false;
+      const cls = ["rarity-" + r];
+      if (r === card.rarity) cls.push("is-current");
+      if (r === nextRarity) cls.push("is-next");
+      cls.push(owned ? "is-owned" : "is-locked");
+      const sub = r === card.rarity
+        ? "\u2605" + stars
+        : (owned ? "\u2605" + KLP48.Cards.starsOf(tierCard.id) : KLP48.Cards.RARITIES[r].label);
+      return '<button class="studio-tier ' + cls.join(" ") + '" type="button" data-tier-card="' + (tierCard ? tierCard.id : "") + '"' +
+        (owned && r !== card.rarity ? "" : " disabled") +
+        ' aria-label="' + r + " " + KLP48.Cards.RARITIES[r].label + '">' +
+        "<b>" + r + "</b><small>" + sub + "</small></button>";
+    }).join("");
+
+    if (!tier.next) {
+      $("studioEvolveNote").textContent = "HIGHEST TIER REACHED \u00b7 \u26055 MAX";
+      $("studioEvolveBtn").textContent = "MAX TIER";
+      $("studioEvolveBtn").disabled = true;
+      $("studioEvolveBtn").className = "studio-evolve-btn";
+    } else if (!tier.ready) {
+      $("studioEvolveNote").textContent = "A \u26055 CARD IN THIS TIER EVOLVES TO " + tier.label + ".";
+      $("studioEvolveBtn").textContent = "TIER UP \u2192 " + tier.label;
+      $("studioEvolveBtn").disabled = true;
+      $("studioEvolveBtn").className = "studio-evolve-btn";
+    } else {
+      $("studioEvolveNote").textContent = "\u26055 READY \u00b7 " + tier.cost + " PTS \u00b7 THE EVOLVED CARD STARTS AT \u26050.";
+      $("studioEvolveBtn").textContent = "TIER UP \u2192 " + tier.label + " \u00b7 " + tier.cost + " PTS";
+      $("studioEvolveBtn").disabled = points < tier.cost;
+      $("studioEvolveBtn").className = "studio-evolve-btn is-ready" + (points < tier.cost ? " is-poor" : "");
+    }
+
+    $("studioLockBtn").setAttribute("aria-pressed", locked ? "true" : "false");
+    $("studioLockBtn").classList.toggle("is-locked", locked);
+    $("studioLockLabel").textContent = locked ? "CARD LOCKED" : "CARD UNLOCKED";
+
+    let slotsHtml = "";
+    for (let i = 0; i < 5; i++) {
+      if (i < slotted) {
+        const m = KLP48.Cards.get(studioMaterials[i]);
+        slotsHtml += '<button class="studio-slot is-filled rarity-' + m.rarity + '" type="button" data-unslot="' + i + '" aria-label="Remove material ' + escapeHtml(m.name) + '">' +
+          '<span class="studio-slot-art" style="background-image:url(' + m.art + ')"></span>' +
+          "<b>" + m.rarity + "</b></button>";
+      } else if (i < needed) {
+        slotsHtml += '<button class="studio-slot is-empty" type="button" data-fill="' + i + '" aria-label="Add material to slot ' + (i + 1) + '"><span aria-hidden="true">+</span><small>SLOT ' + (i + 1) + "</small></button>";
+      } else {
+        slotsHtml += '<span class="studio-slot is-off" aria-hidden="true"><span>+</span></span>';
+      }
+    }
+    $("studioSlots").innerHTML = slotsHtml;
+    $("studioSlotCount").textContent = slotted + " / 5 SLOTTED";
+
+    const pct = needed > 0 ? Math.min(100, Math.round(slotted / needed * 100)) : 100;
+    const lit = ready || needed === 0;
+    $("studioChance").textContent = needed === 0 ? "MAX" : pct + "%" + (ready ? " READY" : "");
+    $("studioChance").classList.toggle("is-ready", lit);
+    $("studioChanceFill").style.width = pct + "%";
+    $("studioChanceFill").classList.toggle("is-ready", lit);
+    $("studioChanceNote").textContent = needed === 0
+      ? "CARD IS AT \u26055 \u00b7 READY FOR TIER UP."
+      : (ready
+        ? "READY \u00b7 " + slotted + " / " + needed + " MATERIAL CARDS SLOTTED"
+        : "SLOT " + (needed - slotted) + " MORE SAME-TIER SPARE " + (needed - slotted > 1 ? "COPIES" : "COPY") + " \u00b7 NEEDS " + needed);
+
+    $("studioFromStar").textContent = "\u2605" + stars;
+    $("studioToStar").textContent = needed ? "\u2605" + (stars + 1) : "";
+    $("studioUpgrade").classList.toggle("is-max", !needed);
+    $("studioCost").textContent = needed ? step.cost + " PTS" : "MAX";
+    $("studioRecommendBtn").disabled = !needed || studioCandidates(card).length === 0;
+    $("studioTryBtn").disabled = !ready || points < step.cost;
+    $("studioTryBtn").classList.toggle("is-ready", ready && points >= step.cost);
+    $("studioMsg").textContent = studioMsg;
+
+    $("studioModeTarget").classList.toggle("is-on", studioMode === "target");
+    $("studioModeMaterial").classList.toggle("is-on", studioMode === "material");
+    $("studioModeTarget").setAttribute("aria-pressed", studioMode === "target" ? "true" : "false");
+    $("studioModeMaterial").setAttribute("aria-pressed", studioMode === "material" ? "true" : "false");
+
+    const owned = ownedPool();
+    const tierCards = owned.filter(function (c) { return c.rarity === card.rarity; });
+    const list = studioMode === "material"
+      ? tierCards.slice().sort(function (a, b) {
+          return KLP48.Cards.spareOf(b.id) - KLP48.Cards.spareOf(a.id) || a.appeal - b.appeal || a.name.localeCompare(b.name);
+        })
+      : owned;
+    $("studioTrayCount").textContent = studioMode === "material"
+      ? tierCards.reduce(function (n, c) { return n + KLP48.Cards.spareOf(c.id); }, 0) + " SPARE \u00b7 " + tierCards.length + " CARDS"
+      : owned.length + " / " + KLP48.Cards.POOL.length + " OWNED";
+
+    $("studioStrip").innerHTML = list.map(function (c) {
+      const s = KLP48.Cards.starsOf(c.id);
+      const slottedN = studioMaterials.filter(function (x) { return x === c.id; }).length;
+      const spare = KLP48.Cards.spareOf(c.id);
+      const lock = KLP48.Cards.lockedOf(c.id);
+      const isTarget = c.id === card.id;
+      let cls = "studio-strip-card rarity-" + c.rarity + genClassOf(c) + (isTarget ? " is-target" : "");
+      if (studioMode === "material") {
+        if (slottedN > 0) cls += " is-slotted";
+        if (lock || spare === 0) cls += " is-muted";
+      }
+      return '<button class="' + cls + '" type="button" data-card="' + c.id + '" aria-label="' + escapeHtml(c.name) + " " + c.rarity + '">' +
+        '<span class="col-card rarity-' + c.rarity + genClassOf(c) + plateClassOf(c) + '">' + colCardHtml(c, false) + "</span>" +
+        '<span class="studio-strip-meta">' +
+          '<span class="studio-strip-stars">' + starGlyphs(s) + "</span>" +
+          '<span class="studio-strip-sub">' +
+            (isTarget ? "TARGET" : "x" + KLP48.Cards.owned(c.id)) +
+            (studioMode === "material" ? (spare > 0 ? " \u00b7 +" + spare : " \u00b7 NO SPARE") : "") +
+          "</span>" +
+        "</span>" +
+        (studioMode === "material" && slottedN > 0 ? '<span class="studio-strip-slot">SLOTTED' + (slottedN > 1 ? " \u00d7" + slottedN : "") + "</span>" : "") +
+        (lock ? '<span class="studio-strip-lock" aria-hidden="true">' + LOCK_SVG + "</span>" : "") +
+      "</button>";
+    }).join("");
+  }
+
   function renderCards() {
     const pool = KLP48.Cards.POOL;
     const ownedIds = pool.filter(function (c) { return KLP48.Cards.owned(c.id) > 0; });
     $("cardsOwned").textContent = ownedIds.length;
     $("cardsTotal").textContent = pool.length;
 
-    $("cardsTabMine").classList.toggle("is-active", cardsTab === "mine");
+    const mineOn = cardsTab === "mine" || cardsTab === "studio";
+    $("cardsTabMine").classList.toggle("is-active", mineOn);
     $("cardsTabCollection").classList.toggle("is-active", cardsTab === "collection");
     $("cardsTabUnit").classList.toggle("is-active", cardsTab === "unit");
-    $("cardsTabMine").setAttribute("aria-selected", cardsTab === "mine" ? "true" : "false");
+    $("cardsTabMine").setAttribute("aria-selected", mineOn ? "true" : "false");
     $("cardsTabCollection").setAttribute("aria-selected", cardsTab === "collection" ? "true" : "false");
     $("cardsTabUnit").setAttribute("aria-selected", cardsTab === "unit" ? "true" : "false");
 
     const isUnit = cardsTab === "unit";
-    $("cardsBody").hidden = isUnit;
+    const isStudio = cardsTab === "studio";
+    $("cardsBody").hidden = isUnit || isStudio;
     $("cardsUnitView").hidden = !isUnit;
+    $("cardsStudioView").hidden = !isStudio;
+    $("cardsStudioBtn").hidden = cardsTab !== "mine";
     if (isUnit) {
       renderUnitDeck();
+      return;
+    }
+    if (isStudio) {
+      renderStudio();
       return;
     }
 
@@ -2331,6 +2668,66 @@ window.KLP48 = window.KLP48 || {};
     $("cardsMenuBtn").addEventListener("click", openOptions);
     $("cardsPlayerChip").addEventListener("click", openProfile);
     $("cardsTabMine").addEventListener("click", function () { cardsTab = "mine"; renderCards(); });
+    $("cardsStudioBtn").addEventListener("click", function () {
+      if (featuredCardId) openStudio(featuredCardId);
+    });
+    $("studioCloseBtn").addEventListener("click", function () { cardsTab = "mine"; studioMessage(""); renderCards(); });
+    $("studioModeTarget").addEventListener("click", function () { studioMode = "target"; renderStudio(); });
+    $("studioModeMaterial").addEventListener("click", function () { studioMode = "material"; renderStudio(); });
+    $("studioStrip").addEventListener("click", function (e) {
+      const item = e.target.closest(".studio-strip-card");
+      if (!item) return;
+      if (studioMode === "target") {
+        studioTargetId = item.dataset.card;
+        studioMaterials = [];
+        studioMessage("");
+        renderStudio();
+      } else {
+        toggleStudioMaterial(item.dataset.card);
+      }
+    });
+    $("studioSlots").addEventListener("click", function (e) {
+      const filled = e.target.closest("[data-unslot]");
+      if (filled) {
+        studioMaterials.splice(parseInt(filled.dataset.unslot, 10), 1);
+        studioMessage("");
+        renderStudio();
+        return;
+      }
+      const empty = e.target.closest("[data-fill]");
+      if (empty) {
+        const card = studioTarget();
+        if (!card || studioMaterials.length >= studioNeeded(card)) return;
+        const cand = studioCandidates(card)[0];
+        if (!cand) {
+          studioMessage("NO UNLOCKED SPARE COPIES IN THIS TIER");
+          renderStudio();
+          return;
+        }
+        studioMaterials.push(cand.id);
+        studioMessage("");
+        renderStudio();
+      }
+    });
+    $("studioTiers").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-tier-card]");
+      if (!btn || btn.disabled) return;
+      const id = btn.dataset.tierCard;
+      if (!id || id === studioTargetId || !(KLP48.Cards.owned(id) > 0)) return;
+      studioTargetId = id;
+      studioMaterials = [];
+      studioMessage("");
+      renderStudio();
+    });
+    $("studioLockBtn").addEventListener("click", function () {
+      const card = studioTarget();
+      if (!card) return;
+      KLP48.Cards.setLocked(card.id, !KLP48.Cards.lockedOf(card.id));
+      renderStudio();
+    });
+    $("studioRecommendBtn").addEventListener("click", recommendStudioMaterials);
+    $("studioTryBtn").addEventListener("click", tryStudioPowerUp);
+    $("studioEvolveBtn").addEventListener("click", tryStudioEvolve);
     $("cardsTabCollection").addEventListener("click", function () { cardsTab = "collection"; renderCards(); });
     $("cardsTabUnit").addEventListener("click", function () { cardsTab = "unit"; renderCards(); });
 

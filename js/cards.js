@@ -197,6 +197,129 @@ KLP48.Cards = (function () {
     return { ok: true, points: points, streak: streak, cards: cards };
   }
 
+  /* ---------- card studio: stars and tier evolution ---------- */
+
+  // Every owned card climbs five stars in the card studio; a five-star card
+  // can then evolve one copy into the next tier of the same member.
+  const MAX_STARS = 5;
+  // One power-up step costs points by tier. The spare copies it burns grow
+  // with the star level (1 for the first star, 5 for the last).
+  const POWER_UP_COST = { C: 60, B: 80, A: 100, R: 150, SR: 200, SSR: 250 };
+  const TIER_UP_COST = { C: 120, B: 160, A: 200, R: 300, SR: 400 };
+
+  function starsOf(id) {
+    const stars = KLP48.Save.data.cardStars && KLP48.Save.data.cardStars[id];
+    return typeof stars === "number" && stars >= 0 && stars <= MAX_STARS ? Math.floor(stars) : 0;
+  }
+
+  function lockedOf(id) {
+    return !!(KLP48.Save.data.cardLocks && KLP48.Save.data.cardLocks[id]);
+  }
+
+  function setLocked(id, on) {
+    if (!get(id) || owned(id) === 0) return false;
+    const locks = KLP48.Save.data.cardLocks || (KLP48.Save.data.cardLocks = {});
+    if (on) locks[id] = true; else delete locks[id];
+    KLP48.Save.save();
+    return lockedOf(id);
+  }
+
+  // Spare copies are duplicates beyond the first: the first copy is the card
+  // itself and is never spent as material.
+  function spareOf(id) {
+    return Math.max(0, owned(id) - 1);
+  }
+
+  function nextRarity(rarity) {
+    const i = RARITY_ORDER.indexOf(rarity);
+    return i >= 0 && i < RARITY_ORDER.length - 1 ? RARITY_ORDER[i + 1] : null;
+  }
+
+  function nextTierCard(card) {
+    const next = card && nextRarity(card.rarity);
+    return next ? get(slug(card.name) + "-" + next.toLowerCase()) : null;
+  }
+
+  // One star step: points cost and spare copies needed to go from `stars` to
+  // `stars + 1`; a five-star card needs nothing more.
+  function starStep(rarity, stars) {
+    if (stars >= MAX_STARS) return { needed: 0, cost: 0 };
+    return { needed: stars + 1, cost: POWER_UP_COST[rarity] || 0 };
+  }
+
+  function tierUpInfo(card) {
+    if (!card) return null;
+    const next = nextTierCard(card);
+    return {
+      next: next,
+      label: next ? next.rarity : null,
+      cost: next ? (TIER_UP_COST[card.rarity] || 0) : 0,
+      ready: !!next && starsOf(card.id) >= MAX_STARS
+    };
+  }
+
+  // Burns the slotted spare copies (one id per copy, same tier, unlocked) and
+  // raises the card's star by one.
+  function powerUp(id, materialIds) {
+    const card = get(id);
+    if (!card) return { ok: false, error: "card" };
+    if (!(owned(id) > 0)) return { ok: false, error: "unowned" };
+    const stars = starsOf(id);
+    const step = starStep(card.rarity, stars);
+    if (!step.needed) return { ok: false, error: "max" };
+    const list = Array.isArray(materialIds) ? materialIds : [];
+    if (list.length !== step.needed) return { ok: false, error: "materials" };
+    const used = {};
+    for (const mid of list) {
+      const m = get(mid);
+      if (!m || m.rarity !== card.rarity) return { ok: false, error: "materials" };
+      if (lockedOf(mid)) return { ok: false, error: "locked" };
+      used[mid] = (used[mid] || 0) + 1;
+      if (used[mid] > spareOf(mid)) return { ok: false, error: "materials" };
+    }
+    if (!KLP48.Save.spend(step.cost)) return { ok: false, error: "points" };
+    for (const mid in used) {
+      KLP48.Save.data.cards[mid] = owned(mid) - used[mid];
+      if (KLP48.Save.data.cards[mid] <= 0) delete KLP48.Save.data.cards[mid];
+    }
+    KLP48.Save.data.cardStars[id] = stars + 1;
+    KLP48.Save.save();
+    return { ok: true, stars: stars + 1 };
+  }
+
+  // Tier evolution: a five-star card turns one copy into the next tier card of
+  // the same member. The evolved copy starts at zero stars.
+  function evolveTier(id) {
+    const card = get(id);
+    if (!card) return { ok: false, error: "card" };
+    if (!(owned(id) > 0)) return { ok: false, error: "unowned" };
+    if (starsOf(id) < MAX_STARS) return { ok: false, error: "stars" };
+    const next = nextTierCard(card);
+    if (!next) return { ok: false, error: "max-tier" };
+    const cost = TIER_UP_COST[card.rarity] || 0;
+    if (!KLP48.Save.spend(cost)) return { ok: false, error: "points" };
+    const wasOwned = owned(next.id) > 0;
+    KLP48.Save.data.cards[id] = owned(id) - 1;
+    if (KLP48.Save.data.cards[id] <= 0) delete KLP48.Save.data.cards[id];
+    KLP48.Save.data.cards[next.id] = owned(next.id) + 1;
+    const stars = KLP48.Save.data.cardStars || (KLP48.Save.data.cardStars = {});
+    delete stars[id];
+    if (!wasOwned) delete stars[next.id];
+    // Unit decks still holding the vanished copy swap to the evolved card.
+    const prof = KLP48.Save.data.profile;
+    if (prof && Array.isArray(prof.decks) && !(owned(id) > 0)) {
+      for (const deck of prof.decks) {
+        if (!Array.isArray(deck)) continue;
+        const at = deck.indexOf(id);
+        if (at < 0) continue;
+        if (deck.indexOf(next.id) < 0) deck[at] = next.id;
+        else deck.splice(at, 1);
+      }
+    }
+    KLP48.Save.save();
+    return { ok: true, card: next };
+  }
+
   // Stage-unit deck totals. Every 100 appeal across the equipped unit adds
   // +1% to the rhythm score multiplier; the game reads the same helpers.
   function deckTotalAppeal(ids) {
@@ -234,6 +357,19 @@ KLP48.Cards = (function () {
     claimDaily: claimDaily,
     timeUntilNextClaim: timeUntilNextClaim,
     deckTotalAppeal: deckTotalAppeal,
-    deckBonusPercent: deckBonusPercent
+    deckBonusPercent: deckBonusPercent,
+    MAX_STARS: MAX_STARS,
+    POWER_UP_COST: POWER_UP_COST,
+    TIER_UP_COST: TIER_UP_COST,
+    starsOf: starsOf,
+    lockedOf: lockedOf,
+    setLocked: setLocked,
+    spareOf: spareOf,
+    nextRarity: nextRarity,
+    nextTierCard: nextTierCard,
+    starStep: starStep,
+    tierUpInfo: tierUpInfo,
+    powerUp: powerUp,
+    evolveTier: evolveTier
   };
 })();

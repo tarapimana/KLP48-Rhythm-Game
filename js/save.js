@@ -13,6 +13,8 @@ KLP48.Save = (function () {
       points: 0,        // wallet: earned from plays, first clears and daily packs
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
+      cardStars: {},    // { cardId: 0..5 } stars earned in the card studio
+      cardLocks: {},    // { cardId: true } locked cards stay out of materials
       profile: {
         name: "KLP48 FAN",
         nameSet: false, // first-run nickname step completed
@@ -57,6 +59,29 @@ KLP48.Save = (function () {
     for (const id of Object.keys(map)) {
       if (KLP48.Cards && !KLP48.Cards.get(id)) continue;
       out[id] = map[id];
+    }
+    return out;
+  }
+
+  // Card studio state only sticks to owned, known cards.
+  function sanitizeStars(src, cards) {
+    const out = {};
+    if (!isObj(src)) return out;
+    for (const id of Object.keys(src)) {
+      if (!(cards[id] > 0)) continue;
+      const n = Number(src[id]);
+      if (!isFinite(n)) continue;
+      const v = Math.max(0, Math.min(5, Math.floor(n)));
+      if (v > 0) out[id] = v;
+    }
+    return out;
+  }
+
+  function sanitizeLocks(src, cards) {
+    const out = {};
+    if (!isObj(src)) return out;
+    for (const id of Object.keys(src)) {
+      if (src[id] === true && cards[id] > 0) out[id] = true;
     }
     return out;
   }
@@ -126,6 +151,8 @@ KLP48.Save = (function () {
           }
           if (typeof data.profile.nameSet !== "boolean") data.profile.nameSet = false;
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
+          data.cardStars = sanitizeStars(parsed.cardStars, data.cards);
+          data.cardLocks = sanitizeLocks(parsed.cardLocks, data.cards);
           data.profile.decks = normalizeDecks(data.profile.decks, data.cards);
           data.profile.activeDeck = typeof data.profile.activeDeck === "number" && isFinite(data.profile.activeDeck) &&
             data.profile.activeDeck >= 0 && data.profile.activeDeck < 5 ? Math.floor(data.profile.activeDeck) : 0;
@@ -320,6 +347,30 @@ KLP48.Save = (function () {
         const id = rawId;
         if (!KLP48.Cards || !KLP48.Cards.get(id)) { dropped++; continue; }
         clean.cards[id] = clampInt((clean.cards[id] || 0) + count, 1, 999);
+      }
+    }
+
+    if (src.cardStars != null && !isObj(src.cardStars)) {
+      errors.push('"cardStars" must be an object.');
+    } else if (isObj(src.cardStars)) {
+      for (const id of Object.keys(src.cardStars)) {
+        const v = src.cardStars[id];
+        if (!safeKey(id)) { errors.push('"cardStars" contains an invalid card id.'); continue; }
+        if (typeof v !== "number" || !isFinite(v) || v < 0 || v > 5 || Math.floor(v) !== v) {
+          errors.push('"cardStars" contains an invalid star level.'); continue;
+        }
+        if (v > 0 && clean.cards[id]) clean.cardStars[id] = v;
+      }
+    }
+
+    if (src.cardLocks != null && !isObj(src.cardLocks)) {
+      errors.push('"cardLocks" must be an object.');
+    } else if (isObj(src.cardLocks)) {
+      for (const id of Object.keys(src.cardLocks)) {
+        if (!safeKey(id) || typeof src.cardLocks[id] !== "boolean") {
+          errors.push('"cardLocks" contains an invalid entry.'); continue;
+        }
+        if (src.cardLocks[id] && clean.cards[id]) clean.cardLocks[id] = true;
       }
     }
 
