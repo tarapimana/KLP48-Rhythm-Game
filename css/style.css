@@ -3656,6 +3656,58 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   border-color: #f7e8c4;
 }
 
+/* 1st gen SSR: mint frame with pastel-gold border, holographic mark, cream nameplate. */
+.col-card.is-gen1.rarity-SSR {
+  background:
+    linear-gradient(90deg, transparent 3.2%, rgba(255, 255, 255, 0.9) 3.2% 3.7%, transparent 3.7% 96.3%, rgba(255, 255, 255, 0.9) 96.3% 96.8%, transparent 96.8%),
+    linear-gradient(160deg, #c8f3dd 0%, #aeeac9 55%, #93ddb5 100%);
+}
+.col-card.is-gen1.rarity-SSR .col-card-top {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(180deg, #fefcf6 0%, #fbf9ef 22%, #eefaf2 55%, #e1f7ec 78%, #cdf2df 100%) padding-box,
+    linear-gradient(140deg, #f0d49a 0%, #f6c9de 28%, #d9c4f0 55%, #b9e6cf 80%, #f0d49a 100%) border-box;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px rgba(250, 244, 255, 0.95);
+}
+.col-card.is-gen1.rarity-SSR .col-card-art { inset: 3%; }
+.col-card.is-gen1.rarity-SSR .col-card-badge {
+  font-size: clamp(16px, 21cqw, 38px);
+  color: #ffd7e6;
+  background: linear-gradient(96deg, #ffb0cf 0%, #ffe2a0 26%, #bff2c2 46%, #a5d6ff 66%, #d6b8ff 86%, #ffb0cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2.6px #ffffff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1px #e0c07a) drop-shadow(0 1px 0 #e0c07a) drop-shadow(1px 0 0 #e0c07a) drop-shadow(-1px 0 0 #e0c07a);
+}
+.col-card.is-gen1.rarity-SSR .col-card-gen {
+  color: #2f7a56;
+}
+.col-card.is-gen1.rarity-SSR .col-card-sparkles .sparkles-corner { display: inline; }
+.col-card.is-gen1.rarity-SSR .col-card-sparkles .sparkles-corner path { fill: #fff; stroke: none; }
+.col-card.is-gen1.rarity-SSR .col-card-foot {
+  gap: 3px;
+  background: linear-gradient(180deg, #fdf2dc 0%, #fbe1c6 100%);
+  border-color: #e2bd7c;
+  box-shadow: 0 2px 4px rgba(20, 50, 90, 0.2);
+}
+.col-card.is-gen1.rarity-SSR .col-card-foot::before {
+  content: "\2726";
+  flex: none;
+  font-size: clamp(6px, 5.4cqw, 11px);
+  line-height: 1;
+  color: #d9a743;
+}
+.col-card.is-gen1.rarity-SSR .col-card-name {
+  color: #1f5e42;
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: .3px;
+  text-shadow: none;
+}
+
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
 
@@ -3738,7 +3790,6 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-grid .col-card.rarity-SSR { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(232, 196, 128, 0.85); }
 .cards-grid .col-card.locked { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(120, 160, 210, 0.45); }
 .cards-grid .col-card.selected { box-shadow: 0 0 0 2px #ff8a3c, 0 0 0 4px #ffd35c, 0 6px 16px rgba(0, 0, 0, 0.35); }
-.cards-grid .col-card.is-gen1.rarity-SSR:not(.selected):not(.locked) { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(120, 200, 160, 0.85); }
 .cards-empty { grid-column: 1 / -1; margin: 18px 0; padding: 18px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .8px; color: #cfe0f4; background: rgba(255, 255, 255, 0.07); border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 
 /* ---------- unit deck: plaid stage-unit board ---------- */
@@ -4088,6 +4139,28 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   border-color: #f7e8c4;
 }
 .unit-slot.is-gen1.rarity-SR .unit-slot-foot em { color: #fff7e6; }
+.unit-slot.is-gen1.rarity-SSR.is-filled::before {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(180deg, #fefcf6 0%, #fbf9ef 22%, #eefaf2 55%, #e1f7ec 78%, #cdf2df 100%) padding-box,
+    linear-gradient(140deg, #f0d49a 0%, #f6c9de 28%, #d9c4f0 55%, #b9e6cf 80%, #f0d49a 100%) border-box;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px rgba(250, 244, 255, 0.95);
+}
+.unit-slot.is-gen1.rarity-SSR .unit-slot-badge {
+  color: #ffd7e6;
+  background: linear-gradient(96deg, #ffb0cf 0%, #ffe2a0 26%, #bff2c2 46%, #a5d6ff 66%, #d6b8ff 86%, #ffb0cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2px #ffffff;
+  filter: drop-shadow(0 0 0.6px #e0c07a) drop-shadow(0 1px 0 #e0c07a) drop-shadow(1px 0 0 #e0c07a) drop-shadow(-1px 0 0 #e0c07a);
+}
+.unit-slot.is-gen1.rarity-SSR .unit-slot-foot {
+  background: linear-gradient(180deg, #fdf2dc 0%, #fbe1c6 100%);
+  border-color: #e2bd7c;
+}
+.unit-slot.is-gen1.rarity-SSR .unit-slot-foot b { color: #1f5e42; text-shadow: none; }
+.unit-slot.is-gen1.rarity-SSR .unit-slot-foot em { color: #b07f14; }
 .unit-status {
   flex: none;
   display: flex;
