@@ -704,11 +704,12 @@ KLP48.Game = (function () {
     // Records are read from the local save only; no invented leaderboard data.
     const prof = KLP48.Save.data.profile || {};
     const player = String(prof.name || "").trim() || "KLP48 FAN";
+    const oshiCard = prof.oshi && KLP48.Cards && KLP48.Cards.POOL
+      ? KLP48.Cards.POOL.find(function (c) { return c.name === prof.oshi && c.rarity === "SSR"; }) ||
+        KLP48.Cards.POOL.find(function (c) { return c.name === prof.oshi; })
+      : null;
     const bestAvatar = document.getElementById("loadBestAvatar");
     if (bestAvatar) {
-      const oshiCard = prof.oshi && KLP48.Cards && KLP48.Cards.POOL
-        ? KLP48.Cards.POOL.find(function (c) { return c.name === prof.oshi && c.rarity === "SSR"; })
-        : null;
       bestAvatar.src = oshiCard ? oshiCard.art : song.cover;
       bestAvatar.alt = oshiCard ? prof.oshi + " card" : song.title + " cover";
     }
@@ -717,7 +718,17 @@ KLP48.Game = (function () {
     const myName = document.getElementById("loadMyName");
     if (myName) myName.textContent = player.toUpperCase();
     const myAvatar = document.getElementById("loadMyAvatar");
-    if (myAvatar) myAvatar.textContent = player.slice(0, 1).toUpperCase() || "K";
+    if (myAvatar) {
+      myAvatar.textContent = "";
+      if (oshiCard) {
+        const img = document.createElement("img");
+        img.src = oshiCard.art;
+        img.alt = prof.oshi + " card";
+        myAvatar.appendChild(img);
+      } else {
+        myAvatar.textContent = player.slice(0, 1).toUpperCase() || "K";
+      }
+    }
     let allBest = 0;
     let hasBest = false;
     (song.difficulties || []).forEach(function (d) {
