@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261218o">
+<link rel="stylesheet" href="css/style.css?v=20261218p">
 </head>
 <body data-screen="title">
 
@@ -760,9 +760,9 @@
 
         <!-- INTRO: title card + countdown before the track rolls -->
         <div class="stage-intro" id="stageIntro" hidden>
-          <div class="intro-card">
+          <div class="intro-card is-deck">
             <div class="intro-ribbon" aria-hidden="true"></div>
-            <div class="intro-body">
+            <div class="intro-head">
               <img class="intro-cover" id="introCover" alt="">
               <div class="intro-text">
                 <div class="eyebrow">GET READY</div>
@@ -770,9 +770,18 @@
                 <div class="intro-meta" id="introMeta"></div>
                 <div class="intro-diff" id="introDiff"></div>
               </div>
+              <div class="intro-tally">
+                <div class="intro-count" id="introCount">3</div>
+                <div class="stage-tap">TAP TO SKIP</div>
+              </div>
             </div>
-            <div class="intro-count" id="introCount">3</div>
-            <div class="stage-tap">TAP TO SKIP</div>
+            <div class="intro-deck">
+              <div class="intro-deck-head">
+                <span id="introDeckLabel">EQUIPPED DECK</span>
+                <span id="introDeckCount">0 / 5 EQUIPPED</span>
+              </div>
+              <div class="intro-deck-grid" id="introDeckGrid"></div>
+            </div>
           </div>
         </div>
 
@@ -1038,11 +1047,11 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261218o"></script>
-<script src="js/charts.js?v=20261218o"></script>
-<script src="js/cards.js?v=20261218o"></script>
-<script src="js/save.js?v=20261218o"></script>
-<script src="js/game.js?v=20261218o"></script>
-<script src="js/app.js?v=20261218o"></script>
+<script src="js/data.js?v=20261218p"></script>
+<script src="js/charts.js?v=20261218p"></script>
+<script src="js/cards.js?v=20261218p"></script>
+<script src="js/save.js?v=20261218p"></script>
+<script src="js/game.js?v=20261218p"></script>
+<script src="js/app.js?v=20261218p"></script>
 </body>
 </html>

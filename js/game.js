@@ -759,6 +759,57 @@ KLP48.Game = (function () {
     const diffEl = document.getElementById("introDiff");
     diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label;
     diffEl.style.color = KLP48.DIFFICULTY_META[difficulty].color;
+
+    // The briefing doubles as a deck check: show the cards that will actually
+    // play this stage, or the oshi auto trio when no unit deck is applied yet.
+    const deck = activeDeckCards();
+    let introCards = deck.slice();
+    let deckLabel = "EQUIPPED DECK";
+    let deckCount = deck.length + " / 5 EQUIPPED";
+    if (!introCards.length) {
+      const trio = equippedTrio(song, difficulty);
+      introCards = [trio && trio.SSR, trio && trio.SR, trio && trio.R].filter(Boolean);
+      deckLabel = "OSHI AUTO DECK";
+      deckCount = introCards.length + " CARD" + (introCards.length === 1 ? "" : "S");
+    }
+    const deckLabelEl = document.getElementById("introDeckLabel");
+    if (deckLabelEl) deckLabelEl.textContent = deckLabel;
+    const deckCountEl = document.getElementById("introDeckCount");
+    if (deckCountEl) deckCountEl.textContent = deckCount;
+    const grid = document.getElementById("introDeckGrid");
+    if (grid) {
+      grid.innerHTML = "";
+      introCards.forEach(function (card) {
+        const cell = document.createElement("div");
+        cell.className = "intro-deck-card";
+        cell.dataset.rarity = card.rarity;
+        const img = document.createElement("img");
+        img.src = card.art;
+        img.alt = card.name + " " + card.rarity;
+        const badge = document.createElement("span");
+        badge.className = "intro-deck-badge";
+        badge.textContent = card.rarity;
+        const heart = document.createElement("span");
+        heart.className = "intro-deck-heart";
+        heart.setAttribute("aria-hidden", "true");
+        heart.textContent = "\u2665";
+        const name = document.createElement("span");
+        name.className = "intro-deck-name";
+        name.textContent = card.name.toUpperCase();
+        cell.appendChild(img);
+        cell.appendChild(badge);
+        cell.appendChild(heart);
+        cell.appendChild(name);
+        grid.appendChild(cell);
+      });
+      if (!introCards.length) {
+        const empty = document.createElement("p");
+        empty.className = "intro-deck-empty";
+        empty.textContent = "NO CARDS EQUIPPED YET";
+        grid.appendChild(empty);
+      }
+    }
+
     const count = document.getElementById("introCount");
     count.textContent = "3";
     count.classList.remove("pop");
