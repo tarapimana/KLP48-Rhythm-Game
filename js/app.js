@@ -41,7 +41,7 @@ window.KLP48 = window.KLP48 || {};
         '<path d="' + SPARKLE_D + '" transform="translate(112 320) scale(.6)"/>' +
         '<path d="' + SPARKLE_D + '" transform="translate(226 318) scale(.8)"/>' +
       "</g>" +
-      '<g fill="#f8dfa2" stroke="#cfa356" stroke-width="1.6" stroke-linejoin="round">' +
+      '<g class="sparkles-corner" fill="#f8dfa2" stroke="#cfa356" stroke-width="1.6" stroke-linejoin="round">' +
         '<path d="' + SPARKLE_D + '" transform="translate(14 16) scale(.85)"/>' +
         '<path d="' + SPARKLE_D + '" transform="translate(286 16) scale(.85)"/>' +
         '<path d="' + SPARKLE_D + '" transform="translate(14 384) scale(.85)"/>' +
@@ -722,11 +722,16 @@ window.KLP48 = window.KLP48 || {};
     );
   }
 
+  function genClassOf(card) {
+    return card.gen === "2nd Generation" ? " is-gen2" : " is-gen1";
+  }
+
   function colCardHtml(card, locked, opts) {
     opts = opts || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
-    const ssr = card.rarity === "SSR";
+    const gen2 = card.gen === "2nd Generation";
+    const dressed = gen2 && card.rarity !== "R";
     return (
       '<span class="col-card-top">' +
         (locked ? "" : '<span class="col-card-art" style="background-image:url(' + card.art + ')"></span>') +
@@ -734,9 +739,9 @@ window.KLP48 = window.KLP48 || {};
         (opts.gen ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
         (locked ? '<span class="col-card-lock">' + LOCK_SVG + "</span>" : "") +
       "</span>" +
-      (ssr ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
-      '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" +
-      (ssr ? '<span class="col-card-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "") +
+      (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
+      (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
+      (dressed ? '<span class="col-card-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "") +
       '<span class="col-card-foot">' +
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
@@ -778,7 +783,7 @@ window.KLP48 = window.KLP48 || {};
     const gallery = cardsTab === "collection";
     const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
-    plate.className = "col-card cards-preview rarity-" + card.rarity + (locked ? " locked" : "");
+    plate.className = "col-card cards-preview rarity-" + card.rarity + genClassOf(card) + (locked ? " locked" : "");
     plate.innerHTML = colCardHtml(card, locked, { gen: true });
     $("cardsSelName").textContent = locked ? "???" : card.name.toUpperCase();
     $("cardsSelMeta").textContent = rarity.label + " \u00b7 " + shortGen(card.gen);
@@ -871,7 +876,7 @@ window.KLP48 = window.KLP48 || {};
     const current = (unitDrafts[unitIndex] || [])[slot] || null;
     const owned = ownedPool();
     $("unitPickGrid").innerHTML = owned.length ? owned.map(function (c) {
-      return '<button class="col-card rarity-' + c.rarity + (c.id === current ? " is-equipped" : "") + '" type="button" data-pick="' + c.id + '">' +
+      return '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (c.id === current ? " is-equipped" : "") + '" type="button" data-pick="' + c.id + '">' +
         colCardHtml(c, false) +
       "</button>";
     }).join("") : '<p class="unit-pick-empty">NO OWNED CARDS YET \u00b7 CLAIM A DAILY PACK OR OPEN A SHOP PACK FIRST.</p>';
@@ -975,7 +980,7 @@ window.KLP48 = window.KLP48 || {};
       const count = KLP48.Cards.owned(c.id);
       const locked = !gallery && count === 0;
       return (
-        '<button class="col-card rarity-' + c.rarity + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
+        '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
           colCardHtml(c, locked) +
         "</button>"
       );

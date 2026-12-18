@@ -3344,12 +3344,9 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-view-btn:hover { filter: brightness(1.05); }
 .cards-view-btn:disabled { opacity: .45; filter: grayscale(.4); cursor: not-allowed; }
 
-/* collection card tile: pastel frame, big rarity mark, envelope and nameplate */
+/* collection card frames: pastel letter cards for the 2nd generation;
+   graduated (1st generation) members keep the classic navy photo card. */
 .col-card {
-  --frame: #7cc7ef;
-  --frame-deep: #4ea5da;
-  --pill: #3f8fcf;
-  --pill-deep: #2a70ac;
   container-type: inline-size;
   position: relative;
   display: block;
@@ -3358,49 +3355,37 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   overflow: hidden;
   text-align: left;
   color: #fff;
-  background: linear-gradient(160deg, var(--frame), var(--frame-deep));
+  background: linear-gradient(160deg, #a4dcfa 0%, #85c9f2 55%, #68b5e7 100%);
   border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 4px 10px rgba(15, 35, 64, 0.22);
   transition: transform .12s ease, box-shadow .12s ease;
-}
-.col-card.rarity-SR {
-  --frame: #f3d075;
-  --frame-deep: #dca63c;
-  --pill: #b6841c;
-  --pill-deep: #8e6410;
-}
-.col-card.rarity-SSR {
-  --frame: #f6a3bf;
-  --frame-deep: #e3628e;
-  --pill: #cf3565;
-  --pill-deep: #9e1f47;
 }
 .col-card-top {
   position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-  border-radius: inherit;
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.2) 0 7px, transparent 7px 14px),
-    linear-gradient(160deg, #fdf7e8 0%, #e8f2f8 55%, #cbe8f8 100%);
-}
-.col-card-art {
-  position: absolute;
-  inset: 5%;
+  inset: 4.5%;
   display: block;
   overflow: hidden;
   border: 2px solid #fff;
   border-radius: 7px;
+  background: linear-gradient(180deg, #fff9ec 0%, #fbf5e9 22%, #eaf3f8 55%, #d3ebf9 78%, #b9e2fb 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), inset 0 0 0 1.5px #fff;
+}
+.col-card-art {
+  position: absolute;
+  inset: 3.5%;
+  display: block;
+  overflow: hidden;
+  border: 1.5px solid #fff;
+  border-radius: 4px;
   background-color: #f8f2e6;
   background-size: cover;
   background-position: top center;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: none;
 }
 .col-card-badge {
   position: absolute;
-  top: 1%;
-  left: 3%;
+  top: 0.5%;
+  left: 2.5%;
   z-index: 3;
   padding: 0;
   border-radius: 0;
@@ -3410,14 +3395,12 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   font-size: clamp(18px, 23cqw, 42px);
   line-height: 1;
   letter-spacing: -1px;
-  color: #fff;
+  color: #f2fafe;
   background: transparent;
-  -webkit-text-stroke: 2px var(--pill);
+  -webkit-text-stroke: 2.6px #3f8fcf;
   paint-order: stroke fill;
-  text-shadow: 0 2px 3px rgba(20, 50, 90, 0.18);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
 }
-.col-card.rarity-SR .col-card-badge { font-size: clamp(14px, 17cqw, 32px); }
-.col-card.rarity-SSR .col-card-badge { font-size: clamp(11px, 13.5cqw, 25px); }
 .col-card-gen {
   text-transform: uppercase;
   position: absolute;
@@ -3429,7 +3412,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   font-size: clamp(5px, 4.4cqw, 8px);
   font-weight: 900;
   letter-spacing: .3px;
-  color: var(--pill-deep);
+  color: #3f6f9f;
   background: rgba(255, 255, 255, 0.86);
   box-shadow: 0 1px 3px rgba(20, 50, 90, 0.2);
 }
@@ -3446,10 +3429,10 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 .col-card-mail {
   position: absolute;
-  left: 2.5%;
-  bottom: 2.5%;
+  left: 3%;
+  bottom: 3%;
   z-index: 4;
-  width: 23%;
+  width: 24%;
   max-width: 46px;
   line-height: 0;
   transform: rotate(-8deg);
@@ -3457,10 +3440,31 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   pointer-events: none;
 }
 .col-card-mail svg { display: block; width: 100%; height: auto; }
+.col-card-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  line-height: 0;
+  pointer-events: none;
+}
+.col-card-sparkles svg { display: block; width: 100%; height: 100%; }
+.col-card-bow {
+  position: absolute;
+  top: 0.5%;
+  right: 0.5%;
+  z-index: 5;
+  width: 25%;
+  max-width: 54px;
+  line-height: 0;
+  transform: rotate(3deg);
+  filter: drop-shadow(0 2px 2px rgba(20, 50, 90, 0.2));
+  pointer-events: none;
+}
+.col-card-bow svg { display: block; width: 100%; height: auto; }
 .col-card-foot {
   position: absolute;
-  right: 3.5%;
-  bottom: 3.5%;
+  right: 4%;
+  bottom: 4%;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -3468,11 +3472,11 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   gap: 4px;
   max-width: 64%;
   min-height: 0;
-  padding: 2px clamp(6px, 5cqw, 11px) 3px;
-  background: linear-gradient(180deg, var(--pill), var(--pill-deep));
+  padding: 2px clamp(5px, 4.4cqw, 10px) 3px;
+  background: linear-gradient(180deg, #5aa6de 0%, #3b86c7 100%);
   border: 1.5px solid #fff;
-  border-radius: 5px;
-  box-shadow: 0 2px 4px rgba(20, 50, 90, 0.25);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(20, 50, 90, 0.22);
 }
 .col-card-name {
   min-width: 0;
@@ -3490,32 +3494,46 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 }
 .col-card-stars { display: none; }
 
-/* SSR variant: pastel rainbow frame, holographic mark, ribbon bow, sparkles
-   and a cream nameplate, applied to every member's SSR card. */
-.col-card.rarity-SSR {
-  background: linear-gradient(160deg, #a4dcfa 0%, #85c9f2 55%, #68b5e7 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 4px 10px rgba(15, 35, 64, 0.22);
+/* SR (2nd gen): gold inner border, cream-gold mark, bow and sparkles, gold nameplate. */
+.col-card.rarity-SR .col-card-top {
+  border-color: #d9b46a;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px rgba(255, 247, 228, 0.95);
 }
+.col-card.rarity-SR .col-card-badge {
+  font-size: clamp(16px, 20cqw, 36px);
+  color: #fff7e6;
+  background: linear-gradient(180deg, #fffaf0 0%, #e8cb93 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2.6px #b8924f;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.65));
+}
+.col-card.rarity-SR .col-card-gen {
+  top: 26%;
+  left: 5%;
+  right: auto;
+  color: #8a651c;
+  background: rgba(255, 255, 255, 0.9);
+}
+.col-card.rarity-SR .col-card-sparkles .sparkles-corner { display: none; }
+.col-card.rarity-SR .col-card-foot {
+  background: linear-gradient(180deg, #e4bf77 0%, #c69c4e 100%);
+  border-color: #f7e8c4;
+}
+
+/* SSR (2nd gen): pastel rainbow border, holographic mark, bow, sparkles and cream nameplate. */
 .col-card.rarity-SSR .col-card-top {
-  inset: 4.5%;
   border: 2px solid transparent;
-  border-radius: 7px;
   background:
     linear-gradient(180deg, #fffbfd 0%, #fdf3f8 20%, #f0f7fb 46%, #e2f3fc 72%, #cce9fb 100%) padding-box,
     linear-gradient(140deg, #ffe2b0 0%, #ffc9da 18%, #dfc6ff 36%, #b9dcff 54%, #b7f0e4 72%, #ffe8b0 88%, #ffc9da 100%) border-box;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px #fff;
 }
-.col-card.rarity-SSR .col-card-art {
-  inset: 3%;
-  border: 1.5px solid #fff;
-  border-radius: 4px;
-  box-shadow: none;
-}
+.col-card.rarity-SSR .col-card-art { inset: 3%; }
 .col-card.rarity-SSR .col-card-badge {
-  top: 0.5%;
-  left: 2.5%;
   font-size: clamp(16px, 21cqw, 38px);
-  letter-spacing: -1px;
   color: #ffd7e6;
   background: linear-gradient(96deg, #ffb0cf 0%, #ffe2a0 26%, #bff2c2 46%, #a5d6ff 66%, #d6b8ff 86%, #ffb0cf 100%);
   -webkit-background-clip: text;
@@ -3532,37 +3550,11 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   color: #3f6f9f;
   background: rgba(255, 255, 255, 0.9);
 }
-.col-card.rarity-SSR .col-card-sparkles {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  line-height: 0;
-  pointer-events: none;
-}
-.col-card.rarity-SSR .col-card-sparkles svg { display: block; width: 100%; height: 100%; }
-.col-card.rarity-SSR .col-card-bow {
-  position: absolute;
-  top: 0.5%;
-  right: 0.5%;
-  z-index: 5;
-  width: 25%;
-  max-width: 54px;
-  line-height: 0;
-  transform: rotate(3deg);
-  filter: drop-shadow(0 2px 2px rgba(20, 50, 90, 0.2));
-  pointer-events: none;
-}
-.col-card.rarity-SSR .col-card-bow svg { display: block; width: 100%; height: auto; }
-.col-card.rarity-SSR .col-card-mail { left: 3%; bottom: 3%; width: 24%; }
 .col-card.rarity-SSR .col-card-foot {
-  right: 4%;
-  bottom: 4%;
-  max-width: 60%;
   gap: 3px;
   padding: 2px clamp(5px, 4.2cqw, 10px) 3px;
   background: linear-gradient(180deg, #fdf2dc 0%, #fbe1c6 100%);
-  border: 1.5px solid #e2bd7c;
-  border-radius: 6px;
+  border-color: #e2bd7c;
   box-shadow: 0 2px 4px rgba(20, 50, 90, 0.2);
 }
 .col-card.rarity-SSR .col-card-foot::before {
@@ -3580,6 +3572,105 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   letter-spacing: .3px;
   text-shadow: none;
 }
+
+/* Graduated (1st generation): classic navy photo card, no pastel frame. */
+.col-card.is-gen1 {
+  --rarity: var(--r-R);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  background: #16335a;
+  box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), inset 0 0 0 1.5px rgba(120, 160, 210, 0.45);
+}
+.col-card.is-gen1.rarity-SR { --rarity: var(--r-SR); }
+.col-card.is-gen1.rarity-SSR { --rarity: var(--r-SSR); }
+.col-card.is-gen1 .col-card-top {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #23456f, #152f53);
+  box-shadow: none;
+}
+.col-card.is-gen1 .col-card-art {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background-position: top center;
+  box-shadow: none;
+}
+.col-card.is-gen1 .col-card-badge {
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  letter-spacing: .8px;
+  color: #fff;
+  background: var(--rarity);
+  -webkit-text-stroke: 0;
+  -webkit-text-fill-color: #fff;
+  filter: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+}
+.col-card.is-gen1 .col-card-gen {
+  top: 7px;
+  right: 7px;
+  left: auto;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 7px;
+  letter-spacing: .4px;
+  color: #fff;
+  background: rgba(29, 63, 110, 0.84);
+  box-shadow: none;
+}
+.col-card.is-gen1 .col-card-mail,
+.col-card.is-gen1 .col-card-sparkles,
+.col-card.is-gen1 .col-card-bow { display: none; }
+.col-card.is-gen1 .col-card-foot {
+  position: static;
+  right: auto;
+  bottom: auto;
+  max-width: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 26px;
+  padding: 6px 8px;
+  background: #122a4c;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.col-card.is-gen1 .col-card-foot::before { content: none; }
+.col-card.is-gen1 .col-card-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 10.5px;
+  letter-spacing: .3px;
+  color: #fff;
+  text-shadow: none;
+}
+.col-card.is-gen1 .col-card-stars {
+  display: inline;
+  flex: none;
+  font-size: 8px;
+  letter-spacing: .6px;
+  color: var(--gold);
+}
+.col-card.is-gen1.locked .col-card-stars { color: #fff; }
+.col-card.is-gen1.cards-preview .col-card-badge { top: 10px; left: 10px; padding: 4px 11px; font-size: 11px; }
+.col-card.is-gen1.cards-preview .col-card-gen { top: 10px; right: 10px; padding: 4px 9px; font-size: 8px; }
+.col-card.is-gen1.cards-preview .col-card-foot { min-height: 36px; padding: 9px 11px; }
+.col-card.is-gen1.cards-preview .col-card-name { font-size: 14px; }
+.col-card.is-gen1.cards-preview .col-card-stars { font-size: 11px; }
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
@@ -3663,6 +3754,7 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
 .cards-grid .col-card.rarity-SSR { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(232, 196, 128, 0.85); }
 .cards-grid .col-card.locked { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(120, 160, 210, 0.45); }
 .cards-grid .col-card.selected { box-shadow: 0 0 0 2px #ff8a3c, 0 0 0 4px #ffd35c, 0 6px 16px rgba(0, 0, 0, 0.35); }
+.cards-grid .col-card.is-gen1:not(.selected) { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), inset 0 0 0 1.5px rgba(120, 160, 210, 0.45); }
 .cards-empty { grid-column: 1 / -1; margin: 18px 0; padding: 18px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .8px; color: #cfe0f4; background: rgba(255, 255, 255, 0.07); border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 
 /* ---------- unit deck: plaid stage-unit board ---------- */
@@ -4071,6 +4163,12 @@ body[data-screen="cards"] #screen-cards.active { display: flex; flex: 1 1 auto; 
   .col-card-name { font-size: 7px; }
   .col-card-lock svg { width: 14px; height: 14px; padding: 5px; }
   .cards-preview .col-card-lock svg { width: 14px; height: 14px; padding: 5px; }
+  .col-card.is-gen1 .col-card-foot { min-height: 18px; padding: 4px 5px; }
+  .col-card.is-gen1 .col-card-name { font-size: 7px; }
+  .col-card.is-gen1 .col-card-stars { font-size: 6px; }
+  .col-card.is-gen1 .col-card-badge { top: 4px; left: 4px; padding: 1px 5px; font-size: 7px; }
+  .col-card.is-gen1.cards-preview .col-card-badge { top: 5px; left: 5px; padding: 2px 6px; font-size: 8px; }
+  .col-card.is-gen1.cards-preview .col-card-name { font-size: 10px; }
 }
 
 /* ---------- pack shop: featured single banner with free and point packs ---------- */
