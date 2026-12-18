@@ -510,62 +510,16 @@ KLP48.Game = (function () {
       .sort(function (a, b) { return b.appeal - a.appeal; });
   }
 
-  function renderStageCards(song, difficulty) {
-    const wrap = document.getElementById("stageCards");
-    if (!wrap) return;
+  function updateStageBonus(song, difficulty) {
     const deck = activeDeckCards();
-    const cards = wrap.querySelectorAll(".sc-card");
-    const order = ["R", "SSR", "SR"]; // left, centre, right
     if (deck.length) {
-      // Fan the three strongest deck cards with the best in the centre.
-      const assign = [deck[1] || null, deck[0], deck[2] || null];
-      cards.forEach(function (el, i) {
-        const card = assign[i];
-        if (!card) { el.style.display = "none"; return; }
-        el.style.display = "";
-        el.dataset.rarity = card.rarity;
-        const img = el.querySelector("img");
-        img.src = card.art;
-        img.alt = card.name + " " + card.rarity;
-        const tag = el.querySelector(".sc-tag");
-        if (tag) {
-          tag.textContent = card.rarity;
-          tag.style.color = KLP48.Cards.RARITIES[card.rarity].color;
-        }
-      });
       state.cardBonus = KLP48.Cards.deckBonusPercent(deck.map(function (c) { return c.id; })) / 100;
-      const bonus = document.getElementById("scBonus");
-      if (bonus) bonus.textContent = "\u2726 +" + Math.round(state.cardBonus * 100) + "% STAGE BONUS";
-      wrap.hidden = false;
       return;
     }
     const trio = equippedTrio(song, difficulty);
-    if (!trio) {
-      wrap.hidden = true;
-      state.cardBonus = 0;
-      return;
-    }
-    cards.forEach(function (el, i) {
-      const rarity = order[i];
-      const card = trio[rarity];
-      if (!card) { el.style.display = "none"; return; }
-      el.style.display = "";
-      el.dataset.rarity = rarity;
-      const img = el.querySelector("img");
-      img.src = card.art;
-      img.alt = card.name + " " + rarity;
-      const tag = el.querySelector(".sc-tag");
-      if (tag) {
-        tag.textContent = rarity;
-        tag.style.color = KLP48.Cards.RARITIES[rarity].color;
-      }
-    });
-    const centre = trio.SSR || trio.SR || trio.R;
+    const centre = trio ? (trio.SSR || trio.SR || trio.R) : null;
     // Bonus scales with the equipped card's appeal (SSR 500-599 -> +41%..+51%).
     state.cardBonus = centre ? Math.round(centre.appeal / 10 - 9) / 100 : 0;
-    const bonus = document.getElementById("scBonus");
-    if (bonus) bonus.textContent = "\u2726 +" + Math.round(state.cardBonus * 100) + "% STAGE BONUS";
-    wrap.hidden = false;
   }
 
   function stageBackdrop(song, difficulty) {
@@ -1014,7 +968,7 @@ KLP48.Game = (function () {
     state.notes.forEach(function (n) { n.el = null; n.lastH = 0; n.skew = ""; });
 
     stageBackdrop(song, difficulty);
-    renderStageCards(song, difficulty);
+    updateStageBonus(song, difficulty);
     const diffEl = document.getElementById("gameDiff");
     if (diffEl) {
       diffEl.textContent = KLP48.DIFFICULTY_META[difficulty].label;
