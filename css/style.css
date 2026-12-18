@@ -7554,7 +7554,7 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
 
 @media (max-width: 900px) {
   .shop-panel { padding: 22px 14px 14px; }
-  .shop-tabs { order: 2; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .shop-tabs { order: 2; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 0 2px; }
   .shop-tabs::-webkit-scrollbar { display: none; }
   .shop-wallet { order: 1; margin-left: auto; }
   .shop-tab { padding: 6px 15px; font-size: 9.5px; }
@@ -7593,7 +7593,10 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
 }
 /* Short landscape phones: compact banner so packs stay on one view. */
 @media (max-height: 560px) and (min-width: 560px) {
-  .shop-panel { padding: 12px 16px 8px; }
+  .shop-panel { padding: 10px 16px 8px; }
+  .shop-bar { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .shop-tabs { order: 0; flex: 0 1 auto; flex-wrap: nowrap; overflow: visible; padding: 8px 0 0; }
+  .shop-wallet { order: 0; margin-left: auto; }
   .shop-tab { padding: 5px 14px; font-size: 8.5px; }
   .shop-wallet { padding: 4px 12px 4px 8px; }
   .shop-wallet .coin { width: 18px; height: 18px; font-size: 9px; }
