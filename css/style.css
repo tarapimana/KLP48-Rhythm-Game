@@ -591,11 +591,14 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   font-weight: 900;
   font-size: 9px;
   letter-spacing: .6px;
-  box-shadow: var(--shadow), inset 0 0 0 2px var(--denim-deep);
-  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  /* a skewed card with an outside ring: a clipped inset border loses its
+     slanted sides, so the outline is drawn as a spread shadow instead */
+  box-shadow: var(--shadow), 0 0 0 2px var(--denim-deep);
+  transform: skewX(-8.4deg);
   transition: transform .12s ease, filter .12s ease;
 }
-.lobby-action:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.lobby-action > * { transform: skewX(8.4deg); }
+.lobby-action:hover { transform: translateY(-2px) skewX(-8.4deg); filter: brightness(1.05); }
 .lobby-action-ico { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.25); }
 .lobby-action-ico svg { width: 15px; height: 15px; }
 .lobby-action-shop .lobby-action-ico { color: var(--denim-deep); background: #f7e6bb; }
@@ -606,10 +609,12 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   padding: 10px 26px 10px 20px;
   color: #fff;
   background: linear-gradient(150deg, var(--heart), var(--heart-deep));
-  box-shadow: 0 6px 14px rgba(224, 53, 100, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.3);
-  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  box-shadow: 0 6px 14px rgba(224, 53, 100, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.32);
+  transform: skewX(-11deg);
   white-space: nowrap;
 }
+.lobby-action-live > * { transform: skewX(11deg); }
+.lobby-action-live:hover { transform: translateY(-2px) skewX(-11deg); }
 .lobby-live-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--heart-deep); box-shadow: var(--shadow); }
 .lobby-live-ico svg { width: 17px; height: 17px; }
 .lobby-live-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.05; }
