@@ -13,9 +13,11 @@ KLP48.Cards = (function () {
   };
   // Starter pack has much lower high-rarity odds than normal packs.
   const STARTER_WEIGHTS = { R: 90, SR: 8, SSR: 2 };
-  // Free pack category: the 2nd generation "Kerana Ku Suka" card set. It is
-  // obtained for free through the starter pack, daily packs and missions.
+  // Free pack categories: 2nd generation "Kerana Ku Suka" and 1st generation
+  // "Green Flash". Both are obtained for free through the starter pack, daily
+  // packs and missions; the shop's daily free pack draws from Kerana Ku Suka.
   const FREE_CATEGORY = "Kerana Ku Suka";
+  const FREE_CATEGORIES = [FREE_CATEGORY, "Green Flash"];
 
   // Per-member card theme: generation (from the "Member Kabesha" photo set
   // folder structure), monogram colors + flavour line. Original text.
@@ -65,7 +67,7 @@ KLP48.Cards = (function () {
         id: slug(member) + "-" + rarity.toLowerCase(),
         name: member,
         gen: theme.gen,
-        category: theme.gen === "2nd Generation" ? FREE_CATEGORY : "1st Generation",
+        category: theme.gen === "2nd Generation" ? FREE_CATEGORY : FREE_CATEGORIES[1],
         rarity: rarity,
         art: ART_DIR + slug(member) + ".webp",
         colors: theme.colors,
@@ -75,8 +77,10 @@ KLP48.Cards = (function () {
     });
   });
 
-  // Free pack pool: only the Kerana Ku Suka category cards.
-  const FREE_POOL = POOL.filter(function (c) { return c.category === FREE_CATEGORY; });
+  // Free pack pools: FREE_POOL covers both free categories for the starter
+  // pack, daily packs and missions; KERANA_POOL feeds the shop free pack.
+  const FREE_POOL = POOL.filter(function (c) { return FREE_CATEGORIES.indexOf(c.category) >= 0; });
+  const KERANA_POOL = POOL.filter(function (c) { return c.category === FREE_CATEGORY; });
 
   function get(id) {
     return POOL.find(function (c) { return c.id === id; }) || null;
@@ -197,8 +201,10 @@ KLP48.Cards = (function () {
     RARITIES: RARITIES,
     STARTER_WEIGHTS: STARTER_WEIGHTS,
     FREE_CATEGORY: FREE_CATEGORY,
+    FREE_CATEGORIES: FREE_CATEGORIES,
     POOL: POOL,
     FREE_POOL: FREE_POOL,
+    KERANA_POOL: KERANA_POOL,
     get: get,
     owned: owned,
     grantRandom: grantRandom,

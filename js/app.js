@@ -293,7 +293,7 @@ window.KLP48 = window.KLP48 || {};
       refreshHeader();
       openRewardModal({ points: 50, cards: cards }, {
         eyebrow: "STARTER PACK OPENED",
-        sub: "Free starter pack \u2014 10 Kerana Ku Suka cards and +50 points!"
+        sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards and +50 points!"
       });
     }
   }
@@ -1049,7 +1049,7 @@ window.KLP48 = window.KLP48 || {};
     $("cardModalRarity").style.color = rarity.color;
     $("cardModalName").textContent = locked ? "???" : card.name;
     $("cardModalFlavor").textContent = locked ? "Not collected yet. Open daily packs and clear songs to find it." : '"' + card.flavor + '"';
-    $("cardModalCategory").textContent = card.category === KLP48.Cards.FREE_CATEGORY
+    $("cardModalCategory").textContent = KLP48.Cards.FREE_CATEGORIES.indexOf(card.category) >= 0
       ? card.category.toUpperCase() + " \u00b7 FREE PACK \u00b7 STARTER PACK, DAILY PACK & MISSIONS"
       : (card.category || "").toUpperCase();
     $("cardModalAppeal").textContent = locked ? "—" : card.appeal;
@@ -1144,7 +1144,7 @@ window.KLP48 = window.KLP48 || {};
     renderMissions();
     openRewardModal({ points: mission.reward, cards: [card] }, {
       eyebrow: "MISSION COMPLETE",
-      sub: mission.title + " cleared \u2014 +" + mission.reward + " points and 1 Kerana Ku Suka card!"
+      sub: mission.title + " cleared \u2014 +" + mission.reward + " points and 1 Kerana Ku Suka or Green Flash card!"
     });
   }
 
@@ -1231,7 +1231,7 @@ window.KLP48 = window.KLP48 || {};
     if (freePackLeft() > 0) return;
     KLP48.Save.data.shop.freeAt = Date.now();
     KLP48.Save.save();
-    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
+    const cards = KLP48.Cards.openPack(3, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.KERANA_POOL);
     refreshHeader();
     renderShop();
     openRewardModal({ points: 0, cards: cards }, {
