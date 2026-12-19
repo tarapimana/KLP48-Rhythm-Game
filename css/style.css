@@ -4999,34 +4999,6 @@ body.intro-on { overflow: hidden; }
 .intro-skip span { color: #9cc7e4; }
 .intro-skip:active { background: rgba(79, 134, 179, 0.55); }
 
-.intro-sound {
-  position: absolute;
-  top: calc(18px + env(safe-area-inset-top));
-  left: calc(18px + env(safe-area-inset-left));
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 15px;
-  font-family: var(--body);
-  font-weight: 900;
-  font-size: 9.5px;
-  letter-spacing: .18em;
-  color: #fff;
-  background: rgba(16, 39, 53, 0.45);
-  border: 1.2px solid rgba(255, 255, 255, 0.65);
-  border-radius: 999px;
-  box-shadow: 0 0 16px rgba(143, 194, 228, 0.25);
-  cursor: pointer;
-  animation: sound-nudge 1.6s ease-in-out infinite;
-}
-.intro-sound span { font-size: 12px; letter-spacing: 0; color: #ffd27a; }
-.intro-sound:active { background: rgba(79, 134, 179, 0.6); }
-@keyframes sound-nudge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-.intro-film.ready .intro-sound { opacity: 0; pointer-events: none; }
 
 .intro-film.out { opacity: 0; transition: opacity .55s ease; }
 .intro-film.out .intro-video { opacity: 0; }
