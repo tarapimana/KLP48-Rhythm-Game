@@ -2618,7 +2618,26 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- wiring ---------- */
 
+  // One short click sound shared by every button and card-style control,
+  // including the intro SKIP button and modal close buttons.
+  function bindUiClickSound() {
+    const audio = $("uiClickAudio");
+    if (!audio) return;
+    document.addEventListener("click", function (e) {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      const el = target.closest('button, [role="button"], .song-row, .flip-card, .col-card');
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      try {
+        audio.currentTime = 0;
+        const played = audio.play();
+        if (played && played.catch) played.catch(function () {});
+      } catch (err) { /* ignore */ }
+    }, true);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    bindUiClickSound();
     KLP48.Save.load();
     // Snapshot today's mission counters before the first play of the day.
     KLP48.Save.missionsEnsureDay();
