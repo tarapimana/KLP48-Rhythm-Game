@@ -2463,6 +2463,7 @@ window.KLP48 = window.KLP48 || {};
   function initIntro() {
     const film = $("introFilm");
     const video = $("introVideo");
+    const audio = $("introAudio");
     const startBtn = $("startBtn");
     if (!film) return;
     if (video && !video.getAttribute("src")) {
@@ -2492,6 +2493,35 @@ window.KLP48 = window.KLP48 || {};
       timers.length = 0;
     }
 
+    // The film's soundtrack plays over the loop; browsers may block unmuted
+    // playback until a gesture, so retry once on the first pointer/key input.
+    function stopSound() {
+      if (!audio) return;
+      try { audio.pause(); audio.currentTime = 0; } catch (err) { /* ignore */ }
+    }
+
+    function startSound() {
+      if (!audio || leaving) return Promise.resolve();
+      try {
+        audio.currentTime = 0;
+        const played = audio.play();
+        if (played && played.catch) {
+          return played.catch(function () {
+            const unlock = function () {
+              if (leaving || !looping) return;
+              document.removeEventListener("pointerdown", unlock, true);
+              document.removeEventListener("keydown", unlock, true);
+              if (ready) return;
+              try { audio.play().catch(function () {}); } catch (err) { /* ignore */ }
+            };
+            document.addEventListener("pointerdown", unlock, true);
+            document.addEventListener("keydown", unlock, true);
+          });
+        }
+      } catch (err) { /* ignore */ }
+      return Promise.resolve();
+    }
+
     // End of the film: dissolve the clip to the cover poster and reveal
     // START. With the loop on, hold the card for a beat, then replay.
     function settle(loop) {
@@ -2499,6 +2529,7 @@ window.KLP48 = window.KLP48 || {};
       ready = true;
       clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
+      if (!loop) stopSound();
       if (!film.classList.contains("run")) {
         film.classList.add("run");
         void film.offsetWidth;
@@ -2525,6 +2556,7 @@ window.KLP48 = window.KLP48 || {};
       void film.offsetWidth;
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
+      startSound();
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
 
@@ -2539,6 +2571,7 @@ window.KLP48 = window.KLP48 || {};
       if (leaving) return;
       leaving = true;
       clearTimers();
+      stopSound();
       film.classList.add("out");
       showScreen(afterStartScreen());
       timers.push(setTimeout(function () {
@@ -2553,6 +2586,7 @@ window.KLP48 = window.KLP48 || {};
       if (off || reduced) { settle(false); return; }
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
+      startSound();
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
 
