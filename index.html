@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220j">
+<link rel="stylesheet" href="css/style.css?v=20261220k">
 </head>
 <body data-screen="title">
 
@@ -33,18 +33,30 @@
 
 <div class="rotate-gate" id="rotateGate" role="dialog" aria-modal="true" aria-labelledby="rotateGateTitle">
   <div class="rotate-gate-inner">
+    <span class="rotate-gate-frame" aria-hidden="true"></span>
+    <span class="rotate-gate-env" aria-hidden="true">
+      <svg viewBox="0 0 48 38"><rect x="4" y="9" width="40" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M5.5 11l18.5 12L42.5 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 25.2c-4.6-3.2-6.9-5.4-6.9-8a3.5 3.5 0 016.9-1.2 3.5 3.5 0 016.9 1.2c0 2.6-2.3 4.8-6.9 8z" fill="#e53455"/></svg>
+    </span>
+    <span class="rotate-gate-spark-top" aria-hidden="true">
+      <svg viewBox="0 0 48 42"><path d="M24 2l4.6 11.8L40 15l-9 8 2.8 12.4L24 28.8 14.2 35.4 17 23l-9-8 11.4-1.2z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M39 31l1.2 3 3 1.2-3 1.2L39 39.4 37.8 36.4l-3-1.2 3-1.2z" fill="currentColor"/><circle cx="8" cy="30" r="2.2" fill="currentColor"/></svg>
+    </span>
     <span class="rotate-gate-eyebrow">BINTANG RITMA</span>
     <b class="rotate-gate-logo">KLP48</b>
-    <svg class="rotate-gate-icon" viewBox="0 0 96 96" aria-hidden="true">
-      <rect x="34" y="12" width="28" height="46" rx="7" fill="none" stroke="currentColor" stroke-width="4"/>
-      <circle cx="48" cy="51" r="3.2" fill="currentColor"/>
-      <path d="M22 64a30 30 0 0 0 24 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-      <path d="M16 53v11h11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <h2 id="rotateGateTitle">TURN YOUR PHONE SIDEWAYS</h2>
+    <span class="rotate-gate-badge" aria-hidden="true">
+      <svg class="rotate-gate-icon" viewBox="0 0 96 96">
+        <rect x="28" y="27" width="40" height="27" rx="8" fill="none" stroke="currentColor" stroke-width="4.5"/>
+        <circle cx="60.5" cy="40.5" r="2.6" fill="currentColor"/>
+        <path d="M23 61c5 9 13 14 24 15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M42 77l6-2.5-4.6-4.8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <h2 id="rotateGateTitle">TURN YOUR PHONE<br>SIDEWAYS</h2>
+    <span class="rotate-gate-dash" aria-hidden="true"></span>
     <button class="btn primary big rotate-gate-btn" id="rotateGateBtn" type="button">GO FULLSCREEN &amp; PLAY</button>
     <p class="rotate-gate-tip">iPhone / iPad: Share &rarr; Add to Home Screen, then rotate your device.</p>
     <button class="rotate-gate-skip" id="rotateGateSkip" type="button">Keep playing in portrait</button>
+    <span class="rotate-gate-note" aria-hidden="true">&#9834;</span>
+    <span class="rotate-gate-spark-bot" aria-hidden="true">&#10022;</span>
   </div>
 </div>
 
@@ -1420,11 +1432,11 @@
     </div>
   </div>
 
-<script src="js/data.js?v=20261220j"></script>
-<script src="js/charts.js?v=20261220j"></script>
-<script src="js/cards.js?v=20261220j"></script>
-<script src="js/save.js?v=20261220j"></script>
-<script src="js/game.js?v=20261220j"></script>
-<script src="js/app.js?v=20261220j"></script>
+<script src="js/data.js?v=20261220k"></script>
+<script src="js/charts.js?v=20261220k"></script>
+<script src="js/cards.js?v=20261220k"></script>
+<script src="js/save.js?v=20261220k"></script>
+<script src="js/game.js?v=20261220k"></script>
+<script src="js/app.js?v=20261220k"></script>
 </body>
 </html>
