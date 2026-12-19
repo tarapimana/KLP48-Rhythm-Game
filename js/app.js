@@ -3001,9 +3001,6 @@ window.KLP48 = window.KLP48 || {};
     $("highTierOkBtn").addEventListener("click", closeHighTier);
 
     $("rotateGateBtn").addEventListener("click", enterLandscapeMode);
-    $("rotateGateSkip").addEventListener("click", function () {
-      document.body.classList.add("gate-skip");
-    });
 
     refreshHeader();
     renderOshiPicker();

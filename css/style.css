@@ -4486,7 +4486,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
-  padding: 34px 28px 30px;
+  padding: 34px 28px 44px;
   border-radius: 16px;
   background:
     repeating-linear-gradient(0deg, rgba(146, 186, 224, 0.16) 0 1px, transparent 1px 23px),
@@ -4652,21 +4652,6 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   line-height: 1.45;
   color: #334e70;
 }
-.rotate-gate-skip {
-  margin-top: 4px;
-  padding: 6px 8px;
-  font-family: var(--body);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: .2px;
-  color: #16294a;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-  background: none;
-  border: 0;
-}
-.rotate-gate-skip:active { color: #e53455; }
 .rotate-gate-note {
   position: absolute;
   left: 26px;
@@ -4685,7 +4670,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   line-height: 1;
 }
 @media (orientation: portrait) and (pointer: coarse) and (max-width: 1024px) {
-  body:not(.gate-skip) .rotate-gate { display: flex; }
+  .rotate-gate { display: flex; }
 }
 
 /* ---------- opening film (15s launch sequence) ---------- */
