@@ -119,6 +119,37 @@ window.KLP48 = window.KLP48 || {};
   let shopTab = "cards";
   let modalCardId = null;
 
+  /* ---------- lobby background music ---------- */
+
+  // Plays on the title/lobby/profile/collection screens; silent on the song
+  // select, stage prep, touch calibration and live gameplay screens.
+  const BGM_ALLOWED = { title: 1, nickname: 1, favorite: 1, menu: 1, shop: 1, cards: 1, gallery: 1, profile: 1 };
+
+  function introStillShowing() {
+    const film = $("introFilm");
+    return !!film && !film.hidden && !film.classList.contains("out");
+  }
+
+  function syncBgm() {
+    const el = $("bgmAudio");
+    if (!el) return;
+    const allow = !!BGM_ALLOWED[currentScreen] && !introStillShowing() && !document.hidden;
+    if (allow) {
+      if (el.paused) {
+        try {
+          const played = el.play();
+          if (played && played.catch) played.catch(function () {});
+        } catch (err) { /* ignore */ }
+      }
+    } else if (!el.paused) {
+      try { el.pause(); } catch (err) { /* ignore */ }
+    }
+  }
+
+  document.addEventListener("visibilitychange", syncBgm);
+  document.addEventListener("pointerdown", syncBgm, true);
+  document.addEventListener("keydown", syncBgm, true);
+
   /* ---------- navigation ---------- */
 
   function showScreen(name) {
@@ -146,6 +177,7 @@ window.KLP48 = window.KLP48 || {};
     if (name === "menu") paintHero();
     if (name !== "game") refreshHeader();
     window.scrollTo(0, 0);
+    syncBgm();
   }
 
   /* ---------- fan level (XP from plays, points and cards) ---------- */
@@ -3002,6 +3034,8 @@ window.KLP48 = window.KLP48 || {};
 
     $("rotateGateBtn").addEventListener("click", enterLandscapeMode);
 
+    const bgmEl = $("bgmAudio");
+    if (bgmEl) bgmEl.volume = 0.5;
     refreshHeader();
     renderOshiPicker();
     showScreen("title");
