@@ -2498,6 +2498,7 @@ window.KLP48 = window.KLP48 || {};
     const audio = $("introAudio");
     const startBtn = $("startBtn");
     if (!film) return;
+    if (audio) { try { audio.load(); } catch (err) { /* ignore */ } }
     if (video && !video.getAttribute("src")) {
       // The opening film always plays at 1080p or 2K: HEVC keeps the high-res
       // clip light enough for hardware decoders on phones and laptops, with
@@ -2519,39 +2520,66 @@ window.KLP48 = window.KLP48 || {};
     let leaving = false;
     let looping = true;
     let focused = false;
+    const soundBtn = $("introSoundBtn");
 
     function clearTimers() {
       timers.forEach(clearTimeout);
       timers.length = 0;
     }
 
-    // The film's soundtrack plays over the loop; browsers may block unmuted
-    // playback until a gesture, so retry once on the first pointer/key input.
+    function hideSoundPrompt() {
+      if (soundBtn) soundBtn.hidden = true;
+    }
+
+    function showSoundPrompt() {
+      if (soundBtn && !ready && !leaving && looping) soundBtn.hidden = false;
+    }
+
+    // The film's soundtrack plays over the loop. Browsers block audible
+    // autoplay until the visitor has interacted with the page, so playback is
+    // attempted immediately and, if refused, a small prompt asks for one tap
+    // (any tap on the film then starts the track in sync with the video).
     function stopSound() {
       if (!audio) return;
-      try { audio.pause(); audio.currentTime = 0; } catch (err) { /* ignore */ }
+      hideSoundPrompt();
+      try { audio.pause(); audio.currentTime = 0; audio.muted = false; } catch (err) { /* ignore */ }
     }
 
     function startSound() {
-      if (!audio || leaving) return Promise.resolve();
+      if (!audio || leaving) return;
+      hideSoundPrompt();
       try {
+        audio.muted = false;
         audio.currentTime = 0;
         const played = audio.play();
         if (played && played.catch) {
-          return played.catch(function () {
-            const unlock = function () {
-              if (leaving || !looping) return;
-              document.removeEventListener("pointerdown", unlock, true);
-              document.removeEventListener("keydown", unlock, true);
-              try { audio.play().catch(function () {}); } catch (err) { /* ignore */ }
-            };
-            document.addEventListener("pointerdown", unlock, true);
-            document.addEventListener("keydown", unlock, true);
+          played.catch(function () {
+            if (!leaving && !ready) showSoundPrompt();
           });
         }
-      } catch (err) { /* ignore */ }
-      return Promise.resolve();
+      } catch (err) {
+        showSoundPrompt();
+      }
     }
+
+    // One tap anywhere on the film starts the sound from the film's position.
+    function unlockSound(e) {
+      if (!audio || leaving || ready || !looping) return;
+      if (e && e.target && e.target.closest && e.target.closest("#introSkip, #startBtn")) return;
+      if (!audio.paused) { hideSoundPrompt(); return; }
+      hideSoundPrompt();
+      try {
+        const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 20;
+        const at = Math.max(0, Math.min((video && video.currentTime) || 0, dur - 0.2));
+        audio.muted = false;
+        audio.currentTime = at;
+        const played = audio.play();
+        if (played && played.catch) played.catch(function () {});
+      } catch (err) { /* ignore */ }
+    }
+    document.addEventListener("pointerdown", unlockSound, true);
+    document.addEventListener("keydown", unlockSound, true);
+    document.addEventListener("touchstart", unlockSound, true);
 
     // End of the film: dissolve the clip to the cover poster and reveal
     // START. With the loop on, hold the card for a beat, then replay.
@@ -2560,6 +2588,7 @@ window.KLP48 = window.KLP48 || {};
       ready = true;
       clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
+      hideSoundPrompt();
       if (!loop) stopSound();
       if (!film.classList.contains("run")) {
         film.classList.add("run");
@@ -2660,6 +2689,7 @@ window.KLP48 = window.KLP48 || {};
       if (!target || !target.closest) return;
       const el = target.closest('button, [role="button"], .song-row, .flip-card, .col-card');
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      if (el.id === "introSoundBtn") return;
       try {
         audio.currentTime = 0;
         const played = audio.play();

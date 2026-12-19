@@ -8,17 +8,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220n">
+<link rel="stylesheet" href="css/style.css?v=20261220p">
 </head>
 <body data-screen="title">
 
 <!-- OPENING FILM: 15-second launch sequence cut from the KLP48 MV.
-     Skippable, silent (browsers block autoplay audio), and skipped entirely for
+     Skippable, with its own soundtrack, and skipped entirely for
      reduced-motion users or ?intro=0. -->
 <div class="intro-film" id="introFilm" hidden aria-label="KLP48 opening film">
   <div class="intro-still" aria-hidden="true"></div>
   <video class="intro-video" id="introVideo" data-uhd="assets/videos/intro-klp48.mp4?v=6" data-hd="assets/videos/intro-klp48-1080.mp4?v=4" data-sd="assets/videos/intro-klp48-720.mp4?v=4" data-hevc-uhd="assets/videos/intro-klp48-2k-hevc.mp4?v=1" data-hevc-hd="assets/videos/intro-klp48-1080-hevc.mp4?v=1" muted playsinline preload="auto" aria-hidden="true"></video>
-  <audio id="introAudio" src="audio/intro-sound.mp3?v=1" preload="auto" aria-hidden="true"></audio>
+  <audio id="introAudio" src="audio/intro-sound.mp3?v=2" preload="auto" aria-hidden="true"></audio>
   <div class="intro-grade" aria-hidden="true"></div>
 
   <div class="intro-mark">
@@ -27,6 +27,7 @@
   </div>
 
   <div class="intro-bar" aria-hidden="true"><i></i></div>
+  <button class="intro-sound" id="introSoundBtn" type="button" hidden><span>&#9834;</span> TAP FOR SOUND</button>
   <button class="intro-skip" id="introSkip" type="button">SKIP <span>&#9656;</span></button>
 </div>
 
@@ -1434,11 +1435,11 @@
 <audio id="uiClickAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220n"></script>
-<script src="js/charts.js?v=20261220n"></script>
-<script src="js/cards.js?v=20261220n"></script>
-<script src="js/save.js?v=20261220n"></script>
-<script src="js/game.js?v=20261220n"></script>
-<script src="js/app.js?v=20261220n"></script>
+<script src="js/data.js?v=20261220p"></script>
+<script src="js/charts.js?v=20261220p"></script>
+<script src="js/cards.js?v=20261220p"></script>
+<script src="js/save.js?v=20261220p"></script>
+<script src="js/game.js?v=20261220p"></script>
+<script src="js/app.js?v=20261220p"></script>
 </body>
 </html>
