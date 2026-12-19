@@ -3057,6 +3057,26 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .intro-deck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* landscape phones: keep the GET READY deck-check on one screen, clear of the
+   safe-area cutouts, with a compact card row */
+@media (max-height: 600px) {
+  .stage-intro, .stage-outro, .stage-fail {
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .intro-card.is-deck { width: min(740px, 100%); padding: 12px 14px 12px; }
+  .intro-card.is-deck .intro-ribbon { height: 5px; }
+  .intro-head { gap: 10px; }
+  .intro-cover { width: 58px; height: 58px; border-radius: 8px; }
+  .intro-text .eyebrow { font-size: 8px; letter-spacing: 1.6px; }
+  .intro-text h2 { font-size: clamp(16px, 3.4vh, 22px); margin: 1px 0 3px; }
+  .intro-diff { font-size: 8px; padding: 2px 8px; margin-top: 4px; }
+  .intro-tally .intro-count { font-size: 30px; }
+  .intro-tally .stage-tap { font-size: 7px; letter-spacing: 1.4px; }
+  .intro-deck { margin-top: 9px; padding-top: 8px; }
+  .intro-deck-head { font-size: 8px; letter-spacing: 1.2px; }
+  .intro-deck-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 6px; gap: 8px; }
+}
+
 /* judgement postmark: a tilted stamp sitting above the combo tally */
 .feedback {
   position: absolute;
