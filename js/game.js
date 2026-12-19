@@ -22,8 +22,9 @@ KLP48.Game = (function () {
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
   let sfx = null;
-  // Per-lane piano note-hit sounds (lanes 1-6: S D F J K L), decoded once
-  // into the shared AudioContext.
+  // Per-lane piano note-hit sounds (lanes 1-6: S D F J K L). Played through a
+  // small pool of <audio> elements so they stay audible on phones (Web Audio
+  // can be silenced by the iOS mute switch).
   const LANE_HIT_URLS = [
     "audio/lane-1-s.mp3?v=1",
     "audio/lane-2-d.mp3?v=1",
@@ -32,8 +33,10 @@ KLP48.Game = (function () {
     "audio/lane-5-k.mp3?v=1",
     "audio/lane-6-l.mp3?v=1"
   ];
-  const hitBuffers = [null, null, null, null, null, null];
-  let hitSoundsLoaded = false;
+  const HIT_POOL_SIZE = 3;
+  let hitPlayers = null;
+  let hitPoolIndex = [0, 0, 0, 0, 0, 0];
+  let hitPlayersPrimed = false;
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -299,8 +302,18 @@ KLP48.Game = (function () {
     if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
   }
 
+  // Prefer the playback audio session on iOS so effects ignore the mute switch.
+  function enablePlaybackSession() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (err) { /* audio session API is optional */ }
+  }
+
   // Lazily create/resume the Web Audio context from a user gesture.
   function ensureAudio() {
+    enablePlaybackSession();
     if (!sfx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
@@ -313,42 +326,41 @@ KLP48.Game = (function () {
     return sfx;
   }
 
-  // Load and decode the per-lane note-hit sounds into the shared AudioContext.
+  // Build and preload the <audio> pool on the START tap, while the user
+  // gesture still allows media playback on mobile browsers.
   function loadHitSounds() {
-    if (hitSoundsLoaded) return;
-    const ctx = ensureAudio();
-    if (!ctx || typeof fetch !== "function") return;
-    hitSoundsLoaded = true;
-    LANE_HIT_URLS.forEach(function (url, i) {
-      fetch(url).then(function (res) {
-        if (!res.ok) throw new Error("hit sound " + res.status);
-        return res.arrayBuffer();
-      }).then(function (data) {
-        return new Promise(function (resolve, reject) {
-          const p = ctx.decodeAudioData(data, resolve, reject);
-          if (p && p.then) p.then(resolve, reject);
-        });
-      }).then(function (buffer) {
-        hitBuffers[i] = buffer;
-      }).catch(function () { /* hit sound is optional */ });
+    if (hitPlayers) return;
+    if (typeof Audio !== "function") return;
+    enablePlaybackSession();
+    hitPlayers = LANE_HIT_URLS.map(function (url) {
+      const pool = [];
+      for (let i = 0; i < HIT_POOL_SIZE; i++) {
+        const el = new Audio();
+        el.preload = "auto";
+        el.playsInline = true;
+        el.volume = 1;
+        el.src = url;
+        try { el.load(); } catch (err) { /* ignore */ }
+        pool.push(el);
+      }
+      return pool;
     });
   }
 
-  // Play the lane's note-hit sound, overlapping successive taps.
+  // Play the lane's note-hit sound, rotating through the pool so fast repeated
+  // taps overlap without cutting each other off.
   function playHitSound(lane) {
     if (!state.song) return;
-    loadHitSounds();
-    const ctx = ensureAudio();
-    const buffer = hitBuffers[lane];
-    if (!ctx || !buffer) return;
+    if (!hitPlayers) loadHitSounds();
+    if (!hitPlayers) return;
+    const pool = hitPlayers[lane];
+    if (!pool || !pool.length) return;
+    const el = pool[hitPoolIndex[lane] % pool.length];
+    hitPoolIndex[lane] = (hitPoolIndex[lane] + 1) % pool.length;
     try {
-      const src = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      gain.gain.value = 0.9;
-      src.buffer = buffer;
-      src.connect(gain);
-      gain.connect(ctx.destination);
-      src.start();
+      el.currentTime = 0;
+      const played = el.play();
+      if (played && played.catch) played.catch(function () { /* autoplay blocked */ });
     } catch (err) { /* hit sound is optional */ }
   }
 
