@@ -2511,7 +2511,6 @@ window.KLP48 = window.KLP48 || {};
               if (leaving || !looping) return;
               document.removeEventListener("pointerdown", unlock, true);
               document.removeEventListener("keydown", unlock, true);
-              if (ready) return;
               try { audio.play().catch(function () {}); } catch (err) { /* ignore */ }
             };
             document.addEventListener("pointerdown", unlock, true);
@@ -2540,9 +2539,16 @@ window.KLP48 = window.KLP48 || {};
         startBtn.focus({ preventScroll: true });
       }
       if (loop && looping) {
+        // Hold the start card until the soundtrack finishes, so the sound plays
+        // from the top of the film to the end of the loop and restarts in sync.
+        let hold = INTRO_HOLD_MS;
+        if (audio && isFinite(audio.duration) && audio.duration > 0) {
+          const trackMs = Math.round(audio.duration * 1000);
+          if (trackMs > INTRO_MS) hold = trackMs - INTRO_MS;
+        }
         timers.push(setTimeout(function () {
           if (!leaving && looping) replay();
-        }, INTRO_HOLD_MS));
+        }, hold));
       }
     }
 
