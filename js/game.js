@@ -22,6 +22,10 @@ KLP48.Game = (function () {
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
   let sfx = null;
+  // Per-song note-hit sound: decoded once into the shared AudioContext and
+  // triggered on every lane press for the songs listed here.
+  const HIT_SOUNDS = { "kerana-ku-suka": "audio/kerana-hit.mp3?v=1" };
+  let hitSound = { url: null, buffer: null, loading: false };
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -299,6 +303,50 @@ KLP48.Game = (function () {
       if (p && p.catch) p.catch(function () {});
     }
     return sfx;
+  }
+
+  // Load and decode a song's note-hit sound into the shared AudioContext.
+  function loadHitSound(songId) {
+    const url = HIT_SOUNDS[songId];
+    if (!url || hitSound.url === url) return;
+    hitSound = { url: url, buffer: null, loading: true };
+    const ctx = ensureAudio();
+    if (!ctx || typeof fetch !== "function") return;
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("hit sound " + res.status);
+      return res.arrayBuffer();
+    }).then(function (data) {
+      return new Promise(function (resolve, reject) {
+        const p = ctx.decodeAudioData(data, resolve, reject);
+        if (p && p.then) p.then(resolve, reject);
+      });
+    }).then(function (buffer) {
+      if (hitSound.url !== url) return;
+      hitSound.buffer = buffer;
+      hitSound.loading = false;
+    }).catch(function () {
+      if (hitSound.url === url) hitSound.loading = false;
+    });
+  }
+
+  // Play the current song's note-hit sound, overlapping successive taps.
+  function playHitSound() {
+    const song = state.song;
+    if (!song) return;
+    const url = HIT_SOUNDS[song.id];
+    if (!url) return;
+    if (hitSound.url !== url) loadHitSound(song.id);
+    const ctx = ensureAudio();
+    if (!ctx || !hitSound.buffer || hitSound.url !== url) return;
+    try {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.9;
+      src.buffer = hitSound.buffer;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    } catch (err) { /* hit sound is optional */ }
   }
 
   // Bright four-note chime when the combo crosses a 30-note milestone.
@@ -999,6 +1047,7 @@ KLP48.Game = (function () {
 
     state.song = song;
     state.difficulty = difficulty;
+    loadHitSound(song.id);
     resetState();
     state.notes = chart.notes.map(function (n) {
       return {
@@ -1211,6 +1260,7 @@ KLP48.Game = (function () {
 
   function hit(lane) {
     if (!state.running || state.paused) return;
+    playHitSound();
     flashLane(lane);
     const now = clock();
     let target = null;
