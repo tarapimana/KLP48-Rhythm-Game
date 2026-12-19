@@ -164,11 +164,14 @@ window.KLP48 = window.KLP48 || {};
     });
     $("backBtn").hidden = !BACK_TARGET[name];
     $("optionBtn").hidden = name === "game";
-    if (name !== "library") stopPreview();
+    if (name !== "library" && name !== "prep") stopPreview();
     if (name === "favorite") renderFavoriteSelect();
     if (name === "nickname") renderNickname();
     if (name === "library") renderLibrary();
-    if (name === "prep") renderStagePrep();
+    if (name === "prep") {
+      renderStagePrep();
+      startPreview(currentSong());
+    }
     if (name === "cards") renderCards();
     if (name === "gallery") renderGallery();
     if (name === "shop") renderShop();
@@ -821,7 +824,6 @@ window.KLP48 = window.KLP48 || {};
     if (!song) return;
     const chart = KLP48.getChart(song.id, selectedDifficulty);
     if (!chart || !chart.notes.length) return;
-    stopPreview();
     showScreen("prep");
   }
 
