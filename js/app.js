@@ -2660,6 +2660,13 @@ window.KLP48 = window.KLP48 || {};
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
 
+    // Touching the film (anywhere but SKIP/START) jumps straight to the
+    // end card with START, stopping the film and its soundtrack.
+    film.addEventListener("pointerdown", function (e) {
+      if (leaving || ready || !looping || film.hidden) return;
+      if (e.target && e.target.closest && e.target.closest("#introSkip, #startBtn")) return;
+      stopLoop();
+    });
     $("introSkip").addEventListener("click", stopLoop);
     if (startBtn) startBtn.addEventListener("click", leave);
     document.addEventListener("keydown", function (e) {
