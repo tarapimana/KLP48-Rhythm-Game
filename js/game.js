@@ -22,16 +22,15 @@ KLP48.Game = (function () {
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
   let sfx = null;
-  // Per-lane piano note-hit sounds (lanes 1-5: S D F J K), decoded once into
-  // the shared AudioContext. Lane 6 (L) keeps the generic hit until its own
-  // sound is added.
+  // Per-lane piano note-hit sounds (lanes 1-6: S D F J K L), decoded once
+  // into the shared AudioContext.
   const LANE_HIT_URLS = [
     "audio/lane-1-s.mp3?v=1",
     "audio/lane-2-d.mp3?v=1",
     "audio/lane-3-f.mp3?v=1",
     "audio/lane-4-j.mp3?v=1",
     "audio/lane-5-k.mp3?v=1",
-    "audio/kerana-hit.mp3?v=1"
+    "audio/lane-6-l.mp3?v=1"
   ];
   const hitBuffers = [null, null, null, null, null, null];
   let hitSoundsLoaded = false;
