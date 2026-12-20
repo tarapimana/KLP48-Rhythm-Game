@@ -75,7 +75,7 @@ window.KLP48 = window.KLP48 || {};
   // Section transitions show the KLP48 loader over the current screen first.
   // Song select, stage prep and gameplay never use it.
   const APP_LOAD_EXCLUDED = { library: 1, prep: 1, game: 1 };
-  const APP_LOAD_MS = 900;
+  const APP_LOAD_MS = 1600;
   const APP_LOAD_TITLE_MS = 2000;
   let selectedSongId = null;
   let selectedDifficulty = "normal";

@@ -4738,14 +4738,19 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #000;
+  background-color: #000;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url("../assets/covers/kerana-ku-suka-bg.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   animation: fade-in .2s ease;
 }
 .app-load[hidden] { display: none; }
 .app-load-logo {
   display: block;
-  height: min(46vh, 300px);
+  height: min(105vh, 900px);
   width: auto;
+  max-width: none;
 }
 
 /* ---------- opening film (15s launch sequence) ---------- */
