@@ -17,7 +17,7 @@ KLP48.Game = (function () {
   // Keyboard columns for the six lanes: S D F J K L.
   const LANE_KEYS = ["s", "d", "f", "j", "k", "l"];
 
-  let audio, lanesEl, feedbackEl, feedbackTextEl;
+  let audio, lanesEl, feedbackEl, feedbackTextEl, feedbackScoreEl;
   let burstTimer = 0;
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
@@ -88,6 +88,7 @@ KLP48.Game = (function () {
     lanesEl = document.getElementById("lanes");
     feedbackEl = document.getElementById("feedback");
     feedbackTextEl = document.getElementById("feedbackText");
+    feedbackScoreEl = document.getElementById("feedbackScore");
     laneEls = [...lanesEl.querySelectorAll(".lane")];
     state.laneHeld = laneEls.map(function () { return 0; });
     ["score", "combo", "maxCombo", "comboWrap", "accuracy", "timer",
@@ -405,6 +406,7 @@ KLP48.Game = (function () {
     setProgress(0);
     feedbackEl.className = "feedback";
     feedbackTextEl.textContent = "";
+    if (feedbackScoreEl) feedbackScoreEl.textContent = "";
     render();
   }
 
@@ -456,8 +458,9 @@ KLP48.Game = (function () {
     if (KLP48.Save.data.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
   }
 
-  function showFeedback(label) {
-    feedbackTextEl.textContent = label;
+  function showFeedback(label, gained) {
+    feedbackTextEl.textContent = label === LABELS.SP ? "S\u00b7PERFECT" : label;
+    if (feedbackScoreEl) feedbackScoreEl.textContent = gained > 0 ? gained.toLocaleString("en-US") : "";
     feedbackEl.className = "feedback f-" + (label === LABELS.SP ? "SP" : label === LABELS.P ? "P" : label === LABELS.G ? "G" : "M");
     // Web Animations restarts the pop without the sync reflow that reading
     // offsetWidth forced on every judgement.
@@ -1289,9 +1292,10 @@ KLP48.Game = (function () {
     state.accuracyPoints += points;
     state.combo++;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
+    const before = state.score;
     state.score += Math.round(points * (1 + Math.min(state.combo, 100) / 100) * (1 + state.cardBonus));
     setLife(state.health + (HIT_HEAL[label] || 0));
-    showFeedback(label);
+    showFeedback(label, state.score - before);
     vibrate(10);
     render();
     comboMilestone();
