@@ -130,18 +130,81 @@ window.KLP48 = window.KLP48 || {};
     return !!film && !film.hidden && !film.classList.contains("out");
   }
 
+  // iOS ignores HTMLMediaElement.volume, so route the BGM and UI click sounds
+  // through Web Audio gain nodes (created on the first user gesture). Other
+  // browsers also use the gain node once it exists, keeping one volume path.
+  let soundCtx = null;
+  const audioGains = {};
+
+  function soundContext() {
+    if (soundCtx) return soundCtx;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      soundCtx = new Ctx();
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (err) { soundCtx = null; }
+    return soundCtx;
+  }
+
+  function routeAudio(id) {
+    const el = $(id);
+    if (!el) return;
+    if (audioGains[id]) return;
+    const ctx = soundContext();
+    if (!ctx) return;
+    try {
+      const src = ctx.createMediaElementSource(el);
+      const gain = ctx.createGain();
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      el.volume = 1;
+      audioGains[id] = gain;
+    } catch (err) { /* fall back to element volume */ }
+  }
+
+  function applyOneVolume(id, key, base) {
+    const el = $(id);
+    if (!el) return;
+    const v = KLP48.Save.volume(key) * base;
+    const gain = audioGains[id];
+    if (gain) gain.gain.value = v;
+    else el.volume = Math.max(0, Math.min(1, v));
+  }
+
   // Push the saved volume sliders onto the shared audio elements.
   function applyAudioVolumes() {
-    const bgm = $("bgmAudio");
-    if (bgm) bgm.volume = KLP48.Save.volume("bgm") * 0.5;
-    const click = $("uiClickAudio");
-    if (click) click.volume = KLP48.Save.volume("touch");
+    applyOneVolume("bgmAudio", "bgm", 0.5);
+    applyOneVolume("uiClickAudio", "touch", 1);
   }
+
+  // Unlock/resume the shared Web Audio context and wire the gain nodes from a
+  // user gesture (iOS keeps a context suspended until then).
+  function unlockAppAudio() {
+    const ctx = soundContext();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      try {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      } catch (err) { /* ignore */ }
+    }
+    routeAudio("bgmAudio");
+    routeAudio("uiClickAudio");
+    applyAudioVolumes();
+  }
+
+  document.addEventListener("pointerdown", unlockAppAudio, true);
+  document.addEventListener("touchstart", unlockAppAudio, true);
+  document.addEventListener("keydown", unlockAppAudio, true);
+  document.addEventListener("click", unlockAppAudio, true);
 
   function syncBgm() {
     const el = $("bgmAudio");
     if (!el) return;
-    el.volume = KLP48.Save.volume("bgm") * 0.5;
+    unlockAppAudio();
     const allow = !!BGM_ALLOWED[currentScreen] && !introStillShowing() && !document.hidden;
     if (allow) {
       if (el.paused) {
@@ -2733,7 +2796,7 @@ window.KLP48 = window.KLP48 || {};
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
       try {
         audio.currentTime = 0;
-        audio.volume = KLP48.Save.volume("touch");
+        unlockAppAudio();
         const played = audio.play();
         if (played && played.catch) played.catch(function () {});
       } catch (err) { /* ignore */ }
