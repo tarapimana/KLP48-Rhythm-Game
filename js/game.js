@@ -26,12 +26,12 @@ KLP48.Game = (function () {
   // small pool of <audio> elements so they stay audible on phones (Web Audio
   // can be silenced by the iOS mute switch).
   const LANE_HIT_URLS = [
-    "audio/lane-1-s.mp3?v=1",
-    "audio/lane-2-d.mp3?v=1",
-    "audio/lane-3-f.mp3?v=1",
-    "audio/lane-4-j.mp3?v=1",
-    "audio/lane-5-k.mp3?v=1",
-    "audio/lane-6-l.mp3?v=1"
+    "audio/kerana-pluck.mp3?v=1",
+    "audio/kerana-pluck.mp3?v=1",
+    "audio/kerana-pluck.mp3?v=1",
+    "audio/kerana-pluck.mp3?v=1",
+    "audio/kerana-pluck.mp3?v=1",
+    "audio/kerana-pluck.mp3?v=1"
   ];
   const HIT_POOL_SIZE = 3;
   let hitPlayers = null;
