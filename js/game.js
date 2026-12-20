@@ -546,6 +546,7 @@ KLP48.Game = (function () {
     const stageEl = document.getElementById("stage");
     if (stageEl) {
       stageEl.classList.toggle("has-video", useVideo);
+      stageEl.classList.toggle("theme-heavy", song.id === "heavy-rotation");
       stageEl.classList.toggle("lowfx", lowVideo);
     }
 
