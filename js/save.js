@@ -34,7 +34,10 @@ KLP48.Save = (function () {
       },
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       shop: { freeAt: 0, freeGreenAt: 0 }, // ms timestamps of the last free shop packs
-      settings: { noteSpeed: 5, vibration: true, audioOffset: 0 },
+      settings: {
+        noteSpeed: 5, vibration: true, audioOffset: 0,
+        musicVolume: 100, bgmVolume: 100, hitVolume: 100, touchVolume: 100
+      },
       stats: { totalPlays: 0 }
     };
   }
@@ -387,6 +390,11 @@ KLP48.Save = (function () {
         else clean.settings.audioOffset = clampInt(s.audioOffset, -300, 300);
       }
       if (s.vibration != null) clean.settings.vibration = !!s.vibration;
+      ["musicVolume", "bgmVolume", "hitVolume", "touchVolume"].forEach(function (key) {
+        if (s[key] == null) return;
+        if (typeof s[key] !== "number" || !isFinite(s[key])) errors.push('"settings.' + key + '" must be a number.');
+        else clean.settings[key] = clampInt(s[key], 0, 100);
+      });
     }
 
     if (src.daily != null && !isObj(src.daily)) {
@@ -544,9 +552,17 @@ KLP48.Save = (function () {
     };
   }
 
+  // 0..1 multiplier for a saved volume slider (music / bgm / hit / touch).
+  function volume(key) {
+    const s = data.settings || {};
+    const v = Number(s[key + "Volume"]);
+    return Math.max(0, Math.min(100, isFinite(v) ? v : 100)) / 100;
+  }
+
   load();
 
   return {
+    volume: volume,
     get data() { return data; },
     load: load,
     save: save,

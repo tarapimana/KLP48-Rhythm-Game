@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220ad">
+<link rel="stylesheet" href="css/style.css?v=20261220ae">
 </head>
 <body data-screen="title">
 
@@ -1120,29 +1120,53 @@
     </header>
 
     <div class="option-grid">
-      <section class="option-card">
+      <section class="option-card option-card-wide">
         <span class="option-no" aria-hidden="true">01</span>
+        <div class="option-title">SOUND VOLUME</div>
+        <div class="option-vol-grid">
+          <label class="option-vol" for="musicVolume">
+            <span class="option-vol-head">MUSIC <b><span id="musicVolumeValue">100</span>%</b></span>
+            <input type="range" id="musicVolume" min="0" max="100" step="5" value="100">
+          </label>
+          <label class="option-vol" for="bgmVolume">
+            <span class="option-vol-head">BGM <b><span id="bgmVolumeValue">100</span>%</b></span>
+            <input type="range" id="bgmVolume" min="0" max="100" step="5" value="100">
+          </label>
+          <label class="option-vol" for="hitVolume">
+            <span class="option-vol-head">NOTE HIT <b><span id="hitVolumeValue">100</span>%</b></span>
+            <input type="range" id="hitVolume" min="0" max="100" step="5" value="100">
+          </label>
+          <label class="option-vol" for="touchVolume">
+            <span class="option-vol-head">TOUCH <b><span id="touchVolumeValue">100</span>%</b></span>
+            <input type="range" id="touchVolume" min="0" max="100" step="5" value="100">
+          </label>
+        </div>
+        <p class="hint">Music covers gameplay songs, previews and the opening film. BGM is the lobby music; NOTE HIT is the piano key sound; TOUCH is the menu click.</p>
+      </section>
+
+      <section class="option-card">
+        <span class="option-no" aria-hidden="true">02</span>
         <label class="option-title" for="noteSpeed">NOTE SPEED <b id="noteSpeedValue">5</b></label>
         <input type="range" id="noteSpeed" min="1" max="10" step="1" value="5">
         <p class="hint">Higher = notes fall faster (timing and score stay the same).</p>
       </section>
 
       <section class="option-card">
-        <span class="option-no" aria-hidden="true">02</span>
+        <span class="option-no" aria-hidden="true">03</span>
         <label class="option-title" for="audioOffset">AUDIO OFFSET <span class="option-value"><b id="audioOffsetValue">0</b> MS</span></label>
         <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
         <p class="hint">Adjust if notes feel early or late compared to the music.</p>
       </section>
 
       <section class="option-card">
-        <span class="option-no" aria-hidden="true">03</span>
+        <span class="option-no" aria-hidden="true">04</span>
         <div class="option-title">TOUCH CALIBRATION</div>
         <p class="hint">Open the full-screen six-lane test to check every lane, multi-touch and paint latency.</p>
         <button class="option-btn is-solid" id="openCalibBtn" type="button">OPEN CALIBRATION TEST</button>
       </section>
 
       <section class="option-card">
-        <span class="option-no" aria-hidden="true">04</span>
+        <span class="option-no" aria-hidden="true">05</span>
         <div class="option-title">VIBRATION &amp; DISPLAY</div>
         <div class="option-switch">
           <label for="vibrationToggle">VIBRATION</label>
@@ -1153,7 +1177,7 @@
       </section>
 
       <section class="option-card">
-        <span class="option-no" aria-hidden="true">05</span>
+        <span class="option-no" aria-hidden="true">06</span>
         <div class="option-title">SAVE DATA</div>
         <p class="hint">Move your progress to another device: best scores, cards, points, daily streak and settings. Importing replaces the progress on this device.</p>
         <div class="option-pair">
@@ -1165,7 +1189,7 @@
       </section>
 
       <section class="option-card option-credits">
-        <span class="option-no" aria-hidden="true">06</span>
+        <span class="option-no" aria-hidden="true">07</span>
         <div class="option-title">CREDITS
           <span class="option-credits-ico" aria-hidden="true"><svg><use href="#i-info"/></svg></span>
         </div>
@@ -1434,11 +1458,11 @@
 <audio id="uiClickAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220ad"></script>
-<script src="js/charts.js?v=20261220ad"></script>
-<script src="js/cards.js?v=20261220ad"></script>
-<script src="js/save.js?v=20261220ad"></script>
-<script src="js/game.js?v=20261220ad"></script>
-<script src="js/app.js?v=20261220ad"></script>
+<script src="js/data.js?v=20261220ae"></script>
+<script src="js/charts.js?v=20261220ae"></script>
+<script src="js/cards.js?v=20261220ae"></script>
+<script src="js/save.js?v=20261220ae"></script>
+<script src="js/game.js?v=20261220ae"></script>
+<script src="js/app.js?v=20261220ae"></script>
 </body>
 </html>

@@ -26,6 +26,10 @@ KLP48.Game = (function () {
   // phone playback light (many pooled media elements stalled the stage video).
   const HIT_SOUND_URL = "audio/kerana-pluck.mp3?v=1";
   let hitAudio = null;
+  // Saved volume sliders (0..1) shared with the options modal.
+  function settingVolume(key) {
+    return KLP48.Save && KLP48.Save.volume ? KLP48.Save.volume(key) : 1;
+  }
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -324,7 +328,7 @@ KLP48.Game = (function () {
     const el = new Audio();
     el.preload = "auto";
     el.playsInline = true;
-    el.volume = 1;
+    el.volume = settingVolume("hit");
     el.src = HIT_SOUND_URL;
     try { el.load(); } catch (err) { /* ignore */ }
     hitAudio = el;
@@ -336,6 +340,7 @@ KLP48.Game = (function () {
     if (!hitAudio) loadHitSounds();
     if (!hitAudio) return;
     try {
+      hitAudio.volume = settingVolume("hit");
       hitAudio.currentTime = 0;
       const played = hitAudio.play();
       if (played && played.catch) played.catch(function () { /* autoplay blocked */ });
@@ -348,7 +353,7 @@ KLP48.Game = (function () {
     if (!ctx || ctx.state !== "running") return;
     const t = ctx.currentTime + 0.01;
     const master = ctx.createGain();
-    master.gain.value = 0.16;
+    master.gain.value = 0.16 * settingVolume("hit");
     master.connect(ctx.destination);
     [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
       const osc = ctx.createOscillator();
@@ -878,7 +883,7 @@ KLP48.Game = (function () {
     if (loadBox && !loadBox.hidden) return;
     state.starting = false;
     hideIntro();
-    audio.volume = 1;
+    audio.volume = settingVolume("music");
     try {
       audio.currentTime = 0;
       await audio.play();
@@ -936,7 +941,7 @@ KLP48.Game = (function () {
     state.starting = false;
     cancelAnimationFrame(state.raf);
     audio.pause();
-    audio.volume = 1;
+    audio.volume = settingVolume("music");
     const vid = document.getElementById("stageVideo");
     if (vid) {
       vid.pause();
@@ -1085,10 +1090,10 @@ KLP48.Game = (function () {
     // at 0 until the countdown ends (a muted blip nobody hears).
     audio.volume = 0;
     try { await audio.play(); } catch (err) { /* beginRun retries in earnest */ }
-    if (!state.starting) { audio.volume = 1; return; }  // skipped mid-unlock
+    if (!state.starting) { audio.volume = settingVolume("music"); return; }  // skipped mid-unlock
     audio.pause();
     audio.currentTime = 0;
-    audio.volume = 1;
+    audio.volume = settingVolume("music");
   }
 
   function loop() {
@@ -1346,7 +1351,7 @@ KLP48.Game = (function () {
     if (burst) { burst.hidden = true; burst.classList.remove("go"); }
     hideLoading();
     audio.pause();
-    audio.volume = 1;
+    audio.volume = settingVolume("music");
     const vid = document.getElementById("stageVideo");
     if (vid) {
       vid.pause();

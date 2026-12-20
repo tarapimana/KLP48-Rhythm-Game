@@ -130,9 +130,23 @@ window.KLP48 = window.KLP48 || {};
     return !!film && !film.hidden && !film.classList.contains("out");
   }
 
+  // Push the saved volume sliders onto the shared audio elements. The BGM,
+  // preview and calibration loops keep their own base balance on top.
+  function applyAudioVolumes() {
+    const bgm = $("bgmAudio");
+    if (bgm) bgm.volume = KLP48.Save.volume("bgm") * 0.5;
+    const intro = $("introAudio");
+    if (intro) intro.volume = KLP48.Save.volume("music");
+    const preview = $("previewAudio");
+    if (preview) preview.volume = KLP48.Save.volume("music") * 0.55;
+    const click = $("uiClickAudio");
+    if (click) click.volume = KLP48.Save.volume("touch");
+  }
+
   function syncBgm() {
     const el = $("bgmAudio");
     if (!el) return;
+    el.volume = KLP48.Save.volume("bgm") * 0.5;
     const allow = !!BGM_ALLOWED[currentScreen] && !introStillShowing() && !document.hidden;
     if (allow) {
       if (el.paused) {
@@ -564,7 +578,7 @@ window.KLP48 = window.KLP48 || {};
       return;
     }
     previewSongId = song.id;
-    el.volume = 0.55;
+    el.volume = KLP48.Save.volume("music") * 0.55;
     if (el.dataset.song !== song.id) {
       el.dataset.song = song.id;
       el.src = song.audio;
@@ -2068,6 +2082,13 @@ window.KLP48 = window.KLP48 || {};
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     paintRange($("noteSpeed"));
     paintRange($("audioOffset"));
+    ["musicVolume", "bgmVolume", "hitVolume", "touchVolume"].forEach(function (id) {
+      const raw = Number(s[id]);
+      const v = isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 100;
+      $(id).value = v;
+      $(id + "Value").textContent = v;
+      paintRange($(id));
+    });
     $("saveStatus").textContent = "";
     $("optionModal").classList.add("show");
   }
@@ -2120,6 +2141,7 @@ window.KLP48 = window.KLP48 || {};
         renderCards();
         updateDaily();
         renderMissions();
+        applyAudioVolumes();
       };
       reader.onerror = function () {
         setSaveStatus("Import failed: the file could not be read.", true);
@@ -2220,7 +2242,7 @@ window.KLP48 = window.KLP48 || {};
     if (!song || !song.audio) return;
     try {
       calibAudio = new Audio(song.audio);
-      calibAudio.volume = 0.55;
+      calibAudio.volume = KLP48.Save.volume("music") * 0.55;
       const played = calibAudio.play();
       if (played && played.catch) played.catch(function () {});
     } catch (err) {
@@ -2443,6 +2465,16 @@ window.KLP48 = window.KLP48 || {};
       paintRange(this);
       KLP48.Save.save();
     });
+    ["musicVolume", "bgmVolume", "hitVolume", "touchVolume"].forEach(function (id) {
+      $(id).addEventListener("input", function () {
+        const v = Number(this.value);
+        KLP48.Save.data.settings[id] = v;
+        $(id + "Value").textContent = v;
+        paintRange(this);
+        KLP48.Save.save();
+        applyAudioVolumes();
+      });
+    });
     $("optionFullscreenBtn").addEventListener("click", toggleFullscreen);
   }
 
@@ -2546,6 +2578,7 @@ window.KLP48 = window.KLP48 || {};
       clearSoundRetry();
       try {
         audio.muted = false;
+        audio.volume = KLP48.Save.volume("music");
         audio.currentTime = offset == null ? syncPoint() : offset;
         const played = audio.play();
         if (played && played.catch) {
@@ -2706,6 +2739,7 @@ window.KLP48 = window.KLP48 || {};
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
       try {
         audio.currentTime = 0;
+        audio.volume = KLP48.Save.volume("touch");
         const played = audio.play();
         if (played && played.catch) played.catch(function () {});
       } catch (err) { /* ignore */ }
@@ -3078,8 +3112,7 @@ window.KLP48 = window.KLP48 || {};
 
     $("rotateGateBtn").addEventListener("click", enterLandscapeMode);
 
-    const bgmEl = $("bgmAudio");
-    if (bgmEl) bgmEl.volume = 0.5;
+    applyAudioVolumes();
     refreshHeader();
     renderOshiPicker();
     showScreen("title");
