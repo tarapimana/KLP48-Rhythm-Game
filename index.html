@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220av">
+<link rel="stylesheet" href="css/style.css?v=20261220aw">
 </head>
 <body data-screen="title">
 
@@ -976,52 +976,11 @@
           <button data-lane="5" aria-label="Lane 6, L"><span class="pad-key">L</span></button>
         </div>
 
-        <!-- LOADING: spotlight veil while the track and clip buffer -->
-        <div class="stage-load" id="stageLoad" hidden>
-          <div class="load-beams" aria-hidden="true"></div>
-          <div class="load-rings" aria-hidden="true"></div>
-          <div class="load-core">
-            <section class="load-head">
-              <div class="load-jacket">
-                <img id="loadCover" alt="">
-              </div>
-              <div class="load-head-text">
-                <div class="load-title" id="loadTitle">&mdash;</div>
-                <div class="load-single" id="loadSingle">6TH SINGLE</div>
-              </div>
-              <div class="load-head-diff">
-                <div class="load-diff" id="loadDiff">NORMAL</div>
-                <div class="load-diff-pips" id="loadDiffPips" aria-hidden="true"><i></i><i></i><i></i></div>
-              </div>
-            </section>
-            <section class="load-row is-best">
-              <div class="load-row-label">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18l1-10-5 4-5-7-5 7-5-4z" fill="currentColor"/></svg>
-                BEST RECORD
-              </div>
-              <div class="load-who">
-                <span class="load-avatar is-gold"><img id="loadBestAvatar" alt=""></span>
-                <span class="load-who-text">
-                  <b id="loadBestName">KLP48 FAN</b>
-                </span>
-              </div>
-              <div class="load-score" id="loadBestScore">&mdash;</div>
-            </section>
-            <section class="load-row is-mine">
-              <div class="load-row-label">MY RECORD</div>
-              <div class="load-who">
-                <span class="load-avatar is-blue" id="loadMyAvatar">K</span>
-                <span class="load-who-text">
-                  <b id="loadMyName">KLP48 FAN</b>
-                </span>
-              </div>
-              <div class="load-score" id="loadMyScore">&mdash;</div>
-            </section>
-            <div class="load-progress">
-              <div class="load-bar" role="progressbar" aria-label="Loading stage" aria-valuemin="0" aria-valuemax="100"><i id="loadBar"></i></div>
-              <div class="load-now" id="loadNow">NOW LOADING. 0%</div>
-            </div>
-          </div>
+        <!-- LOADING: KLP48 loading clip while the track and stage clip buffer -->
+        <div class="stage-load" id="stageLoad" hidden role="status" aria-label="Loading stage">
+          <video class="load-video" id="loadVideo" muted playsinline loop preload="auto" aria-hidden="true">
+            <source src="assets/videos/loading-klp48.mp4?v=1" type="video/mp4">
+          </video>
         </div>
 
         <!-- INTRO: title card + countdown before the track rolls -->
@@ -1453,11 +1412,11 @@
 <audio id="uiClickAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220av"></script>
-<script src="js/charts.js?v=20261220av"></script>
-<script src="js/cards.js?v=20261220av"></script>
-<script src="js/save.js?v=20261220av"></script>
-<script src="js/game.js?v=20261220av"></script>
-<script src="js/app.js?v=20261220av"></script>
+<script src="js/data.js?v=20261220aw"></script>
+<script src="js/charts.js?v=20261220aw"></script>
+<script src="js/cards.js?v=20261220aw"></script>
+<script src="js/save.js?v=20261220aw"></script>
+<script src="js/game.js?v=20261220aw"></script>
+<script src="js/app.js?v=20261220aw"></script>
 </body>
 </html>
