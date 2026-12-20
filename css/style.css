@@ -4748,7 +4748,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
 .app-load[hidden] { display: none; }
 .app-load-logo {
   display: block;
-  height: min(105vh, 900px);
+  height: min(64vh, 600px);
   width: auto;
   max-width: none;
 }
