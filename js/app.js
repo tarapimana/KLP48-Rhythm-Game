@@ -523,7 +523,7 @@ window.KLP48 = window.KLP48 || {};
     }).join("");
     const on = song.id === selectedSongId;
     const bandLeft = (song.single || song.artist) + " \u00b7 " + KLP48.formatDuration(song.duration);
-    const bandRight = song.featured ? "\u2665 FEATURED" : song.bpm + " BPM";
+    const bandRight = song.featured ? "\u2665 FEATURED" : "";
     return (
       '<button class="song-row' + (on ? " on" : "") + (song.featured ? " is-featured" : "") + '" data-song="' + song.id + '" role="option" aria-selected="' + (on ? "true" : "false") + '">' +
         '<span class="row-band">' +
