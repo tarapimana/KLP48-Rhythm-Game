@@ -28,8 +28,10 @@ KLP48.Game = (function () {
   let wakeLock = null;
   let introTimer = 0;
   let outroTimer = 0;
-  // Pre-play loader: token invalidates a run that was skipped or stopped.
+  // Pre-play loader: token invalidates a run that was skipped or stopped, the
+  // rAF handle lets stop() cancel the progress sweep.
   let loadToken = 0;
+  let loadRaf = 0;
   // Performance watch: if the device cannot hold a steady frame rate we drop
   // the stage MV to the 720p clip and stop decorative motion for the session.
   let lowVideo = false;
@@ -636,13 +638,9 @@ KLP48.Game = (function () {
 
   function hideLoading() {
     loadToken++;
+    if (loadRaf) { cancelAnimationFrame(loadRaf); loadRaf = 0; }
     const box = document.getElementById("stageLoad");
     if (box) { box.hidden = true; box.removeAttribute("aria-busy"); }
-    const clip = document.getElementById("loadVideo");
-    if (clip) {
-      clip.pause();
-      try { clip.currentTime = 0; } catch (err) { /* clip may not be seekable yet */ }
-    }
   }
 
   // Tapping the veil skips straight to the countdown.
@@ -657,19 +655,89 @@ KLP48.Game = (function () {
   async function showLoading(song, difficulty, chart) {
     const box = document.getElementById("stageLoad");
     if (!box) { showIntro(song, difficulty, chart); return; }
-    const token = ++loadToken;
-    const clip = document.getElementById("loadVideo");
-    if (clip) {
-      try { clip.currentTime = 0; } catch (err) { /* clip may not be seekable yet */ }
-      const started = clip.play();
-      if (started && started.catch) started.catch(function () {});
+    const cover = document.getElementById("loadCover");
+    cover.src = song.cover;
+    cover.alt = song.title + " cover";
+    document.getElementById("loadTitle").textContent = song.title.toUpperCase();
+    const singleEl = document.getElementById("loadSingle");
+    if (singleEl) singleEl.textContent = song.single || song.artist || "";
+    const meta = KLP48.DIFFICULTY_META[difficulty];
+    const diff = document.getElementById("loadDiff");
+    diff.textContent = meta.label;
+    diff.style.color = meta.color;
+    const diffIndex = Math.max(0, KLP48.DIFFICULTIES.indexOf(difficulty));
+    const pips = document.querySelectorAll("#loadDiffPips i");
+    pips.forEach(function (pip, i) {
+      pip.classList.toggle("is-on", i <= diffIndex);
+      pip.style.background = i <= diffIndex ? meta.color : "";
+    });
+    // Records are read from the local save only; no invented leaderboard data.
+    const prof = KLP48.Save.data.profile || {};
+    const player = String(prof.name || "").trim() || "KLP48 FAN";
+    const oshiCard = prof.oshi && KLP48.Cards && KLP48.Cards.POOL
+      ? KLP48.Cards.POOL.find(function (c) { return c.name === prof.oshi && c.rarity === "SSR"; }) ||
+        KLP48.Cards.POOL.find(function (c) { return c.name === prof.oshi; })
+      : null;
+    const bestAvatar = document.getElementById("loadBestAvatar");
+    if (bestAvatar) {
+      bestAvatar.src = oshiCard ? oshiCard.art : song.cover;
+      bestAvatar.alt = oshiCard ? prof.oshi + " card" : song.title + " cover";
     }
+    const bestName = document.getElementById("loadBestName");
+    if (bestName) bestName.textContent = player.toUpperCase();
+    const myName = document.getElementById("loadMyName");
+    if (myName) myName.textContent = player.toUpperCase();
+    const myAvatar = document.getElementById("loadMyAvatar");
+    if (myAvatar) {
+      myAvatar.textContent = "";
+      if (oshiCard) {
+        const img = document.createElement("img");
+        img.src = oshiCard.art;
+        img.alt = prof.oshi + " card";
+        myAvatar.appendChild(img);
+      } else {
+        myAvatar.textContent = player.slice(0, 1).toUpperCase() || "K";
+      }
+    }
+    let allBest = 0;
+    let hasBest = false;
+    (song.difficulties || []).forEach(function (d) {
+      const e = KLP48.Save.entry(song.id, d);
+      if (e && e.score > allBest) {
+        allBest = e.score;
+        hasBest = true;
+      }
+    });
+    const bestScore = document.getElementById("loadBestScore");
+    if (bestScore) bestScore.textContent = hasBest ? allBest.toLocaleString() : "\u2014";
+    const mine = KLP48.Save.entry(song.id, difficulty);
+    const myScore = document.getElementById("loadMyScore");
+    if (myScore) myScore.textContent = mine ? mine.score.toLocaleString() : "\u2014";
+    const bar = document.getElementById("loadBar");
+    bar.style.width = "6%";
+    const loadNow = document.getElementById("loadNow");
+    if (loadNow) loadNow.textContent = "NOW LOADING. 6%";
+    const progressEl = bar.parentElement;
+    if (progressEl) progressEl.setAttribute("aria-valuenow", "6");
+    const token = ++loadToken;
     box.hidden = false;
     box.setAttribute("aria-busy", "true");
 
-    // The loading clip loops while the track and stage media buffer, with a
-    // minimum beat so the hand-off to the countdown stays smooth.
+    // The sweep is cosmetic: it runs to ~94% over roughly five seconds so the
+    // stage beat has room to land, then snaps to 100% once media is ready.
     const LOAD_MS = 4600;
+    const t0 = performance.now();
+    const paint = function () {
+      if (token !== loadToken) return;
+      const p = Math.min(1, (performance.now() - t0) / (LOAD_MS - 200));
+      const pct = 6 + p * 88;
+      bar.style.width = pct.toFixed(1) + "%";
+      if (loadNow) loadNow.textContent = "NOW LOADING. " + Math.round(pct) + "%";
+      if (progressEl) progressEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+      loadRaf = requestAnimationFrame(paint);
+    };
+    loadRaf = requestAnimationFrame(paint);
+
     const vid = document.getElementById("stageVideo");
     const jobs = [
       new Promise(function (resolve) { setTimeout(resolve, LOAD_MS); }),
@@ -679,6 +747,13 @@ KLP48.Game = (function () {
     await Promise.all(jobs);
 
     if (token !== loadToken) return;  // stopped, retried or skipped meanwhile
+    loadToken++;
+    if (loadRaf) { cancelAnimationFrame(loadRaf); loadRaf = 0; }
+    bar.style.width = "100%";
+    if (loadNow) loadNow.textContent = "NOW LOADING. 100%";
+    if (progressEl) progressEl.setAttribute("aria-valuenow", "100");
+    await new Promise(function (resolve) { setTimeout(resolve, 240); });
+    if (token + 1 !== loadToken) return;
     hideLoading();
     showIntro(song, difficulty, chart);
   }
