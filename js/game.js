@@ -458,9 +458,9 @@ KLP48.Game = (function () {
     if (KLP48.Save.data.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
   }
 
-  function showFeedback(label, gained) {
+  function showFeedback(label) {
     feedbackTextEl.textContent = label === LABELS.SP ? "S\u00b7PERFECT" : label;
-    if (feedbackScoreEl) feedbackScoreEl.textContent = gained > 0 ? gained.toLocaleString("en-US") : "";
+    if (feedbackScoreEl) feedbackScoreEl.textContent = label === LABELS.M ? "" : String(state.combo);
     feedbackEl.className = "feedback f-" + (label === LABELS.SP ? "SP" : label === LABELS.P ? "P" : label === LABELS.G ? "G" : "M");
     // Web Animations restarts the pop without the sync reflow that reading
     // offsetWidth forced on every judgement.
@@ -1292,10 +1292,9 @@ KLP48.Game = (function () {
     state.accuracyPoints += points;
     state.combo++;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
-    const before = state.score;
     state.score += Math.round(points * (1 + Math.min(state.combo, 100) / 100) * (1 + state.cardBonus));
     setLife(state.health + (HIT_HEAL[label] || 0));
-    showFeedback(label, state.score - before);
+    showFeedback(label);
     vibrate(10);
     render();
     comboMilestone();
