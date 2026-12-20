@@ -540,18 +540,19 @@ KLP48.Game = (function () {
     // detail plate (KLP48.Game.stageMember).
     bg.style.backgroundImage = "url(" + song.cover + ")";
     delete bg.dataset.member;
-    bg.classList.toggle("has-video", !!song.video);
-    bg.classList.toggle("has-photo", !!song.coverStage && !song.video);
+    const useVideo = !!song.video && !song.coverStage;
+    bg.classList.toggle("has-video", useVideo);
+    bg.classList.toggle("has-photo", !!song.coverStage && !!song.cover);
     const stageEl = document.getElementById("stage");
     if (stageEl) {
-      stageEl.classList.toggle("has-video", !!song.video);
+      stageEl.classList.toggle("has-video", useVideo);
       stageEl.classList.toggle("lowfx", lowVideo);
     }
 
     const vid = document.getElementById("stageVideo");
     if (!vid) return;
     vid.classList.remove("on");
-    if (song.video) {
+    if (useVideo) {
       if (vid.dataset.song !== song.id) {
         vid.dataset.song = song.id;
         vid.src = KLP48.pickVideo(song, lowVideo);
@@ -567,7 +568,7 @@ KLP48.Game = (function () {
   // track; a drift check in the loop keeps picture and music together.
   function startStageVideo() {
     const vid = document.getElementById("stageVideo");
-    if (!vid || !state.song || !state.song.video) return;
+    if (!vid || !state.song || !state.song.video || state.song.coverStage) return;
     lastVideoSync = 0;
     try { vid.currentTime = 0; } catch (err) { /* not seekable yet */ }
     const started = vid.play();
@@ -599,7 +600,7 @@ KLP48.Game = (function () {
     const stageEl = document.getElementById("stage");
     if (stageEl) stageEl.classList.add("lowfx");
     const vid = document.getElementById("stageVideo");
-    if (!vid || !state.song || !state.song.videoSd || vid.dataset.song !== state.song.id) return;
+    if (!vid || !state.song || state.song.coverStage || !state.song.videoSd || vid.dataset.song !== state.song.id) return;
     const at = vid.currentTime || 0;
     vid.addEventListener("loadeddata", function () {
       try {
@@ -738,7 +739,7 @@ KLP48.Game = (function () {
       new Promise(function (resolve) { setTimeout(resolve, LOAD_MS); }),
       mediaReady(audio, ["canplaythrough", "loadeddata", "error"], LOAD_MS + 400)
     ];
-    if (song.video && vid) jobs.push(mediaReady(vid, ["loadeddata", "canplay", "error"], LOAD_MS + 400));
+    if (song.video && vid && !song.coverStage) jobs.push(mediaReady(vid, ["loadeddata", "canplay", "error"], LOAD_MS + 400));
     await Promise.all(jobs);
 
     if (token !== loadToken) return;  // stopped, retried or skipped meanwhile
@@ -971,7 +972,7 @@ KLP48.Game = (function () {
     const played = audio.play();
     if (played && played.catch) played.catch(function () { /* keep clock frozen until it plays */ });
     const vid = document.getElementById("stageVideo");
-    if (vid && vid.dataset.song && state.song && state.song.video) {
+    if (vid && vid.dataset.song && state.song && state.song.video && !state.song.coverStage) {
       const vp = vid.play();
       if (vp && vp.catch) vp.catch(function () { /* autoplay blocked */ });
     }

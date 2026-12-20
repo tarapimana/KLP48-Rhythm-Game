@@ -77,8 +77,11 @@ KLP48.SONGS = [
     duration: 90,     // the playable cut is the first 90 seconds
     clipEnd: 90,      // the rest of the track ships later as a separate song
     audio: "audio/kerana-ku-suka.mp3",
+    video: "assets/videos/kerana-ku-suka.mp4?v=2",  // stage backdrop: MV 0:25 → 1:55 (2K)
+    videoHd: "assets/videos/kerana-ku-suka-1080.mp4?v=1",  // lighter 1080p clip for touch devices
+    videoSd: "assets/videos/kerana-ku-suka-720.mp4?v=1",   // 720p safety net for weak GPUs
     cover: "assets/covers/kerana-ku-suka.png",
-    coverStage: true,  // live stage uses the crisp cover photo instead of an MV clip
+    coverStage: true,  // live stage shows the crisp cover photo instead of the MV clip
     difficulties: ["easy", "normal", "hard"]
   },
   {
