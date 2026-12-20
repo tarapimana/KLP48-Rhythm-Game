@@ -22,21 +22,10 @@ KLP48.Game = (function () {
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
   let sfx = null;
-  // Per-lane piano note-hit sounds (lanes 1-6: S D F J K L). Played through a
-  // small pool of <audio> elements so they stay audible on phones (Web Audio
-  // can be silenced by the iOS mute switch).
-  const LANE_HIT_URLS = [
-    "audio/kerana-pluck.mp3?v=1",
-    "audio/kerana-pluck.mp3?v=1",
-    "audio/kerana-pluck.mp3?v=1",
-    "audio/kerana-pluck.mp3?v=1",
-    "audio/kerana-pluck.mp3?v=1",
-    "audio/kerana-pluck.mp3?v=1"
-  ];
-  const HIT_POOL_SIZE = 3;
-  let hitPlayers = null;
-  let hitPoolIndex = [0, 0, 0, 0, 0, 0];
-  let hitPlayersPrimed = false;
+  // Piano note-hit sound played on every lane. One shared <audio> element keeps
+  // phone playback light (many pooled media elements stalled the stage video).
+  const HIT_SOUND_URL = "audio/kerana-pluck.mp3?v=1";
+  let hitAudio = null;
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -326,40 +315,29 @@ KLP48.Game = (function () {
     return sfx;
   }
 
-  // Build and preload the <audio> pool on the START tap, while the user
-  // gesture still allows media playback on mobile browsers.
+  // Preload the shared hit sound on the START tap, while the user gesture
+  // still allows media playback on mobile browsers.
   function loadHitSounds() {
-    if (hitPlayers) return;
+    if (hitAudio) return;
     if (typeof Audio !== "function") return;
     enablePlaybackSession();
-    hitPlayers = LANE_HIT_URLS.map(function (url) {
-      const pool = [];
-      for (let i = 0; i < HIT_POOL_SIZE; i++) {
-        const el = new Audio();
-        el.preload = "auto";
-        el.playsInline = true;
-        el.volume = 1;
-        el.src = url;
-        try { el.load(); } catch (err) { /* ignore */ }
-        pool.push(el);
-      }
-      return pool;
-    });
+    const el = new Audio();
+    el.preload = "auto";
+    el.playsInline = true;
+    el.volume = 1;
+    el.src = HIT_SOUND_URL;
+    try { el.load(); } catch (err) { /* ignore */ }
+    hitAudio = el;
   }
 
-  // Play the lane's note-hit sound, rotating through the pool so fast repeated
-  // taps overlap without cutting each other off.
+  // Play the piano note-hit sound, restarting the clip on each lane press.
   function playHitSound(lane) {
     if (!state.song) return;
-    if (!hitPlayers) loadHitSounds();
-    if (!hitPlayers) return;
-    const pool = hitPlayers[lane];
-    if (!pool || !pool.length) return;
-    const el = pool[hitPoolIndex[lane] % pool.length];
-    hitPoolIndex[lane] = (hitPoolIndex[lane] + 1) % pool.length;
+    if (!hitAudio) loadHitSounds();
+    if (!hitAudio) return;
     try {
-      el.currentTime = 0;
-      const played = el.play();
+      hitAudio.currentTime = 0;
+      const played = hitAudio.play();
       if (played && played.catch) played.catch(function () { /* autoplay blocked */ });
     } catch (err) { /* hit sound is optional */ }
   }
