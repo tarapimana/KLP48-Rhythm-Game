@@ -81,7 +81,6 @@ KLP48.SONGS = [
     videoHd: "assets/videos/kerana-ku-suka-1080.mp4?v=1",  // lighter 1080p clip for touch devices
     videoSd: "assets/videos/kerana-ku-suka-720.mp4?v=1",   // 720p safety net for weak GPUs
     cover: "assets/covers/kerana-ku-suka.png",
-    coverStage: true,  // live stage shows the crisp cover photo instead of the MV clip
     difficulties: ["easy", "normal", "hard"]
   },
   {
