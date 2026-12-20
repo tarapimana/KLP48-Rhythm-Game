@@ -8563,8 +8563,8 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
   pointer-events: none;
 }
 
-@media (hover: none) and (pointer: coarse) {
-  .lane-buttons .pad-key { color: transparent; text-shadow: none; }
+@media (hover: none), (pointer: coarse) {
+  .lane-buttons .pad-key { display: none; }
 }
 
 @media (max-width: 900px) {
