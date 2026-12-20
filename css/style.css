@@ -8665,6 +8665,23 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
   text-shadow: 0 3px 10px rgba(6, 21, 39, .55);
 }
 .feedback b:empty { display: none; }
+.feedback-combo-label {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 900;
+  font-size: clamp(11px, 1.5vw, 16px);
+  letter-spacing: 2.4px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(6, 21, 39, .55);
+}
+.feedback span:empty ~ .feedback-combo-label,
+.feedback span:empty ~ b,
+.feedback.f-M .feedback-combo-label { display: none; }
+/* the old floating combo tally now lives inside the judgement callout */
+.stage .combo-wrap { display: none; }
 
 /* ---------- Heavy Rotation live stage theme: green field, pink hit bar ---------- */
 .stage.theme-heavy .stage-bg { opacity: 1; filter: none; transform: none; }
