@@ -22,10 +22,6 @@ KLP48.Game = (function () {
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
   let sfx = null;
-  // Saved volume sliders (0..1) shared with the options modal.
-  function settingVolume(key) {
-    return KLP48.Save && KLP48.Save.volume ? KLP48.Save.volume(key) : 1;
-  }
   let laneEls = [];
   let lanePads = [];
   const activePointers = new Map(); // pointerId -> lane index
@@ -851,7 +847,7 @@ KLP48.Game = (function () {
     if (loadBox && !loadBox.hidden) return;
     state.starting = false;
     hideIntro();
-    audio.volume = settingVolume("music");
+    audio.volume = 1;
     try {
       audio.currentTime = 0;
       await audio.play();
@@ -909,7 +905,7 @@ KLP48.Game = (function () {
     state.starting = false;
     cancelAnimationFrame(state.raf);
     audio.pause();
-    audio.volume = settingVolume("music");
+    audio.volume = 1;
     const vid = document.getElementById("stageVideo");
     if (vid) {
       vid.pause();
@@ -1057,10 +1053,10 @@ KLP48.Game = (function () {
     // at 0 until the countdown ends (a muted blip nobody hears).
     audio.volume = 0;
     try { await audio.play(); } catch (err) { /* beginRun retries in earnest */ }
-    if (!state.starting) { audio.volume = settingVolume("music"); return; }  // skipped mid-unlock
+    if (!state.starting) { audio.volume = 1; return; }  // skipped mid-unlock
     audio.pause();
     audio.currentTime = 0;
-    audio.volume = settingVolume("music");
+    audio.volume = 1;
   }
 
   function loop() {
@@ -1317,7 +1313,7 @@ KLP48.Game = (function () {
     if (burst) { burst.hidden = true; burst.classList.remove("go"); }
     hideLoading();
     audio.pause();
-    audio.volume = settingVolume("music");
+    audio.volume = 1;
     const vid = document.getElementById("stageVideo");
     if (vid) {
       vid.pause();

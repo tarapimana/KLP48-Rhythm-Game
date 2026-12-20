@@ -130,15 +130,10 @@ window.KLP48 = window.KLP48 || {};
     return !!film && !film.hidden && !film.classList.contains("out");
   }
 
-  // Push the saved volume sliders onto the shared audio elements. The BGM,
-  // preview and calibration loops keep their own base balance on top.
+  // Push the saved volume sliders onto the shared audio elements.
   function applyAudioVolumes() {
     const bgm = $("bgmAudio");
     if (bgm) bgm.volume = KLP48.Save.volume("bgm") * 0.5;
-    const intro = $("introAudio");
-    if (intro) intro.volume = KLP48.Save.volume("music");
-    const preview = $("previewAudio");
-    if (preview) preview.volume = KLP48.Save.volume("music") * 0.55;
     const click = $("uiClickAudio");
     if (click) click.volume = KLP48.Save.volume("touch");
   }
@@ -578,7 +573,7 @@ window.KLP48 = window.KLP48 || {};
       return;
     }
     previewSongId = song.id;
-    el.volume = KLP48.Save.volume("music") * 0.55;
+    el.volume = 0.55;
     if (el.dataset.song !== song.id) {
       el.dataset.song = song.id;
       el.src = song.audio;
@@ -2082,7 +2077,7 @@ window.KLP48 = window.KLP48 || {};
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     paintRange($("noteSpeed"));
     paintRange($("audioOffset"));
-    ["musicVolume", "bgmVolume", "touchVolume"].forEach(function (id) {
+    ["bgmVolume", "touchVolume"].forEach(function (id) {
       const raw = Number(s[id]);
       const v = isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 100;
       $(id).value = v;
@@ -2242,7 +2237,7 @@ window.KLP48 = window.KLP48 || {};
     if (!song || !song.audio) return;
     try {
       calibAudio = new Audio(song.audio);
-      calibAudio.volume = KLP48.Save.volume("music") * 0.55;
+      calibAudio.volume = 0.55;
       const played = calibAudio.play();
       if (played && played.catch) played.catch(function () {});
     } catch (err) {
@@ -2465,7 +2460,7 @@ window.KLP48 = window.KLP48 || {};
       paintRange(this);
       KLP48.Save.save();
     });
-    ["musicVolume", "bgmVolume", "touchVolume"].forEach(function (id) {
+    ["bgmVolume", "touchVolume"].forEach(function (id) {
       $(id).addEventListener("input", function () {
         const v = Number(this.value);
         KLP48.Save.data.settings[id] = v;
@@ -2578,7 +2573,6 @@ window.KLP48 = window.KLP48 || {};
       clearSoundRetry();
       try {
         audio.muted = false;
-        audio.volume = KLP48.Save.volume("music");
         audio.currentTime = offset == null ? syncPoint() : offset;
         const played = audio.play();
         if (played && played.catch) {
