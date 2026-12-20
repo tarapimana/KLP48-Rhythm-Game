@@ -24,7 +24,7 @@ KLP48.Game = (function () {
   let sfx = null;
   // Piano note-hit sound played on every lane. One shared <audio> element keeps
   // phone playback light (many pooled media elements stalled the stage video).
-  const HIT_SOUND_URL = "audio/kerana-pluck.mp3?v=1";
+  const HIT_SOUND_URL = "audio/prism-tap.mp3?v=1";
   let hitAudio = null;
   // Saved volume sliders (0..1) shared with the options modal.
   function settingVolume(key) {
