@@ -36,7 +36,7 @@ KLP48.Save = (function () {
       shop: { freeAt: 0, freeGreenAt: 0 }, // ms timestamps of the last free shop packs
       settings: {
         noteSpeed: 5, vibration: true, audioOffset: 0,
-        musicVolume: 100, bgmVolume: 100, hitVolume: 100, touchVolume: 100
+        musicVolume: 100, bgmVolume: 100, touchVolume: 100
       },
       stats: { totalPlays: 0 }
     };
@@ -390,7 +390,7 @@ KLP48.Save = (function () {
         else clean.settings.audioOffset = clampInt(s.audioOffset, -300, 300);
       }
       if (s.vibration != null) clean.settings.vibration = !!s.vibration;
-      ["musicVolume", "bgmVolume", "hitVolume", "touchVolume"].forEach(function (key) {
+      ["musicVolume", "bgmVolume", "touchVolume"].forEach(function (key) {
         if (s[key] == null) return;
         if (typeof s[key] !== "number" || !isFinite(s[key])) errors.push('"settings.' + key + '" must be a number.');
         else clean.settings[key] = clampInt(s[key], 0, 100);

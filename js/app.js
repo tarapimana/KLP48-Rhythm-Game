@@ -2082,7 +2082,7 @@ window.KLP48 = window.KLP48 || {};
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     paintRange($("noteSpeed"));
     paintRange($("audioOffset"));
-    ["musicVolume", "bgmVolume", "hitVolume", "touchVolume"].forEach(function (id) {
+    ["musicVolume", "bgmVolume", "touchVolume"].forEach(function (id) {
       const raw = Number(s[id]);
       const v = isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 100;
       $(id).value = v;
@@ -2465,7 +2465,7 @@ window.KLP48 = window.KLP48 || {};
       paintRange(this);
       KLP48.Save.save();
     });
-    ["musicVolume", "bgmVolume", "hitVolume", "touchVolume"].forEach(function (id) {
+    ["musicVolume", "bgmVolume", "touchVolume"].forEach(function (id) {
       $(id).addEventListener("input", function () {
         const v = Number(this.value);
         KLP48.Save.data.settings[id] = v;

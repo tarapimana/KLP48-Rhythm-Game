@@ -22,10 +22,6 @@ KLP48.Game = (function () {
   // Combo-milestone chime: tiny synthesized arpeggio, created on the first
   // tap/key press so mobile browsers allow it to play.
   let sfx = null;
-  // Piano note-hit sound played on every lane. One shared <audio> element keeps
-  // phone playback light (many pooled media elements stalled the stage video).
-  const HIT_SOUND_URL = "audio/prism-tap.mp3?v=1";
-  let hitAudio = null;
   // Saved volume sliders (0..1) shared with the options modal.
   function settingVolume(key) {
     return KLP48.Save && KLP48.Save.volume ? KLP48.Save.volume(key) : 1;
@@ -319,41 +315,13 @@ KLP48.Game = (function () {
     return sfx;
   }
 
-  // Preload the shared hit sound on the START tap, while the user gesture
-  // still allows media playback on mobile browsers.
-  function loadHitSounds() {
-    if (hitAudio) return;
-    if (typeof Audio !== "function") return;
-    enablePlaybackSession();
-    const el = new Audio();
-    el.preload = "auto";
-    el.playsInline = true;
-    el.volume = settingVolume("hit");
-    el.src = HIT_SOUND_URL;
-    try { el.load(); } catch (err) { /* ignore */ }
-    hitAudio = el;
-  }
-
-  // Play the piano note-hit sound, restarting the clip on each lane press.
-  function playHitSound(lane) {
-    if (!state.song) return;
-    if (!hitAudio) loadHitSounds();
-    if (!hitAudio) return;
-    try {
-      hitAudio.volume = settingVolume("hit");
-      hitAudio.currentTime = 0;
-      const played = hitAudio.play();
-      if (played && played.catch) played.catch(function () { /* autoplay blocked */ });
-    } catch (err) { /* hit sound is optional */ }
-  }
-
   // Bright four-note chime when the combo crosses a 30-note milestone.
   function playComboChime() {
     const ctx = ensureAudio();
     if (!ctx || ctx.state !== "running") return;
     const t = ctx.currentTime + 0.01;
     const master = ctx.createGain();
-    master.gain.value = 0.16 * settingVolume("hit");
+    master.gain.value = 0.16;
     master.connect(ctx.destination);
     [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
       const osc = ctx.createOscillator();
@@ -1045,7 +1013,6 @@ KLP48.Game = (function () {
 
     state.song = song;
     state.difficulty = difficulty;
-    loadHitSounds();
     resetState();
     state.notes = chart.notes.map(function (n) {
       return {
@@ -1258,7 +1225,6 @@ KLP48.Game = (function () {
 
   function hit(lane) {
     if (!state.running || state.paused) return;
-    playHitSound(lane);
     flashLane(lane);
     const now = clock();
     let target = null;

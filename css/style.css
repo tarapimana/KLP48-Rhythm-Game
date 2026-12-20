@@ -3767,7 +3767,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .option-card-wide { grid-column: 1 / -1; }
 .option-vol-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px 18px;
   margin-top: 14px;
 }
@@ -3917,7 +3917,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .option-head { padding: 17px 66px 13px 16px; }
   .option-head h2 { font-size: 21px; }
   .option-card { padding: 15px 14px 14px; }
-  .option-vol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option-vol-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
   .option-pair { flex-direction: column; gap: 10px; }
 }
 @media (max-height: 540px) {
