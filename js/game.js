@@ -541,6 +541,7 @@ KLP48.Game = (function () {
     bg.style.backgroundImage = "url(" + song.cover + ")";
     delete bg.dataset.member;
     bg.classList.toggle("has-video", !!song.video);
+    bg.classList.toggle("has-photo", !!song.coverStage && !song.video);
     const stageEl = document.getElementById("stage");
     if (stageEl) {
       stageEl.classList.toggle("has-video", !!song.video);
