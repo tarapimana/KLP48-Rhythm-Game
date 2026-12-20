@@ -2564,7 +2564,7 @@ window.KLP48 = window.KLP48 || {};
     function stopSound() {
       if (!audio) return;
       clearSoundRetry();
-      try { audio.pause(); audio.currentTime = 0; audio.muted = false; } catch (err) { /* ignore */ }
+      try { audio.pause(); audio.currentTime = 0; audio.muted = false; audio.loop = false; } catch (err) { /* ignore */ }
     }
 
     function startSound() {
@@ -2586,13 +2586,13 @@ window.KLP48 = window.KLP48 || {};
 
     // End of the film: dissolve the clip to the cover poster and reveal
     // START. With the loop on, hold the card for a beat, then replay.
-    function settle(loop) {
+    function settle(loop, keepSound) {
       if (leaving || ready) return;
       ready = true;
       clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
       clearSoundRetry();
-      if (!loop) stopSound();
+      if (!loop && !keepSound) stopSound();
       if (!film.classList.contains("run")) {
         film.classList.add("run");
         void film.offsetWidth;
@@ -2630,11 +2630,16 @@ window.KLP48 = window.KLP48 || {};
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
 
-    // SKIP / Escape: stop the replay loop and hold on the start card.
+    // SKIP / Escape / tap: stop the replay loop, hold on the start card, and
+    // let the soundtrack play on over the card. The tap/click is a user
+    // gesture, so it starts the sound here even if autoplay was blocked.
     function stopLoop() {
+      if (leaving) return;
       looping = false;
       clearTimers();
-      settle(false);
+      if (audio) audio.loop = true;
+      settle(false, true);
+      if (audio && audio.paused) attemptSound(null);
     }
 
     function leave() {
@@ -2661,7 +2666,7 @@ window.KLP48 = window.KLP48 || {};
     }
 
     // Touching the film (anywhere but SKIP/START) jumps straight to the
-    // end card with START, stopping the film and its soundtrack.
+    // end card with START; the film stops but its soundtrack plays on.
     film.addEventListener("pointerdown", function (e) {
       if (leaving || ready || !looping || film.hidden) return;
       if (e.target && e.target.closest && e.target.closest("#introSkip, #startBtn")) return;
