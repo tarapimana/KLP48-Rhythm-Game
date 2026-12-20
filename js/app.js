@@ -2583,6 +2583,7 @@ window.KLP48 = window.KLP48 || {};
   // on the card with the film skipped.
   const INTRO_MS = 15000;
   const INTRO_HOLD_MS = 7000;
+  const APP_LOAD_MS = 2000;
 
   function initIntro() {
     const film = $("introFilm");
@@ -2738,11 +2739,26 @@ window.KLP48 = window.KLP48 || {};
       clearTimers();
       stopSound();
       film.classList.add("out");
-      showScreen(afterStartScreen());
       timers.push(setTimeout(function () {
         film.hidden = true;
         document.body.classList.remove("intro-on");
       }, 600));
+      const loader = $("appLoad");
+      const clip = $("appLoadVideo");
+      if (!loader || !clip) {
+        showScreen(afterStartScreen());
+        return;
+      }
+      try { clip.currentTime = 0; } catch (err) { /* ignore */ }
+      const started = clip.play();
+      if (started && started.catch) started.catch(function () {});
+      loader.hidden = false;
+      timers.push(setTimeout(function () {
+        loader.hidden = true;
+        clip.pause();
+        try { clip.currentTime = 0; } catch (err) { /* ignore */ }
+        showScreen(afterStartScreen());
+      }, APP_LOAD_MS));
     }
 
     function run() {
