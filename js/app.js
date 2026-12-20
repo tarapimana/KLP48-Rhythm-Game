@@ -70,6 +70,13 @@ window.KLP48 = window.KLP48 || {};
   // Tabs either open their own panel or share the card-pack banner.
   const SHOP_VIEW_FOR_TAB = { recommended: "cards", free: "free", cards: "cards" };
   let currentScreen = "title";
+  let screenReady = false;
+  let appLoadTimer = 0;
+  // Section transitions show the KLP48 loader over the current screen first.
+  // Song select, stage prep and gameplay never use it.
+  const APP_LOAD_EXCLUDED = { library: 1, prep: 1, game: 1 };
+  const APP_LOAD_MS = 900;
+  const APP_LOAD_TITLE_MS = 2000;
   let selectedSongId = null;
   let selectedDifficulty = "normal";
   let listSongs = [];
@@ -224,8 +231,7 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- navigation ---------- */
 
-  function showScreen(name) {
-    if (!SCREENS.includes(name)) return;
+  function applyScreen(name) {
     if (currentScreen === "game" && name !== "game" && KLP48.Game.isRunning()) KLP48.Game.stop();
     if (currentScreen === "calibration" && name !== "calibration") stopCalibRun();
     currentScreen = name;
@@ -253,6 +259,29 @@ window.KLP48 = window.KLP48 || {};
     if (name !== "game") refreshHeader();
     window.scrollTo(0, 0);
     syncBgm();
+  }
+
+  function showScreen(name) {
+    if (!SCREENS.includes(name)) return;
+    if (!screenReady) {
+      screenReady = true;
+      applyScreen(name);
+      return;
+    }
+    if (name === currentScreen) { applyScreen(name); return; }
+    if (appLoadTimer) return;
+    const loader = $("appLoad");
+    if (!loader || APP_LOAD_EXCLUDED[currentScreen] || APP_LOAD_EXCLUDED[name]) {
+      applyScreen(name);
+      return;
+    }
+    const wait = currentScreen === "title" ? APP_LOAD_TITLE_MS : APP_LOAD_MS;
+    loader.hidden = false;
+    appLoadTimer = setTimeout(function () {
+      appLoadTimer = 0;
+      loader.hidden = true;
+      applyScreen(name);
+    }, wait);
   }
 
   /* ---------- fan level (XP from plays, points and cards) ---------- */
@@ -2583,7 +2612,6 @@ window.KLP48 = window.KLP48 || {};
   // on the card with the film skipped.
   const INTRO_MS = 15000;
   const INTRO_HOLD_MS = 7000;
-  const APP_LOAD_MS = 2000;
 
   function initIntro() {
     const film = $("introFilm");
@@ -2743,22 +2771,7 @@ window.KLP48 = window.KLP48 || {};
         film.hidden = true;
         document.body.classList.remove("intro-on");
       }, 600));
-      const loader = $("appLoad");
-      const clip = $("appLoadVideo");
-      if (!loader || !clip) {
-        showScreen(afterStartScreen());
-        return;
-      }
-      try { clip.currentTime = 0; } catch (err) { /* ignore */ }
-      const started = clip.play();
-      if (started && started.catch) started.catch(function () {});
-      loader.hidden = false;
-      timers.push(setTimeout(function () {
-        loader.hidden = true;
-        clip.pause();
-        try { clip.currentTime = 0; } catch (err) { /* ignore */ }
-        showScreen(afterStartScreen());
-      }, APP_LOAD_MS));
+      showScreen(afterStartScreen());
     }
 
     function run() {

@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220ay">
+<link rel="stylesheet" href="css/style.css?v=20261220az">
 </head>
 <body data-screen="title">
 
@@ -35,11 +35,15 @@
   <button class="intro-skip" id="introSkip" type="button">SKIP <span>&#9656;</span></button>
 </div>
 
-<!-- APP LOADING: shown when the game transitions out of the title into home -->
+<!-- APP LOADING: shown over the current section before moving to the next -->
 <div class="app-load" id="appLoad" hidden role="status" aria-label="Loading">
-  <video class="app-load-video" id="appLoadVideo" muted playsinline loop preload="auto" aria-hidden="true">
-    <source src="assets/videos/loading-klp48.mp4?v=1" type="video/mp4">
-  </video>
+  <svg class="app-load-logo" viewBox="0 0 120 152" aria-hidden="true">
+    <rect x="8" y="30" width="104" height="118" fill="#3f841c"/>
+    <g fill="none" stroke="#f3f7ee" stroke-width="1.7" stroke-linejoin="round" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="300" letter-spacing="-2">
+      <text x="8" y="50" font-size="64" textLength="104" lengthAdjust="spacingAndGlyphs">KLP</text>
+      <text x="8" y="106" font-size="64" textLength="86" lengthAdjust="spacingAndGlyphs">48</text>
+    </g>
+  </svg>
 </div>
 
 
@@ -1460,11 +1464,11 @@
 <audio id="uiClickAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220ay"></script>
-<script src="js/charts.js?v=20261220ay"></script>
-<script src="js/cards.js?v=20261220ay"></script>
-<script src="js/save.js?v=20261220ay"></script>
-<script src="js/game.js?v=20261220ay"></script>
-<script src="js/app.js?v=20261220ay"></script>
+<script src="js/data.js?v=20261220az"></script>
+<script src="js/charts.js?v=20261220az"></script>
+<script src="js/cards.js?v=20261220az"></script>
+<script src="js/save.js?v=20261220az"></script>
+<script src="js/game.js?v=20261220az"></script>
+<script src="js/app.js?v=20261220az"></script>
 </body>
 </html>

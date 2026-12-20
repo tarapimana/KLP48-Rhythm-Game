@@ -4729,24 +4729,23 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .rotate-gate { display: flex; }
 }
 
-/* ---------- app transition loading clip ---------- */
+/* ---------- app section transition loader ---------- */
 .app-load {
   position: fixed;
   inset: 0;
   z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  background: #fff;
+  background: #000;
   animation: fade-in .2s ease;
 }
 .app-load[hidden] { display: none; }
-.app-load-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #fff;
-  pointer-events: none;
+.app-load-logo {
+  display: block;
+  height: min(46vh, 300px);
+  width: auto;
 }
 
 /* ---------- opening film (15s launch sequence) ---------- */
