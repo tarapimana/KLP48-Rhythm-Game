@@ -3609,10 +3609,6 @@ window.KLP48 = window.KLP48 || {};
     $("tileMissions").addEventListener("click", function () { openDaily("mission"); });
     $("lobbyFreeBtn").addEventListener("click", openMailbox);
     $("mailboxMenuBtn").addEventListener("click", openOptions);
-    $("mailboxPlayerChip").addEventListener("click", function () {
-      $("mailboxModal").classList.remove("show");
-      openProfile();
-    });
     $("mailTabs").addEventListener("click", function (e) {
       const tab = e.target.closest(".mail-tab");
       if (!tab) return;
