@@ -10113,6 +10113,13 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .fav-ok span { font-size: 13px; letter-spacing: 1.2px; }
 }
 
+@media (max-height: 600px) and (orientation: landscape) {
+  .fav-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px 6px; }
+  .fav-card { border-radius: 6px; }
+  .fav-card-foot { padding: 1px 2px; }
+  .fav-card-foot b { font-size: 7px; letter-spacing: 0; }
+}
+
 @media (max-width: 680px) and (orientation: portrait) {
   .fav-head h1 { font-size: clamp(11px, 3.2vw, 15px); }
   .fav-panel { padding: 8px; }
