@@ -537,6 +537,32 @@ window.KLP48 = window.KLP48 || {};
     return prof.favoritePicked ? "menu" : "favorite";
   }
 
+  // Landscape pickers fit every card on screen without orphan gaps: pick the
+  // column count that gives the largest even-row card layout inside the grid.
+  function layoutFavoriteGrid() {
+    const grid = $("favGrid");
+    if (!grid) return;
+    const count = grid.querySelectorAll(".fav-card").length;
+    const shortLandscape = window.matchMedia("(max-height: 600px) and (orientation: landscape)").matches;
+    if (!shortLandscape || !count) {
+      grid.style.removeProperty("--fav-cols");
+      return;
+    }
+    const box = grid.getBoundingClientRect();
+    const gap = 6;
+    let cols = 10;
+    let widest = 0;
+    for (let c = 1; c <= count; c++) {
+      if (c < count && count % c !== 0) continue;
+      const rows = Math.ceil(count / c);
+      const w = (box.width - gap * (c - 1)) / c;
+      const h = w * 1.5 * rows + gap * (rows - 1);
+      if (w < 52 || h > box.height + 1) continue;
+      if (w > widest) { widest = w; cols = c; }
+    }
+    grid.style.setProperty("--fav-cols", String(cols));
+  }
+
   // Shown once after START, before the home lobby. The chosen member becomes
   // the profile oshi, so the lobby hero, avatar and stage bonus follow it.
   function renderFavoriteSelect() {
@@ -570,6 +596,7 @@ window.KLP48 = window.KLP48 || {};
         "</button>"
       );
     }).join("");
+    layoutFavoriteGrid();
   }
 
   function selectFavoriteGen(gen) {
@@ -2949,6 +2976,7 @@ window.KLP48 = window.KLP48 || {};
     $("calibStartBtn").addEventListener("click", startCalibRun);
     window.addEventListener("resize", function () {
       if (currentScreen === "calibration") sizeCalibRoad();
+      if (currentScreen === "favorite") layoutFavoriteGrid();
     });
     document.addEventListener("keydown", function (e) {
       if (currentScreen !== "calibration") return;
