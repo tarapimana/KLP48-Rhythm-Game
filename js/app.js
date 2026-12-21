@@ -3227,6 +3227,15 @@ window.KLP48 = window.KLP48 || {};
         (video.canPlayType('video/mp4; codecs="hvc1"') || video.canPlayType('video/mp4; codecs="hev1"')));
       video.src = hevc && video.dataset.hevcUhd ? video.dataset.hevcUhd : video.dataset.uhd;
     }
+    if (video) {
+      const markVideoReady = function () {
+        if (video.readyState >= 2) film.classList.add("has-video");
+      };
+      video.addEventListener("loadeddata", markVideoReady);
+      video.addEventListener("playing", markVideoReady);
+      video.addEventListener("error", function () { film.classList.remove("has-video"); });
+      markVideoReady();
+    }
     const off = new URLSearchParams(location.search).get("intro") === "0";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
