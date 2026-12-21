@@ -5226,6 +5226,8 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   height: 100%;
   object-fit: cover;
   object-position: right bottom;
+  transform: scale(.78);
+  transform-origin: right bottom;
   pointer-events: none;
 }
 
