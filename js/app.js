@@ -1268,9 +1268,17 @@ window.KLP48 = window.KLP48 || {};
     unitIndex = typeof active === "number" && active >= 0 && active < 5 ? Math.floor(active) : 0;
   }
 
-  function bestOwnedCardForMember(name) {
+  function activeDeckCategory() {
+    const song = KLP48.SONGS.find(function (s) { return s.featured; }) || KLP48.SONGS[0];
+    const title = song && song.title;
+    if (!title) return null;
+    return KLP48.Cards.POOL.some(function (c) { return c.category === title; }) ? title : null;
+  }
+
+  function bestOwnedCardForMember(name, category) {
     const list = KLP48.Cards.POOL.filter(function (c) {
-      return c.name === name && KLP48.Cards.owned(c.id) > 0;
+      return c.name === name && KLP48.Cards.owned(c.id) > 0 &&
+        (!category || c.category === category);
     }).sort(function (a, b) {
       return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity] || b.appeal - a.appeal || a.id.localeCompare(b.id);
     });
@@ -1278,8 +1286,11 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function renderCardsRoster() {
-    const rows = KLP48.MEMBERS.map(function (name) {
-      return { name: name, card: bestOwnedCardForMember(name) };
+    const category = activeDeckCategory();
+    const rows = [];
+    KLP48.MEMBERS.forEach(function (name) {
+      const card = bestOwnedCardForMember(name, category);
+      if (card) rows.push({ name: name, card: card });
     });
     if (cardsRosterSort === "high") {
       rows.sort(function (a, b) {
@@ -1290,21 +1301,19 @@ window.KLP48 = window.KLP48 || {};
     } else {
       rows.sort(function (a, b) { return a.name.localeCompare(b.name); });
     }
-    $("cardsRoster").innerHTML = rows.map(function (row) {
-      const card = row.card;
-      if (!card) {
-        return '<button class="deck-member is-empty" type="button" data-member="' + escapeHtml(row.name) + '" disabled aria-label="' + escapeHtml(row.name) + ': no card owned">' +
-          '<span class="deck-member-ring"><span class="deck-member-initial">' + escapeHtml(row.name.slice(0, 1)) + '</span></span>' +
+    if (!rows.length) {
+      $("cardsRoster").innerHTML = '<span class="deck-roster-empty">NO ' +
+        escapeHtml((category || "THEMED").toUpperCase()) + ' CARDS OWNED YET</span>';
+    } else {
+      $("cardsRoster").innerHTML = rows.map(function (row) {
+        const card = row.card;
+        return '<button class="deck-member rarity-' + card.rarity + genClassOf(card) + '" type="button" data-member="' + escapeHtml(row.name) + '" data-card="' + card.id + '" aria-label="' + escapeHtml(row.name) + ' ' + card.rarity + ': view card">' +
+          '<span class="deck-member-ring"><span class="deck-member-art" style="background-image:url(' + card.art + ')"></span></span>' +
           '<b>' + escapeHtml(row.name) + '</b>' +
-          '<small>&mdash;</small>' +
+          '<small>' + card.rarity + '</small>' +
         '</button>';
-      }
-      return '<button class="deck-member rarity-' + card.rarity + genClassOf(card) + '" type="button" data-member="' + escapeHtml(row.name) + '" data-card="' + card.id + '" aria-label="' + escapeHtml(row.name) + ' ' + card.rarity + ': view card">' +
-        '<span class="deck-member-ring"><span class="deck-member-art" style="background-image:url(' + card.art + ')"></span></span>' +
-        '<b>' + escapeHtml(row.name) + '</b>' +
-        '<small>' + card.rarity + '</small>' +
-      '</button>';
-    }).join("");
+      }).join("");
+    }
     $("cardsSortBtn").textContent = cardsRosterSort === "high" ? "SORT: HIGH" : "SORT: NAME";
   }
 

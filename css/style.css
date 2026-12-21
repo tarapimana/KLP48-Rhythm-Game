@@ -12554,6 +12554,15 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   letter-spacing: .5px;
   color: #ffd35c;
 }
+.deck-roster-empty {
+  align-self: center;
+  padding: 0 6px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #b7cde3;
+  white-space: nowrap;
+}
 .deck-member.is-empty { cursor: default; }
 .deck-member.is-empty .deck-member-ring {
   padding: 0;
