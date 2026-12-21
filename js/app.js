@@ -2621,17 +2621,12 @@ window.KLP48 = window.KLP48 || {};
     if (!film) return;
     if (audio) { try { audio.load(); } catch (err) { /* ignore */ } }
     if (video && !video.getAttribute("src")) {
-      // The opening film always plays at 1080p or 2K: HEVC keeps the high-res
-      // clip light enough for hardware decoders on phones and laptops, with
-      // H.264 as the fallback for browsers that cannot decode HEVC.
+      // The opening film always plays at 2K (2560x1440): HEVC keeps the
+      // high-res clip lighter for hardware decoders, with H.264 as fallback
+      // for browsers that cannot decode HEVC.
       const hevc = !!(video.canPlayType &&
         (video.canPlayType('video/mp4; codecs="hvc1"') || video.canPlayType('video/mp4; codecs="hev1"')));
-      const lite = KLP48.wantsLiteVideo();
-      if (hevc && video.dataset.hevcUhd) {
-        video.src = lite ? video.dataset.hevcHd : video.dataset.hevcUhd;
-      } else {
-        video.src = lite ? video.dataset.hd : video.dataset.uhd;
-      }
+      video.src = hevc && video.dataset.hevcUhd ? video.dataset.hevcUhd : video.dataset.uhd;
     }
     const off = new URLSearchParams(location.search).get("intro") === "0";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
