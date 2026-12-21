@@ -2373,8 +2373,9 @@ window.KLP48 = window.KLP48 || {};
     KLP48.Save.earnXp(mission.xp || 0);
     KLP48.Save.earnDiamonds(mission.diamonds || 0);
     const cards = [];
+    const drawTaken = {};
     for (let i = 0; i < cardCount; i++) {
-      cards.push(KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL));
+      cards.push(KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL, drawTaken));
     }
     const rewardLine = "+" + mission.reward + " points, +" + (mission.xp || 0) + " XP, " +
       cardCount + " free card" + (cardCount === 1 ? "" : "s") + " and +" + (mission.diamonds || 0) + " diamonds";

@@ -127,12 +127,29 @@ KLP48.Cards = (function () {
     return RARITY_ORDER.indexOf(rarity) >= RARITY_ORDER.indexOf("SR");
   }
 
-  // Grants one random card (rarity-weighted) and records ownership.
-  function grantRandom(minRarity, weights, pool) {
+  // Grants one random card (rarity-weighted) and records ownership. Passing a
+  // shared `taken` object keeps a pack varied: no repeated member inside the
+  // same draw batch, and no identical member + rarity card twice.
+  function grantRandom(minRarity, weights, pool, taken) {
     const source = pool || POOL;
     const rarity = minRarity ? pickRarityAtLeast(minRarity, weights) : pickWeightedRarity(weights);
-    const candidates = source.filter(function (c) { return c.rarity === rarity; });
+    const usedIds = taken && taken.ids ? taken.ids : {};
+    const usedNames = taken && taken.members ? taken.members : {};
+    let candidates = source.filter(function (c) {
+      return c.rarity === rarity && !usedIds[c.id] && !usedNames[c.name];
+    });
+    if (!candidates.length && taken) {
+      candidates = source.filter(function (c) { return c.rarity === rarity && !usedIds[c.id]; });
+    }
+    if (!candidates.length) candidates = source.filter(function (c) { return c.rarity === rarity; });
+    if (!candidates.length) candidates = source;
     const card = candidates[Math.floor(Math.random() * candidates.length)];
+    if (taken) {
+      if (!taken.ids) taken.ids = {};
+      if (!taken.members) taken.members = {};
+      taken.ids[card.id] = true;
+      taken.members[card.name] = true;
+    }
     const isNew = owned(card.id) === 0;
     KLP48.Save.data.cards[card.id] = owned(card.id) + 1;
     KLP48.Save.save();
@@ -142,8 +159,9 @@ KLP48.Cards = (function () {
   // Opens a shop pack: `count` cards, with the first one at least `minRarity`.
   function openPack(count, minRarity, weights, pool) {
     const cards = [];
+    const taken = {};
     for (let i = 0; i < count; i++) {
-      cards.push(grantRandom(i === 0 ? minRarity : null, weights, pool));
+      cards.push(grantRandom(i === 0 ? minRarity : null, weights, pool, taken));
     }
     return cards;
   }
@@ -189,10 +207,11 @@ KLP48.Cards = (function () {
     KLP48.Save.data.points += points;
     KLP48.Save.save();
 
+    const taken = {};
     const cards = [
-      grantRandom(null, STARTER_WEIGHTS, FREE_POOL),
-      grantRandom(null, STARTER_WEIGHTS, FREE_POOL),
-      grantRandom(null, STARTER_WEIGHTS, FREE_POOL)
+      grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken),
+      grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken),
+      grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken)
     ];
     return { ok: true, points: points, streak: streak, cards: cards };
   }
