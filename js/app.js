@@ -2498,14 +2498,6 @@ window.KLP48 = window.KLP48 || {};
     openRewardModal({ points: 0, cards: cards }, { eyebrow: pack.eyebrow, sub: pack.sub });
   }
 
-  const PACK_BURST_SVG =
-    '<svg class="flip-burst" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<g stroke="rgba(255,255,255,0.62)" stroke-width="2.4" stroke-linecap="round">' +
-        '<path d="M60 16v34M60 70v34M22 60h34M64 60h34M34 34l24 24M86 34L62 58M34 86l24-24M86 86L62 62"/>' +
-      "</g>" +
-      '<path d="M16 104c20-8 20-30 36-36 12-5 24 0 36-12 8-8 12-18 16-28" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 8"/>' +
-    "</svg>";
-
   function openRewardModal(result, note) {
     note = note || {};
     packResults = result.cards || [];
@@ -2516,7 +2508,7 @@ window.KLP48 = window.KLP48 || {};
     const count = packResults.length;
     $("rewardEyebrow").textContent = (note.eyebrow || "DAILY PACK OPENED") + " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") +
       (result.points > 0 ? " \u00b7 +" + result.points + " PTS" : "");
-    $("rewardTitle").textContent = "TAP EACH CARD TO REVEAL!";
+    $("rewardTitle").textContent = "TAP A CARD TO REVEAL";
     $("rewardSub").textContent = note.sub ||
       (result.streak > 1
         ? "Daily pack opened \u2014 " + result.streak + "-day streak" + (result.points > 0 ? " with +" + result.points + " bonus points" : "") + "!"
@@ -2532,15 +2524,12 @@ window.KLP48 = window.KLP48 || {};
     // Big packs get a denser grid so a 10-card mega pack still fits the modal.
     $("rewardCards").className = "pack-cards" + (count > 6 ? " is-many" : "");
     $("rewardCards").innerHTML = packResults.map(function (r) {
-      const rarity = KLP48.Cards.RARITIES[r.card.rarity];
-      const backLabel = r.card.rarity === "SSR" ? "\u2605 SSR \u2605" : rarity.label;
       return (
-        '<button class="flip-card rarity-' + r.card.rarity + '" type="button" aria-label="Reveal card">' +
+        '<button class="flip-card" type="button" aria-label="Reveal card">' +
           '<span class="flip-inner">' +
             '<span class="flip-face flip-back">' +
-              PACK_BURST_SVG +
-              '<span class="flip-logo">KLP48</span>' +
-              '<span class="flip-rarity">' + backLabel + "</span>" +
+              '<span class="flip-pill">KLP48</span>' +
+              '<span class="flip-seal"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>' +
             "</span>" +
             '<span class="flip-face flip-front">' +
               '<span class="card rarity-' + r.card.rarity + '">' + cardVisual(r.card, 1, false) + "</span>" +
