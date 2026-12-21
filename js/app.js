@@ -3297,10 +3297,11 @@ window.KLP48 = window.KLP48 || {};
       attemptSound(0);
     }
 
-    // The first interaction anywhere on the film also unlocks the sound.
+    // Touching the opening film is only for skipping the video, never for
+    // starting the soundtrack; the soundtrack tries to autoplay on its own.
     function unlockSound(e) {
       if (!audio || leaving || ready || !looping) return;
-      if (e && e.target && e.target.closest && e.target.closest("#introSkip, #startBtn")) return;
+      if (e && e.target && e.target.closest && e.target.closest("#introFilm")) return;
       if (!audio.paused) return;
       attemptSound(null);
     }
@@ -3362,7 +3363,6 @@ window.KLP48 = window.KLP48 || {};
       clearTimers();
       if (audio) audio.loop = false;
       settle(true, true);
-      if (audio && audio.paused) attemptSound(null);
     }
 
     function leave() {
