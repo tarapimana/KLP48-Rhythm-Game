@@ -2585,7 +2585,6 @@ window.KLP48 = window.KLP48 || {};
     if (wantsPackStage) {
       packModal.classList.add("is-opening");
       $("packStage").hidden = false;
-      packStageTimer = setTimeout(burstPackStage, 900);
     }
     $("rewardModal").classList.add("show");
   }
