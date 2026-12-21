@@ -3223,12 +3223,23 @@ window.KLP48 = window.KLP48 || {};
     if (!film) return;
     if (audio) { try { audio.load(); } catch (err) { /* ignore */ } }
     if (video && !video.getAttribute("src")) {
-      // The opening film always plays at 2K (2560x1440): HEVC keeps the
-      // high-res clip lighter for hardware decoders, with H.264 as fallback
-      // for browsers that cannot decode HEVC.
+      // Pick the rendition the device can actually decode smoothly. Phones and
+      // slow/data-saver connections get the light 720p clip, tablets and
+      // laptops 1080p, and only large desktop screens the 2K clip. HEVC is
+      // used where supported because it keeps the larger clips lighter.
       const hevc = !!(video.canPlayType &&
         (video.canPlayType('video/mp4; codecs="hvc1"') || video.canPlayType('video/mp4; codecs="hev1"')));
-      video.src = hevc && video.dataset.hevcUhd ? video.dataset.hevcUhd : video.dataset.uhd;
+      const conn = navigator.connection || {};
+      const slowNet = /(^|-)2g$/.test(conn.effectiveType || "");
+      const minSide = Math.min(screen.width || 0, screen.height || 0);
+      const coarse = matchMedia("(pointer: coarse)").matches;
+      if (conn.saveData || slowNet || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (coarse && minSide <= 600)) {
+        video.src = video.dataset.sd;
+      } else if (coarse || minSide <= 900) {
+        video.src = hevc && video.dataset.hevcHd ? video.dataset.hevcHd : video.dataset.hd;
+      } else {
+        video.src = hevc && video.dataset.hevcUhd ? video.dataset.hevcUhd : video.dataset.uhd;
+      }
     }
     if (video) {
       const markVideoReady = function () {
