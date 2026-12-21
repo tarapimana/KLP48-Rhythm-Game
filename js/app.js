@@ -2378,12 +2378,13 @@ window.KLP48 = window.KLP48 || {};
     }).join("");
   }
 
+  let oshiPickerOpen = false;
+
   function renderProfile() {
     const data = KLP48.Save.data;
     const name = playerName();
     const input = $("profileName");
     if (input && document.activeElement !== input) input.value = name;
-    $("profileAvatar").textContent = name.slice(0, 1).toUpperCase() || "K";
 
     const lv = fanLevel();
     $("profileLevel").textContent = "LV " + lv.level;
@@ -2391,21 +2392,48 @@ window.KLP48 = window.KLP48 || {};
     $("profileXp").textContent = lv.pct + "% TO LEVEL " + (lv.level + 1);
 
     const card = oshiCard();
-    const plate = $("oshiCard");
+    const avatar = $("profileAvatar");
+    const portrait = $("profilePortrait");
+    const art = $("profilePortraitArt");
+    const empty = $("profilePortraitEmpty");
+    const badge = $("profilePortraitBadge");
     if (card) {
-      plate.className = "oshi-card";
-      plate.innerHTML = '<span class="card rarity-SSR">' + cardVisual(card, KLP48.Cards.owned(card.id), false) + "</span>";
+      portrait.classList.remove("is-empty");
+      art.style.backgroundImage = "url(" + card.art + ")";
+      empty.hidden = true;
+      const rarity = KLP48.Cards.RARITIES[card.rarity] || { stars: 4 };
+      badge.hidden = false;
+      badge.innerHTML = card.rarity + " <span>" + "\u2605".repeat(rarity.stars) + "</span>";
+      $("profilePortraitName").textContent = card.name.toUpperCase();
+      $("profilePortraitMeta").textContent = (card.category || "KERANA KU SUKA").toUpperCase();
+      const idx = KLP48.MEMBERS.indexOf(card.name);
+      $("oshiIndex").textContent = (idx >= 0 ? String(idx + 1).padStart(2, "0") + " / " : "") + "MY OSHI";
       $("oshiName").textContent = card.name.toUpperCase();
       $("oshiMeta").textContent = "SSR \u00b7 " + shortGen(card.gen) + " \u00b7 " + card.appeal + " APPEAL";
       $("oshiFlavor").textContent = '"' + card.flavor + '"';
+      avatar.classList.add("has-photo");
+      avatar.style.backgroundImage = "url(" + card.art + ")";
+      avatar.textContent = "";
     } else {
-      plate.className = "oshi-card is-empty";
-      plate.innerHTML = '<svg aria-hidden="true"><use href="#i-heart"/></svg>';
+      portrait.classList.add("is-empty");
+      art.style.backgroundImage = "";
+      empty.hidden = false;
+      badge.hidden = true;
+      $("profilePortraitName").textContent = "NO OSHI YET";
+      $("profilePortraitMeta").textContent = "KERANA KU SUKA";
+      $("oshiIndex").textContent = "MY OSHI";
       $("oshiName").textContent = "NO OSHI YET";
       $("oshiMeta").textContent = "PICK THE MEMBER YOU CHEER FOR";
-      $("oshiFlavor").textContent = "Your oshi's stage card sits here. Pick one from the roster below.";
+      $("oshiFlavor").textContent = "Pick the member you cheer for from the roster below.";
+      avatar.classList.remove("has-photo");
+      avatar.style.backgroundImage = "";
+      avatar.textContent = name.slice(0, 1).toUpperCase() || "K";
     }
     $("oshiClearBtn").hidden = !card;
+    const wrap = $("oshiPickerWrap");
+    if (wrap) wrap.hidden = !oshiPickerOpen;
+    const changeBtn = $("oshiChangeBtn");
+    if (changeBtn) changeBtn.setAttribute("aria-expanded", oshiPickerOpen ? "true" : "false");
 
     $("oshiPicker").querySelectorAll(".oshi-chip").forEach(function (chip) {
       const on = chip.dataset.oshi === (data.profile.oshi || "");
@@ -2432,7 +2460,10 @@ window.KLP48 = window.KLP48 || {};
     const clean = String(value || "").replace(/\s+/g, " ").slice(0, 16);
     KLP48.Save.data.profile.name = clean;
     KLP48.Save.save();
-    $("profileAvatar").textContent = (clean.trim() || "K").slice(0, 1).toUpperCase();
+    const avatar = $("profileAvatar");
+    if (avatar && !avatar.classList.contains("has-photo")) {
+      avatar.textContent = (clean.trim() || "K").slice(0, 1).toUpperCase();
+    }
   }
 
   // Leaving the field tidies the name: no outer spaces, no empty handle.
@@ -3272,6 +3303,7 @@ window.KLP48 = window.KLP48 || {};
     // whatever screen the player opened it from. The library header mirrors it.
     function openProfile() {
       if (currentScreen !== "profile") profileReturn = currentScreen === "game" ? "menu" : currentScreen;
+      oshiPickerOpen = !KLP48.Save.data.profile.oshi;
       showScreen("profile");
     }
     $("playerChip").addEventListener("click", openProfile);
@@ -3293,6 +3325,14 @@ window.KLP48 = window.KLP48 || {};
       if (chip) setOshi(chip.dataset.oshi);
     });
     $("oshiClearBtn").addEventListener("click", function () { setOshi(null); });
+    $("oshiChangeBtn").addEventListener("click", function () {
+      oshiPickerOpen = !oshiPickerOpen;
+      renderProfile();
+      if (oshiPickerOpen) {
+        const wrap = $("oshiPickerWrap");
+        if (wrap && wrap.scrollIntoView) wrap.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
 
     function openShopFree() {
       showShopTab("free");

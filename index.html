@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220bv">
+<link rel="stylesheet" href="css/style.css?v=20261220bw">
 </head>
 <body data-screen="title">
 
@@ -1060,6 +1060,7 @@
             </span>
           </span>
         </div>
+        <span class="profile-edition">KERANA KU SUKA &middot; 6TH SINGLE</span>
         <button class="lobby-menu-btn" id="profileMenuBtn" type="button" aria-label="Settings">
           <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
           <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
@@ -1067,46 +1068,72 @@
           <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
         </button>
       </header>
-      <header class="profile-head">
-        <span class="profile-avatar" id="profileAvatar">K</span>
-        <div class="profile-id">
-          <span class="eyebrow">MY PROFILE</span>
-          <input class="profile-name" id="profileName" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Your player name">
-          <small class="profile-hint">TAP YOUR NAME TO RENAME</small>
-        </div>
-        <div class="profile-level">
-          <span class="eyebrow">FAN LEVEL</span>
-          <b id="profileLevel">LV 1</b>
-          <span class="lv-bar big"><u id="profileLevelBar"></u></span>
-          <small id="profileXp">0% TO NEXT LEVEL</small>
-        </div>
-      </header>
 
-      <div class="profile-oshi">
-        <div class="oshi-card" id="oshiCard" aria-hidden="true"></div>
-        <div class="oshi-info">
-          <span class="eyebrow">MY OSHI</span>
-          <h2 id="oshiName">NO OSHI YET</h2>
-          <div class="oshi-meta" id="oshiMeta">PICK THE MEMBER YOU CHEER FOR</div>
-          <p class="oshi-flavor" id="oshiFlavor">Your oshi's stage card sits here. Pick one from the roster below.</p>
-        </div>
-      </div>
+      <div class="profile-sheet">
+        <div class="profile-main">
+          <header class="profile-head">
+            <span class="profile-avatar" id="profileAvatar" aria-hidden="true">K</span>
+            <div class="profile-id">
+              <span class="eyebrow">PLAYER PROFILE</span>
+              <input class="profile-name" id="profileName" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Your player name">
+              <small class="profile-hint">TAP YOUR NAME TO RENAME</small>
+            </div>
+          </header>
 
-      <div class="oshi-picker-wrap">
-        <div class="oshi-picker-head">
-          <span class="eyebrow">CHOOSE YOUR OSHI</span>
-          <button class="oshi-clear" id="oshiClearBtn" type="button" hidden>CLEAR</button>
-        </div>
-        <div class="oshi-picker" id="oshiPicker" role="group" aria-label="Pick your oshi"></div>
-      </div>
+          <div class="profile-level-line">
+            <span class="profile-level-text">FAN LEVEL <b id="profileLevel">LV 1</b> &middot; <span id="profileXp">0% TO LEVEL 2</span></span>
+            <span class="lv-bar big"><u id="profileLevelBar"></u></span>
+          </div>
 
-      <div class="profile-stats">
-        <div class="stat"><b id="profilePlays">0</b><small>LIVES PLAYED</small></div>
-        <div class="stat"><b id="profileBest">0</b><small>BEST SCORE</small></div>
-        <div class="stat"><b id="profileCards">0/0</b><small>CARDS OWNED</small></div>
-        <div class="stat"><b id="profilePoints">0</b><small>POINTS</small></div>
-        <div class="stat"><b id="profileDiamonds">0</b><small>DIAMONDS</small></div>
-        <div class="stat"><b id="profileStreak">0</b><small>DAY STREAK</small></div>
+          <div class="profile-oshi">
+            <div class="oshi-info">
+              <span class="eyebrow" id="oshiIndex">MY OSHI</span>
+              <h2 id="oshiName">NO OSHI YET</h2>
+              <span class="oshi-rule" aria-hidden="true"></span>
+              <div class="oshi-meta" id="oshiMeta">PICK THE MEMBER YOU CHEER FOR</div>
+              <p class="oshi-flavor" id="oshiFlavor">Pick the member you cheer for from the roster below.</p>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat"><b id="profilePlays">0</b><small>LIVES PLAYED</small></div>
+            <div class="stat"><b id="profileBest">0</b><small>BEST SCORE</small></div>
+            <div class="stat"><b id="profileCards">0/0</b><small>CARDS OWNED</small></div>
+            <div class="stat"><b id="profilePoints">0</b><small>POINTS</small></div>
+            <div class="stat"><b id="profileDiamonds">0</b><small>DIAMONDS</small></div>
+            <div class="stat"><b id="profileStreak">0</b><small>DAY STREAK</small></div>
+          </div>
+
+          <div class="profile-actions">
+            <button class="profile-change-btn" id="oshiChangeBtn" type="button" aria-expanded="false" aria-controls="oshiPickerWrap">CHANGE OSHI</button>
+            <button class="oshi-clear profile-clear-btn" id="oshiClearBtn" type="button" hidden>CLEAR</button>
+          </div>
+
+          <div class="oshi-picker-wrap" id="oshiPickerWrap" hidden>
+            <div class="oshi-picker-head">
+              <span class="eyebrow">CHOOSE YOUR OSHI</span>
+            </div>
+            <div class="oshi-picker" id="oshiPicker" role="group" aria-label="Pick your oshi"></div>
+          </div>
+        </div>
+
+        <aside class="profile-side" aria-label="Oshi portrait">
+          <figure class="profile-portrait" id="profilePortrait">
+            <span class="profile-tape" aria-hidden="true"></span>
+            <div class="profile-portrait-art" id="profilePortraitArt">
+              <span class="profile-portrait-empty" id="profilePortraitEmpty" aria-hidden="true"><svg><use href="#i-heart"/></svg></span>
+            </div>
+            <span class="profile-portrait-badge" id="profilePortraitBadge" hidden>SSR <span>&#9733;&#9733;&#9733;&#9733;</span></span>
+            <figcaption class="profile-portrait-cap">
+              <b id="profilePortraitName">NO OSHI YET</b>
+              <small id="profilePortraitMeta">KERANA KU SUKA</small>
+            </figcaption>
+            <span class="profile-portrait-env" aria-hidden="true">
+              <svg><use href="#i-mail"/></svg>
+              <i><svg><use href="#i-heart"/></svg></i>
+            </span>
+          </figure>
+        </aside>
       </div>
     </div>
   </section>
@@ -1699,11 +1726,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220bv"></script>
-<script src="js/charts.js?v=20261220bv"></script>
-<script src="js/cards.js?v=20261220bv"></script>
-<script src="js/save.js?v=20261220bv"></script>
-<script src="js/game.js?v=20261220bv"></script>
-<script src="js/app.js?v=20261220bv"></script>
+<script src="js/data.js?v=20261220bw"></script>
+<script src="js/charts.js?v=20261220bw"></script>
+<script src="js/cards.js?v=20261220bw"></script>
+<script src="js/save.js?v=20261220bw"></script>
+<script src="js/game.js?v=20261220bw"></script>
+<script src="js/app.js?v=20261220bw"></script>
 </body>
 </html>
