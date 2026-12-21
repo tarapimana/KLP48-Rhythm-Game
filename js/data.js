@@ -22,18 +22,20 @@ KLP48.MEMBERS = [
 // KLP48.dailyMissions), so the board rotates daily. Progress is measured from
 // the day's own activity, not lifetime totals.
 KLP48.MISSIONS = [
-  { id: "first-stage", title: "FIRST STAGE", desc: "Play a live today", metric: "plays", target: 1, reward: 100, icon: "i-play" },
-  { id: "warm-up", title: "WARM UP", desc: "Play 3 lives today", metric: "plays", target: 3, reward: 150, icon: "i-music" },
-  { id: "stage-regular", title: "STAGE REGULAR", desc: "Play 10 lives today", metric: "plays", target: 10, reward: 300, icon: "i-music" },
-  { id: "stage-star", title: "STAGE STAR", desc: "Play 25 lives today", metric: "plays", target: 25, reward: 600, icon: "i-play" },
-  { id: "card-scout", title: "CARD SCOUT", desc: "Collect 3 different cards", metric: "cards", target: 3, reward: 150, icon: "i-cards" },
-  { id: "card-swipe", title: "CARD SWIPE", desc: "Collect 5 different cards", metric: "cards", target: 5, reward: 250, icon: "i-cards" },
-  { id: "card-hunter", title: "CARD HUNTER", desc: "Collect 10 different cards", metric: "cards", target: 10, reward: 400, icon: "i-cards" },
-  { id: "card-collector", title: "COLLECTOR", desc: "Collect 25 different cards", metric: "cards", target: 25, reward: 650, icon: "i-cards" },
-  { id: "mid-roller", title: "MID ROLLER", desc: "Reach 25,000 in a live", metric: "best", target: 25000, reward: 250, icon: "i-star" },
-  { id: "high-roller", title: "HIGH ROLLER", desc: "Reach 50,000 in a live", metric: "best", target: 50000, reward: 500, icon: "i-star" },
-  { id: "stage-legend", title: "STAGE LEGEND", desc: "Reach 100,000 in a live", metric: "best", target: 100000, reward: 750, icon: "i-star" },
-  { id: "daily-dip", title: "DAILY DIP", desc: "Claim today's daily pack", metric: "claims", target: 1, reward: 150, icon: "i-gift" }
+  // tier: easy / medium / hard. Every mission pays points, fan XP, one or more
+  // free Kerana Ku Suka / Green Flash cards, and diamonds.
+  { id: "first-stage", title: "FIRST STAGE", desc: "Play a live today", metric: "plays", target: 1, tier: "easy", reward: 100, xp: 20, cards: 1, diamonds: 2, icon: "i-play" },
+  { id: "warm-up", title: "WARM UP", desc: "Play 3 lives today", metric: "plays", target: 3, tier: "easy", reward: 150, xp: 30, cards: 1, diamonds: 3, icon: "i-music" },
+  { id: "stage-regular", title: "STAGE REGULAR", desc: "Play 10 lives today", metric: "plays", target: 10, tier: "medium", reward: 300, xp: 60, cards: 1, diamonds: 6, icon: "i-music" },
+  { id: "stage-star", title: "STAGE STAR", desc: "Play 25 lives today", metric: "plays", target: 25, tier: "hard", reward: 600, xp: 120, cards: 2, diamonds: 12, icon: "i-play" },
+  { id: "card-scout", title: "CARD SCOUT", desc: "Collect 3 different cards", metric: "cards", target: 3, tier: "easy", reward: 150, xp: 30, cards: 1, diamonds: 3, icon: "i-cards" },
+  { id: "card-swipe", title: "CARD SWIPE", desc: "Collect 5 different cards", metric: "cards", target: 5, tier: "medium", reward: 250, xp: 50, cards: 1, diamonds: 5, icon: "i-cards" },
+  { id: "card-hunter", title: "CARD HUNTER", desc: "Collect 10 different cards", metric: "cards", target: 10, tier: "medium", reward: 400, xp: 80, cards: 1, diamonds: 8, icon: "i-cards" },
+  { id: "card-collector", title: "COLLECTOR", desc: "Collect 25 different cards", metric: "cards", target: 25, tier: "hard", reward: 650, xp: 130, cards: 2, diamonds: 13, icon: "i-cards" },
+  { id: "mid-roller", title: "MID ROLLER", desc: "Reach 25,000 in a live", metric: "best", target: 25000, tier: "medium", reward: 250, xp: 50, cards: 1, diamonds: 5, icon: "i-star" },
+  { id: "high-roller", title: "HIGH ROLLER", desc: "Reach 50,000 in a live", metric: "best", target: 50000, tier: "hard", reward: 500, xp: 100, cards: 2, diamonds: 10, icon: "i-star" },
+  { id: "stage-legend", title: "STAGE LEGEND", desc: "Reach 100,000 in a live", metric: "best", target: 100000, tier: "hard", reward: 750, xp: 150, cards: 2, diamonds: 15, icon: "i-star" },
+  { id: "daily-dip", title: "DAILY DIP", desc: "Claim today's daily pack", metric: "claims", target: 1, tier: "easy", reward: 150, xp: 30, cards: 1, diamonds: 3, icon: "i-gift" }
 ];
 
 KLP48.MISSIONS_PER_DAY = 5;

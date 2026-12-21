@@ -326,7 +326,7 @@ window.KLP48 = window.KLP48 || {};
 
   function fanLevel() {
     const s = KLP48.Save.data;
-    const xp = s.stats.totalPlays * 30 + Math.floor(s.points / 10) + ownedCardCount() * 40;
+    const xp = (s.stats.xp || 0) + s.stats.totalPlays * 30 + Math.floor(s.points / 10) + ownedCardCount() * 40;
     const NEED = 300;
     return { level: 1 + Math.floor(xp / NEED), pct: Math.round((xp % NEED) / NEED * 100) };
   }
@@ -1781,6 +1781,10 @@ window.KLP48 = window.KLP48 || {};
     if (!title) return null;
     const points = typeof msg.points === "number" && isFinite(msg.points) && msg.points > 0
       ? Math.round(msg.points) : 0;
+    const xp = typeof msg.xp === "number" && isFinite(msg.xp) && msg.xp > 0
+      ? Math.round(msg.xp) : 0;
+    const diamonds = typeof msg.diamonds === "number" && isFinite(msg.diamonds) && msg.diamonds > 0
+      ? Math.round(msg.diamonds) : 0;
     const cardIds = [];
     if (Array.isArray(msg.cardIds)) {
       msg.cardIds.forEach(function (id) {
@@ -1789,7 +1793,7 @@ window.KLP48 = window.KLP48 || {};
         }
       });
     }
-    if (!points && !cardIds.length) return null;
+    if (!points && !xp && !diamonds && !cardIds.length) return null;
     const store = mailboxStore();
     store.seq += 1;
     const entry = {
@@ -1798,6 +1802,8 @@ window.KLP48 = window.KLP48 || {};
       title: title,
       body: typeof msg.body === "string" ? msg.body.slice(0, 240) : "",
       points: points,
+      xp: xp,
+      diamonds: diamonds,
       cardIds: cardIds,
       claimed: !!msg.claimed,
       at: Date.now()
@@ -1824,6 +1830,13 @@ window.KLP48 = window.KLP48 || {};
     const rewards = [];
     if (msg.points > 0) {
       rewards.push('<span class="mail-reward is-pts"><i>P</i>+' + msg.points.toLocaleString() + " PTS</span>");
+    }
+    if (msg.xp > 0) {
+      rewards.push('<span class="mail-reward is-xp"><i>XP</i>+' + msg.xp.toLocaleString() + " XP</span>");
+    }
+    if (msg.diamonds > 0) {
+      rewards.push('<span class="mail-reward is-gems"><svg aria-hidden="true"><use href="#i-diamond"/></svg>+' +
+        msg.diamonds.toLocaleString() + " GEMS</span>");
     }
     if (cards.length) {
       rewards.push('<span class="mail-reward is-cards"><svg aria-hidden="true"><use href="#i-cards"/></svg>+' +
@@ -1904,12 +1917,14 @@ window.KLP48 = window.KLP48 || {};
       cards.push({ card: card, isNew: isNew });
     });
     if (msg.points > 0) KLP48.Save.data.points += msg.points;
+    if (msg.xp > 0) KLP48.Save.earnXp(msg.xp);
+    if (msg.diamonds > 0) KLP48.Save.earnDiamonds(msg.diamonds);
     msg.claimed = true;
     KLP48.Save.save();
     refreshHeader();
     renderMailbox();
-    if (cards.length) {
-      openRewardModal({ points: msg.points || 0, cards: cards }, {
+    if (cards.length || msg.points || msg.xp || msg.diamonds) {
+      openRewardModal({ points: msg.points || 0, xp: msg.xp || 0, diamonds: msg.diamonds || 0, cards: cards }, {
         eyebrow: "MAILBOX REWARD",
         sub: msg.title + " \u2014 reward delivered from your mailbox."
       });
@@ -2047,7 +2062,7 @@ window.KLP48 = window.KLP48 || {};
       const value = Math.min(missionMetric(m.metric, scope), m.target);
       const isDone = !!claimed[m.id];
       const ready = !isDone && value >= m.target;
-      if (isDone) { done++; earned += m.reward; cards++; } else { leftPts += m.reward; }
+      if (isDone) { done++; earned += m.reward; cards += m.cards || 1; } else { leftPts += m.reward; }
       const pct = isDone ? 100 : (m.target ? Math.round(value / m.target * 100) : 100);
       const frac = isDone ? m.target.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US")
         : value.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US");
@@ -2059,9 +2074,11 @@ window.KLP48 = window.KLP48 || {};
             "<small>" + m.desc + "</small>" +
             '<div class="mission-progress"><span class="mission-bar"><i style="width:' + pct + '%"></i></span><em>' + frac + "</em></div>" +
           "</div>" +
-          '<span class="mission-reward" aria-label="Reward: ' + m.reward + ' points and 1 card">' +
+          '<span class="mission-reward" aria-label="Reward: ' + m.reward + ' points, ' + m.xp + ' XP, ' + (m.cards || 1) + ' free card' + ((m.cards || 1) === 1 ? "" : "s") + ' and ' + m.diamonds + ' diamonds">' +
             '<span class="mission-reward-pts"><i>P</i><b>+' + m.reward.toLocaleString("en-US") + "</b><small>PTS</small></span>" +
-            '<span class="mission-reward-card"><i><svg aria-hidden="true"><use href="#i-cards"/></svg></i><b>1</b><small>CARD</small></span>' +
+            '<span class="mission-reward-xp"><i>XP</i><b>+' + m.xp.toLocaleString("en-US") + "</b><small>XP</small></span>" +
+            '<span class="mission-reward-card"><i><svg aria-hidden="true"><use href="#i-cards"/></svg></i><b>' + (m.cards || 1) + "</b><small>CARD" + ((m.cards || 1) === 1 ? "" : "S") + "</small></span>" +
+            '<span class="mission-reward-gem"><i><svg aria-hidden="true"><use href="#i-diamond"/></svg></i><b>+' + m.diamonds.toLocaleString("en-US") + "</b><small>DMND</small></span>" +
           "</span>" +
           '<button class="mission-claim" type="button" data-mission="' + m.id + '"' + (ready ? "" : " disabled") + ">" +
             (isDone ? "CLAIMED" : ready ? "CLAIM" : "GO") +
@@ -2104,21 +2121,31 @@ window.KLP48 = window.KLP48 || {};
     if (!mission || store.claimed[id]) return;
     if (missionMetric(mission.metric, scope) < mission.target) return;
     store.claimed[id] = true;
+    const cardCount = mission.cards || 1;
     KLP48.Save.earn(mission.reward);
-    const card = KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
+    KLP48.Save.earnXp(mission.xp || 0);
+    KLP48.Save.earnDiamonds(mission.diamonds || 0);
+    const cards = [];
+    for (let i = 0; i < cardCount; i++) {
+      cards.push(KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL));
+    }
+    const rewardLine = "+" + mission.reward + " points, +" + (mission.xp || 0) + " XP, " +
+      cardCount + " free card" + (cardCount === 1 ? "" : "s") + " and +" + (mission.diamonds || 0) + " diamonds";
     deliverMailboxMessage({
       kind: "mission",
       title: "MISSION \u00b7 " + mission.title,
-      body: mission.desc + " \u2014 cleared for +" + mission.reward + " points and 1 card.",
+      body: mission.desc + " \u2014 cleared for " + rewardLine + ".",
       points: mission.reward,
-      cardIds: [card.card.id],
+      xp: mission.xp || 0,
+      diamonds: mission.diamonds || 0,
+      cardIds: cards.map(function (c) { return c.card.id; }),
       claimed: true
     });
     refreshHeader();
     renderMissions();
-    openRewardModal({ points: mission.reward, cards: [card] }, {
+    openRewardModal({ points: mission.reward, xp: mission.xp || 0, diamonds: mission.diamonds || 0, cards: cards }, {
       eyebrow: "MISSION COMPLETE",
-      sub: mission.title + " cleared \u2014 +" + mission.reward + " points and 1 Kerana Ku Suka or Green Flash card!"
+      sub: mission.title + " cleared \u2014 " + rewardLine + "! Free cards come from Kerana Ku Suka or Green Flash."
     });
   }
 
@@ -2262,6 +2289,14 @@ window.KLP48 = window.KLP48 || {};
       (result.streak > 1
         ? "Daily pack opened \u2014 " + result.streak + "-day streak" + (result.points > 0 ? " with +" + result.points + " bonus points" : "") + "!"
         : "Daily pack opened" + (result.points > 0 ? " \u2014 +" + result.points + " points!" : "."));
+    const bonus = $("rewardBonus");
+    if (bonus) {
+      const chips = [];
+      if (result.xp > 0) chips.push('<span class="pack-bonus-chip is-xp"><i>XP</i>+' + result.xp.toLocaleString() + " XP</span>");
+      if (result.diamonds > 0) chips.push('<span class="pack-bonus-chip is-gems"><svg aria-hidden="true"><use href="#i-diamond"/></svg>+' + result.diamonds.toLocaleString() + " DIAMONDS</span>");
+      bonus.innerHTML = chips.join("");
+      bonus.hidden = !chips.length;
+    }
     // Big packs get a denser grid so a 10-card mega pack still fits the modal.
     $("rewardCards").className = "pack-cards" + (count > 6 ? " is-many" : "");
     $("rewardCards").innerHTML = packResults.map(function (r) {

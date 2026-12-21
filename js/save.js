@@ -46,7 +46,7 @@ KLP48.Save = (function () {
         noteSpeed: 5, vibration: true, audioOffset: 0,
         bgmVolume: 100, touchVolume: 100
       },
-      stats: { totalPlays: 0 }
+      stats: { totalPlays: 0, xp: 0 }
     };
   }
 
@@ -128,6 +128,10 @@ KLP48.Save = (function () {
       if (typeof m.title !== "string" || !m.title.trim()) continue;
       const points = typeof m.points === "number" && isFinite(m.points) && m.points > 0
         ? clampInt(m.points, 0, 1e9) : 0;
+      const xp = typeof m.xp === "number" && isFinite(m.xp) && m.xp > 0
+        ? clampInt(m.xp, 0, 1e9) : 0;
+      const diamonds = typeof m.diamonds === "number" && isFinite(m.diamonds) && m.diamonds > 0
+        ? clampInt(m.diamonds, 0, 1e9) : 0;
       const cardIds = [];
       if (Array.isArray(m.cardIds)) {
         for (const id of m.cardIds) {
@@ -136,13 +140,15 @@ KLP48.Save = (function () {
           if (cardIds.length >= 40) break;
         }
       }
-      if (!points && !cardIds.length) continue;
+      if (!points && !xp && !diamonds && !cardIds.length) continue;
       out.messages.push({
         id: m.id.slice(0, 64),
         kind: m.kind,
         title: m.title.slice(0, 80),
         body: typeof m.body === "string" ? m.body.slice(0, 240) : "",
         points: points,
+        xp: xp,
+        diamonds: diamonds,
         cardIds: cardIds,
         claimed: !!m.claimed,
         at: typeof m.at === "number" && isFinite(m.at) ? m.at : Date.now()
@@ -170,6 +176,7 @@ KLP48.Save = (function () {
           if (!isObj(data.missions.claimed)) data.missions.claimed = {};
           if (typeof data.missions.day !== "string") data.missions.day = "";
           if (typeof data.missions.best !== "number" || !isFinite(data.missions.best) || data.missions.best < 0) data.missions.best = 0;
+          if (typeof data.stats.xp !== "number" || !isFinite(data.stats.xp) || data.stats.xp < 0) data.stats.xp = 0;
           data.weekly = Object.assign(defaults().weekly, parsed.weekly || {});
           data.weekly.base = Object.assign(defaults().weekly.base, (parsed.weekly && parsed.weekly.base) || {});
           if (!isObj(data.weekly.claimed)) data.weekly.claimed = {};
@@ -330,6 +337,14 @@ KLP48.Save = (function () {
     data.points += Math.max(0, Math.round(amount || 0));
     save();
     return data.points;
+  }
+
+  // Fan XP from missions; fan level adds this to XP earned from plays, points
+  // and cards.
+  function earnXp(amount) {
+    data.stats.xp = (data.stats.xp || 0) + Math.max(0, Math.round(amount || 0));
+    save();
+    return data.stats.xp;
   }
 
   // Spends points on a shop pack. Returns false (and changes nothing) when the
@@ -673,11 +688,20 @@ KLP48.Save = (function () {
 
     if (src.stats != null && !isObj(src.stats)) {
       errors.push('"stats" must be an object.');
-    } else if (isObj(src.stats) && src.stats.totalPlays != null) {
-      if (typeof src.stats.totalPlays !== "number" || !isFinite(src.stats.totalPlays) || src.stats.totalPlays < 0) {
-        errors.push('"stats.totalPlays" is invalid.');
-      } else {
-        clean.stats.totalPlays = clampInt(src.stats.totalPlays, 0, 1e6);
+    } else if (isObj(src.stats)) {
+      if (src.stats.totalPlays != null) {
+        if (typeof src.stats.totalPlays !== "number" || !isFinite(src.stats.totalPlays) || src.stats.totalPlays < 0) {
+          errors.push('"stats.totalPlays" is invalid.');
+        } else {
+          clean.stats.totalPlays = clampInt(src.stats.totalPlays, 0, 1e6);
+        }
+      }
+      if (src.stats.xp != null) {
+        if (typeof src.stats.xp !== "number" || !isFinite(src.stats.xp) || src.stats.xp < 0) {
+          errors.push('"stats.xp" is invalid.');
+        } else {
+          clean.stats.xp = clampInt(src.stats.xp, 0, 1e9);
+        }
       }
     }
 
@@ -718,12 +742,14 @@ KLP48.Save = (function () {
     dayKey: dayKey,
     weekKey: weekKey,
     earn: earn,
+    earnXp: earnXp,
     spend: spend,
     earnDiamonds: earnDiamonds,
     spendDiamonds: spendDiamonds,
     exportJSON: exportJSON,
     importJSON: importJSON,
     points: function () { return data.points; },
-    diamonds: function () { return data.diamonds; }
+    diamonds: function () { return data.diamonds; },
+    xp: function () { return data.stats.xp || 0; }
   };
 })();
