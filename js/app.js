@@ -1856,6 +1856,7 @@ window.KLP48 = window.KLP48 || {};
     event: { label: "EVENT", icon: "#i-gift" }
   };
   let mailFilter = "all";
+  let mailSelected = null;
 
   function mailboxStore() {
     const data = KLP48.Save.data;
@@ -1937,55 +1938,106 @@ window.KLP48 = window.KLP48 || {};
     return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
   }
 
-  function mailboxItemHtml(msg) {
+  function mailboxCards(msg) {
+    return (msg.cardIds || []).map(function (id) { return KLP48.Cards.get(id); }).filter(Boolean);
+  }
+
+  function mailboxRewardSummary(msg) {
+    const bits = [];
+    if (msg.points > 0) bits.push("+" + msg.points.toLocaleString() + " PTS");
+    if (msg.xp > 0) bits.push("+" + msg.xp.toLocaleString() + " XP");
+    if (msg.diamonds > 0) bits.push("+" + msg.diamonds.toLocaleString() + " GEMS");
+    const cards = mailboxCards(msg);
+    if (cards.length) bits.push("+" + cards.length + " CARD" + (cards.length === 1 ? "" : "S"));
+    return bits.join(" \u00b7 ");
+  }
+
+  function mailboxRowHtml(msg) {
     const meta = MAIL_KINDS[msg.kind] || MAIL_KINDS.event;
-    const cards = (msg.cardIds || []).map(function (id) {
-      return KLP48.Cards.get(id);
-    }).filter(Boolean);
-    const rewards = [];
+    const selected = msg.id === mailSelected;
+    return (
+      '<article class="mail-row is-' + msg.kind + (msg.claimed ? " is-claimed" : " is-unclaimed") + (selected ? " is-selected" : "") + '"' +
+        ' data-mail-id="' + escapeHtml(msg.id) + '" role="button" tabindex="0" aria-pressed="' + (selected ? "true" : "false") + '">' +
+        '<span class="mail-row-ico" aria-hidden="true"><svg><use href="' + meta.icon + '"/></svg></span>' +
+        '<span class="mail-row-copy">' +
+          '<b class="mail-row-title">' + escapeHtml(msg.title) + "</b>" +
+          '<span class="mail-row-meta"><span class="mail-row-kind">' + meta.label + "</span>" +
+            '<span class="mail-row-summary">' + (mailboxRewardSummary(msg) || "REWARD") + "</span></span>" +
+        "</span>" +
+        '<time class="mail-row-date" datetime="' + new Date(msg.at || Date.now()).toISOString() + '">' + mailboxDateText(msg.at) + "</time>" +
+        (msg.claimed
+          ? '<span class="mail-row-done" aria-label="Received">&#10003;</span>'
+          : '<button class="mail-row-btn" type="button" data-mail-claim="' + escapeHtml(msg.id) + '" aria-label="Receive reward">&#8595;</button>') +
+      "</article>"
+    );
+  }
+
+  function mailboxAttachHtml(msg) {
+    const cards = mailboxCards(msg);
+    const parts = [];
     if (msg.points > 0) {
-      rewards.push('<span class="mail-reward is-pts"><i>P</i>+' + msg.points.toLocaleString() + " PTS</span>");
+      parts.push('<span class="mail-big-reward is-pts"><i class="mail-big-ico">P</i><b>+' + msg.points.toLocaleString() + "</b><small>POINTS</small></span>");
     }
     if (msg.xp > 0) {
-      rewards.push('<span class="mail-reward is-xp"><i>XP</i>+' + msg.xp.toLocaleString() + " XP</span>");
+      parts.push('<span class="mail-big-reward is-xp"><i class="mail-big-ico">XP</i><b>+' + msg.xp.toLocaleString() + "</b><small>FAN XP</small></span>");
     }
     if (msg.diamonds > 0) {
-      rewards.push('<span class="mail-reward is-gems"><svg aria-hidden="true"><use href="#i-diamond"/></svg>+' +
-        msg.diamonds.toLocaleString() + " GEMS</span>");
+      parts.push('<span class="mail-big-reward is-gems"><i class="mail-big-ico"><svg aria-hidden="true"><use href="#i-diamond"/></svg></i><b>+' + msg.diamonds.toLocaleString() + "</b><small>DIAMONDS</small></span>");
     }
-    if (cards.length) {
-      rewards.push('<span class="mail-reward is-cards"><svg aria-hidden="true"><use href="#i-cards"/></svg>+' +
-        cards.length + " CARD" + (cards.length === 1 ? "" : "S") + "</span>");
-    }
-    const thumbs = cards.map(function (card) {
-      return (
-        '<span class="mail-card rarity-' + card.rarity + '">' +
+    cards.forEach(function (card) {
+      parts.push(
+        '<span class="mail-card mail-card-big rarity-' + card.rarity + '">' +
           '<span class="mail-card-art" style="background-image:url(' + card.art + ')"></span>' +
           '<span class="mail-card-badge">' + card.rarity + "</span>" +
           "<em>" + escapeHtml(card.name.toUpperCase()) + "</em>" +
         "</span>"
       );
-    }).join("");
+    });
+    return parts.join("");
+  }
+
+  function mailDetailHtml(msg) {
+    if (!msg) {
+      return (
+        '<div class="mail-letter mail-letter-empty">' +
+          '<span class="mail-letter-empty-ico" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>' +
+          "<b>NO LETTER SELECTED</b>" +
+          "<span>Claim your daily bonus or clear a mission and the reward letter lands here.</span>" +
+        "</div>"
+      );
+    }
+    const meta = MAIL_KINDS[msg.kind] || MAIL_KINDS.event;
+    const summary = mailboxRewardSummary(msg);
+    const body = msg.body || "Thank you for being part of Bintang Ritma. Your " + meta.label.toLowerCase() + " reward is attached to this letter.";
     return (
-      '<article class="mail-item is-' + msg.kind + (msg.claimed ? " is-claimed" : " is-unclaimed") + '">' +
-        '<span class="mail-item-ico" aria-hidden="true"><svg><use href="' + meta.icon + '"/></svg></span>' +
-        '<div class="mail-item-body">' +
-          '<div class="mail-item-top">' +
-            '<span class="mail-item-kind">' + meta.label + "</span>" +
-            '<time class="mail-item-date" datetime="' + new Date(msg.at).toISOString() + '">' + mailboxDateText(msg.at) + "</time>" +
+      '<article class="mail-letter is-' + msg.kind + '">' +
+        '<div class="mail-letter-band" aria-hidden="true"><span class="mail-letter-seal"><svg><use href="#i-heart"/></svg></span></div>' +
+        '<div class="mail-letter-head">' +
+          '<div class="mail-letter-title">' +
+            "<small>KLP48 OFFICIAL \u00b7 " + meta.label + "</small>" +
+            "<h2>" + escapeHtml(msg.title) + "</h2>" +
+            '<time datetime="' + new Date(msg.at || Date.now()).toISOString() + '">' + mailboxDateText(msg.at) + "</time>" +
           "</div>" +
-          '<b class="mail-item-title">' + escapeHtml(msg.title) + "</b>" +
-          (msg.body ? '<p class="mail-item-text">' + escapeHtml(msg.body) + "</p>" : "") +
-          '<div class="mail-item-rewards">' + rewards.join("") + "</div>" +
-          (thumbs ? '<div class="mail-cards">' + thumbs + "</div>" : "") +
+          '<span class="mail-stamp" aria-hidden="true">BINTANG<br>RITMA<br>POST</span>' +
         "</div>" +
-        '<div class="mail-item-side">' +
+        '<p class="mail-letter-body">' + escapeHtml(body) + "</p>" +
+        '<div class="mail-attach">' +
+          "<small>ATTACHED REWARD" + (summary ? " \u00b7 " + summary : "") + "</small>" +
+          '<div class="mail-attach-grid">' + mailboxAttachHtml(msg) + "</div>" +
+        "</div>" +
+        '<div class="mail-letter-foot">' +
           (msg.claimed
-            ? '<span class="mail-claimed">RECEIVED</span>'
-            : '<button class="mail-claim" type="button" data-mail-claim="' + escapeHtml(msg.id) + '">CLAIM</button>') +
+            ? '<span class="mail-received-tag">REWARD RECEIVED</span>'
+            : '<button class="mail-receive" type="button" data-mail-claim="' + escapeHtml(msg.id) + '">RECEIVE REWARD</button>') +
         "</div>" +
       "</article>"
     );
+  }
+
+  function renderMailDetail(msg) {
+    const detail = $("mailDetail");
+    if (!detail) return;
+    detail.innerHTML = mailDetailHtml(msg);
   }
 
   function renderMailbox() {
@@ -1996,14 +2048,23 @@ window.KLP48 = window.KLP48 || {};
     const unclaimed = all.filter(function (m) { return !m.claimed; }).length;
     const count = $("mailCount");
     if (count) {
-      count.textContent = shown.length + " MESSAGE" + (shown.length === 1 ? "" : "S") +
-        (unclaimed ? " \u00b7 " + unclaimed + " UNCLAIMED" : "");
+      count.textContent = shown.length + " MESSAGE" + (shown.length === 1 ? "" : "S");
     }
-    $("mailTabs").querySelectorAll(".mail-tab").forEach(function (tab) {
-      const on = tab.dataset.mailTab === mailFilter;
-      tab.classList.toggle("is-active", on);
-      tab.setAttribute("aria-selected", on ? "true" : "false");
-    });
+    const kindCounts = { all: all.length, daily: 0, mission: 0, event: 0 };
+    all.forEach(function (m) { if (kindCounts[m.kind] != null) kindCounts[m.kind] += 1; });
+    const tabs = $("mailTabs");
+    if (tabs) {
+      tabs.querySelectorAll(".mail-tab").forEach(function (tab) {
+        const on = tab.dataset.mailTab === mailFilter;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        const badge = tab.querySelector(".mail-tab-count");
+        if (badge) badge.textContent = kindCounts[tab.dataset.mailTab] || 0;
+      });
+    }
+    if (mailSelected && !shown.some(function (m) { return m.id === mailSelected; })) mailSelected = null;
+    if (!mailSelected && shown.length) mailSelected = shown[0].id;
+    const selectedMsg = shown.find(function (m) { return m.id === mailSelected; }) || null;
     if (!shown.length) {
       const label = mailFilter === "all" ? "Your mailbox is empty." : "No " + mailFilter + " messages yet.";
       list.innerHTML =
@@ -2014,26 +2075,57 @@ window.KLP48 = window.KLP48 || {};
           '<button class="mail-empty-btn" type="button" data-mail-daily>DAILY BONUS</button>' +
         "</div>";
     } else {
-      list.innerHTML = shown.map(mailboxItemHtml).join("");
+      list.innerHTML = shown.map(mailboxRowHtml).join("");
     }
+    renderMailDetail(selectedMsg);
+    const note = $("mailUnclaimedNote");
+    if (note) note.textContent = unclaimed + " UNOPENED REWARD" + (unclaimed === 1 ? "" : "S") + " READY";
+    const claimAll = $("mailClaimAll");
+    if (claimAll) claimAll.disabled = unclaimed === 0;
     paintMailboxDot();
+  }
+
+  function selectMailboxMessage(id) {
+    if (!id || id === mailSelected) return;
+    const msg = mailboxStore().messages.find(function (m) { return m.id === id; });
+    if (!msg) return;
+    mailSelected = id;
+    const list = $("mailList");
+    if (list) {
+      list.querySelectorAll(".mail-row").forEach(function (row) {
+        const on = row.dataset.mailId === id;
+        row.classList.toggle("is-selected", on);
+        row.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    renderMailDetail(msg);
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      const detail = $("mailDetail");
+      if (detail && detail.scrollIntoView) detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }
+
+  function grantMailboxMessage(msg, seen) {
+    const cards = [];
+    (msg.cardIds || []).forEach(function (cardId) {
+      const card = KLP48.Cards.get(cardId);
+      if (!card) return;
+      const isNew = KLP48.Cards.owned(cardId) === 0 && !seen[cardId];
+      KLP48.Save.data.cards[cardId] = KLP48.Cards.owned(cardId) + 1;
+      seen[cardId] = true;
+      cards.push({ card: card, isNew: isNew });
+    });
+    if (msg.points > 0) KLP48.Save.data.points += msg.points;
+    if (msg.xp > 0) KLP48.Save.earnXp(msg.xp);
+    if (msg.diamonds > 0) KLP48.Save.earnDiamonds(msg.diamonds);
+    return cards;
   }
 
   function claimMailboxMessage(id) {
     const store = mailboxStore();
     const msg = store.messages.find(function (m) { return m.id === id; });
     if (!msg || msg.claimed) return false;
-    const cards = [];
-    (msg.cardIds || []).forEach(function (cardId) {
-      const card = KLP48.Cards.get(cardId);
-      if (!card) return;
-      const isNew = KLP48.Cards.owned(cardId) === 0;
-      KLP48.Save.data.cards[cardId] = KLP48.Cards.owned(cardId) + 1;
-      cards.push({ card: card, isNew: isNew });
-    });
-    if (msg.points > 0) KLP48.Save.data.points += msg.points;
-    if (msg.xp > 0) KLP48.Save.earnXp(msg.xp);
-    if (msg.diamonds > 0) KLP48.Save.earnDiamonds(msg.diamonds);
+    const cards = grantMailboxMessage(msg, {});
     msg.claimed = true;
     KLP48.Save.save();
     refreshHeader();
@@ -2047,9 +2139,34 @@ window.KLP48 = window.KLP48 || {};
     return true;
   }
 
+  function claimAllMailbox() {
+    const pending = mailboxStore().messages.filter(function (m) { return !m.claimed; });
+    if (!pending.length) return false;
+    const totals = { points: 0, xp: 0, diamonds: 0, cards: [] };
+    const seen = {};
+    pending.forEach(function (msg) {
+      totals.cards = totals.cards.concat(grantMailboxMessage(msg, seen));
+      totals.points += msg.points || 0;
+      totals.xp += msg.xp || 0;
+      totals.diamonds += msg.diamonds || 0;
+      msg.claimed = true;
+    });
+    KLP48.Save.save();
+    refreshHeader();
+    renderMailbox();
+    if (totals.cards.length || totals.points || totals.xp || totals.diamonds) {
+      openRewardModal(totals, {
+        eyebrow: "MAILBOX REWARDS",
+        sub: pending.length + " reward letter" + (pending.length === 1 ? "" : "s") + " collected from your mailbox."
+      });
+    }
+    return pending.length;
+  }
+
   KLP48.Mailbox = {
     deliver: deliverMailboxMessage,
     claim: claimMailboxMessage,
+    claimAll: claimAllMailbox,
     render: renderMailbox,
     unclaimedCount: mailboxUnclaimed,
     messages: function () { return mailboxStore().messages; }
@@ -3504,12 +3621,27 @@ window.KLP48 = window.KLP48 || {};
     });
     $("mailList").addEventListener("click", function (e) {
       const claim = e.target.closest("[data-mail-claim]");
-      if (claim) { claimMailboxMessage(claim.dataset.mailClaim); return; }
+      if (claim) { e.stopPropagation(); claimMailboxMessage(claim.dataset.mailClaim); return; }
       if (e.target.closest("[data-mail-daily]")) {
         $("mailboxModal").classList.remove("show");
         openDaily("checkin");
+        return;
       }
+      const row = e.target.closest("[data-mail-id]");
+      if (row) selectMailboxMessage(row.dataset.mailId);
     });
+    $("mailList").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const row = e.target.closest("[data-mail-id]");
+      if (!row || e.target !== row) return;
+      e.preventDefault();
+      selectMailboxMessage(row.dataset.mailId);
+    });
+    $("mailDetail").addEventListener("click", function (e) {
+      const claim = e.target.closest("[data-mail-claim]");
+      if (claim) claimMailboxMessage(claim.dataset.mailClaim);
+    });
+    $("mailClaimAll").addEventListener("click", claimAllMailbox);
     $("lobbyPromoBtn").addEventListener("click", openShopFree);
     $("lobbyMenuBtn").addEventListener("click", openOptions);
     $("tileCards").addEventListener("click", function () { showScreen("cards"); });

@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220cl">
+<link rel="stylesheet" href="css/style.css?v=20261220cm">
 </head>
 <body data-screen="title">
 
@@ -1549,26 +1549,24 @@
           <button class="mail-close" type="button" data-close-modal aria-label="Close">&#10005;</button>
         </header>
 
-        <div class="mail-bar">
-          <div class="mail-tabs" id="mailTabs" role="tablist" aria-label="Mailbox filters">
-            <button class="mail-tab is-active" type="button" role="tab" data-mail-tab="all" aria-selected="true">ALL</button>
-            <button class="mail-tab" type="button" role="tab" data-mail-tab="daily" aria-selected="false">DAILY</button>
-            <button class="mail-tab" type="button" role="tab" data-mail-tab="mission" aria-selected="false">MISSION</button>
-            <button class="mail-tab" type="button" role="tab" data-mail-tab="event" aria-selected="false">EVENT</button>
-          </div>
-          <span class="mail-count" id="mailCount">0 MESSAGES</span>
-        </div>
-
         <div class="mail-board">
-          <aside class="mail-rail">
-            <span class="mail-rail-env" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>
-            <div class="mail-rail-copy">
-              <small>BINTANG RITMA POST</small>
-              <b>FAN MAIL</b>
-              <span>Rewards from daily bonuses, missions and events are delivered here.</span>
+          <div class="mail-inbox">
+            <div class="mail-bar">
+              <div class="mail-tabs" id="mailTabs" role="tablist" aria-label="Mailbox filters">
+                <button class="mail-tab is-active" type="button" role="tab" data-mail-tab="all" aria-selected="true">ALL <span class="mail-tab-count" data-mail-count="all">0</span></button>
+                <button class="mail-tab" type="button" role="tab" data-mail-tab="daily" aria-selected="false">DAILY <span class="mail-tab-count" data-mail-count="daily">0</span></button>
+                <button class="mail-tab" type="button" role="tab" data-mail-tab="mission" aria-selected="false">MISSION <span class="mail-tab-count" data-mail-count="mission">0</span></button>
+                <button class="mail-tab" type="button" role="tab" data-mail-tab="event" aria-selected="false">EVENT <span class="mail-tab-count" data-mail-count="event">0</span></button>
+              </div>
+              <span class="mail-count" id="mailCount">0 MESSAGES</span>
             </div>
-          </aside>
-          <div class="mail-list" id="mailList"></div>
+            <div class="mail-list" id="mailList"></div>
+            <footer class="mail-foot">
+              <span class="mail-foot-note" id="mailUnclaimedNote">0 UNOPENED REWARDS READY</span>
+              <button class="mail-claim-all" id="mailClaimAll" type="button">RECEIVE ALL</button>
+            </footer>
+          </div>
+          <section class="mail-detail" id="mailDetail" aria-live="polite"></section>
         </div>
       </div>
     </div>
@@ -1674,11 +1672,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220cl"></script>
-<script src="js/charts.js?v=20261220cl"></script>
-<script src="js/cards.js?v=20261220cl"></script>
-<script src="js/save.js?v=20261220cl"></script>
-<script src="js/game.js?v=20261220cl"></script>
-<script src="js/app.js?v=20261220cl"></script>
+<script src="js/data.js?v=20261220cm"></script>
+<script src="js/charts.js?v=20261220cm"></script>
+<script src="js/cards.js?v=20261220cm"></script>
+<script src="js/save.js?v=20261220cm"></script>
+<script src="js/game.js?v=20261220cm"></script>
+<script src="js/app.js?v=20261220cm"></script>
 </body>
 </html>
