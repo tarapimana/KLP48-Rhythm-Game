@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "favorite", "nickname", "menu", "mailbox", "library", "prep", "cards", "gallery", "shop", "profile", "game", "calibration"];
-  const BACK_TARGET = { mailbox: "menu", library: "menu", prep: "library", cards: "menu", gallery: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
+  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "gallery", "shop", "profile", "game", "calibration"];
+  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", gallery: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   const MAIL_SVG =
     '<svg viewBox="0 0 64 46" aria-hidden="true">' +
@@ -130,7 +130,7 @@ window.KLP48 = window.KLP48 || {};
 
   // Plays on the title/lobby/profile/collection screens; silent on the song
   // select, stage prep, touch calibration and live gameplay screens.
-  const BGM_ALLOWED = { title: 1, nickname: 1, favorite: 1, menu: 1, mailbox: 1, shop: 1, cards: 1, gallery: 1, profile: 1 };
+  const BGM_ALLOWED = { title: 1, nickname: 1, favorite: 1, menu: 1, shop: 1, cards: 1, gallery: 1, profile: 1 };
 
   function introStillShowing() {
     const film = $("introFilm");
@@ -287,7 +287,6 @@ window.KLP48 = window.KLP48 || {};
     if (name === "cards") renderCards();
     if (name === "gallery") renderGallery();
     if (name === "shop") renderShop();
-    if (name === "mailbox") renderMailbox();
     if (name === "profile") renderProfile();
     if (name === "calibration") renderCalibration();
     if (name === "menu") paintHero();
@@ -1747,6 +1746,17 @@ window.KLP48 = window.KLP48 || {};
     return mailboxStore().messages.filter(function (m) { return !m.claimed; }).length;
   }
 
+  function mailboxOpen() {
+    const modal = $("mailboxModal");
+    return !!modal && modal.classList.contains("show");
+  }
+
+  function openMailbox() {
+    renderMailbox();
+    $("mailboxModal").classList.add("show");
+    $("mailboxModal").scrollTop = 0;
+  }
+
   function paintMailboxDot() {
     const dot = document.querySelector("#lobbyFreeBtn .lobby-dot");
     if (dot) dot.hidden = mailboxUnclaimed() <= 0;
@@ -1787,7 +1797,7 @@ window.KLP48 = window.KLP48 || {};
     if (store.messages.length > 100) store.messages.length = 100;
     KLP48.Save.save();
     paintMailboxDot();
-    if (currentScreen === "mailbox") renderMailbox();
+    if (mailboxOpen()) renderMailbox();
     return entry;
   }
 
@@ -3235,10 +3245,12 @@ window.KLP48 = window.KLP48 || {};
     $("tileLibrary").addEventListener("click", function () { showScreen("library"); });
     $("tileDaily").addEventListener("click", function () { openDaily("checkin"); });
     $("tileMissions").addEventListener("click", function () { openDaily("mission"); });
-    $("lobbyFreeBtn").addEventListener("click", function () { showScreen("mailbox"); });
-    $("mailboxBackBtn").addEventListener("click", goBack);
+    $("lobbyFreeBtn").addEventListener("click", openMailbox);
     $("mailboxMenuBtn").addEventListener("click", openOptions);
-    $("mailboxPlayerChip").addEventListener("click", openProfile);
+    $("mailboxPlayerChip").addEventListener("click", function () {
+      $("mailboxModal").classList.remove("show");
+      openProfile();
+    });
     $("mailTabs").addEventListener("click", function (e) {
       const tab = e.target.closest(".mail-tab");
       if (!tab) return;
@@ -3248,7 +3260,10 @@ window.KLP48 = window.KLP48 || {};
     $("mailList").addEventListener("click", function (e) {
       const claim = e.target.closest("[data-mail-claim]");
       if (claim) { claimMailboxMessage(claim.dataset.mailClaim); return; }
-      if (e.target.closest("[data-mail-daily]")) openDaily("checkin");
+      if (e.target.closest("[data-mail-daily]")) {
+        $("mailboxModal").classList.remove("show");
+        openDaily("checkin");
+      }
     });
     $("lobbyPromoBtn").addEventListener("click", openShopFree);
     $("lobbyMenuBtn").addEventListener("click", openOptions);

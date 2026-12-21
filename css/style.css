@@ -226,7 +226,6 @@ body[data-screen="title"] .topbar,
 body[data-screen="library"] .topbar,
 body[data-screen="menu"] .topbar,
 body[data-screen="shop"] .topbar,
-body[data-screen="mailbox"] .topbar,
 body[data-screen="profile"] .topbar { display: none; }
 body[data-screen="library"] main,
 body[data-screen="menu"] main { width: min(1280px, 100%); padding-top: 12px; }
@@ -10299,7 +10298,37 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 }
 
 /* ---------- mailbox: reward letters from daily bonuses, missions and events ---------- */
-.mailbox-panel { max-width: 1040px; margin: 0 auto; padding: 18px 22px 18px; }
+/* the mailbox opens as a popup over the lobby instead of a separate page */
+.modal-backdrop.mailbox-backdrop { z-index: 39; padding: 12px; }
+.modal.mailbox-modal {
+  width: min(1040px, 100%);
+  max-height: 92svh;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.modal.mailbox-modal::before { display: none; }
+.mailbox-panel { max-width: none; margin: 0; padding: 18px 22px 18px; }
+.mail-close {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--ink);
+  background: #fffdf8;
+  border-radius: 50%;
+  font-size: 12px;
+  box-shadow: 0 3px 8px rgba(29, 63, 110, 0.16), inset 0 0 0 1.5px rgba(29, 63, 110, 0.2);
+}
+.mail-close:hover { background: #fff; filter: brightness(1.02); }
+.mail-close:active { transform: scale(.94); }
+.mailbox-head .mail-close { margin-left: 0; }
 .mail-bar {
   display: flex;
   align-items: center;
@@ -10595,6 +10624,9 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 
 @media (max-width: 760px) {
   .mailbox-panel { padding: 12px 12px 14px; }
+  .mailbox-head .mail-close { order: 1; margin-left: auto; }
+  .mailbox-head .lobby-menu-btn { order: 2; margin-left: 0; }
+  .mail-board { grid-template-columns: 1fr; }
   .mail-board { grid-template-columns: 1fr; }
   .mail-rail {
     flex-direction: row;
