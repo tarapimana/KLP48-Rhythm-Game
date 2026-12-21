@@ -1308,7 +1308,10 @@ window.KLP48 = window.KLP48 || {};
       $("cardsRoster").innerHTML = rows.map(function (row) {
         const card = row.card;
         return '<button class="deck-member rarity-' + card.rarity + genClassOf(card) + '" type="button" data-member="' + escapeHtml(row.name) + '" data-card="' + card.id + '" aria-label="' + escapeHtml(row.name) + ' ' + card.rarity + ': view card">' +
-          '<span class="deck-member-ring"><span class="deck-member-art" style="background-image:url(' + card.art + ')"></span></span>' +
+          '<span class="deck-member-card">' +
+            '<img src="' + card.art + '" alt="" draggable="false">' +
+            '<span class="deck-member-rarity">' + card.rarity + '</span>' +
+          '</span>' +
           '<b>' + escapeHtml(row.name) + '</b>' +
           '<small>' + card.rarity + '</small>' +
         '</button>';

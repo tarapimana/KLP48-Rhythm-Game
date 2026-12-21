@@ -12519,25 +12519,46 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   color: #fff;
   background: transparent;
 }
-.deck-member-ring {
-  width: 52px;
-  height: 52px;
-  padding: 3px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ffe08a, #c98f1e);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-  transition: transform .12s ease;
+.deck-member-card {
+  position: relative;
+  display: block;
+  width: 50px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 2px solid var(--rarity, #ffd35c);
+  border-radius: 6px;
+  background: #dcebf7;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  transition: transform .12s ease, box-shadow .12s ease;
 }
-.deck-member:hover .deck-member-ring { transform: translateY(-2px); }
-.deck-member-art {
+.deck-member:hover .deck-member-card { transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.65); }
+.deck-member-card img {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background-color: #dcebf7;
-  background-size: cover;
-  background-position: top center;
-  box-shadow: inset 0 0 0 2px #fff;
+  object-fit: cover;
+  object-position: top center;
+}
+.deck-member.rarity-C { --rarity: var(--r-C); }
+.deck-member.rarity-B { --rarity: var(--r-B); }
+.deck-member.rarity-A { --rarity: var(--r-A); }
+.deck-member.rarity-R { --rarity: var(--r-R); }
+.deck-member.rarity-SR { --rarity: var(--r-SR); }
+.deck-member.rarity-SSR { --rarity: var(--r-SSR); }
+.deck-member-rarity {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(15, 35, 64, 0.78);
+  color: #ffe08a;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 6.5px;
+  line-height: 1.15;
+  letter-spacing: .2px;
 }
 .deck-member b {
   max-width: 100%;
@@ -12599,8 +12620,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .deck-tray { margin: 10px 12px 12px; gap: 10px; padding: 9px 12px; border-radius: 15px; }
   .deck-sort { min-width: 76px; padding: 8px 12px; font-size: 9px; }
   .deck-roster { gap: 10px; }
-  .deck-member { width: 56px; }
-  .deck-member-ring { width: 42px; height: 42px; }
+  .deck-member { width: 52px; }
+  .deck-member-card { width: 42px; border-radius: 5px; }
   .deck-member b { font-size: 8px; }
   .deck-member small { font-size: 7px; }
 }
@@ -12634,8 +12655,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .deck-tray { flex-direction: column; align-items: stretch; gap: 8px; padding: 9px 10px; }
   .deck-sort { align-self: flex-start; }
   .deck-roster { gap: 9px; }
-  .deck-member { width: 52px; }
-  .deck-member-ring { width: 40px; height: 40px; }
+  .deck-member { width: 50px; }
+  .deck-member-card { width: 40px; border-radius: 5px; }
 }
 
 @media (max-height: 600px) {
@@ -12672,8 +12693,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .deck-tray { margin: 6px 10px 8px; padding: 5px 10px; gap: 10px; border-radius: 12px; }
   .deck-sort { min-width: 62px; padding: 5px 10px; font-size: 7.5px; }
   .deck-roster { gap: 8px; padding: 1px 2px; }
-  .deck-member { width: 45px; gap: 1px; }
-  .deck-member-ring { width: 31px; height: 31px; padding: 2px; }
+  .deck-member { width: 40px; gap: 1px; }
+  .deck-member-card { width: 31px; border: 1.5px solid var(--rarity, #ffd35c); border-radius: 4px; }
   .deck-member b { font-size: 6.5px; }
   .deck-member small { font-size: 6px; }
   .deck-member-initial { font-size: 12px; }
@@ -12683,8 +12704,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .deck-cards { padding-top: 6px; padding-bottom: 4px; }
   .deck-slot { max-height: 140px; }
   .deck-tray { margin-bottom: 5px; padding: 4px 8px; }
-  .deck-member-ring { width: 26px; height: 26px; }
-  .deck-member { width: 40px; }
+  .deck-member-card { width: 27px; }
+  .deck-member { width: 36px; }
   .deck-foot { padding-bottom: 4px; }
   .deck-grade-bonus { display: none; }
 }
