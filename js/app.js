@@ -119,7 +119,7 @@ window.KLP48 = window.KLP48 || {};
   let dailyCalSig = "";
   let profileReturn = "menu";
   let favoriteChoice = null;
-  let favoriteGen = null;
+  let favoriteGen = "all";
   let packResults = [];
   let rewardHighQueue = [];
   let rewardHighOpen = false;
@@ -444,6 +444,8 @@ window.KLP48 = window.KLP48 || {};
   function paintFavoriteGenTabs() {
     const tabs = $("favGens");
     if (!tabs) return;
+    const all = $("favGenAll");
+    if (all) all.textContent = "ALL (" + KLP48.MEMBERS.length + ")";
     tabs.querySelectorAll(".fav-gen").forEach(function (tab) {
       const on = tab.dataset.gen === favoriteGen;
       tab.classList.toggle("is-selected", on);
@@ -455,6 +457,28 @@ window.KLP48 = window.KLP48 || {};
     const ok = $("favOkBtn");
     if (!ok) return;
     ok.disabled = !favoriteChoice;
+  }
+
+  function paintFavoriteSelected() {
+    const img = $("favSelectedImg");
+    const name = $("favSelectedName");
+    if (!img || !name) return;
+    const member = favoriteChoice && KLP48.MEMBERS.indexOf(favoriteChoice) >= 0 ? favoriteChoice : null;
+    if (!member) {
+      img.removeAttribute("src");
+      img.alt = "";
+      name.textContent = "PICK A MEMBER";
+      return;
+    }
+    const card = KLP48.Cards.POOL.find(function (c) { return c.name === member && c.rarity === "SSR"; });
+    if (card) {
+      img.src = card.art;
+      img.alt = member;
+    } else {
+      img.removeAttribute("src");
+      img.alt = "";
+    }
+    name.textContent = member.toUpperCase() + " \u00b7 " + (favoriteGenOf(member) === "2nd" ? "2ND" : "1ST") + " GEN";
   }
 
   /* ---------- onboarding: nickname before the favourite pick ---------- */
@@ -522,15 +546,18 @@ window.KLP48 = window.KLP48 || {};
     if (!favoriteChoice || KLP48.MEMBERS.indexOf(favoriteChoice) < 0) {
       favoriteChoice = saved && KLP48.MEMBERS.indexOf(saved) >= 0 ? saved : KLP48.MEMBERS[0];
     }
-    if (!favoriteGen) favoriteGen = favoriteGenOf(favoriteChoice);
-    if (favoriteChoice && favoriteGenOf(favoriteChoice) !== favoriteGen) favoriteChoice = null;
+    if (favoriteGen !== "all" && favoriteGen !== "1st" && favoriteGen !== "2nd") favoriteGen = "all";
     paintFavoriteGenTabs();
     paintFavoriteOk();
-    const members = KLP48.MEMBERS.filter(function (m) { return favoriteGenOf(m) === favoriteGen; });
-    grid.setAttribute("aria-label", "KLP48 " + (favoriteGen === "1st" ? "1st" : "2nd") + " generation members");
+    paintFavoriteSelected();
+    const members = KLP48.MEMBERS.filter(function (m) {
+      return favoriteGen === "all" || favoriteGenOf(m) === favoriteGen;
+    });
+    grid.setAttribute("aria-label", favoriteGen === "all" ? "KLP48 members" : "KLP48 " + (favoriteGen === "1st" ? "1st" : "2nd") + " generation members");
     grid.innerHTML = members.map(function (member) {
       const on = member === favoriteChoice;
       const card = KLP48.Cards.POOL.find(function (c) { return c.name === member; });
+      const gen = favoriteGenOf(member) === "2nd" ? "KLP48 \u00b7 2ND" : "KLP48";
       return (
         '<button class="fav-card' + (on ? " is-selected" : "") + '" type="button" role="radio" aria-checked="' + on + '"' +
         ' data-member="' + escapeHtml(member) + '" aria-label="' + escapeHtml(member) + '">' +
@@ -539,22 +566,21 @@ window.KLP48 = window.KLP48 || {};
             '<span class="fav-card-mono" aria-hidden="true">' + escapeHtml(member.slice(0, 1)) + "</span>" +
             '<span class="fav-card-oshi">OSHI</span>' +
           "</span>" +
-          '<span class="fav-card-foot"><b>' + escapeHtml(member.toUpperCase()) + "</b><small>KLP48</small></span>" +
+          '<span class="fav-card-foot"><b>' + escapeHtml(member.toUpperCase()) + "</b><small>" + gen + "</small></span>" +
         "</button>"
       );
     }).join("");
   }
 
   function selectFavoriteGen(gen) {
-    if (gen !== "1st" && gen !== "2nd") return;
+    if (gen !== "all" && gen !== "1st" && gen !== "2nd") return;
     favoriteGen = gen;
-    if (favoriteChoice && favoriteGenOf(favoriteChoice) !== gen) favoriteChoice = null;
     renderFavoriteSelect();
   }
 
   function selectFavorite(member) {
     if (KLP48.MEMBERS.indexOf(member) < 0) return;
-    if (favoriteGenOf(member) !== favoriteGen) return;
+    if (favoriteGen !== "all" && favoriteGenOf(member) !== favoriteGen) return;
     favoriteChoice = member;
     const grid = $("favGrid");
     if (!grid) return;
@@ -564,6 +590,7 @@ window.KLP48 = window.KLP48 || {};
       card.setAttribute("aria-checked", on ? "true" : "false");
     });
     paintFavoriteOk();
+    paintFavoriteSelected();
   }
 
   function confirmFavorite() {
