@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220bu">
+<link rel="stylesheet" href="css/style.css?v=20261220bv">
 </head>
 <body data-screen="title">
 
@@ -93,6 +93,7 @@
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-task" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7.6 9.4l1.6 1.6 2.5-2.5M7.6 15.3l1.6 1.6 2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 9.3h3.2M14 15.2h3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
 <header class="topbar">
@@ -1651,48 +1652,44 @@
     </div>
 
     <section class="mission-card" aria-labelledby="missionTitle">
-      <div class="mission-head">
-        <div class="mission-head-copy">
-          <small>DAILY MISSIONS &middot; KERANA KU SUKA &amp; GREEN FLASH</small>
-          <h2 id="missionTitle">BACKSTAGE TASKS</h2>
-        </div>
-        <p class="mission-head-note">Five tasks, refreshed every day. Claim each one as it clears.</p>
-      </div>
-
-      <div class="mission-board-body">
-        <aside class="mission-rail">
-          <div class="mission-clear">
-            <b id="missionClearBig">0/5</b>
-            <small>TASKS CLEARED</small>
-            <span class="mission-clear-bar"><i id="missionClearBar" style="width:0%"></i></span>
+      <div class="mission-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="mission-page">
+        <header class="mission-head">
+          <div class="mission-head-copy">
+            <small id="missionHeadSmall">DAILY MISSIONS &middot; KERANA KU SUKA &amp; GREEN FLASH</small>
+            <h2 id="missionTitle">BACKSTAGE TASKS</h2>
           </div>
-          <div class="mission-rail-card">
-            <small>REWARDS LEFT</small>
+          <div class="mission-tabs" role="tablist" aria-label="Mission period">
+            <button class="mission-tab is-active" id="missionTabDaily" type="button" role="tab" data-mission-tab="daily" aria-selected="true">DAILY</button>
+            <button class="mission-tab" id="missionTabWeekly" type="button" role="tab" data-mission-tab="weekly" aria-selected="false">WEEKLY</button>
+          </div>
+          <div class="mission-head-tools">
+            <span class="mission-timer"><svg aria-hidden="true"><use href="#i-clock"/></svg><b id="missionResetIn">--:--:--</b></span>
+          </div>
+        </header>
+        <p class="mission-head-note" id="missionHeadNote">Five tasks, refreshed every day. Claim each one as it clears.</p>
+
+        <div class="mission-meta">
+          <span class="mission-meta-clear">
+            <b id="missionClearBig">0/5</b>
+            <span class="mission-clear-bar"><i id="missionClearBar" style="width:0%"></i></span>
+          </span>
+          <span class="mission-meta-left">
             <b id="missionLeftPts">+0 PTS</b>
             <span id="missionLeftNote">0 TASKS STILL OPEN</span>
-          </div>
-          <div class="mission-rail-card">
-            <small>EVERY CLAIM</small>
-            <b>1 CARD</b>
-            <span>KERANA KU SUKA &amp; GREEN FLASH</span>
-          </div>
-          <div class="mission-rail-card">
-            <small>DAILY RESET IN</small>
-            <b id="missionResetIn">--:--:--</b>
-            <span>ALL 5 TASKS RESET DAILY</span>
-          </div>
-        </aside>
+          </span>
+        </div>
 
         <div class="mission-list" id="missionList"></div>
-      </div>
 
-      <div class="mission-board-foot">
-        <div class="mission-foot-stats">
-          <div class="stat"><b id="missionStatClaimed">0 / 5</b><small>TASKS CLAIMED</small></div>
-          <div class="stat"><b id="missionStatPoints">+0 PTS</b><small>POINTS EARNED</small></div>
-          <div class="stat"><b id="missionStatCards">+0 CARDS</b><small>CARDS EARNED</small></div>
+        <div class="mission-board-foot">
+          <div class="mission-foot-stats">
+            <div class="stat"><b id="missionStatClaimed">0 / 5</b><small>TASKS CLAIMED</small></div>
+            <div class="stat"><b id="missionStatPoints">+0 PTS</b><small>POINTS EARNED</small></div>
+            <div class="stat"><b id="missionStatCards">+0 CARDS</b><small>CARDS EARNED</small></div>
+          </div>
+          <div class="mission-state" id="missionState">0/5 CLAIMED &mdash; COMPLETE TASKS</div>
         </div>
-        <div class="mission-state" id="missionState">0/5 CLAIMED &mdash; COMPLETE TASKS</div>
       </div>
     </section>
     </div>
@@ -1702,11 +1699,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220bu"></script>
-<script src="js/charts.js?v=20261220bu"></script>
-<script src="js/cards.js?v=20261220bu"></script>
-<script src="js/save.js?v=20261220bu"></script>
-<script src="js/game.js?v=20261220bu"></script>
-<script src="js/app.js?v=20261220bu"></script>
+<script src="js/data.js?v=20261220bv"></script>
+<script src="js/charts.js?v=20261220bv"></script>
+<script src="js/cards.js?v=20261220bv"></script>
+<script src="js/save.js?v=20261220bv"></script>
+<script src="js/game.js?v=20261220bv"></script>
+<script src="js/app.js?v=20261220bv"></script>
 </body>
 </html>

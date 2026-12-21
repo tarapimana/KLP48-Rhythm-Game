@@ -1938,6 +1938,7 @@ window.KLP48 = window.KLP48 || {};
     // the lobby has one entry for the check-in board and one for the mission
     // board, so the popup only shows the board that was asked for
     const view = pane === "mission" ? "mission" : "checkin";
+    if (view === "mission") missionScope = "daily";
     modal.dataset.pane = view;
     $("dailyModalTitle").textContent = view === "mission" ? "DAILY MISSIONS" : "DAILY LOGIN BONUS";
     modal.classList.add("show");
@@ -1995,43 +1996,75 @@ window.KLP48 = window.KLP48 || {};
   // older saves pick it up for free.
   // Mission progress counts only today's activity: the save snapshots the
   // lifetime counters when the day rolls over, so the difference is today's.
-  function missionMetric(metric) {
+  let missionScope = "daily";
+
+  function missionStore(scope) {
+    return scope === "weekly" ? KLP48.Save.weeklyEnsureWeek() : KLP48.Save.missionsEnsureDay();
+  }
+
+  function missionMetric(metric, scope) {
     const data = KLP48.Save.data;
-    const base = data.missions.base || { plays: 0, cards: 0, claims: 0 };
+    const store = missionStore(scope || missionScope);
+    const base = store.base || { plays: 0, cards: 0, claims: 0 };
     if (metric === "plays") return Math.max(0, data.stats.totalPlays - base.plays);
     if (metric === "cards") return Math.max(0, ownedCardCount() - base.cards);
-    if (metric === "best") return data.missions.best || 0;
+    if (metric === "best") return store.best || 0;
     if (metric === "claims") return Math.max(0, data.daily.totalClaims - base.claims);
     return 0;
   }
 
+  function missionsFor(scope) {
+    const store = missionStore(scope);
+    return scope === "weekly" ? KLP48.weeklyMissions(store.week) : KLP48.dailyMissions(store.day);
+  }
+
   function todayMissions() {
-    const save = KLP48.Save;
-    const m = save.missionsEnsureDay();
-    return KLP48.dailyMissions(m.day);
+    return missionsFor("daily");
+  }
+
+  function timeUntilNextWeek() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const offset = (next.getDay() + 6) % 7;
+    next.setDate(next.getDate() - offset + 7);
+    const s = Math.max(0, Math.floor((next - now) / 1000));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function missionResetText() {
+    return missionScope === "weekly" ? timeUntilNextWeek() : KLP48.Cards.timeUntilNextClaim();
   }
 
   function renderMissions() {
-    const list = todayMissions();
-    const claimed = KLP48.Save.data.missions.claimed;
+    const scope = missionScope;
+    const store = missionStore(scope);
+    const list = missionsFor(scope);
+    const claimed = store.claimed;
     let done = 0, earned = 0, cards = 0, leftPts = 0;
     $("missionList").innerHTML = list.map(function (m, i) {
-      const value = Math.min(missionMetric(m.metric), m.target);
+      const value = Math.min(missionMetric(m.metric, scope), m.target);
       const isDone = !!claimed[m.id];
       const ready = !isDone && value >= m.target;
       if (isDone) { done++; earned += m.reward; cards++; } else { leftPts += m.reward; }
       const pct = isDone ? 100 : (m.target ? Math.round(value / m.target * 100) : 100);
+      const frac = isDone ? m.target.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US")
+        : value.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US");
       return (
         '<article class="mission-item' + (isDone ? " is-claimed" : ready ? " is-ready" : "") + '">' +
-          '<span class="mission-num" aria-hidden="true">' + (i + 1) + "</span>" +
-          '<span class="mission-ico"><svg aria-hidden="true"><use href="#' + m.icon + '"/></svg></span>' +
+          '<span class="mission-check" aria-hidden="true"><svg><use href="#' + (isDone ? "i-check" : m.icon) + '"/></svg></span>' +
           '<div class="mission-body">' +
-            '<div class="mission-top"><b>' + m.title + "</b><em>+" + m.reward + " PTS &middot; +1 CARD</em></div>" +
+            '<div class="mission-top"><b>' + m.title + "</b></div>" +
             "<small>" + m.desc + "</small>" +
-            '<span class="mission-bar"><i style="width:' + pct + '%"></i></span>' +
+            '<div class="mission-progress"><span class="mission-bar"><i style="width:' + pct + '%"></i></span><em>' + frac + "</em></div>" +
           "</div>" +
+          '<span class="mission-reward" aria-label="Reward: ' + m.reward + ' points and 1 card">' +
+            '<span class="mission-reward-pts"><i>P</i><b>+' + m.reward.toLocaleString("en-US") + "</b><small>PTS</small></span>" +
+            '<span class="mission-reward-card"><i><svg aria-hidden="true"><use href="#i-cards"/></svg></i><b>1</b><small>CARD</small></span>' +
+          "</span>" +
           '<button class="mission-claim" type="button" data-mission="' + m.id + '"' + (ready ? "" : " disabled") + ">" +
-            (isDone ? "CLAIMED" : ready ? "CLAIM" : value.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US")) +
+            (isDone ? "CLAIMED" : ready ? "CLAIM" : "GO") +
           "</button>" +
         "</article>"
       );
@@ -2045,19 +2078,32 @@ window.KLP48 = window.KLP48 || {};
     $("missionStatCards").textContent = "+" + cards + " CARDS";
     $("missionLeftPts").textContent = "+" + leftPts.toLocaleString("en-US") + " PTS";
     $("missionLeftNote").textContent = (total - done) + " TASK" + (total - done === 1 ? "" : "S") + " STILL OPEN";
-    $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
+    $("missionResetIn").textContent = missionResetText();
+    const headSmall = $("missionHeadSmall");
+    if (headSmall) headSmall.textContent = (scope === "weekly" ? "WEEKLY MISSIONS" : "DAILY MISSIONS") + " \u00b7 KERANA KU SUKA & GREEN FLASH";
+    const headNote = $("missionHeadNote");
+    if (headNote) headNote.textContent = scope === "weekly"
+      ? "Five tasks, refreshed every Monday. Claim each one as it clears."
+      : "Five tasks, refreshed every day. Claim each one as it clears.";
     const state = $("missionState");
     state.textContent = done === total
       ? "ALL " + total + " TASKS CLEARED"
       : done + "/" + total + " CLAIMED \u2014 COMPLETE TASKS";
     state.classList.toggle("is-clear", done === total);
+    document.querySelectorAll("[data-mission-tab]").forEach(function (btn) {
+      const on = btn.dataset.missionTab === scope;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
   }
 
   function claimMission(id) {
-    const mission = todayMissions().find(function (m) { return m.id === id; });
-    if (!mission || KLP48.Save.data.missions.claimed[id]) return;
-    if (missionMetric(mission.metric) < mission.target) return;
-    KLP48.Save.data.missions.claimed[id] = true;
+    const scope = missionScope;
+    const store = missionStore(scope);
+    const mission = missionsFor(scope).find(function (m) { return m.id === id; });
+    if (!mission || store.claimed[id]) return;
+    if (missionMetric(mission.metric, scope) < mission.target) return;
+    store.claimed[id] = true;
     KLP48.Save.earn(mission.reward);
     const card = KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
     deliverMailboxMessage({
@@ -3410,6 +3456,12 @@ window.KLP48 = window.KLP48 || {};
       const btn = e.target.closest("[data-mission]");
       if (btn) claimMission(btn.dataset.mission);
     });
+    document.querySelectorAll("[data-mission-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        missionScope = btn.dataset.missionTab === "weekly" ? "weekly" : "daily";
+        renderMissions();
+      });
+    });
 
     $("dailyClaimBtn").addEventListener("click", function () {
       const result = KLP48.Cards.claimDaily();
@@ -3437,7 +3489,7 @@ window.KLP48 = window.KLP48 || {};
     });
     setInterval(function () {
       updateDaily();
-      if ($("dailyModal").classList.contains("show")) $("missionResetIn").textContent = KLP48.Cards.timeUntilNextClaim();
+      if ($("dailyModal").classList.contains("show")) $("missionResetIn").textContent = missionResetText();
       if (currentScreen === "menu") paintLobbyFree();
       if (currentScreen === "shop") renderShop();
     }, 1000);

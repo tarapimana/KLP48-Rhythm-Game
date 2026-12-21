@@ -64,6 +64,30 @@ KLP48.dailyMissions = function (dayKey) {
   return pool.slice(0, Math.min(KLP48.MISSIONS_PER_DAY, pool.length));
 };
 
+// Weekly draw uses the same real mission pool, seeded by the week's Monday key.
+KLP48.weeklyMissions = function (weekKey) {
+  const pool = KLP48.MISSIONS.slice();
+  let seed = 2166136261;
+  const key = "weekly:" + String(weekKey || "");
+  for (let i = 0; i < key.length; i++) {
+    seed ^= key.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  function rnd() {
+    seed ^= seed << 13; seed >>>= 0;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5; seed >>>= 0;
+    return seed / 4294967296;
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const swap = pool[i];
+    pool[i] = pool[j];
+    pool[j] = swap;
+  }
+  return pool.slice(0, Math.min(KLP48.MISSIONS_PER_DAY, pool.length));
+};
+
 // Song registry. Each entry is self-contained: audio path, cover art and the
 // chart ids it maps to in KLP48.CHARTS. Add new songs here + charts.js.
 KLP48.SONGS = [

@@ -33,6 +33,12 @@ KLP48.Save = (function () {
         base: { plays: 0, cards: 0, claims: 0 },
         best: 0
       },
+      weekly: {
+        week: "",
+        claimed: {},
+        base: { plays: 0, cards: 0, claims: 0 },
+        best: 0
+      },
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       shop: { freeAt: 0, freeGreenAt: 0 }, // ms timestamps of the last free shop packs
       mailbox: { seq: 0, messages: [] }, // reward mail from daily bonus, missions and events
@@ -164,6 +170,11 @@ KLP48.Save = (function () {
           if (!isObj(data.missions.claimed)) data.missions.claimed = {};
           if (typeof data.missions.day !== "string") data.missions.day = "";
           if (typeof data.missions.best !== "number" || !isFinite(data.missions.best) || data.missions.best < 0) data.missions.best = 0;
+          data.weekly = Object.assign(defaults().weekly, parsed.weekly || {});
+          data.weekly.base = Object.assign(defaults().weekly.base, (parsed.weekly && parsed.weekly.base) || {});
+          if (!isObj(data.weekly.claimed)) data.weekly.claimed = {};
+          if (typeof data.weekly.week !== "string") data.weekly.week = "";
+          if (typeof data.weekly.best !== "number" || !isFinite(data.weekly.best) || data.weekly.best < 0) data.weekly.best = 0;
           // A save can name a member who is no longer on the roster.
           if (data.profile.oshi && KLP48.MEMBERS.indexOf(data.profile.oshi) < 0) data.profile.oshi = null;
           // Older saves predate the first-run favourite screen: anyone with
@@ -268,6 +279,29 @@ KLP48.Save = (function () {
     return m;
   }
 
+  // Monday-based calendar week key, e.g. "2026-12-21".
+  function weekKey(date) {
+    const d = date || new Date();
+    const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const offset = (copy.getDay() + 6) % 7;
+    copy.setDate(copy.getDate() - offset);
+    return copy.getFullYear() + "-" + String(copy.getMonth() + 1).padStart(2, "0") + "-" + String(copy.getDate()).padStart(2, "0");
+  }
+
+  // Weekly board rolls over on Monday and snapshots the week's starting counters.
+  function weeklyEnsureWeek(now) {
+    const w = data.weekly;
+    const key = weekKey(now);
+    if (w.week !== key) {
+      w.week = key;
+      w.claimed = {};
+      w.base = { plays: data.stats.totalPlays, cards: ownedCards(), claims: data.daily.totalClaims };
+      w.best = 0;
+      save();
+    }
+    return w;
+  }
+
   // Keeps the best result per song/difficulty and accumulates play stats.
   // Returns { isNewBest, firstClear }.
   function recordResult(songId, diff, result) {
@@ -285,6 +319,8 @@ KLP48.Save = (function () {
     data.stats.totalPlays += result.plays || 1;
     const missions = missionsEnsureDay();
     if ((result.score || 0) > missions.best) missions.best = result.score || 0;
+    const weekly = weeklyEnsureWeek();
+    if ((result.score || 0) > weekly.best) weekly.best = result.score || 0;
     save();
     return { isNewBest: isNewBest, firstClear: firstClear };
   }
@@ -537,6 +573,44 @@ KLP48.Save = (function () {
       }
     }
 
+    if (src.weekly != null && !isObj(src.weekly)) {
+      errors.push('"weekly" must be an object.');
+    } else if (isObj(src.weekly)) {
+      const w = src.weekly;
+      if (w.week != null) {
+        if (typeof w.week !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(w.week)) errors.push('"weekly.week" is invalid.');
+        else clean.weekly.week = w.week;
+      }
+      if (w.best != null) {
+        if (typeof w.best !== "number" || !isFinite(w.best) || w.best < 0) errors.push('"weekly.best" is invalid.');
+        else clean.weekly.best = clampInt(w.best, 0, 1e9);
+      }
+      if (w.base != null) {
+        if (!isObj(w.base)) errors.push('"weekly.base" must be an object.');
+        else {
+          for (const key of ["plays", "cards", "claims"]) {
+            const v = w.base[key];
+            if (v == null) continue;
+            if (typeof v !== "number" || !isFinite(v) || v < 0) errors.push('"weekly.base.' + key + '" is invalid.');
+            else clean.weekly.base[key] = clampInt(v, 0, 1e9);
+          }
+        }
+      }
+      if (w.claimed != null) {
+        if (!isObj(w.claimed)) {
+          errors.push('"weekly.claimed" must be an object.');
+        } else {
+          for (const id of Object.keys(w.claimed)) {
+            if (!safeKey(id) || !(KLP48.MISSIONS || []).some(function (mission) { return mission.id === id; })) {
+              errors.push('"weekly.claimed" contains an unknown mission.');
+              continue;
+            }
+            if (w.claimed[id]) clean.weekly.claimed[id] = true;
+          }
+        }
+      }
+    }
+
     if (src.mailbox != null && !isObj(src.mailbox)) {
       errors.push('"mailbox" must be an object.');
     } else if (isObj(src.mailbox)) {
@@ -640,7 +714,9 @@ KLP48.Save = (function () {
     entry: entry,
     recordResult: recordResult,
     missionsEnsureDay: missionsEnsureDay,
+    weeklyEnsureWeek: weeklyEnsureWeek,
     dayKey: dayKey,
+    weekKey: weekKey,
     earn: earn,
     spend: spend,
     earnDiamonds: earnDiamonds,
