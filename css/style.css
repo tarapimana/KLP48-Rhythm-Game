@@ -5574,6 +5574,25 @@ body.intro-on { overflow: hidden; background: #040f1c; }
 }
 .intro-skip span { color: #9cc7e4; }
 .intro-skip:active { background: rgba(79, 134, 179, 0.55); }
+.intro-sound {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  left: calc(18px + env(safe-area-inset-left));
+  z-index: 3;
+  padding: 9px 15px;
+  font-family: var(--body);
+  font-weight: 900;
+  font-size: 9.5px;
+  letter-spacing: .2em;
+  color: #fff;
+  background: rgba(229, 52, 85, 0.72);
+  border: 1.2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  box-shadow: 0 0 16px rgba(255, 95, 138, 0.35);
+  transition: opacity .35s ease, background .15s ease;
+}
+.intro-sound:active { background: rgba(229, 52, 85, 0.95); }
+.intro-film.ready .intro-sound { opacity: 0; pointer-events: none; }
 
 
 .intro-film.out { opacity: 0; transition: opacity .55s ease; }

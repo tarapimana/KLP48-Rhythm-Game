@@ -3219,6 +3219,7 @@ window.KLP48 = window.KLP48 || {};
     const film = $("introFilm");
     const video = $("introVideo");
     const audio = $("introAudio");
+    const soundBtn = $("introSound");
     const startBtn = $("startBtn");
     if (!film) return;
     if (audio) { try { audio.load(); } catch (err) { /* ignore */ } }
@@ -3248,6 +3249,7 @@ window.KLP48 = window.KLP48 || {};
     let looping = true;
     let focused = false;
     let soundRetry = 0;
+    let soundHintTimer = 0;
 
     function clearTimers() {
       timers.forEach(clearTimeout);
@@ -3255,10 +3257,23 @@ window.KLP48 = window.KLP48 || {};
     }
 
     // The film's soundtrack plays over the loop. Audible autoplay is attempted
-    // right away and retried quietly until the browser allows it (or any
-    // interaction unlocks it), then it starts in sync with the video.
+    // right away and retried quietly until the browser allows it, then it
+    // starts in sync with the video.
     function clearSoundRetry() {
       if (soundRetry) { clearTimeout(soundRetry); soundRetry = 0; }
+    }
+
+    function hideSoundHint() {
+      if (soundHintTimer) { clearTimeout(soundHintTimer); soundHintTimer = 0; }
+      if (soundBtn) soundBtn.hidden = true;
+    }
+
+    function queueSoundHint() {
+      if (!soundBtn || soundHintTimer || !soundBtn.hidden) return;
+      soundHintTimer = setTimeout(function () {
+        soundHintTimer = 0;
+        if (!leaving && !ready && looping && audio && audio.paused && !audio.muted) soundBtn.hidden = false;
+      }, 900);
     }
 
     function syncPoint() {
@@ -3273,14 +3288,18 @@ window.KLP48 = window.KLP48 || {};
         audio.muted = false;
         audio.currentTime = offset == null ? syncPoint() : offset;
         const played = audio.play();
-        if (played && played.catch) {
-          played.catch(function () {
-            if (leaving || ready || !looping) return;
+        if (played && played.then) {
+          played.then(function () {
+            hideSoundHint();
+          }).catch(function () {
+            if (leaving || ready || !looping || !audio.paused) return;
+            queueSoundHint();
             soundRetry = setTimeout(function () { soundRetry = 0; attemptSound(null); }, 500);
           });
         }
       } catch (err) {
         if (!leaving && !ready && looping) {
+          queueSoundHint();
           soundRetry = setTimeout(function () { soundRetry = 0; attemptSound(null); }, 500);
         }
       }
@@ -3289,6 +3308,7 @@ window.KLP48 = window.KLP48 || {};
     function stopSound() {
       if (!audio) return;
       clearSoundRetry();
+      hideSoundHint();
       try { audio.pause(); audio.currentTime = 0; audio.muted = false; audio.loop = false; } catch (err) { /* ignore */ }
     }
 
@@ -3318,6 +3338,7 @@ window.KLP48 = window.KLP48 || {};
       clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
       clearSoundRetry();
+      hideSoundHint();
       if (!loop && !keepSound) stopSound();
       if (!film.classList.contains("run")) {
         film.classList.add("run");
@@ -3392,10 +3413,17 @@ window.KLP48 = window.KLP48 || {};
     // end card with START; the film stops but its soundtrack plays on.
     film.addEventListener("pointerdown", function (e) {
       if (leaving || ready || !looping || film.hidden) return;
-      if (e.target && e.target.closest && e.target.closest("#introSkip, #startBtn")) return;
+      if (e.target && e.target.closest && e.target.closest("#introSkip, #startBtn, #introSound")) return;
       stopLoop();
     });
     $("introSkip").addEventListener("click", stopLoop);
+    if (soundBtn) {
+      soundBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        hideSoundHint();
+        attemptSound(null);
+      });
+    }
     if (startBtn) startBtn.addEventListener("click", leave);
     document.addEventListener("keydown", function (e) {
       if (leaving) return;
