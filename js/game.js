@@ -455,7 +455,10 @@ KLP48.Game = (function () {
   }
 
   function vibrate(pattern) {
-    if (KLP48.Save.data.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
+    if (KLP48.haptic) { KLP48.haptic(pattern); return; }
+    if (KLP48.Save.data.settings.vibration && navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (err) { /* unsupported */ }
+    }
   }
 
   function showFeedback(label) {
@@ -1227,6 +1230,7 @@ KLP48.Game = (function () {
 
   function hit(lane) {
     if (!state.running || state.paused) return;
+    vibrate(8);
     flashLane(lane);
     const now = clock();
     let target = null;

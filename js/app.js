@@ -187,6 +187,39 @@ window.KLP48 = window.KLP48 || {};
     applyOneVolume("uiClickAudio", "touch", 1);
   }
 
+  // Vibration feedback shared by gameplay, calibration and the settings test.
+  // Browsers without the Vibration API (iOS Safari) report false instead of
+  // throwing so the option can explain itself.
+  let lastHapticAt = 0;
+  function haptic(pattern) {
+    if (!KLP48.Save || !KLP48.Save.data || !KLP48.Save.data.settings.vibration) return false;
+    if (!navigator || typeof navigator.vibrate !== "function") return false;
+    const now = Date.now();
+    if (now - lastHapticAt < 25) return false;
+    lastHapticAt = now;
+    try {
+      return navigator.vibrate(pattern);
+    } catch (err) {
+      return false;
+    }
+  }
+  KLP48.haptic = haptic;
+  KLP48.hapticsSupported = function () {
+    return !!(navigator && typeof navigator.vibrate === "function");
+  };
+  function syncVibrationOption() {
+    const toggle = $("vibrationToggle");
+    const hint = $("vibrationHint");
+    if (!toggle) return;
+    const supported = KLP48.hapticsSupported();
+    toggle.disabled = !supported;
+    if (hint) {
+      hint.textContent = supported
+        ? "Short vibration on hits and misses (supported devices)."
+        : "This browser does not support vibration; hits and misses stay visual.";
+    }
+  }
+
   // Unlock/resume the shared Web Audio context and wire the gain nodes from a
   // user gesture (iOS keeps a context suspended until then).
   function unlockAppAudio() {
@@ -2181,6 +2214,7 @@ window.KLP48 = window.KLP48 || {};
     $("noteSpeed").value = s.noteSpeed;
     $("noteSpeedValue").textContent = s.noteSpeed;
     $("vibrationToggle").checked = !!s.vibration;
+    syncVibrationOption();
     $("audioOffset").value = s.audioOffset || 0;
     $("audioOffsetValue").textContent = (s.audioOffset || 0) > 0 ? "+" + (s.audioOffset || 0) : (s.audioOffset || 0);
     paintRange($("noteSpeed"));
@@ -2480,6 +2514,7 @@ window.KLP48 = window.KLP48 || {};
     if (!best || bestAbs > CALIB_GOOD) {
       flashCalibJudge("MISS", false);
       calibStatus("MISS \u00b7 LANE " + CALIB_LANES[lane], false);
+      haptic(30);
       return;
     }
     const offset = Math.round(now - best.t);
@@ -2488,6 +2523,7 @@ window.KLP48 = window.KLP48 || {};
     run.hits++;
     run.offsetSum += offset;
     calibHit(lane);
+    haptic(12);
     const label = bestAbs <= CALIB_PERFECT ? "PERFECT" : bestAbs <= CALIB_GREAT ? "GREAT" : "GOOD";
     const signed = (offset > 0 ? "+" : "") + offset;
     flashCalibJudge(label, true);
@@ -2560,6 +2596,7 @@ window.KLP48 = window.KLP48 || {};
     $("vibrationToggle").addEventListener("change", function () {
       KLP48.Save.data.settings.vibration = this.checked;
       KLP48.Save.save();
+      if (this.checked) haptic(40);
     });
     $("audioOffset").addEventListener("input", function () {
       const v = Number(this.value);
