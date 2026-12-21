@@ -216,7 +216,7 @@ window.KLP48 = window.KLP48 || {};
     if (hint) {
       hint.textContent = supported
         ? "Short vibration on hits and misses (supported devices)."
-        : "This browser does not support vibration; hits and misses stay visual.";
+        : "Vibration is not supported by this browser.";
     }
   }
 

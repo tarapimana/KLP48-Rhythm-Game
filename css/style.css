@@ -3724,7 +3724,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   grid-template-columns: 1fr 1fr;
   grid-template-rows: none;
   grid-auto-flow: row;
-  align-items: start;
+  align-items: stretch;
   gap: 12px;
   padding: 16px;
   min-height: 0;
