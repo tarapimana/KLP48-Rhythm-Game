@@ -609,6 +609,9 @@ window.KLP48 = window.KLP48 || {};
     const members = KLP48.MEMBERS.filter(function (m) {
       return favoriteGen === "all" || favoriteGenOf(m) === favoriteGen;
     });
+    if (favoriteGen === "all") {
+      members.sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); });
+    }
     grid.setAttribute("aria-label", favoriteGen === "all" ? "KLP48 members" : "KLP48 " + (favoriteGen === "1st" ? "1st" : "2nd") + " generation members");
     grid.innerHTML = members.map(function (member) {
       const on = member === favoriteChoice;
