@@ -4818,14 +4818,6 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   object-position: right bottom;
   pointer-events: none;
 }
-.app-load-logo {
-  position: relative;
-  z-index: 1;
-  display: block;
-  height: min(38vh, 360px);
-  width: auto;
-  max-width: none;
-}
 
 /* ---------- opening film (15s launch sequence) ---------- */
 body.intro-on { overflow: hidden; }
