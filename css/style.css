@@ -5270,6 +5270,23 @@ body.intro-on { overflow: hidden; }
   pointer-events: none;
   background: linear-gradient(180deg, rgba(4, 15, 28, 0.6), rgba(4, 15, 28, 0.04) 34% 58%, rgba(4, 15, 28, 0.82));
 }
+.intro-stamp {
+  position: absolute;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 2;
+  width: clamp(170px, 28vw, 300px);
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+  filter: drop-shadow(0 6px 14px rgba(4, 15, 28, 0.45));
+}
+.intro-film.run .intro-stamp { opacity: 1; }
+.intro-film.ready .intro-stamp { opacity: 0; }
+@media (max-height: 600px) {
+  .intro-stamp { right: calc(12px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); width: clamp(110px, 20vw, 190px); }
+}
 
 /* Intro title card: the wordmark in the game's own bold italic display face,
    white with a hot-pink drop shadow and "48" picked out in a moving pink
