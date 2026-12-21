@@ -5272,11 +5272,12 @@ body.intro-on { overflow: hidden; }
 }
 .intro-stamp {
   position: absolute;
-  right: calc(20px + env(safe-area-inset-right));
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  top: 50%;
   z-index: 2;
   width: clamp(170px, 28vw, 300px);
   height: auto;
+  transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
   transition: opacity .45s ease;
@@ -5285,7 +5286,7 @@ body.intro-on { overflow: hidden; }
 .intro-film.run .intro-stamp { opacity: 1; }
 .intro-film.ready .intro-stamp { opacity: 0; }
 @media (max-height: 600px) {
-  .intro-stamp { right: calc(12px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); width: clamp(110px, 20vw, 190px); }
+  .intro-stamp { width: clamp(110px, 20vw, 190px); }
 }
 
 /* Intro title card: the wordmark in the game's own bold italic display face,
