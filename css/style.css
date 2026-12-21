@@ -5390,7 +5390,7 @@ body.intro-on { overflow: hidden; }
 
 .intro-logo-img {
   display: block;
-  width: min(clamp(180px, 34vw, 360px), 46vh);
+  width: min(clamp(216px, 40.8vw, 432px), 55vh);
   height: auto;
   margin: 0;
   opacity: 0;
