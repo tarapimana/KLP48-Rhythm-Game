@@ -1052,14 +1052,15 @@ window.KLP48 = window.KLP48 || {};
           ? '<svg class="col-card-env" aria-hidden="true"><use href="#i-mail"/></svg>'
           : '<svg class="col-card-heart" aria-hidden="true"><use href="#i-heart"/></svg>') +
         "<em>" + escapeHtml(card.category || "KERANA KU SUKA") + "</em></span>";
+    const badgeHtml = '<span class="col-card-badge" data-letter="' + card.rarity + '">' + card.rarity + "</span>";
     return (
       '<span class="col-card-top">' +
         (locked ? "" : '<span class="col-card-art" style="background-image:url(' + card.art + ')"></span>') +
-        (plate || locked ? "" : '<span class="col-card-badge">' + card.rarity + "</span>") +
+        (plate || gen2 || locked ? "" : badgeHtml) +
         (opts.gen && !plate ? '<span class="col-card-gen">' + shortGen(card.gen) + "</span>" : "") +
         (locked ? '<span class="col-card-lock">' + LOCK_SVG + "</span>" : "") +
       "</span>" +
-      (plate ? '<span class="col-card-badge">' + card.rarity + "</span>" : "") +
+      (plate || gen2 ? badgeHtml : "") +
       (gen2
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
         : (KLP48.Cards.isHigh(card.rarity) ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
