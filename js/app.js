@@ -3152,15 +3152,13 @@ window.KLP48 = window.KLP48 || {};
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
 
-    // SKIP / Escape / tap: stop the replay loop, hold on the start card, and
-    // let the soundtrack play on over the card. The tap/click is a user
-    // gesture, so it starts the sound here even if autoplay was blocked.
+    // SKIP / Escape / tap: jump to the start card for a beat, then keep the
+    // film looping until START is pressed.
     function stopLoop() {
       if (leaving) return;
-      looping = false;
       clearTimers();
-      if (audio) audio.loop = true;
-      settle(false, true);
+      if (audio) audio.loop = false;
+      settle(true, true);
       if (audio && audio.paused) attemptSound(null);
     }
 
