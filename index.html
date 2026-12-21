@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220bh">
+<link rel="stylesheet" href="css/style.css?v=20261220bi">
 </head>
 <body data-screen="title">
 
@@ -271,27 +271,36 @@
       <header class="lib-head">
         <button class="lib-back" id="libBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
         <div class="lib-head-stats">
-          <div class="lib-hud" aria-label="Player stats">
-            <button class="lib-hud-player" id="libPlayerChip" type="button" aria-label="Open my profile">
-              <i class="lib-hud-avatar" id="libAvatar">K</i>
-              <span class="lib-hud-lv">
-                <b id="libLevel">LV 1</b>
-                <span class="lib-hud-bar" aria-hidden="true"><i id="libLevelBar"></i></span>
+          <div class="page-chips" aria-label="Player stats">
+            <button class="lib-chip lib-chip-player" id="libPlayerChip" type="button" aria-label="Open my profile">
+              <i class="lib-chip-ico is-heart" id="libAvatar">K</i>
+              <span class="lib-chip-body">
+                <small>FAN LEVEL</small>
+                <span class="lib-chip-val"><b id="libLevel">LV 1</b></span>
               </span>
             </button>
-            <span class="lib-hud-sep" aria-hidden="true"></span>
-            <span class="lib-hud-item">
-              <i class="lib-hud-coin is-pts" aria-hidden="true">P</i>
-              <b id="libPoints">0</b><small>PTS</small>
+            <span class="lib-chip lib-chip-pts">
+              <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+              <span class="lib-chip-body">
+                <small>POINTS</small>
+                <span class="lib-chip-val"><b id="libPoints">0</b><em>PTS</em></span>
+              </span>
             </span>
-            <span class="lib-hud-sep" aria-hidden="true"></span>
-            <span class="lib-hud-item">
-              <i class="lib-hud-coin is-cards" aria-hidden="true">C</i>
-              <b id="libCards">0/0</b>
+            <span class="lib-chip lib-chip-cards">
+              <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+              <span class="lib-chip-body">
+                <small>COLLECTION</small>
+                <span class="lib-chip-val"><b id="libCards">0/0</b><em>CARDS</em></span>
+              </span>
             </span>
           </div>
         </div>
-        <button class="lib-menu" id="libMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="lib-menu lobby-menu-btn" id="libMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
       </header>
 
       <div class="lib">
@@ -373,7 +382,12 @@
             </span>
           </span>
         </div>
-        <button class="prep-menu" id="prepMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="lobby-menu-btn prep-menu" id="prepMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
       </header>
 
       <div class="prep-body">
@@ -447,6 +461,35 @@
           <b id="calibSong">KERANA KU SUKA</b>
           <em id="calibBpm">108 BPM</em>
         </div>
+        <div class="page-chips calib-chips" aria-label="Player stats">
+          <button class="lib-chip lib-chip-player" id="calibPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="calibAvatar">K</i>
+            <span class="lib-chip-body">
+              <small>FAN LEVEL</small>
+              <span class="lib-chip-val"><b id="calibLevel">LV 1</b></span>
+            </span>
+          </button>
+          <span class="lib-chip lib-chip-pts">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <span class="lib-chip-body">
+              <small>POINTS</small>
+              <span class="lib-chip-val"><b id="calibPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-cards">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <span class="lib-chip-body">
+              <small>COLLECTION</small>
+              <span class="lib-chip-val"><b id="calibCards">0 / 0</b><em>CARDS</em></span>
+            </span>
+          </span>
+        </div>
+        <button class="lobby-menu-btn calib-menu-btn" id="calibMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
         <div class="calib-status">
           <b id="calibMs">0 ms</b>
           <span id="calibReadout" role="status" aria-live="polite">NO TAPS YET</span>
@@ -481,16 +524,44 @@
   <!-- SHOP -->
   <section class="screen" id="screen-shop">
     <div class="panel shop-panel">
+      <header class="page-head shop-head">
+        <button class="page-back" id="shopBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="page-title">SHOP</span>
+        <div class="page-chips" aria-label="Player stats">
+          <button class="lib-chip lib-chip-player" id="shopPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="shopAvatar">K</i>
+            <span class="lib-chip-body">
+              <small>FAN LEVEL</small>
+              <span class="lib-chip-val"><b id="shopLevel">LV 1</b></span>
+            </span>
+          </button>
+          <span class="lib-chip lib-chip-pts">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <span class="lib-chip-body">
+              <small>POINTS</small>
+              <span class="lib-chip-val"><b id="shopPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-cards">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <span class="lib-chip-body">
+              <small>COLLECTION</small>
+              <span class="lib-chip-val"><b id="shopCards">0 / 0</b><em>CARDS</em></span>
+            </span>
+          </span>
+        </div>
+        <button class="lobby-menu-btn" id="shopMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
+      </header>
       <div class="shop-bar">
         <div class="shop-tabs" role="tablist" aria-label="Shop sections">
           <button class="shop-tab" type="button" data-shop-tab="recommended" role="tab" aria-selected="false">RECOMMENDED<i class="shop-tab-new" aria-hidden="true">N</i></button>
           <button class="shop-tab" type="button" data-shop-tab="free" role="tab" aria-selected="false">FREE PACK<i class="shop-tab-clock" aria-hidden="true"><svg><use href="#i-clock"/></svg></i></button>
           <button class="shop-tab is-active" type="button" data-shop-tab="cards" role="tab" aria-selected="true">CARD PACKS</button>
-        </div>
-        <div class="shop-wallet">
-          <span class="coin">P</span>
-          <b id="shopPoints">0</b>
-          <small>PTS TO SPEND</small>
         </div>
       </div>
 
@@ -637,7 +708,12 @@
             </span>
           </span>
         </div>
-        <button class="lib-menu cards-menu" id="cardsMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="lib-menu cards-menu lobby-menu-btn" id="cardsMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
       </header>
 
       <div class="cards-body" id="cardsBody">
@@ -836,7 +912,12 @@
             </span>
           </span>
         </div>
-        <button class="lib-menu cards-menu" id="galleryMenuBtn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="lib-menu cards-menu lobby-menu-btn" id="galleryMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
       </header>
 
       <div class="cards-body">
@@ -894,6 +975,39 @@
   <!-- PROFILE: fan ID with name, oshi and lifetime stats -->
   <section class="screen" id="screen-profile">
     <div class="profile-panel panel">
+      <header class="page-head profile-topbar">
+        <button class="page-back" id="profileBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="page-title">MY PROFILE</span>
+        <div class="page-chips" aria-label="Player stats">
+          <span class="lib-chip lib-chip-player">
+            <i class="lib-chip-ico is-heart" id="profileHdrAvatar">K</i>
+            <span class="lib-chip-body">
+              <small>FAN LEVEL</small>
+              <span class="lib-chip-val"><b id="profileHdrLevel">LV 1</b></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-pts">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <span class="lib-chip-body">
+              <small>POINTS</small>
+              <span class="lib-chip-val"><b id="profileHdrPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-cards">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <span class="lib-chip-body">
+              <small>COLLECTION</small>
+              <span class="lib-chip-val"><b id="profileHdrCards">0 / 0</b><em>CARDS</em></span>
+            </span>
+          </span>
+        </div>
+        <button class="lobby-menu-btn" id="profileMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
+      </header>
       <header class="profile-head">
         <span class="profile-avatar" id="profileAvatar">K</span>
         <div class="profile-id">
@@ -1458,11 +1572,11 @@
 <audio id="uiClickAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220bh"></script>
-<script src="js/charts.js?v=20261220bh"></script>
-<script src="js/cards.js?v=20261220bh"></script>
-<script src="js/save.js?v=20261220bh"></script>
-<script src="js/game.js?v=20261220bh"></script>
-<script src="js/app.js?v=20261220bh"></script>
+<script src="js/data.js?v=20261220bi"></script>
+<script src="js/charts.js?v=20261220bi"></script>
+<script src="js/cards.js?v=20261220bi"></script>
+<script src="js/save.js?v=20261220bi"></script>
+<script src="js/game.js?v=20261220bi"></script>
+<script src="js/app.js?v=20261220bi"></script>
 </body>
 </html>

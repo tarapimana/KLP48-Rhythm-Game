@@ -326,6 +326,11 @@ window.KLP48 = window.KLP48 || {};
     if (galleryAvatar) galleryAvatar.textContent = avatarLetter();
     const prepAvatar = $("prepAvatar");
     if (prepAvatar) prepAvatar.textContent = avatarLetter();
+    const extras = ["shopAvatar", "profileHdrAvatar", "calibAvatar"];
+    extras.forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = avatarLetter();
+    });
   }
 
   function refreshHeader() {
@@ -341,6 +346,10 @@ window.KLP48 = window.KLP48 || {};
     if (galleryPoints) galleryPoints.textContent = points.toLocaleString();
     const prepPoints = $("prepPoints");
     if (prepPoints) prepPoints.textContent = points.toLocaleString();
+    ["shopPoints", "profileHdrPoints", "calibPoints"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = points.toLocaleString();
+    });
     const owned = ownedCardCount();
     const total = KLP48.Cards.POOL.length;
     const headerCards = $("headerCards");
@@ -355,6 +364,10 @@ window.KLP48 = window.KLP48 || {};
     if (galleryCards) galleryCards.textContent = owned + " / " + total;
     const prepCards = $("prepCards");
     if (prepCards) prepCards.textContent = owned + " / " + total;
+    ["shopCards", "profileHdrCards", "calibCards"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = owned + " / " + total;
+    });
     const lv = fanLevel();
     const lvEl = $("playerLevel");
     if (lvEl) lvEl.textContent = "LV " + lv.level;
@@ -368,10 +381,12 @@ window.KLP48 = window.KLP48 || {};
     if (galleryLevel) galleryLevel.textContent = "LV " + lv.level;
     const prepLevel = $("prepLevel");
     if (prepLevel) prepLevel.textContent = "LV " + lv.level;
+    ["shopLevel", "profileHdrLevel", "calibLevel"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = "LV " + lv.level;
+    });
     const lvBar = $("levelBar");
     if (lvBar) lvBar.style.width = lv.pct + "%";
-    const libLevelBar = $("libLevelBar");
-    if (libLevelBar) libLevelBar.style.width = lv.pct + "%";
     updateAvatar();
   }
   KLP48.refreshHeader = refreshHeader;
@@ -2924,11 +2939,17 @@ window.KLP48 = window.KLP48 || {};
       }
     });
 
-    $("backBtn").addEventListener("click", function () {
+    function goBack() {
       const target = currentScreen === "profile" ? profileReturn : BACK_TARGET[currentScreen];
       if (target) showScreen(target);
-    });
+    }
+    $("backBtn").addEventListener("click", goBack);
+    $("profileBackBtn").addEventListener("click", goBack);
+    $("shopBackBtn").addEventListener("click", goBack);
     $("optionBtn").addEventListener("click", openOptions);
+    $("shopMenuBtn").addEventListener("click", openOptions);
+    $("profileMenuBtn").addEventListener("click", openOptions);
+    $("calibMenuBtn").addEventListener("click", openOptions);
     $("libBackBtn").addEventListener("click", function () { showScreen("menu"); });
     $("libMenuBtn").addEventListener("click", openOptions);
 
@@ -2941,6 +2962,8 @@ window.KLP48 = window.KLP48 || {};
     $("playerChip").addEventListener("click", openProfile);
     $("libPlayerChip").addEventListener("click", openProfile);
     $("lobbyPlayerChip").addEventListener("click", openProfile);
+    $("shopPlayerChip").addEventListener("click", openProfile);
+    $("calibPlayerChip").addEventListener("click", openProfile);
     $("profileName").addEventListener("input", function () {
       if (this.value.length > 16) this.value = this.value.slice(0, 16);
       setPlayerName(this.value);
