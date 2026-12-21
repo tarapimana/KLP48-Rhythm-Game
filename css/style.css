@@ -5501,7 +5501,7 @@ body.intro-on { overflow: hidden; background: #040f1c; }
 
 /* Settled card: the film dissolves to the sharp cover poster, the progress bar
    and SKIP leave, and START takes the card. It holds until START is pressed. */
-.intro-film.run.has-video .intro-video { opacity: 1; }
+.intro-film.run.has-video:not(.ready):not(.out) .intro-video { opacity: 1; }
 .intro-film.ready .intro-video { opacity: 0; }
 .intro-film.ready .intro-still { opacity: 1; transform: none; animation: none; }
 .intro-bar, .intro-skip { transition: opacity .4s ease; }
