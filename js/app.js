@@ -2981,12 +2981,8 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- opening film + start card ---------- */
 
-  // 15-second launch sequence cut from the KLP48 MV. It sits over the album
-  // art, waits for the portrait gate to close, then settles onto the title
-  // card with START. If nobody presses START it holds the card for a moment
-  // and replays the film, looping until START is pressed (or SKIP / Escape
-  // stop the loop on the card). ?intro=0 (or reduced motion) opens straight
-  // on the card with the film skipped.
+  // 15-second fallback; the real clip is the Bintang Ritma stamp animation and
+  // its own length drives the film timer once metadata is available.
   const INTRO_MS = 15000;
   const INTRO_HOLD_MS = 7000;
 
@@ -2997,14 +2993,14 @@ window.KLP48 = window.KLP48 || {};
     const startBtn = $("startBtn");
     if (!film) return;
     if (audio) { try { audio.load(); } catch (err) { /* ignore */ } }
-    if (video && !video.getAttribute("src")) {
-      // The opening film always plays at 2K (2560x1440): HEVC keeps the
-      // high-res clip lighter for hardware decoders, with H.264 as fallback
-      // for browsers that cannot decode HEVC.
-      const hevc = !!(video.canPlayType &&
-        (video.canPlayType('video/mp4; codecs="hvc1"') || video.canPlayType('video/mp4; codecs="hev1"')));
-      video.src = hevc && video.dataset.hevcUhd ? video.dataset.hevcUhd : video.dataset.uhd;
+    function filmMs() {
+      const d = video && isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      return d > 0 ? Math.round(d * 1000) : INTRO_MS;
     }
+    function syncFilmTiming() {
+      film.style.setProperty("--intro-ms", (filmMs() / 1000) + "s");
+    }
+    syncFilmTiming();
     const off = new URLSearchParams(location.search).get("intro") === "0";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -3099,7 +3095,7 @@ window.KLP48 = window.KLP48 || {};
         let hold = INTRO_HOLD_MS;
         if (audio && isFinite(audio.duration) && audio.duration > 0) {
           const trackMs = Math.round(audio.duration * 1000);
-          if (trackMs > INTRO_MS) hold = trackMs - INTRO_MS;
+          if (trackMs > filmMs()) hold = trackMs - filmMs();
         }
         timers.push(setTimeout(function () {
           if (!leaving && looping) replay();
@@ -3116,9 +3112,10 @@ window.KLP48 = window.KLP48 || {};
       film.classList.remove("ready", "run");
       void film.offsetWidth;
       film.classList.add("run");
+      syncFilmTiming();
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
       startSound();
-      timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
+      timers.push(setTimeout(function () { settle(true); }, filmMs()));
     }
 
     // SKIP / Escape / tap: stop the replay loop, hold on the start card, and
@@ -3151,9 +3148,23 @@ window.KLP48 = window.KLP48 || {};
       document.body.classList.add("intro-on");
       if (off || reduced) { settle(false); return; }
       film.classList.add("run");
+      syncFilmTiming();
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
       startSound();
-      timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
+      timers.push(setTimeout(function () { settle(true); }, filmMs()));
+    }
+
+    if (video) {
+      video.addEventListener("loadedmetadata", function () {
+        if (ready || leaving || !looping || film.hidden || !film.classList.contains("run")) return;
+        clearTimers();
+        syncFilmTiming();
+        timers.push(setTimeout(function () { settle(true); }, filmMs()));
+      });
+      video.addEventListener("ended", function () {
+        if (ready || leaving || !looping || film.hidden) return;
+        settle(true);
+      });
     }
 
     // Touching the film (anywhere but SKIP/START) jumps straight to the
