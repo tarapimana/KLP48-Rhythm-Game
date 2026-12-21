@@ -34,6 +34,7 @@ KLP48.Save = (function () {
       },
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
       shop: { freeAt: 0, freeGreenAt: 0 }, // ms timestamps of the last free shop packs
+      mailbox: { seq: 0, messages: [] }, // reward mail from daily bonus, missions and events
       settings: {
         noteSpeed: 5, vibration: true, audioOffset: 0,
         bgmVolume: 100, touchVolume: 100
@@ -109,6 +110,42 @@ KLP48.Save = (function () {
     return out;
   }
 
+  // Mailbox entries are display + reward records. Unknown kinds, cards or
+  // malformed entries are dropped so imported saves stay clean.
+  function normalizeMailbox(src) {
+    const out = { seq: 0, messages: [] };
+    if (!isObj(src) || !Array.isArray(src.messages)) return out;
+    for (const m of src.messages) {
+      if (!isObj(m) || !safeKey(m.id) || typeof m.id !== "string") continue;
+      if (["daily", "mission", "event"].indexOf(m.kind) < 0) continue;
+      if (typeof m.title !== "string" || !m.title.trim()) continue;
+      const points = typeof m.points === "number" && isFinite(m.points) && m.points > 0
+        ? clampInt(m.points, 0, 1e9) : 0;
+      const cardIds = [];
+      if (Array.isArray(m.cardIds)) {
+        for (const id of m.cardIds) {
+          if (typeof id !== "string" || !KLP48.Cards || !KLP48.Cards.get(id)) continue;
+          cardIds.push(id);
+          if (cardIds.length >= 40) break;
+        }
+      }
+      if (!points && !cardIds.length) continue;
+      out.messages.push({
+        id: m.id.slice(0, 64),
+        kind: m.kind,
+        title: m.title.slice(0, 80),
+        body: typeof m.body === "string" ? m.body.slice(0, 240) : "",
+        points: points,
+        cardIds: cardIds,
+        claimed: !!m.claimed,
+        at: typeof m.at === "number" && isFinite(m.at) ? m.at : Date.now()
+      });
+      if (out.messages.length >= 100) break;
+    }
+    out.seq = out.messages.length;
+    return out;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -169,6 +206,7 @@ KLP48.Save = (function () {
     } catch (err) {
       data = defaults();
     }
+    data.mailbox = normalizeMailbox(data.mailbox);
     return data;
   }
 
@@ -471,6 +509,12 @@ KLP48.Save = (function () {
           }
         }
       }
+    }
+
+    if (src.mailbox != null && !isObj(src.mailbox)) {
+      errors.push('"mailbox" must be an object.');
+    } else if (isObj(src.mailbox)) {
+      clean.mailbox = normalizeMailbox(src.mailbox);
     }
 
     if (src.profile != null && !isObj(src.profile)) {

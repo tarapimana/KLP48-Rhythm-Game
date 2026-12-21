@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220bm">
+<link rel="stylesheet" href="css/style.css?v=20261220bn">
 </head>
 <body data-screen="title">
 
@@ -211,9 +211,10 @@
             <span class="lobby-ribbon-badge" aria-hidden="true"><svg><use href="#i-task"/></svg></span>
             <b>MISSION</b>
           </button>
-          <button class="lobby-ribbon" id="lobbyFreeBtn" type="button">
+          <button class="lobby-ribbon" id="lobbyFreeBtn" type="button" aria-label="Mailbox — daily, mission and event rewards">
             <span class="lobby-ribbon-badge" aria-hidden="true"><svg><use href="#i-mailbox"/></svg></span>
             <b>MAILBOX</b>
+            <i class="lobby-dot" aria-hidden="true" hidden>!</i>
           </button>
         </nav>
 
@@ -261,6 +262,67 @@
             <span class="lobby-live-copy"><b>SONG SELECT</b></span>
           </button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAILBOX: reward letters from daily bonuses, missions and future events -->
+  <section class="screen" id="screen-mailbox">
+    <div class="panel mailbox-panel">
+      <header class="page-head mailbox-head">
+        <button class="page-back" id="mailboxBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="page-title">MAILBOX</span>
+        <div class="page-chips" aria-label="Player stats">
+          <button class="lib-chip lib-chip-player" id="mailboxPlayerChip" type="button" aria-label="Open my profile">
+            <i class="lib-chip-ico is-heart" id="mailboxAvatar">K</i>
+            <span class="lib-chip-body">
+              <small>FAN LEVEL</small>
+              <span class="lib-chip-val"><b id="mailboxLevel">LV 1</b></span>
+            </span>
+          </button>
+          <span class="lib-chip lib-chip-pts">
+            <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
+            <span class="lib-chip-body">
+              <small>POINTS</small>
+              <span class="lib-chip-val"><b id="mailboxPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-cards">
+            <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
+            <span class="lib-chip-body">
+              <small>COLLECTION</small>
+              <span class="lib-chip-val"><b id="mailboxCards">0 / 0</b><em>CARDS</em></span>
+            </span>
+          </span>
+        </div>
+        <button class="lobby-menu-btn" id="mailboxMenuBtn" type="button" aria-label="Settings">
+          <span class="lobby-menu-face" aria-hidden="true"><span class="lobby-menu-corner"></span></span>
+          <svg class="lobby-menu-gear" aria-hidden="true"><use href="#i-gear-solid"/></svg>
+          <i class="lobby-menu-gold" aria-hidden="true"></i>
+          <span class="lobby-menu-bow" aria-hidden="true"><svg><use href="#i-bow"/></svg></span>
+        </button>
+      </header>
+
+      <div class="mail-bar">
+        <div class="mail-tabs" id="mailTabs" role="tablist" aria-label="Mailbox filters">
+          <button class="mail-tab is-active" type="button" role="tab" data-mail-tab="all" aria-selected="true">ALL</button>
+          <button class="mail-tab" type="button" role="tab" data-mail-tab="daily" aria-selected="false">DAILY</button>
+          <button class="mail-tab" type="button" role="tab" data-mail-tab="mission" aria-selected="false">MISSION</button>
+          <button class="mail-tab" type="button" role="tab" data-mail-tab="event" aria-selected="false">EVENT</button>
+        </div>
+        <span class="mail-count" id="mailCount">0 MESSAGES</span>
+      </div>
+
+      <div class="mail-board">
+        <aside class="mail-rail">
+          <span class="mail-rail-env" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>
+          <div class="mail-rail-copy">
+            <small>BINTANG RITMA POST</small>
+            <b>FAN MAIL</b>
+            <span>Rewards from daily bonuses, missions and events are delivered here.</span>
+          </div>
+        </aside>
+        <div class="mail-list" id="mailList"></div>
       </div>
     </div>
   </section>
@@ -1573,11 +1635,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220bm"></script>
-<script src="js/charts.js?v=20261220bm"></script>
-<script src="js/cards.js?v=20261220bm"></script>
-<script src="js/save.js?v=20261220bm"></script>
-<script src="js/game.js?v=20261220bm"></script>
-<script src="js/app.js?v=20261220bm"></script>
+<script src="js/data.js?v=20261220bn"></script>
+<script src="js/charts.js?v=20261220bn"></script>
+<script src="js/cards.js?v=20261220bn"></script>
+<script src="js/save.js?v=20261220bn"></script>
+<script src="js/game.js?v=20261220bn"></script>
+<script src="js/app.js?v=20261220bn"></script>
 </body>
 </html>
