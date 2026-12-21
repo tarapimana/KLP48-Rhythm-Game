@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220by">
+<link rel="stylesheet" href="css/style.css?v=20261220bz">
 </head>
 <body data-screen="title">
 
@@ -715,23 +715,19 @@
     </div>
   </section>
 
-  <!-- MY CARDS -->
+  <!-- MY CARDS: unit deck showcase with member roster -->
   <section class="screen" id="screen-cards">
-    <div class="cards-frame">
-      <header class="cards-head">
+    <div class="cards-frame deck-frame">
+      <header class="cards-head deck-head">
         <button class="cards-back" id="cardsBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
-        <div class="cards-tabs" role="tablist" aria-label="Card views">
-          <button class="cards-tab cards-tab-mine is-active" id="cardsTabMine" type="button" role="tab" aria-selected="true"><span>MY CARDS</span></button>
-          <button class="cards-tab cards-tab-unit" id="cardsTabUnit" type="button" role="tab" aria-selected="false"><span>UNIT DECK</span></button>
-        </div>
-        <div class="cards-head-stats">
-          <button class="lib-chip lib-chip-player" id="cardsPlayerChip" type="button" aria-label="Open my profile">
-            <i class="lib-chip-ico is-heart" id="cardsAvatar">K</i>
-            <span class="lib-chip-body">
-              <small>FAN LEVEL</small>
-              <span class="lib-chip-val"><b id="cardsLevel">LV 1</b></span>
-            </span>
-          </button>
+        <button class="deck-fan" id="cardsPlayerChip" type="button" aria-label="Open my profile">
+          <i class="deck-fan-avatar" id="cardsAvatar">K</i>
+          <span class="deck-fan-copy">
+            <b id="cardsFanName">KLP48 FAN</b>
+            <small><span id="cardsLevel">LV 1</span> &middot; FAN</small>
+          </span>
+        </button>
+        <div class="cards-head-stats deck-head-stats">
           <span class="lib-chip lib-chip-pts">
             <i class="lib-chip-ico is-pts" aria-hidden="true">P</i>
             <span class="lib-chip-body">
@@ -762,95 +758,37 @@
         </button>
       </header>
 
-      <div class="cards-body" id="cardsBody">
-        <aside class="cards-side">
-          <div class="cards-side-head">
-            <span class="cards-side-ribbon">SELECTED CARD &middot; KLP48</span>
+      <div class="deck-panel" id="cardsDeckPanel">
+        <div class="deck-panel-stripe" aria-hidden="true"></div>
+        <div class="deck-top">
+          <button class="deck-nav deck-nav-prev" id="cardsUnitPrev" type="button" aria-label="Previous unit"><span>&lsaquo; PREV</span></button>
+          <div class="deck-title">
+            <span class="deck-eyebrow" id="cardsUnitEyebrow">GROUP 1 / 5 &middot; 6TH SINGLE UNIT</span>
+            <h1 id="cardsUnitTitle">KERANA KU SUKA</h1>
           </div>
-          <div class="cards-selected">
-            <div class="col-card cards-preview" id="cardsPreview"></div>
-            <div class="cards-info">
-              <h2 id="cardsSelName">&mdash;</h2>
-              <div class="cards-sel-meta" id="cardsSelMeta">&mdash;</div>
-              <div class="cards-sel-row"><small>CATEGORY</small><b id="cardsSelCategory">&mdash;</b></div>
-              <div class="cards-sel-row"><small>APPEAL</small><b id="cardsSelAppeal">&mdash;</b></div>
-              <div class="cards-sel-row"><small>STARS</small><b id="cardsSelStars">&mdash;</b></div>
-              <div class="cards-sel-row"><small>CARD STAR</small><b id="cardsSelPower">&mdash;</b></div>
-              <div class="cards-sel-row"><small>COPIES</small><b id="cardsSelCopies">0</b></div>
+          <button class="deck-nav deck-nav-next" id="cardsUnitNext" type="button" aria-label="Next unit"><span>NEXT &rsaquo;</span></button>
+        </div>
+        <div class="deck-cards" id="cardsDeckCards"></div>
+        <div class="deck-foot">
+          <div class="deck-actions">
+            <button class="deck-btn deck-btn-navy" id="unitAutoBtn" type="button"><span>AUTO EQUIP</span></button>
+            <button class="deck-btn deck-btn-line" id="unitClearBtn" type="button"><span>UNEQUIP ALL</span></button>
+            <button class="deck-btn deck-btn-pink" id="unitSaveBtn" type="button"><span id="unitSaveLabel">SAVE &amp; APPLY</span></button>
+          </div>
+          <div class="deck-grade">
+            <small>UNIT APPEAL &amp; BONUS</small>
+            <div class="deck-grade-line">
+              <b id="cardsAppeal">0</b><span>APPEAL</span>
+              <em id="cardsCount">(0/5)</em>
             </div>
+            <span class="deck-grade-bonus">STAGE BONUS <b id="cardsBonus">+0%</b></span>
           </div>
-          <div class="cards-bonus">
-            <div class="cards-bonus-head" id="cardsBonusHead">STAGE BONUS</div>
-            <p id="cardsBonusText"></p>
-          </div>
-          <button class="cards-view-btn" id="cardsViewBtn" type="button">VIEW FULL CARD</button>
-          <button class="cards-studio-btn" id="cardsStudioBtn" type="button" hidden>CARD STUDIO &middot; POWER UP</button>
-        </aside>
-
-        <section class="cards-main album-main" id="cardsMain">
-          <div class="album-bar">
-            <div class="album-title">
-              <h1>MY CARDS &middot; MEMBER ALBUM</h1>
-            </div>
-            <div class="album-tools">
-              <div class="filter-chips" id="cardFilters" aria-label="Filter by rarity">
-                <button class="chip selected" data-filter="all" type="button">ALL</button>
-                <button class="chip" data-filter="C" type="button">C</button>
-                <button class="chip" data-filter="B" type="button">B</button>
-                <button class="chip" data-filter="A" type="button">A</button>
-                <button class="chip" data-filter="R" type="button">R</button>
-                <button class="chip" data-filter="SR" type="button">SR</button>
-                <button class="chip" data-filter="SSR" type="button">SSR</button>
-              </div>
-              <div class="filter-chips" id="cardGenFilters" aria-label="Filter by category">
-                <button class="chip selected" data-gen="all" type="button">ALL CARDS</button>
-                <button class="chip" data-gen="2nd Generation" type="button">KERANA KU SUKA</button>
-                <button class="chip" data-gen="Graduated" type="button">GREEN FLASH</button>
-              </div>
-              <div class="cards-owned-pill"><b id="cardsOwned">0</b><span>/</span><b id="cardsTotal">0</b><em>OWNED</em></div>
-            </div>
-          </div>
-          <div class="cards-grid-wrap album-grid-wrap">
-            <div class="cards-grid" id="cardGrid"></div>
-          </div>
-        </section>
+        </div>
       </div>
 
-      <div class="unit-view" id="cardsUnitView" hidden>
-        <div class="unit-top">
-          <span class="unit-label" id="unitLabel">UNIT 1 &middot; KERANA KU SUKA</span>
-          <div class="unit-pips" id="unitPips" role="tablist" aria-label="Unit decks">
-            <button class="unit-pip is-on" type="button" data-unit="0" role="tab" aria-label="Unit 1" aria-selected="true"></button>
-            <button class="unit-pip" type="button" data-unit="1" role="tab" aria-label="Unit 2" aria-selected="false"></button>
-            <button class="unit-pip" type="button" data-unit="2" role="tab" aria-label="Unit 3" aria-selected="false"></button>
-            <button class="unit-pip" type="button" data-unit="3" role="tab" aria-label="Unit 4" aria-selected="false"></button>
-            <button class="unit-pip" type="button" data-unit="4" role="tab" aria-label="Unit 5" aria-selected="false"></button>
-          </div>
-        </div>
-
-        <div class="unit-tray">
-          <div class="unit-tray-stripe" aria-hidden="true"></div>
-          <div class="unit-tray-row">
-            <button class="unit-arrow" id="unitPrev" type="button" aria-label="Previous unit"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
-            <div class="unit-slots" id="unitSlots"></div>
-            <button class="unit-arrow unit-arrow-next" id="unitNext" type="button" aria-label="Next unit"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
-          </div>
-          <div class="unit-status">
-            <span class="unit-status-left">&#10022; UNIT STATUS &middot; <b id="unitCount">0</b> / 5 EQUIPPED</span>
-            <div class="unit-status-pills">
-              <span class="unit-pill">TOTAL APPEAL: <b id="unitAppeal">0</b></span>
-              <span class="unit-pill">STAGE BONUS: <b id="unitBonus">+0%</b></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="unit-actions">
-          <div class="unit-actions-left">
-            <button class="unit-btn unit-btn-navy" id="unitAutoBtn" type="button"><span>&#10022; AUTO EQUIP</span></button>
-            <button class="unit-btn unit-btn-light" id="unitClearBtn" type="button"><span>CLEAR ALL</span></button>
-          </div>
-          <button class="unit-btn unit-btn-pink" id="unitSaveBtn" type="button"><span id="unitSaveLabel">SAVE &amp; APPLY</span></button>
-        </div>
+      <div class="deck-tray" id="cardsTray">
+        <button class="deck-sort" id="cardsSortBtn" type="button">SORT: HIGH</button>
+        <div class="deck-roster" id="cardsRoster" aria-label="Member roster"></div>
       </div>
 
       <div class="studio-view" id="cardsStudioView" hidden>
@@ -1727,11 +1665,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220by"></script>
-<script src="js/charts.js?v=20261220by"></script>
-<script src="js/cards.js?v=20261220by"></script>
-<script src="js/save.js?v=20261220by"></script>
-<script src="js/game.js?v=20261220by"></script>
-<script src="js/app.js?v=20261220by"></script>
+<script src="js/data.js?v=20261220bz"></script>
+<script src="js/charts.js?v=20261220bz"></script>
+<script src="js/cards.js?v=20261220bz"></script>
+<script src="js/save.js?v=20261220bz"></script>
+<script src="js/game.js?v=20261220bz"></script>
+<script src="js/app.js?v=20261220bz"></script>
 </body>
 </html>

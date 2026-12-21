@@ -105,6 +105,7 @@ window.KLP48 = window.KLP48 || {};
     }
   };
   let cardsTab = "mine";
+  let cardsRosterSort = "high";
   let unitIndex = 0;
   let unitDrafts = null; // five unit deck drafts; null = not loaded from save yet
   let unitPickSlot = -1;
@@ -1177,41 +1178,81 @@ window.KLP48 = window.KLP48 || {};
     unitIndex = typeof active === "number" && active >= 0 && active < 5 ? Math.floor(active) : 0;
   }
 
+  function bestOwnedCardForMember(name) {
+    const list = KLP48.Cards.POOL.filter(function (c) {
+      return c.name === name && KLP48.Cards.owned(c.id) > 0;
+    }).sort(function (a, b) {
+      return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity] || b.appeal - a.appeal || a.id.localeCompare(b.id);
+    });
+    return list[0] || null;
+  }
+
+  function renderCardsRoster() {
+    const rows = KLP48.MEMBERS.map(function (name) {
+      return { name: name, card: bestOwnedCardForMember(name) };
+    });
+    if (cardsRosterSort === "high") {
+      rows.sort(function (a, b) {
+        const ra = a.card ? RARITY_ORDER[a.card.rarity] + 1 : 0;
+        const rb = b.card ? RARITY_ORDER[b.card.rarity] + 1 : 0;
+        return rb - ra || (b.card ? b.card.appeal : 0) - (a.card ? a.card.appeal : 0) || a.name.localeCompare(b.name);
+      });
+    } else {
+      rows.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    }
+    $("cardsRoster").innerHTML = rows.map(function (row) {
+      const card = row.card;
+      if (!card) {
+        return '<button class="deck-member is-empty" type="button" data-member="' + escapeHtml(row.name) + '" disabled aria-label="' + escapeHtml(row.name) + ': no card owned">' +
+          '<span class="deck-member-ring"><span class="deck-member-initial">' + escapeHtml(row.name.slice(0, 1)) + '</span></span>' +
+          '<b>' + escapeHtml(row.name) + '</b>' +
+          '<small>&mdash;</small>' +
+        '</button>';
+      }
+      return '<button class="deck-member rarity-' + card.rarity + genClassOf(card) + '" type="button" data-member="' + escapeHtml(row.name) + '" data-card="' + card.id + '" aria-label="' + escapeHtml(row.name) + ' ' + card.rarity + ': view card">' +
+        '<span class="deck-member-ring"><span class="deck-member-art" style="background-image:url(' + card.art + ')"></span></span>' +
+        '<b>' + escapeHtml(row.name) + '</b>' +
+        '<small>' + card.rarity + '</small>' +
+      '</button>';
+    }).join("");
+    $("cardsSortBtn").textContent = cardsRosterSort === "high" ? "SORT: HIGH" : "SORT: NAME";
+  }
+
   function renderUnitDeck() {
     if (!unitDrafts) loadUnitDrafts();
-    $("unitLabel").textContent = "UNIT " + (unitIndex + 1) + " \u00b7 KERANA KU SUKA";
-    $("unitPips").querySelectorAll(".unit-pip").forEach(function (pip) {
-      const on = parseInt(pip.dataset.unit, 10) === unitIndex;
-      pip.classList.toggle("is-on", on);
-      pip.setAttribute("aria-selected", on ? "true" : "false");
-    });
+    const song = KLP48.SONGS.find(function (s) { return s.featured; }) || KLP48.SONGS[0];
+    const single = song && song.single ? song.single : "";
+    $("cardsUnitEyebrow").textContent = "GROUP " + (unitIndex + 1) + " / 5" + (single ? " \u00b7 " + single + " UNIT" : "");
+    $("cardsUnitTitle").textContent = song && song.title ? song.title.toUpperCase() : "KERANA KU SUKA";
     const ids = unitDrafts[unitIndex] || [];
     let html = "";
     for (let i = 0; i < 5; i++) {
       const card = ids[i] ? KLP48.Cards.get(ids[i]) : null;
       if (card) {
-        const gen2 = card.gen === "2nd Generation";
+        const rarity = KLP48.Cards.RARITIES[card.rarity];
         html +=
-          '<button class="unit-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ": " + escapeHtml(card.name) + '">' +
-            '<span class="unit-slot-art" style="background-image:url(' + card.art + ')"></span>' +
-            '<span class="unit-slot-badge">' + card.rarity + "</span>" +
-            (gen2 ? (KLP48.Cards.isHigh(card.rarity) ? '<span class="unit-slot-bow" aria-hidden="true">' + BOW_SVG + "</span>" : "")
-              : '<span class="unit-slot-bow" aria-hidden="true">' + MINT_BOW_SVG + "</span>") +
-            '<span class="unit-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + "</b><em>" + card.appeal.toLocaleString() + "</em></span>" +
-          "</button>";
+          '<button class="deck-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Change card in slot ' + (i + 1) + ": " + escapeHtml(card.name) + '">' +
+            '<span class="deck-tape" aria-hidden="true"></span>' +
+            '<span class="deck-slot-frame">' +
+              '<img class="deck-slot-art" src="' + card.art + '" alt="" draggable="false">' +
+              '<span class="deck-slot-badge">' + card.rarity + '</span>' +
+            '</span>' +
+            '<span class="deck-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + '</b><i aria-hidden="true">' + "\u2605".repeat(rarity.stars) + '</i></span>' +
+          '</button>';
       } else {
         html +=
-          '<button class="unit-slot is-empty" type="button" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ': empty, tap to equip">' +
-            '<span class="unit-slot-plus" aria-hidden="true">+</span>' +
-            '<span class="unit-slot-hint">TAP TO EQUIP</span>' +
-          "</button>";
+          '<button class="deck-slot is-empty" type="button" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ': empty, tap to equip">' +
+            '<span class="deck-slot-plus" aria-hidden="true">+</span>' +
+            '<span class="deck-slot-hint">TAP TO EQUIP</span>' +
+          '</button>';
       }
     }
-    $("unitSlots").innerHTML = html;
+    $("cardsDeckCards").innerHTML = html;
     const valid = ids.filter(Boolean);
-    $("unitCount").textContent = valid.length;
-    $("unitAppeal").textContent = KLP48.Cards.deckTotalAppeal(valid).toLocaleString();
-    $("unitBonus").textContent = "+" + KLP48.Cards.deckBonusPercent(valid) + "%";
+    $("cardsCount").textContent = "(" + valid.length + "/5)";
+    $("cardsAppeal").textContent = KLP48.Cards.deckTotalAppeal(valid).toLocaleString();
+    $("cardsBonus").textContent = "+" + KLP48.Cards.deckBonusPercent(valid) + "%";
+    renderCardsRoster();
   }
 
   function setUnitIndex(index) {
@@ -1612,27 +1653,17 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function renderCards() {
-    const mineOn = cardsTab === "mine" || cardsTab === "studio";
-    $("cardsTabMine").classList.toggle("is-active", mineOn);
-    $("cardsTabUnit").classList.toggle("is-active", cardsTab === "unit");
-    $("cardsTabMine").setAttribute("aria-selected", mineOn ? "true" : "false");
-    $("cardsTabUnit").setAttribute("aria-selected", cardsTab === "unit" ? "true" : "false");
-
-    const isUnit = cardsTab === "unit";
     const isStudio = cardsTab === "studio";
-    $("cardsBody").hidden = isUnit || isStudio;
-    $("cardsUnitView").hidden = !isUnit;
+    $("cardsDeckPanel").hidden = isStudio;
+    $("cardsTray").hidden = isStudio;
     $("cardsStudioView").hidden = !isStudio;
-    $("cardsStudioBtn").hidden = cardsTab !== "mine";
-    if (isUnit) {
-      renderUnitDeck();
-      return;
-    }
+    const fanName = $("cardsFanName");
+    if (fanName) fanName.textContent = playerName();
     if (isStudio) {
       renderStudio();
       return;
     }
-    renderCardBrowser("cards");
+    renderUnitDeck();
   }
 
   function renderCardBrowser(viewKey) {
@@ -3288,7 +3319,7 @@ window.KLP48 = window.KLP48 || {};
     });
     $("prepUnitSlots").addEventListener("click", function (e) {
       if (!e.target.closest(".unit-slot")) return;
-      cardsTab = "unit";
+      cardsTab = "mine";
       showScreen("cards");
     });
 
@@ -3413,9 +3444,6 @@ window.KLP48 = window.KLP48 || {};
     $("tileGallery").addEventListener("click", function () { showScreen("gallery"); });
     $("tileShop").addEventListener("click", function () { showScreen("shop"); });
 
-    $("cardsViewBtn").addEventListener("click", function () {
-      if (cardViews.cards.featured) openCardModal(cardViews.cards.featured, "cards");
-    });
     $("galleryBackBtn").addEventListener("click", function () { showScreen("menu"); });
     $("galleryMenuBtn").addEventListener("click", openOptions);
     $("galleryPlayerChip").addEventListener("click", openProfile);
@@ -3425,10 +3453,6 @@ window.KLP48 = window.KLP48 || {};
     $("cardsBackBtn").addEventListener("click", function () { showScreen("menu"); });
     $("cardsMenuBtn").addEventListener("click", openOptions);
     $("cardsPlayerChip").addEventListener("click", openProfile);
-    $("cardsTabMine").addEventListener("click", function () { cardsTab = "mine"; renderCards(); });
-    $("cardsStudioBtn").addEventListener("click", function () {
-      if (cardViews.cards.featured) openStudio(cardViews.cards.featured);
-    });
     $("cardModalStudioBtn").addEventListener("click", function () {
       if (!modalCardId) return;
       $("cardModal").classList.remove("show");
@@ -3492,17 +3516,19 @@ window.KLP48 = window.KLP48 || {};
     $("studioRecommendBtn").addEventListener("click", recommendStudioMaterials);
     $("studioTryBtn").addEventListener("click", tryStudioPowerUp);
     $("studioEvolveBtn").addEventListener("click", tryStudioEvolve);
-    $("cardsTabUnit").addEventListener("click", function () { cardsTab = "unit"; renderCards(); });
-
-    $("unitPrev").addEventListener("click", function () { setUnitIndex(unitIndex - 1); });
-    $("unitNext").addEventListener("click", function () { setUnitIndex(unitIndex + 1); });
-    $("unitPips").addEventListener("click", function (e) {
-      const pip = e.target.closest(".unit-pip");
-      if (pip) setUnitIndex(parseInt(pip.dataset.unit, 10));
-    });
-    $("unitSlots").addEventListener("click", function (e) {
-      const slot = e.target.closest(".unit-slot");
+    $("cardsUnitPrev").addEventListener("click", function () { setUnitIndex(unitIndex - 1); });
+    $("cardsUnitNext").addEventListener("click", function () { setUnitIndex(unitIndex + 1); });
+    $("cardsDeckCards").addEventListener("click", function (e) {
+      const slot = e.target.closest(".deck-slot");
       if (slot) openUnitPick(parseInt(slot.dataset.slot, 10));
+    });
+    $("cardsSortBtn").addEventListener("click", function () {
+      cardsRosterSort = cardsRosterSort === "high" ? "name" : "high";
+      renderCardsRoster();
+    });
+    $("cardsRoster").addEventListener("click", function (e) {
+      const member = e.target.closest(".deck-member");
+      if (member && member.dataset.card) openCardModal(member.dataset.card, "cards");
     });
     $("unitPickGrid").addEventListener("click", function (e) {
       const pick = e.target.closest("[data-pick]");
@@ -3513,18 +3539,6 @@ window.KLP48 = window.KLP48 || {};
     $("unitClearBtn").addEventListener("click", clearUnitDeck);
     $("unitSaveBtn").addEventListener("click", saveUnitDeck);
 
-    $("cardFilters").querySelectorAll(".chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        cardViews.cards.filter = chip.dataset.filter;
-        renderCards();
-      });
-    });
-    $("cardGenFilters").querySelectorAll(".chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        cardViews.cards.gen = chip.dataset.gen;
-        renderCards();
-      });
-    });
     $("galleryFilters").querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
         cardViews.gallery.filter = chip.dataset.filter;
