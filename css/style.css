@@ -416,13 +416,17 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .lobby-ribbon b {
   display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: -2px -3px;
+  padding: 2px 3px;
   transform: skewX(9deg);
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
   font-size: 12.5px;
   letter-spacing: .7px;
-  line-height: 1.1;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -541,13 +545,14 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .lobby-diamond > * { transform: rotate(-45deg); }
 .lobby-diamond h2 {
-  margin: 0;
+  margin: -2px -3px;
+  padding: 2px 3px;
   max-width: 150px;
   font-size: clamp(18px, 2.4vw, 26px);
   font-weight: 900;
   letter-spacing: -.3px;
   color: var(--denim-deep);
-  line-height: 1;
+  line-height: 1.15;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -4537,7 +4542,7 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
     min-height: calc(100svh - 68px);
   }
   .lobby-menu { gap: 8px; }
-  .lobby-ribbon { padding: 5px 14px 5px 30px; }
+  .lobby-ribbon { min-height: 26px; padding: 3px 14px 3px 30px; }
   .lobby-ribbon b { font-size: 9.5px; }
   .lobby-ribbon-badge { width: 26px; height: 26px; left: -10px; }
   .lobby-ribbon-badge svg { width: 14px; height: 14px; }
