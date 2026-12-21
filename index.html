@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220bt">
+<link rel="stylesheet" href="css/style.css?v=20261220bu">
 </head>
 <body data-screen="title">
 
@@ -79,6 +79,7 @@
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="10" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4h9a2 2 0 012 2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM4 10l1-4h14l1 4M12 10v10M9.5 6C7 6 6.5 3.5 9 3.5S12 6 12 6m2.5 0c2.5 0 3-2.5.5-2.5S12 6 12 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M7 4.5h10l4.2 5.2L12 20 2.8 9.7z" fill="currentColor"/><path d="M2.8 9.7h18.4M7 4.5l2.5 5.2L12 4.5l2.5 5.2L17 4.5M9.5 9.7L12 20l2.5-10.3" fill="none" stroke="rgba(29,63,110,.5)" stroke-width="1.1" stroke-linejoin="round"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.8" y="5.5" width="18.4" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.6 7l8.4 6 8.4-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4.2 17.6l5.4-4.6M19.8 17.6l-5.4-4.6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-mailbox" viewBox="0 0 24 24"><path d="M3.4 12.4a4.6 4.6 0 014.6-4.6h8a4.6 4.6 0 014.6 4.6V16H3.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 16v4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6.9 12.1h4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M17.6 10.6V6.4h2.6v2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-bonus" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.9 9.6h16.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.6v3.2M16 3.6v3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 11.6l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4z" fill="currentColor"/></symbol>
@@ -102,6 +103,7 @@
       <span class="pill-meta"><em id="playerLevel">LV 1</em><i class="lv-bar"><u id="levelBar"></u></i></span>
     </button>
     <div class="stat-item"><span class="coin">P</span><b id="pointsValue">0</b><small>PTS</small></div>
+    <div class="stat-item"><span class="coin gem" aria-hidden="true"><svg><use href="#i-diamond"/></svg></span><b id="diamondsValue">0</b><small>DMND</small></div>
     <div class="stat-item"><span class="coin alt">C</span><b id="headerCards">0/0</b></div>
   </div>
   <div class="head-actions">
@@ -178,6 +180,13 @@
             <span class="lib-chip-body">
               <small>POINTS</small>
               <span class="lib-chip-val"><b id="lobbyPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="lobbyDiamonds">0</b><em>DMND</em></span>
             </span>
           </span>
           <span class="lib-chip lib-chip-cards">
@@ -287,6 +296,13 @@
                 <span class="lib-chip-val"><b id="libPoints">0</b><em>PTS</em></span>
               </span>
             </span>
+            <span class="lib-chip lib-chip-diamond">
+              <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+              <span class="lib-chip-body">
+                <small>DIAMONDS</small>
+                <span class="lib-chip-val"><b id="libDiamonds">0</b><em>DMND</em></span>
+              </span>
+            </span>
             <span class="lib-chip lib-chip-cards">
               <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
               <span class="lib-chip-body">
@@ -373,6 +389,13 @@
             <span class="lib-chip-body">
               <small>POINTS</small>
               <span class="lib-chip-val"><b id="prepPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="prepDiamonds">0</b><em>DMND</em></span>
             </span>
           </span>
           <span class="lib-chip lib-chip-cards">
@@ -477,6 +500,13 @@
               <span class="lib-chip-val"><b id="calibPoints">0</b><em>PTS</em></span>
             </span>
           </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="calibDiamonds">0</b><em>DMND</em></span>
+            </span>
+          </span>
           <span class="lib-chip lib-chip-cards">
             <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
             <span class="lib-chip-body">
@@ -541,6 +571,13 @@
             <span class="lib-chip-body">
               <small>POINTS</small>
               <span class="lib-chip-val"><b id="shopPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="shopDiamonds">0</b><em>DMND</em></span>
             </span>
           </span>
           <span class="lib-chip lib-chip-cards">
@@ -699,6 +736,13 @@
             <span class="lib-chip-body">
               <small>POINTS</small>
               <span class="lib-chip-val"><b id="cardsPoints">0</b><em>PTS</em></span>
+            </span>
+          </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="cardsDiamonds">0</b><em>DMND</em></span>
             </span>
           </span>
           <span class="lib-chip lib-chip-cards">
@@ -904,6 +948,13 @@
               <span class="lib-chip-val"><b id="galleryPoints">0</b><em>PTS</em></span>
             </span>
           </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="galleryDiamonds">0</b><em>DMND</em></span>
+            </span>
+          </span>
           <span class="lib-chip lib-chip-cards">
             <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
             <span class="lib-chip-body">
@@ -993,6 +1044,13 @@
               <span class="lib-chip-val"><b id="profileHdrPoints">0</b><em>PTS</em></span>
             </span>
           </span>
+          <span class="lib-chip lib-chip-diamond">
+            <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <span class="lib-chip-body">
+              <small>DIAMONDS</small>
+              <span class="lib-chip-val"><b id="profileHdrDiamonds">0</b><em>DMND</em></span>
+            </span>
+          </span>
           <span class="lib-chip lib-chip-cards">
             <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
             <span class="lib-chip-body">
@@ -1046,6 +1104,7 @@
         <div class="stat"><b id="profileBest">0</b><small>BEST SCORE</small></div>
         <div class="stat"><b id="profileCards">0/0</b><small>CARDS OWNED</small></div>
         <div class="stat"><b id="profilePoints">0</b><small>POINTS</small></div>
+        <div class="stat"><b id="profileDiamonds">0</b><small>DIAMONDS</small></div>
         <div class="stat"><b id="profileStreak">0</b><small>DAY STREAK</small></div>
       </div>
     </div>
@@ -1490,6 +1549,13 @@
                 <span class="lib-chip-val"><b id="mailboxPoints">0</b><em>PTS</em></span>
               </span>
             </span>
+            <span class="lib-chip lib-chip-diamond">
+              <i class="lib-chip-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+              <span class="lib-chip-body">
+                <small>DIAMONDS</small>
+                <span class="lib-chip-val"><b id="mailboxDiamonds">0</b><em>DMND</em></span>
+              </span>
+            </span>
             <span class="lib-chip lib-chip-cards">
               <i class="lib-chip-ico is-cards" aria-hidden="true">C</i>
               <span class="lib-chip-body">
@@ -1636,11 +1702,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220bt"></script>
-<script src="js/charts.js?v=20261220bt"></script>
-<script src="js/cards.js?v=20261220bt"></script>
-<script src="js/save.js?v=20261220bt"></script>
-<script src="js/game.js?v=20261220bt"></script>
-<script src="js/app.js?v=20261220bt"></script>
+<script src="js/data.js?v=20261220bu"></script>
+<script src="js/charts.js?v=20261220bu"></script>
+<script src="js/cards.js?v=20261220bu"></script>
+<script src="js/save.js?v=20261220bu"></script>
+<script src="js/game.js?v=20261220bu"></script>
+<script src="js/app.js?v=20261220bu"></script>
 </body>
 </html>

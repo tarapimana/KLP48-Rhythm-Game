@@ -370,6 +370,14 @@ window.KLP48 = window.KLP48 || {};
   function refreshHeader() {
     const points = KLP48.Save.points();
     $("pointsValue").textContent = points.toLocaleString();
+    const diamonds = KLP48.Save.diamonds();
+    const diamondsValue = $("diamondsValue");
+    if (diamondsValue) diamondsValue.textContent = diamonds.toLocaleString();
+    ["lobbyDiamonds", "libDiamonds", "prepDiamonds", "calibDiamonds", "shopDiamonds",
+      "cardsDiamonds", "galleryDiamonds", "profileHdrDiamonds", "mailboxDiamonds"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = diamonds.toLocaleString();
+    });
     const libPoints = $("libPoints");
     if (libPoints) libPoints.textContent = points.toLocaleString();
     const lobbyPoints = $("lobbyPoints");
@@ -2363,6 +2371,7 @@ window.KLP48 = window.KLP48 || {};
     $("profileBest").textContent = topBestScore().toLocaleString();
     $("profileCards").textContent = ownedCardCount() + "/" + KLP48.Cards.POOL.length;
     $("profilePoints").textContent = data.points.toLocaleString();
+    $("profileDiamonds").textContent = KLP48.Save.diamonds().toLocaleString();
     $("profileStreak").textContent = data.daily.streak;
   }
 

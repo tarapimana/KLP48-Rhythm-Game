@@ -218,6 +218,8 @@ svg { display: block; }
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
 }
 .coin.alt { color: #fff; background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
+.coin svg { width: 13px; height: 13px; display: block; }
+.coin.gem { color: #fff; background: radial-gradient(circle at 34% 30%, #d8f6ff, #58b7ef 55%, #2a6fb5); }
 .head-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 /* during play the chrome steps away; home and song select carry their own header */
@@ -937,9 +939,12 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .lib-chip-player .lib-chip-val,
 .lib-chip-cards .lib-chip-val { border-bottom-color: var(--heart); }
 .lib-chip-pts .lib-chip-val { border-bottom-color: var(--sky-deep); }
+.lib-chip-diamond .lib-chip-val { border-bottom-color: #3f96dc; }
 .lib-chip-ico.is-heart { background: radial-gradient(circle at 34% 28%, #ffc2d4, var(--heart) 55%, var(--heart-deep)); }
 .lib-chip-ico.is-pts { color: var(--ink); background: radial-gradient(circle at 34% 30%, #f7e6bb, var(--gold) 62%, var(--gold-deep)); }
+.lib-chip-ico.is-diamond { color: #fff; background: radial-gradient(circle at 34% 28%, #d8f6ff, #58b7ef 55%, #2a6fb5); }
 .lib-chip-ico.is-cards { background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
+.lib-chip-ico svg { width: 62%; height: 62%; display: block; }
 /* lobby settings: a white sticker tile with a ribboned corner and a bow */
 .lobby-menu-btn {
   position: relative;
@@ -1087,7 +1092,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .calib-page-hud .calib-status { margin-left: 6px; }
 @media (max-width: 560px) {
   .calib-page-hud { flex-wrap: wrap; }
-  .calib-page-hud .calib-chips { order: 3; margin-left: 0; }
+  .calib-page-hud .calib-chips { order: 3; margin-left: 0; flex-wrap: nowrap; gap: 4px; }
+  .calib-page-hud .calib-chips .lib-chip { --chip-pad-l: 24px; --chip-pad-r: 11px; --chip-slab: 8px; --chip-cap: 8px; }
+  .calib-page-hud .calib-chips .lib-chip em { display: none; }
   .calib-page-hud .calib-menu-btn { order: 4; }
   .calib-page-hud .calib-status { margin-left: auto; }
   .page-head .lobby-menu-btn { order: 2; margin-left: auto; }
@@ -4371,9 +4378,8 @@ body[data-screen="calibration"] #screen-calibration.active { display: block; hei
   .lobby-head { padding: 8px 10px; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
   .lobby-brand-logo { width: min(58vw, 230px); }
   .lobby-menu-btn { order: 2; margin-left: auto; }
-  .lobby-head-stats { order: 3; flex: 1 1 100%; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
+  .lobby-head-stats { order: 3; flex: 1 1 100%; margin-left: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .lobby-head-stats .lib-chip { width: 100%; justify-content: flex-start; }
-  .lobby-head-stats .lib-chip:last-child { width: auto; }
   .lobby-playfield {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -6787,6 +6793,14 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
   .col-card.is-gen1.is-plain .col-card-name { font-size: 6px; padding: 0 3px 1px; }
   .col-card-lock svg { width: 14px; height: 14px; padding: 5px; }
   .cards-preview .col-card-lock svg { width: 14px; height: 14px; padding: 5px; }
+}
+
+@media (max-width: 600px) and (min-height: 601px) {
+  .cards-menu { order: 1; margin-left: auto; }
+  .cards-tabs { order: 3; }
+  .cards-head-stats { order: 4; flex: 1 1 100%; margin-left: 0; flex-wrap: wrap; gap: 5px; }
+  .cards-head-stats .lib-chip { --chip-pad-l: 25px; --chip-pad-r: 12px; --chip-slab: 7px; --chip-cap: 8px; }
+  .cards-head-stats .lib-chip em { display: none; }
 }
 
 /* ---------- card studio: power up stars and evolve the tier ---------- */

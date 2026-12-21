@@ -11,6 +11,7 @@ KLP48.Save = (function () {
     return {
       version: 1,
       points: 0,        // wallet: earned from plays, first clears and daily packs
+      diamonds: 0,      // premium currency: saves for premium packs and shop items
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
       cardStars: {},    // { cardId: 0..5 } stars earned in the card studio
@@ -199,6 +200,8 @@ KLP48.Save = (function () {
           data.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
           // Saves from Phase 1/2 had no points wallet: seed it from best scores.
           if (typeof parsed.points !== "number") data.points = sumOfBest();
+          if (typeof data.diamonds !== "number" || !isFinite(data.diamonds) || data.diamonds < 0) data.diamonds = 0;
+          else data.diamonds = clampInt(data.diamonds, 0, 1e9);
         }
       } else {
         migrateLegacy();
@@ -303,6 +306,21 @@ KLP48.Save = (function () {
     return true;
   }
 
+  // Premium wallet: diamonds are reserved for premium packs and shop items.
+  function earnDiamonds(amount) {
+    data.diamonds += Math.max(0, Math.round(amount || 0));
+    save();
+    return data.diamonds;
+  }
+
+  function spendDiamonds(amount) {
+    const cost = Math.max(0, Math.round(amount || 0));
+    if (data.diamonds < cost) return false;
+    data.diamonds -= cost;
+    save();
+    return true;
+  }
+
   /* ---------- export / import progress ---------- */
 
   function exportJSON() {
@@ -347,6 +365,14 @@ KLP48.Save = (function () {
       errors.push('"points" must be a non-negative number.');
     } else {
       clean.points = clampInt(src.points, 0, 1e9);
+    }
+
+    if (src.diamonds != null) {
+      if (typeof src.diamonds !== "number" || !isFinite(src.diamonds) || src.diamonds < 0) {
+        errors.push('"diamonds" must be a non-negative number.');
+      } else {
+        clean.diamonds = clampInt(src.diamonds, 0, 1e9);
+      }
     }
 
     if (!isObj(src.bestScores)) {
@@ -589,6 +615,7 @@ KLP48.Save = (function () {
       ok: true,
       summary: {
         points: clean.points,
+        diamonds: clean.diamonds,
         bestEntries: Object.keys(clean.bestScores).reduce(function (n, s) { return n + Object.keys(clean.bestScores[s]).length; }, 0),
         cards: Object.keys(clean.cards).length,
         dropped: dropped
@@ -616,8 +643,11 @@ KLP48.Save = (function () {
     dayKey: dayKey,
     earn: earn,
     spend: spend,
+    earnDiamonds: earnDiamonds,
+    spendDiamonds: spendDiamonds,
     exportJSON: exportJSON,
     importJSON: importJSON,
-    points: function () { return data.points; }
+    points: function () { return data.points; },
+    diamonds: function () { return data.diamonds; }
   };
 })();
