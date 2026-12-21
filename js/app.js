@@ -3024,7 +3024,6 @@ window.KLP48 = window.KLP48 || {};
   function initIntro() {
     const film = $("introFilm");
     const video = $("introVideo");
-    const stamp = $("introStamp");
     const audio = $("introAudio");
     const startBtn = $("startBtn");
     if (!film) return;
@@ -3114,7 +3113,6 @@ window.KLP48 = window.KLP48 || {};
       ready = true;
       clearTimers();
       try { video.pause(); } catch (err) { /* ignore */ }
-      if (stamp) { try { stamp.pause(); } catch (err) { /* ignore */ } }
       clearSoundRetry();
       if (!loop && !keepSound) stopSound();
       if (!film.classList.contains("run")) {
@@ -3150,7 +3148,6 @@ window.KLP48 = window.KLP48 || {};
       void film.offsetWidth;
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
-      if (stamp) { try { stamp.currentTime = 0; stamp.play().catch(function () {}); } catch (err) { /* ignore */ } }
       startSound();
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
@@ -3172,7 +3169,6 @@ window.KLP48 = window.KLP48 || {};
       leaving = true;
       clearTimers();
       stopSound();
-      if (stamp) { try { stamp.pause(); } catch (err) { /* ignore */ } }
       film.classList.add("out");
       timers.push(setTimeout(function () {
         film.hidden = true;
@@ -3187,7 +3183,6 @@ window.KLP48 = window.KLP48 || {};
       if (off || reduced) { settle(false); return; }
       film.classList.add("run");
       try { video.currentTime = 0; video.play().catch(function () {}); } catch (err) { /* ignore */ }
-      if (stamp) { try { stamp.currentTime = 0; stamp.play().catch(function () {}); } catch (err) { /* ignore */ } }
       startSound();
       timers.push(setTimeout(function () { settle(true); }, INTRO_MS));
     }
