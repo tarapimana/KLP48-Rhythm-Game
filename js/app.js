@@ -200,6 +200,7 @@ window.KLP48 = window.KLP48 || {};
     }
     routeAudio("bgmAudio");
     routeAudio("uiClickAudio");
+    routeAudio("volumePreviewAudio");
     applyAudioVolumes();
   }
 
@@ -2575,6 +2576,7 @@ window.KLP48 = window.KLP48 || {};
         paintRange(this);
         KLP48.Save.save();
         applyAudioVolumes();
+        playVolumePreview(id === "bgmVolume" ? "bgm" : "touch");
       });
     });
     $("optionFullscreenBtn").addEventListener("click", toggleFullscreen);
@@ -2822,6 +2824,25 @@ window.KLP48 = window.KLP48 || {};
   }
 
   /* ---------- wiring ---------- */
+
+  // Slider feedback: one short tick scaled by whichever volume is being moved
+  // so BGM and SOUND EFFECT can be auditioned while dragging.
+  let volumePreviewAt = 0;
+  function playVolumePreview(key) {
+    const el = $("volumePreviewAudio");
+    if (!el) return;
+    const now = Date.now();
+    if (now - volumePreviewAt < 50) return;
+    volumePreviewAt = now;
+    unlockAppAudio();
+    routeAudio("volumePreviewAudio");
+    applyOneVolume("volumePreviewAudio", key, key === "bgm" ? 0.5 : 1);
+    try {
+      el.currentTime = 0;
+      const played = el.play();
+      if (played && played.catch) played.catch(function () {});
+    } catch (err) { /* ignore */ }
+  }
 
   // One short click sound shared by every button and card-style control,
   // including the intro SKIP button and modal close buttons.
