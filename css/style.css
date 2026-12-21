@@ -10855,8 +10855,7 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 }
 .mail-close:hover { background: #fff; filter: brightness(1.02); }
 .mail-close:active { transform: scale(.94); }
-.mailbox-head .lobby-menu-btn { margin-left: auto; }
-.mailbox-head .mail-close { margin-left: 0; }
+.mailbox-head .mail-close { margin-left: auto; }
 
 .mail-board {
   flex: 1;

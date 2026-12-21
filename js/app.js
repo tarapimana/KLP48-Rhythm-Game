@@ -3608,7 +3608,6 @@ window.KLP48 = window.KLP48 || {};
     $("tileDaily").addEventListener("click", function () { openDaily("checkin"); });
     $("tileMissions").addEventListener("click", function () { openDaily("mission"); });
     $("lobbyFreeBtn").addEventListener("click", openMailbox);
-    $("mailboxMenuBtn").addEventListener("click", openOptions);
     $("mailTabs").addEventListener("click", function (e) {
       const tab = e.target.closest(".mail-tab");
       if (!tab) return;
