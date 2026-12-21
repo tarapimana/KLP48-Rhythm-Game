@@ -10115,7 +10115,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 
 @media (max-height: 600px) and (orientation: landscape) {
   .fav-grid {
-    grid-template-columns: repeat(var(--fav-cols, 10), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--fav-cols, 10), minmax(0, var(--fav-card-w, 1fr)));
+    justify-content: center;
     align-content: safe center;
     gap: 5px 6px;
   }

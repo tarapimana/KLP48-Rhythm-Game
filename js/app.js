@@ -546,21 +546,51 @@ window.KLP48 = window.KLP48 || {};
     const shortLandscape = window.matchMedia("(max-height: 600px) and (orientation: landscape)").matches;
     if (!shortLandscape || !count) {
       grid.style.removeProperty("--fav-cols");
+      grid.style.removeProperty("--fav-card-w");
       return;
     }
     const box = grid.getBoundingClientRect();
-    const gap = 6;
-    let cols = 10;
-    let widest = 0;
+    const css = getComputedStyle(grid);
+    const innerW = box.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const innerH = box.height - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    const colGap = 6;
+    const rowGap = 5;
+    // Previous width-first layout: even rows that fit vertically, else 10 cols.
+    let baseCols = 10;
+    let baseWidth = (box.width - colGap * 9) / 10;
+    let baseFound = 0;
     for (let c = 1; c <= count; c++) {
-      if (c < count && count % c !== 0) continue;
-      const rows = Math.ceil(count / c);
-      const w = (box.width - gap * (c - 1)) / c;
-      const h = w * 1.5 * rows + gap * (rows - 1);
-      if (w < 52 || h > box.height + 1) continue;
-      if (w > widest) { widest = w; cols = c; }
+      if (count % c !== 0) continue;
+      const rows = count / c;
+      const w = (box.width - colGap * (c - 1)) / c;
+      if (w >= 52 && w * 1.5 * rows + rowGap * (rows - 1) <= box.height + 1 && w > baseFound) {
+        baseFound = w;
+        baseCols = c;
+        baseWidth = w;
+      }
     }
+    // Height-aware layout: largest card that fills both dimensions evenly.
+    let cols = baseCols;
+    let width = baseWidth;
+    let fixedWidth = false;
+    let best = 0;
+    for (let c = 1; c <= count; c++) {
+      if (count % c !== 0) continue;
+      const rows = count / c;
+      const byWidth = (innerW - colGap * (c - 1)) / c;
+      const byHeight = ((innerH - rowGap * (rows - 1)) / rows) / 1.5;
+      const w = Math.min(byWidth, byHeight);
+      if (w < 52 || w <= best) continue;
+      best = w;
+      if (w > baseWidth + 0.5) {
+        cols = c;
+        width = w;
+        fixedWidth = byHeight < byWidth - 0.5;
+      }
+    }
+    const exact = Math.floor(width * 100) / 100;
     grid.style.setProperty("--fav-cols", String(cols));
+    grid.style.setProperty("--fav-card-w", fixedWidth ? exact + "px" : "1fr");
   }
 
   // Shown once after START, before the home lobby. The chosen member becomes
