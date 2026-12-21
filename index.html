@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220cz">
+<link rel="stylesheet" href="css/style.css?v=20261220da">
 </head>
 <body data-screen="title">
 
@@ -1473,6 +1473,18 @@
 <!-- CARD PACK REVEAL MODAL -->
 <div class="modal-backdrop pack-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
   <div class="pack-modal">
+    <div class="pack-stage" id="packStage" hidden>
+      <button class="pack-art" id="packArt" type="button" aria-label="Open pack">
+        <span class="pack-burst" aria-hidden="true"></span>
+        <span class="pack-panel">
+          <img class="pack-logo" src="assets/ui/bintang-ritma-logo.png?v=2" alt="">
+          <span class="pack-glint" aria-hidden="true"></span>
+        </span>
+        <span class="pack-crimp pack-crimp-top" aria-hidden="true"></span>
+        <span class="pack-crimp pack-crimp-bottom" aria-hidden="true"></span>
+      </button>
+      <p class="pack-stage-hint">TAP TO OPEN</p>
+    </div>
     <span class="pack-shape shape-a" aria-hidden="true"></span>
     <span class="pack-shape shape-b" aria-hidden="true"></span>
     <span class="pack-shape shape-c" aria-hidden="true"></span>
@@ -1637,11 +1649,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220cz"></script>
-<script src="js/charts.js?v=20261220cz"></script>
-<script src="js/cards.js?v=20261220cz"></script>
-<script src="js/save.js?v=20261220cz"></script>
-<script src="js/game.js?v=20261220cz"></script>
-<script src="js/app.js?v=20261220cz"></script>
+<script src="js/data.js?v=20261220da"></script>
+<script src="js/charts.js?v=20261220da"></script>
+<script src="js/cards.js?v=20261220da"></script>
+<script src="js/save.js?v=20261220da"></script>
+<script src="js/game.js?v=20261220da"></script>
+<script src="js/app.js?v=20261220da"></script>
 </body>
 </html>

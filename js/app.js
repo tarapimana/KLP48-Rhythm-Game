@@ -124,6 +124,8 @@ window.KLP48 = window.KLP48 || {};
   let rewardHighQueue = [];
   let rewardHighOpen = false;
   let rewardHighTimer = null;
+  let packStageTimer = null;
+  let packStageBurstTimer = null;
   let shopTab = "cards";
   let modalCardId = null;
 
@@ -667,7 +669,8 @@ window.KLP48 = window.KLP48 || {};
       refreshHeader();
       openRewardModal({ points: 50, cards: cards }, {
         eyebrow: "STARTER PACK OPENED",
-        sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards and +50 points!"
+        sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards and +50 points!",
+        pack: true
       });
     }
   }
@@ -2485,7 +2488,8 @@ window.KLP48 = window.KLP48 || {};
     renderShop();
     openRewardModal({ points: 0, cards: cards }, {
       eyebrow: green ? "GREEN FLASH PACK OPENED" : "FREE PACK OPENED",
-      sub: (green ? "Green Flash" : "Kerana Ku Suka") + " free pack claimed. The next one resets at 12:00 AM."
+      sub: (green ? "Green Flash" : "Kerana Ku Suka") + " free pack claimed. The next one resets at 12:00 AM.",
+      pack: true
     });
   }
 
@@ -2498,7 +2502,33 @@ window.KLP48 = window.KLP48 || {};
     const cards = KLP48.Cards.openPack(pack.cards, pack.minRarity);
     refreshHeader();
     renderShop();
-    openRewardModal({ points: 0, cards: cards }, { eyebrow: pack.eyebrow, sub: pack.sub });
+    openRewardModal({ points: 0, cards: cards }, { eyebrow: pack.eyebrow, sub: pack.sub, pack: true });
+  }
+
+  function finishPackStage() {
+    const modal = document.querySelector(".pack-modal");
+    if (modal) modal.classList.remove("is-opening", "is-burst");
+    const stage = $("packStage");
+    if (stage) stage.hidden = true;
+    if (packStageTimer) { clearTimeout(packStageTimer); packStageTimer = null; }
+    if (packStageBurstTimer) { clearTimeout(packStageBurstTimer); packStageBurstTimer = null; }
+  }
+
+  function burstPackStage() {
+    const modal = document.querySelector(".pack-modal");
+    if (!modal || !modal.classList.contains("is-opening") || modal.classList.contains("is-burst")) return;
+    if (packStageTimer) { clearTimeout(packStageTimer); packStageTimer = null; }
+    modal.classList.add("is-burst");
+    packStageBurstTimer = setTimeout(finishPackStage, 520);
+  }
+
+  function clearPackStage() {
+    if (packStageTimer) { clearTimeout(packStageTimer); packStageTimer = null; }
+    if (packStageBurstTimer) { clearTimeout(packStageBurstTimer); packStageBurstTimer = null; }
+    const modal = document.querySelector(".pack-modal");
+    if (modal) modal.classList.remove("is-opening", "is-burst");
+    const stage = $("packStage");
+    if (stage) stage.hidden = true;
   }
 
   function openRewardModal(result, note) {
@@ -2507,6 +2537,7 @@ window.KLP48 = window.KLP48 || {};
     rewardHighQueue = [];
     rewardHighOpen = false;
     if (rewardHighTimer) { clearTimeout(rewardHighTimer); rewardHighTimer = null; }
+    clearPackStage();
     $("highTierModal").classList.remove("show");
     const count = packResults.length;
     $("rewardEyebrow").textContent = (note.eyebrow || "DAILY PACK OPENED") + " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") +
@@ -2548,6 +2579,14 @@ window.KLP48 = window.KLP48 || {};
       el.addEventListener("click", function () { revealPackCard(el, packResults[i]); });
     });
     updatePackFooter();
+    const packModal = document.querySelector(".pack-modal");
+    const wantsPackStage = !!note.pack && count > 0 && packModal &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (wantsPackStage) {
+      packModal.classList.add("is-opening");
+      $("packStage").hidden = false;
+      packStageTimer = setTimeout(burstPackStage, 900);
+    }
     $("rewardModal").classList.add("show");
   }
 
@@ -2605,6 +2644,7 @@ window.KLP48 = window.KLP48 || {};
   }
 
   function resetRewardOverlays() {
+    clearPackStage();
     if (rewardHighTimer) { clearTimeout(rewardHighTimer); rewardHighTimer = null; }
     rewardHighQueue = [];
     rewardHighOpen = false;
@@ -3860,6 +3900,7 @@ window.KLP48 = window.KLP48 || {};
         modal.classList.remove("show");
       });
     });
+    $("packArt").addEventListener("click", burstPackStage);
     $("rewardRevealAll").addEventListener("click", function () {
       const cards = $("rewardCards").querySelectorAll(".flip-card");
       const allDone = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
