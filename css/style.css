@@ -10006,16 +10006,6 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   flex-wrap: wrap;
 }
 #screen-cards .album-title { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-#screen-cards .album-title small {
-  font-family: var(--body);
-  font-weight: 800;
-  font-size: 8px;
-  letter-spacing: .14em;
-  line-height: 1.2;
-  color: #e03564;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 #screen-cards .album-title h1 {
   margin: 0;
   font-family: var(--display);
@@ -10067,7 +10057,6 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 @media (max-width: 900px) {
   #screen-cards .cards-main.album-main { padding: 8px 10px 10px; gap: 7px; }
   #screen-cards .album-title h1 { font-size: 16px; }
-  #screen-cards .album-title small { font-size: 7px; }
   #screen-cards .album-main .chip { padding: 5px 10px; font-size: 9px; }
   #screen-cards .album-main .cards-owned-pill { padding: 4px 10px; font-size: 11px; }
   #screen-cards .album-grid-wrap { padding: 10px; border-radius: 13px; }
@@ -10081,7 +10070,6 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 @media (max-height: 600px) {
   #screen-cards .cards-main.album-main { padding: 6px 10px 8px; gap: 6px; }
   #screen-cards .album-title h1 { font-size: 15px; }
-  #screen-cards .album-title small { display: none; }
   #screen-cards .album-grid-wrap { padding: 9px; border-radius: 12px; }
   #screen-cards .album-grid-wrap .cards-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
   #screen-cards .album-main .chip { padding: 4px 8px; font-size: 8.5px; }
