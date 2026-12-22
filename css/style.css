@@ -6542,15 +6542,65 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .col-card.is-gen2 .col-card-stars { display: none; }
 
-/* Kerana Ku Suka C-card: softer, rounder photo mount with a bigger name
-   plate, matching the reference inbox-card layout. Green Flash and the
-   higher Kerana rarities keep their existing frames. */
-.col-card.is-gen2.rarity-C .col-card-top { border-radius: 4.8cqw; }
-.col-card.is-gen2.rarity-C .col-card-art { border-radius: 3.4cqw; }
+/* Kerana Ku Suka edition, Tier C ONLY — exact card spec. Solid #cce2f2
+   outer plate with near-square corners, a single white-stroked rounded
+   portrait window (no dashed stitch), a stacked-stroke "C" badge over the
+   top-left corner, and a blue-grey name plate tucked into the bottom-right.
+   Green Flash and every higher Kerana rarity keep their existing frames. */
+.col-card.is-gen2.rarity-C {
+  background: #cce2f2;
+  border-radius: min(12px, 1.34cqw);
+}
+.col-card.is-gen2.rarity-C .col-card-top {
+  inset: 5.5% 7.5% 5.2%;
+  border: 1.8px solid #ffffff;
+  border-radius: 2cqw;
+  background: linear-gradient(180deg, #fcfdfe 0%, #eef5fb 100%);
+}
+.col-card.is-gen2.rarity-C .col-card-art {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+}
+/* Badge: outer blue stroke (widest) behind, white halo + fill on top. */
+.col-card.is-gen2.rarity-C .col-card-badge {
+  top: 3.57cqw;
+  left: 5.13cqw;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 14.28cqw;
+  line-height: 1;
+  -webkit-text-stroke-width: max(1.8px, 1cqw);
+  -webkit-text-stroke-color: #ffffff;
+  -webkit-text-fill-color: #e3eef7;
+  paint-order: stroke fill;
+}
+.col-card.is-gen2.rarity-C .col-card-badge::before {
+  -webkit-text-stroke-width: max(3px, 1.79cqw);
+  -webkit-text-stroke-color: #88aecb;
+  -webkit-text-fill-color: #88aecb;
+}
+/* Name plate: solid blue-grey pill, white hairline, no heavy shadow. */
+.col-card.is-gen2.rarity-C .col-card-foot {
+  right: 8.26cqw;
+  bottom: 7.81cqw;
+}
 .col-card.is-gen2.rarity-C .col-card-name {
-  font-size: clamp(8px, 6.4cqw, 15px);
-  padding: 1.6cqw 3.6cqw 1.9cqw;
-  border-radius: 2.8cqw;
+  padding: 1.23cqw 2.9cqw;
+  font-weight: 700;
+  font-size: clamp(8px, 4.24cqw, 15px);
+  line-height: 1;
+  background: #96b7d1;
+  border: 1.5px solid #ffffff;
+  border-radius: 1.34cqw;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(18, 42, 74, .22);
 }
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
