@@ -11937,7 +11937,7 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .pack-sub { display: none; }
   .pack-bonus { margin-top: 2px; gap: 4px; }
   .pack-bonus-chip { padding: 1px 7px; font-size: 7px; min-height: 18px; }
-  .pack-cards { margin: 3px auto 4px; gap: 6px; }
+  .pack-cards { margin: 16px auto 18px; gap: 6px; }
   .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(86px, 23vh)); gap: 7px 8px; }
   .pack-cards.is-many .flip-card { max-width: none; }
   .pack-reveal-all { min-height: 24px; min-width: 118px; }

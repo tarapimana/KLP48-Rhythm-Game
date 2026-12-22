@@ -1413,8 +1413,12 @@ KLP48.Game = (function () {
       tag.textContent = "RANK";
       badge.appendChild(tag);
     }
-    // Outro beat first (rank + score), then the full results sheet.
-    showOutro(rank, accuracy, counts[LABELS.M] === 0);
+    // Outro beat first (rank + score), then the full results sheet. Hold the
+    // finished stage for a 10s breather before the card appears.
+    clearTimeout(outroTimer);
+    outroTimer = setTimeout(function () {
+      showOutro(rank, accuracy, counts[LABELS.M] === 0);
+    }, 10000);
   }
 
   return {
