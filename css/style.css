@@ -7571,6 +7571,17 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   display: block;
   z-index: 5;
 }
+/* Tier SSR only: drop the green corner cluster (the 2nd sparkle span) and bring
+   back the envelope emblem in the bottom-left corner, matching the target. */
+.col-card.is-gen1.rarity-SSR .col-card-sparkles + .col-card-sparkles { display: none; }
+.col-card.is-gen1.rarity-SSR .col-card-mail {
+  display: block;
+  left: 6%;
+  bottom: 6.5%;
+  width: 16%;
+  max-width: none;
+  z-index: 6;
+}
 .col-card.is-gen1.rarity-SSR .col-card-foot {
   position: absolute;
   right: 6.5cqw;
