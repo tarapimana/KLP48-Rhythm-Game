@@ -2361,7 +2361,7 @@ window.KLP48 = window.KLP48 || {};
 
     $("missionResetIn").textContent = missionResetText();
     const headSmall = $("missionHeadSmall");
-    if (headSmall) headSmall.textContent = (scope === "weekly" ? "WEEKLY MISSIONS" : "DAILY MISSIONS") + " \u00b7 KERANA KU SUKA & GREEN FLASH";
+    if (headSmall) headSmall.textContent = scope === "weekly" ? "WEEKLY MISSIONS" : "DAILY MISSIONS";
     const helpNote = $("missionHelpNote");
     if (helpNote && !helpNote.hidden) {
       helpNote.textContent = scope === "weekly"

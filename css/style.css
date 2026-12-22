@@ -10997,13 +10997,6 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   gap: 12px;
 }
 .mailbox-head-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.mailbox-eyebrow {
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1.4px;
-  color: #e53455;
-  text-transform: uppercase;
-}
 .mailbox-title {
   font-family: var(--display);
   font-weight: 900;
