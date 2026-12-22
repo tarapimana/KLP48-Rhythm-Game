@@ -2630,7 +2630,7 @@ window.KLP48 = window.KLP48 || {};
             '<span class="flip-face flip-back">' +
               '<span class="flip-star flip-star-a"></span>' +
               '<span class="flip-star flip-star-b"></span>' +
-              '<span class="flip-seal"><svg aria-hidden="true"><use href="#i-bow"/></svg></span>' +
+              '<span class="flip-seal"><svg aria-hidden="true"><use href="#i-bow-card"/></svg></span>' +
               '<span class="flip-pill">KLP48</span>' +
             "</span>" +
             '<span class="flip-face flip-front">' +
