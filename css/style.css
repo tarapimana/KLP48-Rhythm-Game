@@ -10302,160 +10302,126 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 .feedback span:empty ~ .feedback-combo-label,
 .feedback span:empty ~ b,
 .feedback.f-M .feedback-combo-label { display: none; }
-/* ---------- gameplay redesign v3: navy stage, gold-ring notes, on-stage COMBO ---------- */
-/* Retire the MV / cover backdrop for a flat stylized navy space (pic-2 layout):
-   spotlight beams + particle field behind thin receding lane lines, circular
-   glowing receptors, gold-ring tap tokens and a persistent combo counter. */
-.stage-bg, .stage-video { display: none; }
-.stage-space {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+/* ---------- gameplay redesign v4: trapezoid field over the MV, red hit bar, red + gold notes ---------- */
+/* Reference stage: a perspective lane field converging to a vanishing point over
+   the song's MV/cover, a red judgement bar with six oval receptors, red glowing
+   tap notes and gold ring/trail long notes, combo back in the centre callout.
+   The backdrop stays crisp (no blur, no extra upscale) per the sharp-visuals rule. */
+
+/* keep the MV/cover backdrop visible and sharp, with a single light scrim so the
+   field still reads over the footage */
+.stage-bg { filter: none; transform: none; opacity: 1; }
+.stage-bg::after {
   background:
-    radial-gradient(58% 40% at 50% 6%, rgba(126, 176, 255, 0.20), transparent 62%),
-    radial-gradient(120% 92% at 50% 110%, rgba(74, 42, 128, 0.30), transparent 56%),
-    linear-gradient(180deg, #0a1a38 0%, #0a1730 44%, #050e20 100%);
-}
-/* scattered particle dots drifting over the field */
-.stage-space::before {
-  content: ""; position: absolute; inset: -12% 0 0; opacity: .55;
-  background-image:
-    radial-gradient(2px 2px at 18% 22%, rgba(255,255,255,.9), transparent 60%),
-    radial-gradient(1.6px 1.6px at 74% 15%, rgba(214,236,255,.8), transparent 60%),
-    radial-gradient(1.4px 1.4px at 41% 33%, rgba(255,255,255,.72), transparent 60%),
-    radial-gradient(1.8px 1.8px at 87% 47%, rgba(242,224,255,.72), transparent 60%),
-    radial-gradient(1.4px 1.4px at 12% 58%, rgba(255,255,255,.6), transparent 60%),
-    radial-gradient(1.6px 1.6px at 63% 71%, rgba(214,236,255,.6), transparent 60%),
-    radial-gradient(1.4px 1.4px at 30% 84%, rgba(255,255,255,.5), transparent 60%),
-    radial-gradient(1.6px 1.6px at 91% 86%, rgba(255,255,255,.5), transparent 60%),
-    radial-gradient(1.5px 1.5px at 50% 55%, rgba(255,255,255,.42), transparent 60%);
-  animation: space-drift 15s ease-in-out infinite alternate;
-}
-@keyframes space-drift { to { transform: translateY(4%); } }
-/* faint centered KLP48 watermark */
-.space-mark {
-  position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%);
-  font-family: var(--display); font-weight: 900; font-style: italic;
-  font-size: clamp(78px, 27vw, 250px); letter-spacing: .05em; line-height: 1;
-  color: rgba(255, 255, 255, 0.05); white-space: nowrap; pointer-events: none;
-}
-/* spotlight beams fanning from the top centre */
-.stage-lights {
-  background:
-    conic-gradient(from 180deg at 50% -8%, transparent 0 40%,
-      rgba(214,232,255,.13) 43%, transparent 46% 54%,
-      rgba(214,232,255,.13) 57%, transparent 60% 100%);
-  animation: light-shift 11s ease-in-out infinite alternate;
+    radial-gradient(120% 92% at 50% 40%, rgba(6, 18, 38, 0.16) 42%, rgba(6, 18, 38, 0.58) 100%),
+    linear-gradient(180deg, rgba(6, 18, 38, 0.4), rgba(6, 18, 38, 0.1) 34% 64%, rgba(6, 18, 38, 0.5));
 }
 
-/* flat, receding lane field (no 3D trapezoid) */
+/* trapezoid field: restore the perspective road with bright slanted rails */
 .lanes {
-  transform: none;
-  left: var(--road-inset); right: var(--road-inset);
-  top: 96px; bottom: 92px; height: auto;
-  border-left: 0; border-right: 0;
-  background: linear-gradient(180deg,
-    rgba(120, 170, 255, 0) 0%,
-    rgba(120, 170, 255, 0.06) 42%,
-    rgba(120, 170, 255, 0.13) 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30% 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 30% 100%);
+  transform: perspective(var(--road-d)) rotateX(var(--road-tilt));
+  top: auto;
+  border-left: 4px solid rgba(255, 255, 255, 0.95);
+  border-right: 4px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 22px rgba(120, 180, 255, 0.35);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .5) 0, transparent 4%, transparent 96%, rgba(255, 255, 255, .5) 100%),
+    linear-gradient(180deg, rgba(10, 26, 52, .16), rgba(10, 26, 52, .5));
+  -webkit-mask-image: none;
+  mask-image: none;
 }
-.lane { border-left: 1px solid rgba(196, 222, 255, 0.16); }
+.lane { border-left: 1px solid rgba(214, 235, 255, 0.28); }
 .lane:first-child { border-left: 0; }
 .lane:last-child { border-right: 0; }
-.hitline { display: none; }
 
-/* tap notes: dark token inside a glowing gold ring */
+/* red judgement bar with six oval receptors */
+.hitline {
+  display: block;
+  bottom: calc(var(--road-bottom) - var(--hitbar-h));
+  height: var(--hitbar-h);
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(255, 96, 128, .96), rgba(226, 34, 78, .96) 52%, rgba(164, 12, 48, .96));
+  border: 1.5px solid rgba(255, 164, 186, .95);
+  box-shadow: 0 0 18px rgba(255, 50, 95, .55), inset 0 2px 0 rgba(255, 255, 255, .32), inset 0 -10px 16px rgba(110, 0, 30, .35);
+  animation: none;
+  transform: none;
+}
+.hitline::before, .hitline::after { content: ""; }
+
+/* tap notes: round red glow with a white core */
 .note:not(.note-hold):not(.note-slide)::after {
-  border: 3px solid #f4d27a;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 244, 214, 0.92) 0 12%,
-      #2a2140 26%, #171228 60%, #0d0a1c 78%, rgba(13,10,28,0) 84%);
-  box-shadow: 0 0 16px rgba(244, 200, 96, 0.85), 0 0 32px rgba(217, 165, 58, 0.45),
-    inset 0 0 9px rgba(0, 0, 0, 0.62);
+  aspect-ratio: 1 / 1;
+  border: 2px solid #ffd0dc;
+  background: radial-gradient(circle at 50% 46%,
+    #ffffff 0 16%, #ff9db4 16% 30%, #ff4d70 30% 58%, #c01238 58% 70%, rgba(255, 70, 105, .45) 70% 84%, transparent 85%);
+  box-shadow: 0 0 20px rgba(255, 70, 105, .95), 0 0 40px rgba(255, 40, 80, .5);
 }
 /* long / slide notes: gold trails */
 .note-hold::after {
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, .34) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .34) calc(100% - 3px)),
-    linear-gradient(180deg, rgba(217,165,58,0) 0%, rgba(217,165,58,.4) 26%, #f3c762 70%, #a9781f 100%);
-  box-shadow: 0 0 16px rgba(217, 165, 58, .55), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
+    linear-gradient(90deg, rgba(255, 255, 255, .42) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .42) calc(100% - 3px)),
+    linear-gradient(180deg, rgba(217, 165, 58, 0) 0%, rgba(217, 165, 58, .42) 26%, #f3c762 70%, #a9781f 100%);
+  box-shadow: 0 0 16px rgba(217, 165, 58, .6), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
 }
 .note-slide::after {
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, .34) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .34) calc(100% - 3px)),
-    linear-gradient(180deg, rgba(244,210,122,0) 0%, rgba(244,210,122,.4) 24%, #f6d376 72%, #b9852a 100%);
-  box-shadow: 0 0 16px rgba(244, 200, 96, .55), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
+    linear-gradient(90deg, rgba(255, 255, 255, .42) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .42) calc(100% - 3px)),
+    linear-gradient(180deg, rgba(244, 210, 122, 0) 0%, rgba(244, 210, 122, .4) 24%, #f6d376 72%, #b9852a 100%);
+  box-shadow: 0 0 16px rgba(244, 200, 96, .6), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
 }
-/* hold / slide head = gold ring token */
+/* long-note heads: round gold ring tokens */
 .note-hold::before,
 .note-slide::before {
-  border: 3px solid #f4d27a;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 244, 214, 0.92) 0 12%,
-      #2a2140 26%, #171228 60%, #0d0a1c 78%, rgba(13,10,28,0) 84%);
-  box-shadow: 0 0 16px rgba(244, 200, 96, 0.85), 0 0 32px rgba(217, 165, 58, 0.45),
-    inset 0 0 9px rgba(0, 0, 0, 0.62);
+  aspect-ratio: 1 / 1;
+  border: 2px solid #ffe6a8;
+  background: radial-gradient(circle at 50% 44%,
+    #fff6df 0 18%, #f6d376 20% 40%, #d9a53a 42% 64%, #8a5f14 66% 76%, rgba(180, 130, 30, .5) 76% 88%, transparent 89%);
+  box-shadow: 0 0 20px rgba(244, 200, 96, .9), 0 0 36px rgba(217, 165, 58, .5);
 }
 .note-hold.holding::before,
 .note-slide.holding::before {
-  border-color: #ffe9ad;
-  background:
-    radial-gradient(circle at 50% 42%, #fffaf0 0 22%, #5a4a78 30%, #322851 58%, #1a1330 76%, rgba(20,14,34,0) 84%);
-  box-shadow: 0 0 20px rgba(255, 226, 150, .95), 0 0 38px rgba(217, 165, 58, .55), inset 0 0 10px rgba(0,0,0,.5);
+  border-color: #fff3cf;
+  background: radial-gradient(circle at 50% 44%, #fffdf6 0 24%, #ffe9ad 26% 48%, #f3c762 50% 72%, #b9852a 74% 84%, transparent 90%);
+  box-shadow: 0 0 22px rgba(255, 226, 150, .95), 0 0 40px rgba(217, 165, 58, .6);
 }
 
-/* receptors: circular white rings with a soft inner glow, seated low on the field */
+/* oval receptors seated on the red bar */
 .lane-buttons {
-  left: var(--road-inset); right: var(--road-inset);
-  bottom: 96px; height: 62px; gap: 0; padding-top: 0; align-items: stretch;
+  bottom: calc(var(--road-bottom) - var(--hitbar-h));
+  height: var(--hitbar-h);
+  gap: 0; padding-top: 0; align-items: stretch;
 }
 .lane-buttons button::after {
-  left: 18%; right: 18%; top: 50%; bottom: auto; height: 56px; width: auto;
-  transform: translateY(-50%); margin: 0;
-  border: 2.5px solid rgba(255, 255, 255, .95);
-  background: radial-gradient(circle, rgba(122, 172, 255, 0.14) 0 58%, rgba(255, 255, 255, 0.05) 72%, transparent 78%);
-  box-shadow: 0 0 14px rgba(255, 255, 255, .45), 0 0 30px rgba(122, 172, 255, .32), inset 0 0 16px rgba(122, 172, 255, .28);
+  left: 15%; right: 15%; top: 18%; bottom: 18%; width: auto; height: auto;
+  transform: none; margin: 0;
+  border: 2px solid rgba(255, 255, 255, .92);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .06);
+  box-shadow: 0 0 10px rgba(255, 255, 255, .25), inset 0 0 12px rgba(255, 255, 255, .2);
 }
-.lane-buttons button::before { top: -36px; bottom: -30px; left: 0; right: 0; }
+.lane-buttons button::before { left: 0; right: 0; top: -30px; bottom: -28px; }
 .lane-buttons button:active::after,
 .lane-buttons button.pressed::after {
-  transform: translateY(-50%) scale(1.1);
-  background: radial-gradient(circle, rgba(244, 210, 122, 0.4) 0 62%, rgba(255, 255, 255, 0.14) 76%, transparent 84%);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, .62), 0 0 22px rgba(244, 210, 122, .9), inset 0 0 20px rgba(255, 226, 150, .5);
+  transform: scale(1.06);
+  background: rgba(255, 255, 255, .22);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 0 18px rgba(255, 255, 255, .85);
 }
-/* grey keyboard hints just below the receptor rings */
-.lane-buttons .pad-key { top: calc(100% + 8px); color: rgba(196, 208, 226, 0.6); font-size: 12px; text-shadow: none; }
-/* lane taps light up as a soft gold column instead of a cyan wash */
-.lane.flash { animation: lane-flash-v3 .19s ease-out; }
-@keyframes lane-flash-v3 {
-  0% { background: linear-gradient(180deg, rgba(244, 200, 96, 0), rgba(244, 200, 96, .3)); }
-  100% { background: linear-gradient(180deg, rgba(244, 200, 96, 0), rgba(244, 200, 96, 0)); }
-}
+.lane-buttons .pad-key { top: calc(100% + 6px); color: rgba(255, 255, 255, .72); font-size: 12px; text-shadow: 0 2px 8px rgba(6, 21, 39, .95); }
+.lane.flash { animation: lane-flash .19s ease-out; }
 
-/* on-stage COMBO counter: big glowing gold tally pinned to the right */
-.stage .combo-wrap { display: flex; top: 46%; right: 22px; left: auto; transform: translateY(-50%); align-items: flex-end; text-align: right; }
-.combo-wrap b { font-size: clamp(40px, 6.4vw, 62px); color: #fff; text-shadow: 0 3px 12px rgba(6, 21, 39, .85), 0 0 24px rgba(244, 200, 96, .85); }
-.combo-wrap.hot b { color: #ffe9ad; text-shadow: 0 3px 12px rgba(6, 21, 39, .85), 0 0 30px rgba(244, 200, 96, 1); }
-.combo-wrap span { color: rgba(255, 255, 255, .82); letter-spacing: 2.4px; }
-/* the judgement callout now shows only the hit word (combo moved to the right) */
+/* combo back to the centre judgement callout */
+.stage .combo-wrap { display: none; }
 .feedback { flex-direction: column; align-items: center; }
-.feedback b, .feedback-combo-label { display: none; }
-.feedback.f-SP span { background-image: linear-gradient(90deg, #fff0c4 0%, #f4d27a 42%, #d9a53a 78%, #fff0c4 100%); }
+.feedback b, .feedback-combo-label { display: block; }
+.feedback.f-SP span { background-image: linear-gradient(90deg, #bfe9ff 0%, #e8f6ff 30%, #ffffff 52%, #ffe0ec 78%, #ffb3cf 100%); }
 
 @media (max-width: 900px) {
-  .lanes { top: 84px; bottom: 78px; }
-  .lane-buttons { bottom: 78px; height: 56px; }
-  .lane-buttons button::after { height: 50px; }
-  .stage .combo-wrap { top: 44%; right: 14px; }
-  .combo-wrap b { font-size: clamp(34px, 8vw, 46px); }
+  .lanes { border-left-width: 3px; border-right-width: 3px; }
+  .lane-buttons .pad-key { font-size: 10px; }
 }
 @media (max-height: 600px) {
-  .stage .combo-wrap { top: 42%; right: 12px; }
-  .combo-wrap b { font-size: 32px; }
-  .lanes { top: 74px; bottom: 70px; }
-  .lane-buttons { bottom: 70px; height: 52px; }
-  .lane-buttons button::after { height: 46px; }
-  .space-mark { font-size: clamp(60px, 18vw, 150px); }
+  .hitline { height: calc(var(--hitbar-h) - 8px); }
+  .lane-buttons .pad-key { top: calc(100% + 3px); font-size: 9px; }
 }
 
 /* ---------- Heavy Rotation live stage theme: green field, pink hit bar ---------- */
