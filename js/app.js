@@ -2628,10 +2628,7 @@ window.KLP48 = window.KLP48 || {};
         '<button class="flip-card" type="button" aria-label="Reveal card">' +
           '<span class="flip-inner">' +
             '<span class="flip-face flip-back">' +
-              '<span class="flip-star flip-star-a"></span>' +
-              '<span class="flip-star flip-star-b"></span>' +
-              '<span class="flip-seal"><svg aria-hidden="true"><use href="#i-bow-card"/></svg></span>' +
-              '<span class="flip-pill">KLP48</span>' +
+              '<svg class="card-back-art" viewBox="0 0 266 372" aria-hidden="true"><use href="#card-back-art"/></svg>' +
             "</span>" +
             '<span class="flip-face flip-front">' +
               '<span class="card rarity-' + r.card.rarity + '">' + cardVisual(r.card, 1, false) + "</span>" +
