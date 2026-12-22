@@ -1304,7 +1304,9 @@ KLP48.Game = (function () {
     comboMilestone();
   }
 
-  function stop() {
+  // stop() tears the run down. keepMedia=true leaves the audio + MV playing
+  // (used for the post-clear breather); the media is paused when the card shows.
+  function stop(keepMedia) {
     state.running = false;
     state.starting = false;
     state.paused = false;
@@ -1322,12 +1324,14 @@ KLP48.Game = (function () {
     const burst = document.getElementById("comboBurst");
     if (burst) { burst.hidden = true; burst.classList.remove("go"); }
     hideLoading();
-    audio.pause();
-    audio.volume = 1;
-    const vid = document.getElementById("stageVideo");
-    if (vid) {
-      vid.pause();
-      vid.classList.remove("on");
+    if (!keepMedia) {
+      audio.pause();
+      audio.volume = 1;
+      const vid = document.getElementById("stageVideo");
+      if (vid) {
+        vid.pause();
+        vid.classList.remove("on");
+      }
     }
     const introBox = document.getElementById("stageIntro");
     if (introBox) introBox.hidden = true;
@@ -1338,7 +1342,7 @@ KLP48.Game = (function () {
     hidePause();
     document.body.classList.remove("introing", "resulting", "failing");
     laneEls.forEach(function (l) { l.replaceChildren(); });
-    releaseWakeLock();
+    if (!keepMedia) releaseWakeLock();
   }
 
   // finish() is only reached when the chart is played to the end.
@@ -1363,7 +1367,8 @@ KLP48.Game = (function () {
     }
     document.getElementById("resultReward").textContent = reward;
 
-    stop();
+    // Halt gameplay but let the music + MV keep playing through the breather.
+    stop(true);
     render();
     if (typeof KLP48.refreshHeader === "function") KLP48.refreshHeader();
 
@@ -1414,9 +1419,11 @@ KLP48.Game = (function () {
       badge.appendChild(tag);
     }
     // Outro beat first (rank + score), then the full results sheet. Hold the
-    // finished stage for a 10s breather before the card appears.
+    // finished stage for a 10s breather (music + MV still playing) before the
+    // card appears; pausing the media is what settles the stage into the card.
     clearTimeout(outroTimer);
     outroTimer = setTimeout(function () {
+      stop();
       showOutro(rank, accuracy, counts[LABELS.M] === 0);
     }, 10000);
   }
