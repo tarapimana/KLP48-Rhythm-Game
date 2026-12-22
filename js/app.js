@@ -4,8 +4,8 @@ window.KLP48 = window.KLP48 || {};
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "gallery", "shop", "profile", "game", "calibration"];
-  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", gallery: "menu", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
+  const SCREENS = ["title", "favorite", "nickname", "menu", "library", "prep", "cards", "gallery", "carddetail", "shop", "profile", "game", "calibration"];
+  const BACK_TARGET = { library: "menu", prep: "library", cards: "menu", gallery: "menu", carddetail: "cards", shop: "menu", profile: "menu", game: "library", calibration: "menu" };
   const LOCK_SVG = '<svg><use href="#i-lock"/></svg>';
   const MAIL_SVG =
     '<svg viewBox="0 0 64 46" aria-hidden="true">' +
@@ -74,7 +74,7 @@ window.KLP48 = window.KLP48 || {};
   let appLoadTimer = 0;
   // Section transitions show the KLP48 loader over the current screen first.
   // Song select, stage prep and gameplay never use it.
-  const APP_LOAD_EXCLUDED = { library: 1, prep: 1, game: 1 };
+  const APP_LOAD_EXCLUDED = { library: 1, prep: 1, game: 1, carddetail: 1 };
   const APP_LOAD_MS = 800;
   const APP_LOAD_TITLE_MS = 800;
   let selectedSongId = null;
@@ -128,12 +128,13 @@ window.KLP48 = window.KLP48 || {};
   let packStageBurstTimer = null;
   let shopTab = "cards";
   let modalCardId = null;
+  let cardDetailReturn = "cards";
 
   /* ---------- lobby background music ---------- */
 
   // Plays on the title/lobby/profile/collection screens; silent on the song
   // select, stage prep, touch calibration and live gameplay screens.
-  const BGM_ALLOWED = { title: 1, nickname: 1, favorite: 1, menu: 1, shop: 1, cards: 1, gallery: 1, profile: 1 };
+  const BGM_ALLOWED = { title: 1, nickname: 1, favorite: 1, menu: 1, shop: 1, cards: 1, gallery: 1, carddetail: 1, profile: 1 };
 
   function introStillShowing() {
     const film = $("introFilm");
@@ -1863,7 +1864,14 @@ window.KLP48 = window.KLP48 || {};
     const step = count > 0 ? KLP48.Cards.starStep(card.rarity, stars) : null;
     $("cardModalStudioBtn").hidden = count === 0;
     $("cardModalCost").textContent = step && step.needed ? "P " + step.cost : "MAX \u2605";
-    $("cardModal").classList.add("show");
+    if (currentScreen !== "carddetail") {
+      cardDetailReturn = currentScreen === "gallery" ? "gallery" : "cards";
+    }
+    showScreen("carddetail");
+  }
+
+  function closeCardDetail() {
+    showScreen(cardDetailReturn || "cards");
   }
 
   /* ---------- mailbox: reward letters from daily bonuses, missions and events ---------- */
@@ -3618,7 +3626,7 @@ window.KLP48 = window.KLP48 || {};
     });
 
     function goBack() {
-      const target = currentScreen === "profile" ? profileReturn : BACK_TARGET[currentScreen];
+      const target = currentScreen === "profile" ? profileReturn : currentScreen === "carddetail" ? cardDetailReturn : BACK_TARGET[currentScreen];
       if (target) showScreen(target);
     }
     $("backBtn").addEventListener("click", goBack);
@@ -3720,10 +3728,12 @@ window.KLP48 = window.KLP48 || {};
     $("cardsPlayerChip").addEventListener("click", openProfile);
     $("cardModalStudioBtn").addEventListener("click", function () {
       if (!modalCardId) return;
-      $("cardModal").classList.remove("show");
       if (document.body.dataset.screen !== "cards") showScreen("cards");
       openStudio(modalCardId);
     });
+    $("cardDetailBackBtn").addEventListener("click", closeCardDetail);
+    $("cardDetailCloseX").addEventListener("click", closeCardDetail);
+    $("cardDetailCloseBtn").addEventListener("click", closeCardDetail);
     $("studioCloseBtn").addEventListener("click", function () { cardsTab = "mine"; studioMessage(""); renderCards(); });
     $("studioModeTarget").addEventListener("click", function () { studioMode = "target"; renderStudio(); });
     $("studioModeMaterial").addEventListener("click", function () { studioMode = "material"; renderStudio(); });

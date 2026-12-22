@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220de">
+<link rel="stylesheet" href="css/style.css?v=20261220df">
 </head>
 <body data-screen="title">
 
@@ -971,6 +971,57 @@
     </div>
   </section>
 
+  <!-- CARD DETAILS: dedicated section for the selected card -->
+  <section class="screen" id="screen-carddetail" aria-label="Card details">
+    <div class="cards-frame card-detail-frame">
+      <header class="cards-head card-detail-head">
+        <button class="cards-back" id="cardDetailBackBtn" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div class="cards-title"><span>CARD DETAILS</span></div>
+        <div class="card-sheet-title card-detail-title">
+          <h2 id="cardModalName">&mdash;</h2>
+          <span class="card-sheet-chip" id="cardModalTier">TIER &mdash;</span>
+          <span class="card-sheet-chip" id="cardModalTheme">&mdash;</span>
+        </div>
+        <span class="card-sheet-flag" id="cardModalStatus">UNLOCKED</span>
+        <button class="card-detail-x" id="cardDetailCloseX" type="button" aria-label="Close card details">&#10005;</button>
+      </header>
+      <div class="card-detail-body">
+        <section class="card-detail-art" aria-label="Card preview">
+          <div class="col-card modal-card-preview" id="cardModalVisual"></div>
+          <div class="card-sheet-stars" id="cardModalStars" aria-label="Rarity stars"></div>
+          <div class="card-sheet-owned" id="cardModalStarPill">&mdash;</div>
+        </section>
+        <section class="card-detail-info" aria-label="Card information">
+          <div class="card-detail-info-panel">
+            <p class="card-sheet-flavor" id="cardModalFlavor"></p>
+            <div class="card-sheet-info">
+              <div><small>EDITION THEME</small><b id="cardModalCategory">&mdash;</b></div>
+              <div><small>CARD GRADE</small><b id="cardModalRarity">&mdash;</b></div>
+              <div><small>STATUS</small><b id="cardModalRole">&mdash;</b></div>
+              <div><small>OWNED</small><b id="cardModalOwned">&mdash;</b></div>
+            </div>
+            <div class="card-sheet-stats">
+              <div class="stat"><b id="cardModalAppeal">0</b><small>APPEAL</small></div>
+              <div class="stat"><b id="cardModalCount">0</b><small>COPIES</small></div>
+            </div>
+            <div class="card-sheet-skill">
+              <small id="cardModalSkillHead">STAGE BONUS</small>
+              <p id="cardModalBonus"></p>
+            </div>
+          </div>
+        </section>
+        <aside class="card-detail-actions" aria-label="Card actions">
+          <button class="card-detail-action card-detail-action-close" id="cardDetailCloseBtn" type="button"><span>CLOSE</span></button>
+          <button class="card-detail-action card-detail-action-upgrade" id="cardModalStudioBtn" type="button" hidden>
+            <svg aria-hidden="true"><use href="#i-star"/></svg>
+            <span>UPGRADE</span>
+            <span class="card-sheet-cost" id="cardModalCost">P 60</span>
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <!-- PROFILE: fan ID with name, oshi and lifetime stats -->
   <section class="screen" id="screen-profile">
     <div class="profile-panel panel">
@@ -1412,50 +1463,6 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalName">
-  <div class="modal card-sheet">
-    <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
-    <header class="card-sheet-head">
-      <div class="eyebrow">CARD DETAILS &middot; INFORMATION &amp; STATS</div>
-      <div class="card-sheet-title">
-        <h2 id="cardModalName">&mdash;</h2>
-        <span class="card-sheet-chip" id="cardModalTier">TIER &mdash;</span>
-        <span class="card-sheet-chip" id="cardModalTheme">&mdash;</span>
-        <span class="card-sheet-flag" id="cardModalStatus">UNLOCKED</span>
-      </div>
-    </header>
-    <div class="card-sheet-rule" aria-hidden="true"></div>
-    <div class="card-sheet-body">
-      <div class="card-sheet-left">
-        <div class="col-card modal-card-preview" id="cardModalVisual"></div>
-        <div class="card-sheet-stars" id="cardModalStars" aria-label="Rarity stars"></div>
-        <div class="card-sheet-owned" id="cardModalStarPill">&mdash;</div>
-      </div>
-      <div class="card-sheet-right">
-        <p class="card-sheet-flavor" id="cardModalFlavor"></p>
-        <div class="card-sheet-info">
-          <div><small>EDITION THEME</small><b id="cardModalCategory">&mdash;</b></div>
-          <div><small>CARD GRADE</small><b id="cardModalRarity">&mdash;</b></div>
-          <div><small>STATUS</small><b id="cardModalRole">&mdash;</b></div>
-          <div><small>OWNED</small><b id="cardModalOwned">&mdash;</b></div>
-        </div>
-        <div class="card-sheet-stats">
-          <div class="stat"><b id="cardModalAppeal">0</b><small>APPEAL</small></div>
-          <div class="stat"><b id="cardModalCount">0</b><small>COPIES</small></div>
-        </div>
-        <div class="card-sheet-skill">
-          <small id="cardModalSkillHead">STAGE BONUS</small>
-          <p id="cardModalBonus"></p>
-        </div>
-      </div>
-    </div>
-    <div class="actions card-sheet-actions">
-      <button class="btn card-sheet-upgrade" id="cardModalStudioBtn" type="button" hidden><span>UPGRADE</span><span class="card-sheet-cost" id="cardModalCost">P 60</span></button>
-      <button class="btn ghost" data-close-modal type="button">CLOSE</button>
-    </div>
-  </div>
-</div>
-
 <!-- SONG GOALS MODAL -->
 <div class="modal-backdrop" id="goalsModal" role="dialog" aria-modal="true" aria-labelledby="goalsTitle">
   <div class="modal">
@@ -1649,11 +1656,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220de"></script>
-<script src="js/charts.js?v=20261220de"></script>
-<script src="js/cards.js?v=20261220de"></script>
-<script src="js/save.js?v=20261220de"></script>
-<script src="js/game.js?v=20261220de"></script>
-<script src="js/app.js?v=20261220de"></script>
+<script src="js/data.js?v=20261220df"></script>
+<script src="js/charts.js?v=20261220df"></script>
+<script src="js/cards.js?v=20261220df"></script>
+<script src="js/save.js?v=20261220df"></script>
+<script src="js/game.js?v=20261220df"></script>
+<script src="js/app.js?v=20261220df"></script>
 </body>
 </html>

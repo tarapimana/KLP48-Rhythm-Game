@@ -5581,13 +5581,17 @@ body.intro-on { overflow: hidden; background: #040f1c; }
 
 /* ---------- my cards: framed MY CARDS board ---------- */
 body[data-screen="cards"],
-body[data-screen="gallery"] { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+body[data-screen="gallery"],
+body[data-screen="carddetail"] { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
 body[data-screen="cards"] .topbar,
-body[data-screen="gallery"] .topbar { display: none; }
+body[data-screen="gallery"] .topbar,
+body[data-screen="carddetail"] .topbar { display: none; }
 body[data-screen="cards"] main,
-body[data-screen="gallery"] main { flex: 1 1 auto; min-height: 0; display: flex; width: min(1280px, 100%); max-width: 1280px; padding: 12px 14px; }
+body[data-screen="gallery"] main,
+body[data-screen="carddetail"] main { flex: 1 1 auto; min-height: 0; display: flex; width: min(1280px, 100%); max-width: 1280px; padding: 12px 14px; }
 body[data-screen="cards"] #screen-cards.active,
-body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 auto; min-height: 0; width: 100%; }
+body[data-screen="gallery"] #screen-gallery.active,
+body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 1 1 auto; min-height: 0; width: 100%; }
 
 .cards-frame {
   flex: 1 1 auto;
@@ -7131,7 +7135,8 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
 
 @media (max-width: 900px) {
   body[data-screen="cards"] main,
-  body[data-screen="gallery"] main { padding: 8px 10px 10px; }
+  body[data-screen="gallery"] main,
+  body[data-screen="carddetail"] main { padding: 8px 10px 10px; }
   .cards-frame { border-radius: 15px; }
   .cards-head { flex-wrap: wrap; padding: 7px 10px; gap: 6px; }
   .cards-back { width: 38px; height: 31px; }
@@ -7180,7 +7185,8 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
 
 @media (max-height: 600px) {
   body[data-screen="cards"] main,
-  body[data-screen="gallery"] main { padding: 6px 8px 8px; }
+  body[data-screen="gallery"] main,
+  body[data-screen="carddetail"] main { padding: 6px 8px 8px; }
   .cards-head { flex-wrap: nowrap; }
   .cards-tabs { order: 0; width: auto; gap: 6px; }
   .cards-tab { flex: 0 0 auto; }
@@ -8572,7 +8578,8 @@ body[data-screen="gallery"] #screen-gallery.active { display: flex; flex: 1 1 au
    button (the featured card is itself a button) for a usable roster strip. */
 @media (max-height: 380px) {
   body[data-screen="cards"] main,
-  body[data-screen="gallery"] main { padding: 6px 8px 8px; }
+  body[data-screen="gallery"] main,
+  body[data-screen="carddetail"] main { padding: 6px 8px 8px; }
   .cards-showcase { padding: 9px 12px 8px; gap: 5px; border-radius: 10px; }
   .cards-showcase h2 { font-size: 16px; }
   .showcase-heading { gap: 6px; }
@@ -12708,4 +12715,206 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .deck-member { width: 36px; }
   .deck-foot { padding-bottom: 4px; }
   .deck-grade-bonus { display: none; }
+}
+
+/* ---------- CARD DETAILS: dedicated screen (card art / info / actions) ---------- */
+#screen-carddetail .card-detail-frame {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.42) 0 14px, transparent 14px 28px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.42) 0 14px, transparent 14px 28px),
+    repeating-linear-gradient(45deg, rgba(47, 94, 158, 0.06) 0 2px, transparent 2px 28px),
+    repeating-linear-gradient(-45deg, rgba(47, 94, 158, 0.06) 0 2px, transparent 2px 28px),
+    #dcecf9;
+}
+.card-detail-head { gap: 10px; flex-wrap: nowrap; }
+.card-detail-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+  padding-right: 0;
+  gap: 6px;
+}
+.card-detail-title h2 { margin: 0 4px 0 0; }
+.card-detail-head .card-sheet-flag { margin-left: 0; flex: none; white-space: nowrap; }
+.card-detail-x {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--denim-deep);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(29, 63, 110, 0.35), 0 2px 4px rgba(15, 35, 64, 0.12);
+  font-size: 14px;
+  font-weight: 900;
+  transition: background .12s ease;
+}
+.card-detail-x:hover { background: #eef7fd; }
+
+.card-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(190px, 250px) minmax(0, 1fr) minmax(170px, 230px);
+  gap: 16px;
+  align-items: start;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+.card-detail-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 2px rgba(29, 63, 110, 0.22), 0 6px 16px rgba(29, 63, 110, 0.12);
+}
+.card-detail-art .modal-card-preview { width: 100%; max-width: 220px; }
+.card-detail-info { min-width: 0; }
+.card-detail-info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 2px rgba(29, 63, 110, 0.22), 0 6px 16px rgba(29, 63, 110, 0.12);
+}
+.card-detail-info-panel .card-sheet-flavor { font-size: 16px; }
+.card-detail-info-panel .card-sheet-info { gap: 10px 14px; padding: 12px 14px; }
+.card-detail-info-panel .card-sheet-info small { font-size: 8px; }
+.card-detail-info-panel .card-sheet-info b { font-size: 12px; }
+.card-detail-info-panel .card-sheet-skill { padding: 10px 14px 11px; }
+.card-detail-info-panel .card-sheet-skill p { font-size: 11.5px; }
+.card-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  align-self: start;
+}
+.card-detail-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 14px;
+  border-radius: 16px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: .6px;
+  line-height: 1.1;
+  text-align: center;
+  transition: filter .12s ease, transform .12s ease;
+}
+.card-detail-action:hover { filter: brightness(1.04); }
+.card-detail-action:active { transform: translateY(1px); }
+.card-detail-action svg { width: 26px; height: 26px; }
+.card-detail-action-close {
+  min-height: 84px;
+  color: var(--denim-deep);
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 2px var(--denim-deep), 0 5px 12px rgba(29, 63, 110, 0.14);
+}
+.card-detail-action-upgrade {
+  flex: 0 0 auto;
+  min-height: 220px;
+  color: #fff;
+  background: linear-gradient(180deg, #3f6ea8 0%, #234b7e 100%);
+  box-shadow: 0 7px 16px rgba(29, 63, 110, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.card-detail-action-upgrade svg { fill: #fff; }
+.card-detail-action-upgrade .card-sheet-cost {
+  padding: 4px 14px;
+  font-size: 10px;
+  font-style: normal;
+}
+
+@media (max-width: 900px) {
+  .card-detail-body {
+    grid-template-columns: minmax(140px, 190px) minmax(0, 1fr) minmax(130px, 170px);
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .card-detail-art { padding: 10px; gap: 7px; }
+  .card-detail-info-panel { padding: 11px 12px; gap: 8px; }
+  .card-detail-info-panel .card-sheet-flavor { font-size: 13px; }
+  .card-detail-action { padding: 12px 10px; font-size: 13px; border-radius: 13px; }
+  .card-detail-action-close { min-height: 64px; }
+  .card-detail-action-upgrade { min-height: 110px; }
+  .card-detail-action svg { width: 21px; height: 21px; }
+}
+
+@media (max-width: 640px) {
+  .card-detail-head { flex-wrap: wrap; }
+  .card-detail-head .cards-title { display: none; }
+  .card-detail-title { flex: 1 1 150px; order: 0; }
+  .card-detail-title h2 { font-size: 20px; }
+  .card-detail-head .card-sheet-flag { padding: 3px 9px; font-size: 8px; }
+  .card-detail-x { width: 30px; height: 30px; }
+  .card-detail-body {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px;
+    align-items: stretch;
+  }
+  .card-detail-art { max-width: 210px; width: 100%; margin: 0 auto; padding: 10px; }
+  .card-detail-art .modal-card-preview { max-width: 170px; }
+  .card-detail-actions { flex-direction: row; align-self: auto; }
+  .card-detail-action { flex: 1 1 0; min-height: 72px; }
+  .card-detail-action-upgrade { flex: 1.5 1 0; min-height: 72px; }
+}
+
+@media (max-height: 600px) {
+  .card-detail-head { padding: 4px 8px; gap: 6px; }
+  .card-detail-title h2 { font-size: 19px; }
+  .card-detail-head .card-sheet-chip, .card-detail-head .card-sheet-flag { padding: 3px 8px; font-size: 7.5px; }
+  .card-detail-x { width: 28px; height: 28px; font-size: 12px; }
+  .card-detail-body {
+    grid-template-columns: minmax(100px, 130px) minmax(0, 1fr) minmax(100px, 132px);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .card-detail-art { padding: 6px; gap: 4px; border-radius: 11px; }
+  .card-detail-art .modal-card-preview { max-width: 108px; }
+  .card-detail-art .card-sheet-stars { font-size: 11px; letter-spacing: 1px; }
+  .card-detail-art .card-sheet-owned { padding: 2px 7px; font-size: 7px; }
+  .card-detail-info-panel { padding: 7px 9px; gap: 5px; border-radius: 11px; }
+  .card-detail-info-panel .card-sheet-flavor { font-size: 10.5px; line-height: 1.25; }
+  .card-detail-info-panel .card-sheet-info { padding: 5px 8px; gap: 3px 8px; border-radius: 8px; }
+  .card-detail-info-panel .card-sheet-info small { font-size: 6px; }
+  .card-detail-info-panel .card-sheet-info b { font-size: 8.5px; margin-top: 0; }
+  .card-detail-info-panel .card-sheet-stats { gap: 5px; }
+  .card-detail-info-panel .card-sheet-stats .stat { padding: 4px 7px; border-radius: 8px; }
+  .card-detail-info-panel .card-sheet-stats .stat b { font-size: 12px; }
+  .card-detail-info-panel .card-sheet-stats .stat small { font-size: 6px; }
+  .card-detail-info-panel .card-sheet-skill { padding: 4px 8px 5px; border-radius: 8px; }
+  .card-detail-info-panel .card-sheet-skill small { font-size: 6.5px; }
+  .card-detail-info-panel .card-sheet-skill p { font-size: 8px; line-height: 1.3; margin-top: 1px; }
+  .card-detail-actions { gap: 7px; }
+  .card-detail-action { padding: 8px 8px; font-size: 11px; border-radius: 11px; gap: 4px; }
+  .card-detail-action-close { min-height: 42px; }
+  .card-detail-action-upgrade { min-height: 70px; }
+  .card-detail-action svg { width: 17px; height: 17px; }
+  .card-detail-action-upgrade .card-sheet-cost { padding: 2px 8px; font-size: 8px; }
+}
+
+@media (max-height: 460px) {
+  .card-detail-body {
+    grid-template-columns: minmax(88px, 108px) minmax(0, 1fr) minmax(88px, 112px);
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .card-detail-art .modal-card-preview { max-width: 88px; }
+  .card-detail-action-upgrade { min-height: 54px; }
+  .card-detail-action-close { min-height: 34px; }
 }
