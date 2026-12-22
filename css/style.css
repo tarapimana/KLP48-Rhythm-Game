@@ -6542,29 +6542,30 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .col-card.is-gen2 .col-card-stars { display: none; }
 
-/* Kerana Ku Suka edition, Tier C ONLY — exact card spec. Solid #cce2f2
+/* Kerana Ku Suka edition, Tier C & Tier B — exact card spec. Solid #cce2f2
    outer plate with near-square corners, a single white-stroked rounded
-   portrait window (no dashed stitch), a stacked-stroke "C" badge over the
+   portrait window (no dashed stitch), a stacked-stroke rarity badge over the
    top-left corner, and a blue-grey name plate tucked into the bottom-right.
+   Tier B additionally shows the envelope-with-heart emblem bottom-left.
    Green Flash and every higher Kerana rarity keep their existing frames. */
-.col-card.is-gen2.rarity-C {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) {
   background: #cce2f2;
   border-radius: min(12px, 1.34cqw);
 }
-.col-card.is-gen2.rarity-C .col-card-top {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) .col-card-top {
   inset: 5.5% 7.5% 5.2%;
   border: 1.8px solid #ffffff;
   border-radius: 2cqw;
   background: linear-gradient(180deg, #fcfdfe 0%, #eef5fb 100%);
 }
-.col-card.is-gen2.rarity-C .col-card-art {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) .col-card-art {
   inset: 0;
   border: 0;
   border-radius: inherit;
   background-color: transparent;
 }
 /* Badge: outer blue stroke (widest) behind, white halo + fill on top. */
-.col-card.is-gen2.rarity-C .col-card-badge {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) .col-card-badge {
   top: 3.57cqw;
   left: 5.13cqw;
   display: block;
@@ -6581,17 +6582,17 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   -webkit-text-fill-color: #e3eef7;
   paint-order: stroke fill;
 }
-.col-card.is-gen2.rarity-C .col-card-badge::before {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) .col-card-badge::before {
   -webkit-text-stroke-width: max(3px, 1.79cqw);
   -webkit-text-stroke-color: #88aecb;
   -webkit-text-fill-color: #88aecb;
 }
 /* Name plate: solid blue-grey pill, white hairline, no heavy shadow. */
-.col-card.is-gen2.rarity-C .col-card-foot {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) .col-card-foot {
   right: 8.26cqw;
   bottom: 7.81cqw;
 }
-.col-card.is-gen2.rarity-C .col-card-name {
+.col-card.is-gen2:is(.rarity-C, .rarity-B) .col-card-name {
   padding: 1.23cqw 2.9cqw;
   font-weight: 700;
   font-size: clamp(8px, 4.24cqw, 15px);
@@ -6601,6 +6602,15 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   border-radius: 1.34cqw;
   box-shadow: none;
   text-shadow: 0 1px 3px rgba(18, 42, 74, .22);
+}
+/* Tier B only: bring back the envelope emblem in the bottom-left corner. */
+.col-card.is-gen2.rarity-B .col-card-mail {
+  display: block;
+  left: 6%;
+  bottom: 6.5%;
+  width: 16%;
+  max-width: none;
+  z-index: 6;
 }
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
