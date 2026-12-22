@@ -7084,6 +7084,106 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   z-index: 2;
   clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
 }
+/* Green Flash edition, Tier A — mint plate with a white-outer / lilac-inner
+   double frame, full-bleed photo, a green-filled die-cut A badge with a white
+   outline, a green name plate, and two white sparkles in the bottom-left corner.
+   The is-check gingham, navy frame, clipped badge and pink tick are dropped.
+   Scoped to gen-1 A only. */
+.col-card.is-gen1.rarity-A {
+  display: block;
+  background: #cfe9df;
+}
+.col-card.is-gen1.rarity-A .col-card-top {
+  position: absolute;
+  inset: 4%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbfefc 0%, #eefaf3 100%);
+  border: 2px solid #c9b6e0;
+  border-radius: 3.5cqw;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+.col-card.is-gen1.rarity-A .col-card-art {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+}
+.col-card.is-gen1.rarity-A .col-card-badge {
+  top: 3.2cqw;
+  left: 4.6cqw;
+  z-index: 6;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  font-family: var(--body);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 14.28cqw;
+  line-height: 1;
+  -webkit-text-stroke-width: max(2.6px, 1.5cqw);
+  -webkit-text-stroke-color: #ffffff;
+  -webkit-text-fill-color: #4e9e80;
+  paint-order: stroke fill;
+  filter: none;
+}
+.col-card.is-gen1.rarity-A .col-card-badge::after { content: none; }
+.col-card.is-gen1.rarity-A .col-card-foot {
+  position: absolute;
+  right: 6.5cqw;
+  bottom: 5.5cqw;
+  left: auto;
+  margin: 0;
+  display: block;
+}
+.col-card.is-gen1.rarity-A .col-card-name {
+  padding: 1.4cqw 3.2cqw;
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(8px, 4.6cqw, 15px);
+  line-height: 1;
+  color: #fff;
+  background: #4e9e80;
+  border: 1.5px solid #ffffff;
+  border-radius: 1.6cqw;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(10, 50, 35, .22);
+}
+.col-card.is-gen1.rarity-A .col-card-caption,
+.col-card.is-gen1.rarity-A .col-card-bow,
+.col-card.is-gen1.rarity-A .col-card-sparkles {
+  display: none;
+}
+/* Two white 4-point sparkles in the bottom-left corner, over the photo. */
+.col-card.is-gen1.rarity-A .col-card-top::before,
+.col-card.is-gen1.rarity-A .col-card-top::after {
+  content: "";
+  position: absolute;
+  background: #ffffff;
+  opacity: .92;
+  z-index: 2;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+.col-card.is-gen1.rarity-A .col-card-top::after {
+  left: 5%;
+  bottom: 5%;
+  width: 12%;
+}
+.col-card.is-gen1.rarity-A .col-card-top::before {
+  left: 16%;
+  bottom: 15%;
+  width: 6.5%;
+}
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
