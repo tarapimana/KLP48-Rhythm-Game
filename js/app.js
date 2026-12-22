@@ -1261,11 +1261,12 @@ window.KLP48 = window.KLP48 || {};
           '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
       (gen2 ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
-      '<span class="col-card-foot">' +
+      (opts.noFoot ? "" :
+        '<span class="col-card-foot">' +
         (plate ? caption : "") +
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
-      "</span>"
+      "</span>")
     );
   }
 
@@ -1403,12 +1404,10 @@ window.KLP48 = window.KLP48 || {};
       $("cardsRoster").innerHTML = rows.map(function (row) {
         const card = row.card;
         return '<button class="deck-member rarity-' + card.rarity + genClassOf(card) + '" type="button" data-member="' + escapeHtml(row.name) + '" data-card="' + card.id + '" aria-label="' + escapeHtml(row.name) + ' ' + card.rarity + ': view card">' +
-          '<span class="deck-member-card">' +
-            '<img src="' + card.art + '" alt="" draggable="false">' +
-            '<span class="deck-member-rarity">' + card.rarity + '</span>' +
+          '<span class="deck-member-card is-framed">' +
+            '<span class="col-card rarity-' + card.rarity + genClassOf(card) + plateClassOf(card) + '">' + colCardHtml(card, false, { noFoot: true }) + '</span>' +
           '</span>' +
           '<b>' + escapeHtml(row.name) + '</b>' +
-          '<small>' + card.rarity + '</small>' +
         '</button>';
       }).join("");
     }
