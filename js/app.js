@@ -195,6 +195,62 @@ window.KLP48 = window.KLP48 || {};
     applyOneVolume("cardRevealAudio", "touch", 1);
   }
 
+  // Low-latency short-SFX playback. HTMLAudioElement restart (currentTime=0 +
+  // play()) lags noticeably on rapid taps, so we decode the clip once into an
+  // AudioBuffer and fire it through a BufferSource, which starts instantly and
+  // handles overlapping taps. The element path stays as a fallback until the
+  // buffer is decoded (and when Web Audio is unavailable).
+  const sfxBuffers = {};
+  const sfxGains = {};
+  const sfxDecoding = {};
+  const SFX_IDS = ["uiClickAudio", "cardRevealAudio", "volumePreviewAudio"];
+
+  function sfxGain(id) {
+    const ctx = soundContext();
+    if (!ctx) return null;
+    if (sfxGains[id]) return sfxGains[id];
+    try {
+      const g = ctx.createGain();
+      g.connect(ctx.destination);
+      sfxGains[id] = g;
+    } catch (err) { return null; }
+    return sfxGains[id];
+  }
+
+  function ensureSfxBuffer(id) {
+    if (sfxBuffers[id] || sfxDecoding[id]) return;
+    const el = $(id);
+    const ctx = soundContext();
+    if (!el || !el.src || !ctx) return;
+    sfxDecoding[id] = true;
+    fetch(el.src).then(function (r) {
+      if (!r.ok) throw new Error("bad response");
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      ctx.decodeAudioData(ab, function (decoded) {
+        sfxBuffers[id] = decoded;
+        sfxDecoding[id] = false;
+      }, function () { sfxDecoding[id] = false; });
+    }).catch(function () { sfxDecoding[id] = false; });
+  }
+
+  // Returns true when the sound was played via Web Audio.
+  function playSfx(id, key, base) {
+    const ctx = soundContext();
+    const buf = sfxBuffers[id];
+    if (!ctx || !buf) return false;
+    const g = sfxGain(id);
+    if (!g) return false;
+    try {
+      g.gain.value = Math.max(0, Math.min(1, KLP48.Save.volume(key) * base));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(g);
+      src.start(0);
+    } catch (err) { return false; }
+    return true;
+  }
+
   // Vibration feedback shared by gameplay, calibration and the settings test.
   // Browsers without the Vibration API (iOS Safari) report false instead of
   // throwing so the option can explain itself.
@@ -244,6 +300,7 @@ window.KLP48 = window.KLP48 || {};
     routeAudio("volumePreviewAudio");
     routeAudio("cardRevealAudio");
     applyAudioVolumes();
+    for (let i = 0; i < SFX_IDS.length; i++) ensureSfxBuffer(SFX_IDS[i]);
   }
 
   document.addEventListener("pointerdown", unlockAppAudio, true);
@@ -262,6 +319,7 @@ window.KLP48 = window.KLP48 || {};
     if (now - lastRevealSoundAt < 90) return;
     lastRevealSoundAt = now;
     unlockAppAudio();
+    if (playSfx("cardRevealAudio", "touch", 1)) return;
     routeAudio("cardRevealAudio");
     applyOneVolume("cardRevealAudio", "touch", 1);
     try {
@@ -3665,6 +3723,7 @@ window.KLP48 = window.KLP48 || {};
     if (now - volumePreviewAt < 50) return;
     volumePreviewAt = now;
     unlockAppAudio();
+    if (playSfx("volumePreviewAudio", key, key === "bgm" ? 0.5 : 1)) return;
     routeAudio("volumePreviewAudio");
     applyOneVolume("volumePreviewAudio", key, key === "bgm" ? 0.5 : 1);
     try {
@@ -3684,9 +3743,10 @@ window.KLP48 = window.KLP48 || {};
       if (!target || !target.closest) return;
       const el = target.closest('button, [role="button"], .song-row, .flip-card, .col-card');
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      unlockAppAudio();
+      if (playSfx("uiClickAudio", "touch", 1)) return;
       try {
         audio.currentTime = 0;
-        unlockAppAudio();
         const played = audio.play();
         if (played && played.catch) played.catch(function () {});
       } catch (err) { /* ignore */ }
