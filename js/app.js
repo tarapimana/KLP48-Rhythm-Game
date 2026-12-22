@@ -673,7 +673,8 @@ window.KLP48 = window.KLP48 || {};
       openRewardModal({ points: 0, cards: cards }, {
         eyebrow: "STARTER PACK OPENED",
         sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards!",
-        pack: true
+        pack: true,
+        noEyebrow: true
       });
     }
   }
@@ -2681,8 +2682,15 @@ window.KLP48 = window.KLP48 || {};
     clearPackStage();
     $("highTierModal").classList.remove("show");
     const count = packResults.length;
-    $("rewardEyebrow").textContent = (note.eyebrow || "DAILY PACK OPENED") + " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") +
-      (result.points > 0 ? " \u00b7 +" + result.points + " PTS" : "");
+    const eyebrowEl = $("rewardEyebrow");
+    if (note.noEyebrow) {
+      eyebrowEl.hidden = true;
+      eyebrowEl.textContent = "";
+    } else {
+      eyebrowEl.hidden = false;
+      eyebrowEl.textContent = (note.eyebrow || "DAILY PACK OPENED") + " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") +
+        (result.points > 0 ? " \u00b7 +" + result.points + " PTS" : "");
+    }
     $("rewardTitle").textContent = "TAP A CARD TO REVEAL";
     $("rewardSub").textContent = note.sub ||
       (result.streak > 1
