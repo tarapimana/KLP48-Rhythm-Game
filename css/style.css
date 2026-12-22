@@ -11896,8 +11896,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .pack-close { top: 7px; right: 10px; width: 27px; height: 27px; font-size: 11px; border-width: 1.5px; }
   .pack-cards { margin: 7px auto 8px; gap: 16px; width: min(560px, 100%); }
   .pack-cards .flip-card { max-width: 142px; }
-  .pack-cards.is-many { width: min(980px, 100%); gap: 9px; }
-  .pack-cards.is-many .flip-card { max-width: min(82px, 17vh); }
+  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(92px, 22vh)); gap: 8px 10px; }
+  .pack-cards.is-many .flip-card { max-width: none; }
   .pack-note { font-size: 8px; letter-spacing: .8px; margin: 0 0 1px; }
   .pack-reveal-all { min-height: 34px; min-width: 164px; border-width: 2px; }
   .pack-reveal-all span { font-size: 10px; letter-spacing: 1px; }
@@ -11938,15 +11938,15 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .pack-bonus { margin-top: 2px; gap: 4px; }
   .pack-bonus-chip { padding: 1px 7px; font-size: 7px; min-height: 18px; }
   .pack-cards { margin: 3px auto 4px; gap: 6px; }
-  .pack-cards.is-many { gap: 5px; width: min(760px, 100%); }
-  .pack-cards.is-many .flip-card { max-width: min(72px, 26vh); }
+  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(86px, 23vh)); gap: 7px 8px; }
+  .pack-cards.is-many .flip-card { max-width: none; }
   .pack-reveal-all { min-height: 24px; min-width: 118px; }
   .pack-reveal-all span { font-size: 8px; letter-spacing: .7px; }
 }
 
 @media (max-height: 380px) {
-  .pack-cards.is-many { width: min(560px, 100%); gap: 4px; }
-  .pack-cards.is-many .flip-card { max-width: min(64px, 19vh); }
+  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(74px, 24vh)); gap: 6px 7px; }
+  .pack-cards.is-many .flip-card { max-width: none; }
 }
 .high-card-wrap .card .card-stars,
 .high-card-wrap .card .card-rarity { z-index: 2; }
