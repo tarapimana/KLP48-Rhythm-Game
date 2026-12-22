@@ -6542,6 +6542,17 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .col-card.is-gen2 .col-card-stars { display: none; }
 
+/* Kerana Ku Suka C-card: softer, rounder photo mount with a bigger name
+   plate, matching the reference inbox-card layout. Green Flash and the
+   higher Kerana rarities keep their existing frames. */
+.col-card.is-gen2.rarity-C .col-card-top { border-radius: 4.8cqw; }
+.col-card.is-gen2.rarity-C .col-card-art { border-radius: 3.4cqw; }
+.col-card.is-gen2.rarity-C .col-card-name {
+  font-size: clamp(8px, 6.4cqw, 15px);
+  padding: 1.6cqw 3.6cqw 1.9cqw;
+  border-radius: 2.8cqw;
+}
+
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
 
