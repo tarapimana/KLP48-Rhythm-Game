@@ -118,6 +118,9 @@ KLP48.SONGS = [
     duration: 118,    // playable cut is the first 1:58 of the full track
     clipEnd: 118,
     audio: "audio/heavy-rotation.mp3",
+    video: "assets/videos/heavy-rotation.mp4?v=1",      // stage backdrop: MV 0:27 → 2:30 (2K), runs in lockstep with the audio clip
+    videoHd: "assets/videos/heavy-rotation-1080.mp4?v=1",  // lighter 1080p clip for touch devices
+    videoSd: "assets/videos/heavy-rotation-720.mp4?v=1",   // 720p safety net for weak GPUs
     previewStart: 8,  // library standby snippet: 0:08 → 0:28
     previewEnd: 28,
     cover: "assets/covers/heavy-rotation.png",
