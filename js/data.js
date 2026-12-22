@@ -100,8 +100,8 @@ KLP48.SONGS = [
     single: "6TH SINGLE",
     featured: true,
     bpm: 108,
-    duration: 90,     // the playable cut is the first 90 seconds
-    clipEnd: 90,      // the rest of the track ships later as a separate song
+    duration: 80,     // playable cut: 1:20, so the 90s MV covers the run + 10s breather
+    clipEnd: 80,      // the rest of the track ships later as a separate song
     audio: "audio/kerana-ku-suka.mp3",
     video: "assets/videos/kerana-ku-suka.mp4?v=2",  // stage backdrop: MV 0:25 → 1:55 (2K)
     videoHd: "assets/videos/kerana-ku-suka-1080.mp4?v=1",  // lighter 1080p clip for touch devices
@@ -115,8 +115,8 @@ KLP48.SONGS = [
     artist: "KLP48",
     single: "1ST SINGLE",
     bpm: 178,
-    duration: 118,    // playable cut is the first 1:58 of the full track
-    clipEnd: 118,
+    duration: 113,    // playable cut: 1:53, so the 123s MV covers the run + 10s breather
+    clipEnd: 113,
     audio: "audio/heavy-rotation.mp3",
     video: "assets/videos/heavy-rotation.mp4?v=1",      // stage backdrop: MV 0:27 → 2:30 (2K), runs in lockstep with the audio clip
     videoHd: "assets/videos/heavy-rotation-1080.mp4?v=1",  // lighter 1080p clip for touch devices
