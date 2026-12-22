@@ -1346,15 +1346,10 @@ window.KLP48 = window.KLP48 || {};
     for (let i = 0; i < 5; i++) {
       const card = ids[i] ? KLP48.Cards.get(ids[i]) : null;
       if (card) {
-        const rarity = KLP48.Cards.RARITIES[card.rarity];
         html +=
-          '<button class="deck-slot is-filled rarity-' + card.rarity + genClassOf(card) + '" type="button" data-slot="' + i + '" aria-label="Change card in slot ' + (i + 1) + ": " + escapeHtml(card.name) + '">' +
+          '<button class="deck-slot is-filled" type="button" data-slot="' + i + '" aria-label="Change card in slot ' + (i + 1) + ": " + escapeHtml(card.name) + '">' +
             '<span class="deck-tape" aria-hidden="true"></span>' +
-            '<span class="deck-slot-frame">' +
-              '<img class="deck-slot-art" src="' + card.art + '" alt="" draggable="false">' +
-              '<span class="deck-slot-badge">' + card.rarity + '</span>' +
-            '</span>' +
-            '<span class="deck-slot-foot"><b>' + escapeHtml(card.name.toUpperCase()) + '</b><i aria-hidden="true">' + "\u2605".repeat(rarity.stars) + '</i></span>' +
+            '<span class="col-card rarity-' + card.rarity + genClassOf(card) + plateClassOf(card) + '">' + colCardHtml(card, false) + '</span>' +
           '</button>';
       } else {
         html +=
