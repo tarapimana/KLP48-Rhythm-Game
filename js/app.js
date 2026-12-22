@@ -192,6 +192,7 @@ window.KLP48 = window.KLP48 || {};
   function applyAudioVolumes() {
     applyOneVolume("bgmAudio", "bgm", 0.5);
     applyOneVolume("uiClickAudio", "touch", 1);
+    applyOneVolume("cardRevealAudio", "touch", 1);
   }
 
   // Vibration feedback shared by gameplay, calibration and the settings test.
@@ -241,6 +242,7 @@ window.KLP48 = window.KLP48 || {};
     routeAudio("bgmAudio");
     routeAudio("uiClickAudio");
     routeAudio("volumePreviewAudio");
+    routeAudio("cardRevealAudio");
     applyAudioVolumes();
   }
 
@@ -248,6 +250,26 @@ window.KLP48 = window.KLP48 || {};
   document.addEventListener("touchstart", unlockAppAudio, true);
   document.addEventListener("keydown", unlockAppAudio, true);
   document.addEventListener("click", unlockAppAudio, true);
+
+  // The pack-reveal flourish played each time a card back is flipped. Throttled
+  // so "reveal all" (which flips every card in one synchronous loop) fires a
+  // single sound instead of a stack of overlapping ones.
+  let lastRevealSoundAt = 0;
+  function playCardRevealSound() {
+    const el = $("cardRevealAudio");
+    if (!el) return;
+    const now = Date.now();
+    if (now - lastRevealSoundAt < 90) return;
+    lastRevealSoundAt = now;
+    unlockAppAudio();
+    routeAudio("cardRevealAudio");
+    applyOneVolume("cardRevealAudio", "touch", 1);
+    try {
+      el.currentTime = 0;
+      const played = el.play();
+      if (played && played.catch) played.catch(function () { /* autoplay blocked */ });
+    } catch (err) { /* ignore */ }
+  }
 
   function syncBgm() {
     const el = $("bgmAudio");
@@ -2744,6 +2766,7 @@ window.KLP48 = window.KLP48 || {};
   function revealPackCard(el, item) {
     if (!el || !item || el.classList.contains("flipped")) return;
     el.classList.add("flipped");
+    playCardRevealSound();
     el.setAttribute("aria-label", "Revealed " + item.card.name + " " + item.card.rarity);
     if (item.card.rarity === "SSR" && !el.dataset.highShown) {
       el.dataset.highShown = "1";
