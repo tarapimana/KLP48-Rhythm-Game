@@ -2708,7 +2708,7 @@ window.KLP48 = window.KLP48 || {};
               '<svg class="card-back-art" viewBox="0 0 266 372" aria-hidden="true"><use href="#card-back-art"/></svg>' +
             "</span>" +
             '<span class="flip-face flip-front">' +
-              '<span class="card rarity-' + r.card.rarity + '">' + cardVisual(r.card, 1, false) + "</span>" +
+              '<span class="col-card rarity-' + r.card.rarity + genClassOf(r.card) + plateClassOf(r.card) + '">' + colCardHtml(r.card, false) + "</span>" +
               (r.isNew ? '<span class="new-tag">NEW!</span>' : "") +
             "</span>" +
           "</span>" +
@@ -2768,7 +2768,7 @@ window.KLP48 = window.KLP48 || {};
     const card = item.card;
     rewardHighOpen = true;
     $("highTierCard").innerHTML =
-      '<span class="card rarity-' + card.rarity + '">' + cardVisual(card, 1, false) + "</span>" +
+      '<span class="col-card rarity-' + card.rarity + genClassOf(card) + plateClassOf(card) + '">' + colCardHtml(card, false) + "</span>" +
       (item.isNew ? '<span class="new-tag high-new">NEW!</span>' : "");
     $("highTierCard").setAttribute("aria-label", card.name + " " + card.rarity + " card");
     $("highTierModal").classList.add("show");
