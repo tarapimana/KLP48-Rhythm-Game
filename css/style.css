@@ -7295,6 +7295,104 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   text-shadow: 0 1px 3px rgba(10, 50, 35, .22);
 }
 .col-card.is-gen1.rarity-R .col-card-caption { display: none; }
+/* Green Flash edition, Tier SR — same mint plate as Tier R but with gold accents:
+   a white-outer / gold-inner double frame, a full-bleed photo, a large rounded
+   gold-gradient SR badge with a white inner stroke and darker gold halo, a lilac
+   ribbon bow top-right, the green corner sparkles bottom-left and a gold name
+   pill bottom-right. The generation label is dropped. Scoped to gen-1 SR only. */
+.col-card.is-gen1.rarity-SR {
+  display: block;
+  background: #cfe9df;
+}
+.col-card.is-gen1.rarity-SR .col-card-top {
+  position: absolute;
+  inset: 4.5%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 3.6cqw;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+}
+.col-card.is-gen1.rarity-SR .col-card-art {
+  inset: 2.4%;
+  border: 1.5px solid #d9b46a;
+  border-radius: 2.6cqw;
+  background-color: transparent;
+  background-image: linear-gradient(160deg, #fdfaf2 0%, #f5f2e6 45%, #d9f2e4 100%);
+}
+.col-card.is-gen1.rarity-SR .col-card-badge {
+  top: 1.5cqw;
+  left: 2.5cqw;
+  z-index: 6;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: linear-gradient(180deg, #fff7e4 0%, #f0d6a2 48%, #c9a24f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  font-family: "Arial Rounded MT Bold", "Arial Black", var(--body);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 19cqw;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke-width: max(2.2px, 1.2cqw);
+  -webkit-text-stroke-color: #ffffff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1px #b8924f) drop-shadow(0 1.4px 0 #b8924f) drop-shadow(1.4px 0 0 #b8924f) drop-shadow(-1.4px 0 0 #b8924f) drop-shadow(0 -1.4px 0 #b8924f);
+}
+.col-card.is-gen1.rarity-SR .col-card-gen { display: none; }
+.col-card.is-gen1.rarity-SR .col-card-bow {
+  display: block;
+  top: 2.2cqw;
+  right: 3cqw;
+  width: 23%;
+}
+.col-card.is-gen1.rarity-SR .col-card-bow path[fill="#8fdcb4"] { fill: #c9b0e4; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[fill="#a8e8c6"] { fill: #d3bfe9; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[fill="#b7efd2"] { fill: #dccdf0; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[fill="#d2f8e4"] { fill: #e7dbf6; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[fill="#e9fbf1"] { fill: #efe6fa; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[fill="#93dfb7"] { fill: #b79ad8; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[stroke="#a184c4"] { stroke: #9d80c8; }
+.col-card.is-gen1.rarity-SR .col-card-bow path[stroke="#7cc39b"] { stroke: #a98fd0; }
+.col-card.is-gen1.rarity-SR .col-card-sparkles {
+  display: block;
+  z-index: 5;
+}
+.col-card.is-gen1.rarity-SR .col-card-foot {
+  position: absolute;
+  right: 6.5cqw;
+  bottom: 5.5cqw;
+  left: auto;
+  margin: 0;
+  display: block;
+}
+.col-card.is-gen1.rarity-SR .col-card-name {
+  padding: 1.4cqw 3.2cqw;
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(8px, 4.6cqw, 15px);
+  line-height: 1;
+  color: #fff;
+  background: #c9a24f;
+  border: 1.5px solid #ffffff;
+  border-radius: 1.6cqw;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(90, 60, 15, .28);
+}
+.col-card.is-gen1.rarity-SR .col-card-caption { display: none; }
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
