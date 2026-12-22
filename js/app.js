@@ -718,7 +718,9 @@ window.KLP48 = window.KLP48 || {};
   /* ---------- song select ---------- */
 
   function shortGen(gen) {
-    return gen === "1st Generation" ? "1ST GEN" : gen === "2nd Generation" ? "2ND GEN" : gen;
+    // The 8 Green Flash members are still active 1st-generation members, so the
+    // internal "Graduated" value must never surface as that word in the UI.
+    return gen === "1st Generation" || gen === "Graduated" ? "1ST GEN" : gen === "2nd Generation" ? "2ND GEN" : gen;
   }
 
   function escapeHtml(str) {
