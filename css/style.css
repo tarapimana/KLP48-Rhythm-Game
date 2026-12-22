@@ -220,6 +220,7 @@ svg { display: block; }
 .coin.alt { color: #fff; background: radial-gradient(circle at 34% 30%, #a5d6f5, var(--sky-deep) 62%, var(--denim-deep)); }
 .coin svg { width: 13px; height: 13px; display: block; }
 .coin.gem { color: #fff; background: radial-gradient(circle at 34% 30%, #d8f6ff, #58b7ef 55%, #2a6fb5); }
+.coin.gemg { color: #fff; background: radial-gradient(circle at 34% 30%, #d5f7e3, #37c67f 55%, #128a55); }
 .head-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 /* during play the chrome steps away; home and song select carry their own header */
@@ -1617,107 +1618,203 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 
 .daily-board-body {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  gap: 14px;
-  padding: 14px 18px 16px;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: 16px;
+  padding: 14px 18px 18px;
 }
-.daily-rail { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.daily-date {
+.daily-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.daily-passport-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 2px;
+  border-bottom: 1.5px dashed rgba(22, 48, 79, 0.18);
+}
+.daily-passport-head b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(12px, 1.4vw, 15px);
+  letter-spacing: 1px;
+  color: var(--denim-deep);
+}
+.daily-passport-head span {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 10.5px;
+  letter-spacing: .6px;
+  color: var(--heart-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-milestones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ms-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 13px 10px 11px;
+  gap: 1px;
+  padding: 15px 6px 8px;
+  text-align: center;
   background: #fff;
-  border-radius: 10px;
-  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(22, 48, 79, 0.18);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.14);
 }
-.daily-date::before {
+.ms-days {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.ms-ico { display: grid; place-items: center; }
+.ms-ico svg { width: 22px; height: 22px; }
+.ms-card b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 12.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.ms-card small {
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .6px;
+  color: var(--ink-2);
+}
+.ms-card.is-points .ms-ico { color: var(--gold-deep); }
+.ms-card.is-gems .ms-ico { color: #17a866; }
+.ms-card.is-diamonds .ms-ico { color: var(--heart-deep); }
+.ms-card.is-sr .ms-ico { color: #6a49c0; }
+.ms-card.is-done {
+  background: linear-gradient(180deg, #f5fcf8, #e4f6ed);
+  box-shadow: inset 0 0 0 1.5px rgba(23, 143, 108, 0.3);
+}
+
+.daily-side {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-self: start;
+  min-width: 0;
+}
+.daily-side-head {
+  position: relative;
+  overflow: hidden;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(120deg, #1d4068, #16324f);
+  box-shadow: var(--shadow);
+}
+.daily-side-head::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px 0 0 0;
-  background: linear-gradient(135deg, var(--denim-deep) 0 50%, transparent 50%);
+  top: 0; bottom: 0; right: 0;
+  width: 26px;
+  background: linear-gradient(120deg, var(--heart), var(--heart-deep));
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
 }
-.daily-date b {
+.daily-side-head span {
+  position: relative;
+  z-index: 1;
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
-  font-size: 40px;
-  line-height: .95;
+  font-size: 11.5px;
+  letter-spacing: .8px;
   font-variant-numeric: tabular-nums;
-  color: var(--heart-deep);
 }
-.daily-date span {
-  margin-top: 2px;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 2.4px;
-  color: var(--denim-deep);
-}
-.daily-rail-card {
+.daily-preview {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 7px 12px 8px;
+  align-items: center;
+  gap: 2px;
+  padding: 22px 12px 16px;
+  text-align: center;
+  background: linear-gradient(180deg, #fffdf3, #fff0cc);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--gold-deep), 0 6px 16px rgba(169, 122, 30, 0.18);
+}
+.daily-preview.is-gems { background: linear-gradient(180deg, #f1fff8, #d6f6e5); box-shadow: inset 0 0 0 2px #17a866, 0 6px 16px rgba(23, 168, 102, 0.2); }
+.daily-preview.is-diamonds { background: linear-gradient(180deg, #fff3f7, #ffd9e6); box-shadow: inset 0 0 0 2px var(--heart-deep), 0 6px 16px rgba(224, 90, 128, 0.22); }
+.daily-preview.is-sr { background: linear-gradient(180deg, #f4f0ff, #e6ddff); box-shadow: inset 0 0 0 2px #6a49c0, 0 6px 16px rgba(106, 73, 192, 0.22); }
+.daily-preview-ico {
+  display: grid; place-items: center;
+  width: 48px; height: 48px; margin-bottom: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.12);
+}
+.daily-preview-ico svg { width: 26px; height: 26px; }
+.daily-preview.is-points .daily-preview-ico { color: var(--gold-deep); }
+.daily-preview.is-gems .daily-preview-ico { color: #17a866; }
+.daily-preview.is-diamonds .daily-preview-ico { color: var(--heart-deep); }
+.daily-preview.is-sr .daily-preview-ico { color: #6a49c0; }
+.daily-preview b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.daily-preview small {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.daily-side-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.daily-side-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
   background: #fff;
   border-radius: 9px;
   box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.16);
 }
-.daily-rail-card small {
-  align-self: flex-start;
-  margin: -7px 0 3px -12px;
-  padding: 2px 10px 2px 12px;
-  background: var(--denim-deep);
-  color: #fff;
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 7.5px;
-  letter-spacing: 1.2px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-}
-.daily-rail-card b {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 17px;
-  letter-spacing: .3px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-.daily-rail-card span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.daily-side-box small {
   font-size: 7.5px;
   font-weight: 900;
   letter-spacing: 1px;
   color: var(--ink-2);
 }
-
-.daily-cal { min-width: 0; }
+.daily-side-box b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--denim-deep);
+}
 .daily-cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
 }
 .cal-cell {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  min-height: 62px;
-  padding: 13px 3px 6px;
+  min-height: 66px;
+  padding: 15px 3px 7px;
   text-align: center;
   background: #fff;
   border-radius: 8px;
@@ -1725,15 +1822,25 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .cal-num {
   position: absolute;
-  top: 3px;
-  left: 5px;
-  font-size: 8px;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  padding: 2px 0 0 4px;
+  box-sizing: border-box;
+  font-size: 8.5px;
   font-weight: 900;
-  color: var(--ink-2);
+  line-height: 1;
+  color: #fff;
   font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--denim-deep) 0 50%, transparent 50.5%);
 }
 .cal-ico { display: grid; place-items: center; color: var(--gold-deep); }
-.cal-ico svg { width: 19px; height: 19px; }
+.cal-ico svg { width: 20px; height: 20px; }
+.cal-cell.is-points .cal-ico { color: var(--gold-deep); }
+.cal-cell.is-gems .cal-ico { color: #17a866; }
+.cal-cell.is-diamonds .cal-ico { color: var(--heart-deep); }
+.cal-cell.is-sr .cal-ico { color: #6a49c0; }
 .cal-cell b {
   font-family: var(--display);
   font-style: italic;
@@ -1776,6 +1883,8 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .cal-cell.is-today {
   background: linear-gradient(180deg, #fffdf3, #fff0cc);
   box-shadow: inset 0 0 0 2px var(--gold-deep), 0 5px 12px rgba(169, 122, 30, 0.18);
+  outline: 1.5px dashed var(--gold);
+  outline-offset: -5px;
 }
 .cal-flag {
   position: absolute;
@@ -1792,19 +1901,7 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%);
 }
 
-.daily-board-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 18px 14px;
-  border-top: 1.5px solid rgba(22, 48, 79, 0.1);
-}
-.daily-foot-stats { display: flex; flex-wrap: wrap; gap: 8px; }
-.daily-foot-stats .stat { min-width: 104px; padding: 7px 16px 6px 11px; }
-.daily-foot-stats .stat b { font-size: 16px; }
-.daily-foot-stats .stat small { font-size: 7px; letter-spacing: 1.1px; }
-.daily-claim { flex: none; min-width: 300px; min-height: 46px; font-size: 13px; letter-spacing: 1.4px; }
+.daily-claim { width: 100%; min-height: 48px; font-size: 13px; letter-spacing: 1.1px; }
 
 /* mission board: backstage tasks as a numbered ticket sheet */
 .mission-card {
@@ -2101,14 +2198,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 @media (max-width: 920px) {
   .daily-board-head { padding-right: 90px; }
   .daily-head-note { display: none; }
-  .daily-board-body { grid-template-columns: 1fr; gap: 10px; }
-  .daily-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-  .daily-date, .daily-rail-card { min-width: 0; }
-  .daily-date b { font-size: 30px; }
-  .daily-date span { font-size: 10px; letter-spacing: 1.8px; }
-  .daily-rail-card b { font-size: 14px; }
-  .daily-rail-card span { display: none; }
-  .daily-claim { min-width: 0; }
+  .daily-board-body { grid-template-columns: 1fr; gap: 12px; }
+  .daily-side { order: 2; }
+  .daily-side-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
@@ -2118,14 +2210,12 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .daily-head-copy small { font-size: 7.5px; letter-spacing: 1.4px; }
   .daily-head-copy h2 { font-size: 17px; }
   .daily-board-body { padding: 10px 10px 12px; }
-  .daily-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .daily-cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-  .cal-cell { min-height: 56px; padding-top: 12px; }
-  .daily-board-foot { flex-direction: column; align-items: stretch; gap: 9px; padding: 10px 10px 12px; }
-  .daily-foot-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .daily-foot-stats .stat { min-width: 0; padding: 6px 8px; }
-  .daily-foot-stats .stat b { font-size: 14px; }
-  .daily-claim { width: 100%; min-height: 42px; font-size: 12px; }
+  .cal-cell { min-height: 58px; padding-top: 15px; }
+  .daily-milestones { gap: 6px; }
+  .ms-card { padding: 14px 4px 7px; }
+  .daily-preview b { font-size: 26px; }
+  .daily-claim { width: 100%; min-height: 44px; font-size: 12px; }
   .mission-head { padding: 10px 14px; }
   .mission-head::after { width: 54px; }
   .mission-head-copy small { font-size: 7.5px; letter-spacing: 1.4px; }
@@ -2154,8 +2244,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .cal-ico svg { width: 14px; height: 14px; }
   .cal-cell b { font-size: 10px; }
   .cal-cell small { display: none; }
-  .daily-board-foot { padding: 8px 12px 9px; }
-  .daily-foot-stats .stat { padding: 5px 12px 4px 9px; }
+  .daily-milestones { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .ms-card b { font-size: 10.5px; }
+  .ms-card small { display: none; }
   .daily-claim { min-height: 36px; font-size: 11px; }
   .mission-head { padding-top: 8px; padding-bottom: 8px; }
   .mission-head-copy h2 { font-size: 16px; }
@@ -13070,6 +13161,12 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   box-shadow: inset 0 0 0 1.5px rgba(42, 85, 145, 0.38);
 }
 .pack-bonus-chip.is-gems svg { width: 14px; height: 14px; }
+.pack-bonus-chip.is-gem {
+  color: #12734d;
+  background: #e4f8ef;
+  box-shadow: inset 0 0 0 1.5px rgba(18, 138, 85, 0.4);
+}
+.pack-bonus-chip.is-gem svg { width: 14px; height: 14px; }
 
 .mail-reward.is-xp {
   background: #e4f8ef;

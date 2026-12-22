@@ -377,6 +377,9 @@ window.KLP48 = window.KLP48 || {};
     const diamonds = KLP48.Save.diamonds();
     const diamondsValue = $("diamondsValue");
     if (diamondsValue) diamondsValue.textContent = diamonds.toLocaleString();
+    const gems = KLP48.Save.gems();
+    const gemsValue = $("gemsValue");
+    if (gemsValue) gemsValue.textContent = gems.toLocaleString();
     ["lobbyDiamonds", "libDiamonds", "prepDiamonds", "calibDiamonds", "shopDiamonds",
       "cardsDiamonds", "galleryDiamonds", "profileHdrDiamonds", "mailboxDiamonds"].forEach(function (id) {
       const el = $(id);
@@ -2213,9 +2216,24 @@ window.KLP48 = window.KLP48 || {};
 
   /* ---------- daily rewards ---------- */
 
-  // Same curve as Cards.claimDaily(): +50, then +10 a day up to +110.
-  function dailyBonus(day) {
-    return 50 + Math.min((day - 1) * 10, 60);
+  // Board icon + friendly label for a passport day's featured reward.
+  const DAILY_FEATURE_ICON = {
+    points: "#i-star", gems: "#i-gem", diamonds: "#i-diamond", sr: "#i-cards"
+  };
+  function dailyRewardText(r) {
+    const bits = [];
+    if (r.points > 0) bits.push(r.points.toLocaleString() + " points");
+    if (r.gems > 0) bits.push(r.gems + " gems");
+    if (r.diamonds > 0) bits.push(r.diamonds + " diamonds");
+    const pack = r.cards + r.sr;
+    if (pack > 0) bits.push(pack + " card" + (pack === 1 ? "" : "s") + (r.sr > 0 ? " incl. SR" : ""));
+    return bits.join(", ");
+  }
+  function dailyPreviewLabel(kind) {
+    if (kind === "gems") return "Gems Bonus";
+    if (kind === "diamonds") return "Diamond Bonus";
+    if (kind === "sr") return "Guaranteed SR Card";
+    return "Welcome Bonus Points";
   }
 
   function openDaily(pane) {
@@ -2238,41 +2256,86 @@ window.KLP48 = window.KLP48 || {};
     const claimable = KLP48.Cards.canClaim();
     const continues = daily.lastClaim === KLP48.Cards.yesterdayStr();
     const doneDays = claimable ? (continues ? daily.streak : 0) : Math.max(0, daily.streak);
-    const todayDay = claimable ? (continues ? daily.streak + 1 : 1) : Math.max(1, daily.streak);
+    const todayDay = claimable
+      ? Math.min(continues ? daily.streak + 1 : 1, 30)
+      : Math.max(1, Math.min(daily.streak, 30));
     const next = claimable ? "READY" : KLP48.Cards.timeUntilNextClaim();
-
-    $("dailyStreak").textContent = daily.streak;
-    $("dailyClaims").textContent = daily.totalClaims;
-    $("dailyNext").textContent = next;
-    $("dailyRailNext").textContent = next;
-    $("dailyBonusNow").textContent = "+" + dailyBonus(todayDay) + " PTS";
-    $("dailyBonusNote").textContent = "DAY " + todayDay + " BONUS \u00b7 +3 CARDS";
-    $("dailyClaimBtn").disabled = !claimable;
-    $("dailyClaimBtn").textContent = claimable ? "CLAIM DAY " + todayDay + " PACK" : "CLAIMED \u2014 COME BACK TOMORROW";
-
+    const shown = Math.min(doneDays, 30);
     const now = new Date();
-    $("dailyDateDay").textContent = now.getDate();
-    $("dailyDateMonth").textContent = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][now.getMonth()];
+    const mon = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][now.getMonth()];
 
-    // 30-cell ladder: the real points curve, with every claim's three cards.
+    const passport = $("dailyPassportMonth");
+    if (passport) passport.textContent = mon + " LOGIN PASSPORT \u00b7 30 STAMPS";
+    const claimed = $("dailyClaimedCount");
+    if (claimed) claimed.textContent = shown + " / 30 CLAIMED";
+    const md = $("dailyMonthDay");
+    if (md) md.textContent = "MONTH " + (now.getMonth() + 1) + " (" + mon + ") \u00b7 DAY " + todayDay;
+
+    const streakEl = $("dailyStreak");
+    if (streakEl) streakEl.textContent = daily.streak;
+    const railNext = $("dailyRailNext");
+    if (railNext) railNext.textContent = next;
+    const btn = $("dailyClaimBtn");
+    if (btn) {
+      btn.disabled = !claimable;
+      btn.textContent = claimable ? "CLAIM DAY " + todayDay + " REWARD" : "CLAIMED \u2014 COME BACK TOMORROW";
+    }
+
+    // Sidebar preview mirrors exactly what claiming today's day would grant.
+    const prev = KLP48.Cards.dailyReward(todayDay);
+    const prevFeat = KLP48.Cards.dailyFeatured(prev);
+    const preview = $("dailyPreview");
+    if (preview) {
+      preview.className = "daily-preview is-" + prevFeat.kind;
+      const pv = prevFeat.kind === "sr" ? "SR \u00d71" : "+" + prevFeat.amount.toLocaleString();
+      preview.innerHTML =
+        '<span class="daily-preview-ico"><svg aria-hidden="true"><use href="' + DAILY_FEATURE_ICON[prevFeat.kind] + '"/></svg></span>' +
+        "<b>" + pv + "</b>" +
+        "<small>" + dailyPreviewLabel(prevFeat.kind) + "</small>";
+    }
+
+    // 30-cell passport grid, one featured real reward stamped per day.
     const cal = $("dailyCal");
     const sig = doneDays + "|" + todayDay + "|" + claimable;
     if (cal && sig !== dailyCalSig) {
       dailyCalSig = sig;
       let cells = "";
       for (let day = 1; day <= 30; day++) {
-        const cls = "cal-cell" + (day <= doneDays ? " is-done" : "") + (day === todayDay ? " is-today" : "");
+        const r = KLP48.Cards.dailyReward(day);
+        const f = KLP48.Cards.dailyFeatured(r);
+        const cls = "cal-cell is-" + f.kind + (day <= doneDays ? " is-done" : "") + (day === todayDay ? " is-today" : "");
         const flag = day === todayDay
           ? '<span class="cal-flag">TODAY</span>'
           : day <= doneDays ? '<span class="cal-check" aria-hidden="true">\u2713</span>' : "";
-        cells += '<div class="' + cls + '" role="img" aria-label="Day ' + day + ", plus " + dailyBonus(day) + ' points and 3 cards' + (day === todayDay ? ", today" : day <= doneDays ? ", claimed" : "") + '">' +
+        const val = f.kind === "sr" ? "SR \u00d7" + f.amount : "+" + f.amount.toLocaleString();
+        cells += '<div class="' + cls + '" role="img" aria-label="Day ' + day + ": " + dailyRewardText(r) +
+          (day === todayDay ? ", today" : day <= doneDays ? ", claimed" : "") + '">' +
           '<span class="cal-num">' + day + "</span>" + flag +
-          '<span class="cal-ico"><svg aria-hidden="true"><use href="#i-star"/></svg></span>' +
-          "<b>+" + dailyBonus(day) + "</b>" +
-          '<small><svg aria-hidden="true"><use href="#i-cards"/></svg>&times;3</small>' +
+          '<span class="cal-ico"><svg aria-hidden="true"><use href="' + DAILY_FEATURE_ICON[f.kind] + '"/></svg></span>' +
+          "<b>" + val + "</b>" +
+          '<small><svg aria-hidden="true"><use href="#i-cards"/></svg>&times;' + (r.cards + r.sr) + "</small>" +
         "</div>";
       }
       cal.innerHTML = cells;
+    }
+
+    // Milestone strip: 5 / 10 / 15 / 20 / 25 day bonuses with a countdown.
+    const strip = $("dailyMilestones");
+    if (strip) {
+      let ms = "";
+      [5, 10, 15, 20, 25].forEach(function (d) {
+        const m = KLP48.Cards.DAILY_MILESTONES[d];
+        const reached = shown >= d;
+        const left = Math.max(0, d - shown);
+        const amt = m.type === "sr" ? "SR \u00d71" : m.type === "points" ? "+" + m.amount.toLocaleString() : "+" + m.amount;
+        ms += '<div class="ms-card is-' + m.type + (reached ? " is-done" : "") + '" role="img" aria-label="Day ' + d + " milestone: " + amt + '">' +
+          '<span class="ms-days">' + d + " DAYS</span>" +
+          '<span class="ms-ico"><svg aria-hidden="true"><use href="' + DAILY_FEATURE_ICON[m.type === "sr" ? "sr" : m.type] + '"/></svg></span>' +
+          "<b>" + amt + "</b>" +
+          '<small>' + (reached ? "CLAIMED" : left + "d left") + "</small>" +
+        "</div>";
+      });
+      strip.innerHTML = ms;
     }
   }
 
@@ -2631,6 +2694,7 @@ window.KLP48 = window.KLP48 || {};
       const chips = [];
       if (result.xp > 0) chips.push('<span class="pack-bonus-chip is-xp"><i>XP</i>+' + result.xp.toLocaleString() + " XP</span>");
       if (result.diamonds > 0) chips.push('<span class="pack-bonus-chip is-gems"><svg aria-hidden="true"><use href="#i-diamond"/></svg>+' + result.diamonds.toLocaleString() + " DIAMONDS</span>");
+      if (result.gems > 0) chips.push('<span class="pack-bonus-chip is-gem"><svg aria-hidden="true"><use href="#i-gem"/></svg>+' + result.gems.toLocaleString() + " GEMS</span>");
       bonus.innerHTML = chips.join("");
       bonus.hidden = !chips.length;
     }
@@ -2822,6 +2886,8 @@ window.KLP48 = window.KLP48 || {};
     $("profileCards").textContent = ownedCardCount() + "/" + KLP48.Cards.POOL.length;
     $("profilePoints").textContent = data.points.toLocaleString();
     $("profileDiamonds").textContent = KLP48.Save.diamonds().toLocaleString();
+    const profileGems = $("profileGems");
+    if (profileGems) profileGems.textContent = KLP48.Save.gems().toLocaleString();
     $("profileStreak").textContent = data.daily.streak;
   }
 
@@ -3907,7 +3973,10 @@ window.KLP48 = window.KLP48 || {};
       deliverMailboxMessage({
         kind: "daily",
         title: "DAILY LOGIN \u00b7 DAY " + result.streak,
-        body: "Day " + result.streak + " streak bonus claimed with " + result.cards.length + " cards inside.",
+        body: "Day " + result.streak + " passport stamped: " + result.points.toLocaleString() + " points" +
+          (result.gems ? " \u00b7 " + result.gems + " gems" : "") +
+          (result.diamonds ? " \u00b7 " + result.diamonds + " diamonds" : "") +
+          " and " + result.cards.length + " cards inside.",
         points: result.points,
         cardIds: result.cards.map(function (c) { return c.card.id; }),
         claimed: true

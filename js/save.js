@@ -12,6 +12,7 @@ KLP48.Save = (function () {
       version: 1,
       points: 0,        // wallet: earned from plays, first clears and daily packs
       diamonds: 0,      // premium currency: saves for premium packs and shop items
+      gems: 0,          // green currency: trickled in by the daily login passport
       bestScores: {},   // { songId: { diff: { score, combo, accuracy, plays, cleared } } }
       cards: {},        // { cardId: copyCount }
       cardStars: {},    // { cardId: 0..5 } stars earned in the card studio
@@ -220,6 +221,8 @@ KLP48.Save = (function () {
           if (typeof parsed.points !== "number") data.points = sumOfBest();
           if (typeof data.diamonds !== "number" || !isFinite(data.diamonds) || data.diamonds < 0) data.diamonds = 0;
           else data.diamonds = clampInt(data.diamonds, 0, 1e9);
+          if (typeof data.gems !== "number" || !isFinite(data.gems) || data.gems < 0) data.gems = 0;
+          else data.gems = clampInt(data.gems, 0, 1e9);
         }
       } else {
         migrateLegacy();
@@ -372,6 +375,13 @@ KLP48.Save = (function () {
     return true;
   }
 
+  // Green currency: the daily login passport is its only source for now.
+  function earnGems(amount) {
+    data.gems += Math.max(0, Math.round(amount || 0));
+    save();
+    return data.gems;
+  }
+
   /* ---------- export / import progress ---------- */
 
   function exportJSON() {
@@ -423,6 +433,14 @@ KLP48.Save = (function () {
         errors.push('"diamonds" must be a non-negative number.');
       } else {
         clean.diamonds = clampInt(src.diamonds, 0, 1e9);
+      }
+    }
+
+    if (src.gems != null) {
+      if (typeof src.gems !== "number" || !isFinite(src.gems) || src.gems < 0) {
+        errors.push('"gems" must be a non-negative number.');
+      } else {
+        clean.gems = clampInt(src.gems, 0, 1e9);
       }
     }
 
@@ -714,6 +732,7 @@ KLP48.Save = (function () {
       summary: {
         points: clean.points,
         diamonds: clean.diamonds,
+        gems: clean.gems,
         bestEntries: Object.keys(clean.bestScores).reduce(function (n, s) { return n + Object.keys(clean.bestScores[s]).length; }, 0),
         cards: Object.keys(clean.cards).length,
         dropped: dropped
@@ -746,10 +765,12 @@ KLP48.Save = (function () {
     spend: spend,
     earnDiamonds: earnDiamonds,
     spendDiamonds: spendDiamonds,
+    earnGems: earnGems,
     exportJSON: exportJSON,
     importJSON: importJSON,
     points: function () { return data.points; },
     diamonds: function () { return data.diamonds; },
+    gems: function () { return data.gems; },
     xp: function () { return data.stats.xp || 0; }
   };
 })();

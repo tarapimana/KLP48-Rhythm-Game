@@ -193,27 +193,86 @@ KLP48.Cards = (function () {
     return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }
 
-  // Claims the daily pack: points (streak-scaled) + 3 cards.
+  /* ---------- daily passport reward schedule (the single source of truth) ---------- */
+
+  // Base points curve, day 1 -> day 30 (100 up to 300).
+  function dailyPoints(day) {
+    return 100 + Math.min((day - 1) * 10, 200);
+  }
+
+  // Big bonus stamped on the passport at these streak days. Also shown on the
+  // milestone strip below the board.
+  var DAILY_MILESTONES = {
+    5: { type: "points", amount: 5000 },
+    10: { type: "gems", amount: 200 },
+    15: { type: "diamonds", amount: 300 },
+    20: { type: "gems", amount: 500 },
+    25: { type: "sr", amount: 1 }
+  };
+
+  // Full reward granted for a given passport day. The board cells and the claim
+  // both read this, so every number shown is a number actually granted.
+  function dailyReward(day) {
+    day = day < 1 ? 1 : day > 30 ? 30 : Math.floor(day);
+    var r = { day: day, points: dailyPoints(day), gems: 0, diamonds: 0, cards: 3, sr: 0, milestone: null };
+    // Sprinkle the secondary currencies so the passport reads as a real mix.
+    if (day % 7 === 3) r.gems = 8 + Math.floor(day / 7) * 4;      // 3, 10, 17, 24
+    if (day % 7 === 6) r.diamonds = 12 + Math.floor(day / 7) * 6; // 6, 13, 20, 27
+    if (day === 30) r.sr = 1;
+    var m = DAILY_MILESTONES[day];
+    if (m) {
+      r.milestone = { type: m.type, amount: m.amount };
+      if (m.type === "points") r.points += m.amount;
+      else if (m.type === "gems") r.gems += m.amount;
+      else if (m.type === "diamonds") r.diamonds += m.amount;
+      else if (m.type === "sr") { r.sr += m.amount; r.cards = 5; }
+    }
+    return r;
+  }
+
+  // Which single reward a board cell highlights, in priority order.
+  function dailyFeatured(r) {
+    if (r.sr > 0) return { kind: "sr", amount: r.sr };
+    if (r.milestone && (r.milestone.type === "gems" || r.milestone.type === "diamonds")) {
+      return { kind: r.milestone.type, amount: r.milestone.amount };
+    }
+    if (r.diamonds > 0) return { kind: "diamonds", amount: r.diamonds };
+    if (r.gems > 0) return { kind: "gems", amount: r.gems };
+    return { kind: "points", amount: r.points };
+  }
+
+  // Claims the daily passport for the next streak day: points plus the day's
+  // gems / diamonds / card pack / guaranteed SR, and any milestone bonus.
   function claimDaily() {
     if (!canClaim()) return { ok: false };
 
     const daily = KLP48.Save.data.daily;
     const streak = daily.lastClaim === yesterdayStr() ? daily.streak + 1 : 1;
-    const points = 50 + Math.min((streak - 1) * 10, 60);
+    const reward = dailyReward(Math.min(streak, 30));
 
     daily.lastClaim = todayStr();
     daily.streak = streak;
     daily.totalClaims += 1;
-    KLP48.Save.data.points += points;
+    KLP48.Save.data.points += reward.points;
+    if (reward.gems) KLP48.Save.data.gems = (KLP48.Save.data.gems || 0) + reward.gems;
+    if (reward.diamonds) KLP48.Save.data.diamonds = (KLP48.Save.data.diamonds || 0) + reward.diamonds;
     KLP48.Save.save();
 
     const taken = {};
-    const cards = [
-      grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken),
-      grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken),
-      grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken)
-    ];
-    return { ok: true, points: points, streak: streak, cards: cards };
+    const cards = [];
+    for (let i = 0; i < reward.cards; i++) {
+      cards.push(grantRandom(null, STARTER_WEIGHTS, FREE_POOL, taken));
+    }
+    // Guaranteed high-tier card on the milestone / final passport days.
+    for (let s = 0; s < reward.sr; s++) {
+      cards.push(grantRandom("SR", null, POOL, taken));
+    }
+
+    return {
+      ok: true, day: reward.day, streak: streak,
+      points: reward.points, gems: reward.gems, diamonds: reward.diamonds,
+      sr: reward.sr, milestone: reward.milestone, cards: cards
+    };
   }
 
   /* ---------- card studio: stars and tier evolution ---------- */
@@ -374,6 +433,10 @@ KLP48.Cards = (function () {
     todayStr: todayStr,
     yesterdayStr: yesterdayStr,
     claimDaily: claimDaily,
+    dailyPoints: dailyPoints,
+    dailyReward: dailyReward,
+    dailyFeatured: dailyFeatured,
+    DAILY_MILESTONES: DAILY_MILESTONES,
     timeUntilNextClaim: timeUntilNextClaim,
     deckTotalAppeal: deckTotalAppeal,
     deckBonusPercent: deckBonusPercent,
