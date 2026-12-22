@@ -7184,6 +7184,117 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   bottom: 15%;
   width: 6.5%;
 }
+/* Green Flash edition, Tier R — mint plate with a white-outer / lilac-inner
+   double frame, a full-bleed photo, a large rounded die-cut R badge (mint fill,
+   white inner stroke, green outer halo), a lilac ribbon bow top-right, the green
+   corner sparkles bottom-left and a green name pill bottom-right. The "1ST GEN"
+   label is dropped to match the target. Scoped to gen-1 R only, so Kerana Ku
+   Suka and the other Green Flash tiers stay untouched. */
+.col-card.is-gen1.rarity-R {
+  display: block;
+  background: #cfe9df;
+}
+.col-card.is-gen1.rarity-R .col-card-top {
+  position: absolute;
+  inset: 4.5%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 3.6cqw;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+}
+.col-card.is-gen1.rarity-R .col-card-art {
+  inset: 2.4%;
+  border: 1.5px solid #c9b6e0;
+  border-radius: 2.6cqw;
+  background-color: transparent;
+  background-image: linear-gradient(160deg, #fdfaf2 0%, #f3f7ee 45%, #d9f2e4 100%);
+}
+.col-card.is-gen1.rarity-R .col-card-badge {
+  top: 1.5cqw;
+  left: 2.5cqw;
+  z-index: 6;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  font-family: "Arial Rounded MT Bold", "Arial Black", var(--body);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 26cqw;
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke-width: max(2.4px, 1.3cqw);
+  -webkit-text-stroke-color: #ffffff;
+  -webkit-text-fill-color: #8fe3b2;
+  paint-order: stroke fill;
+  filter: none;
+  isolation: isolate;
+}
+.col-card.is-gen1.rarity-R .col-card-badge::before {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  font: inherit;
+  line-height: 1;
+  -webkit-text-stroke-width: max(4.8px, 2.6cqw);
+  -webkit-text-stroke-color: #4f9f70;
+  -webkit-text-fill-color: #4f9f70;
+  paint-order: stroke fill;
+}
+.col-card.is-gen1.rarity-R .col-card-badge::after { content: none; }
+.col-card.is-gen1.rarity-R .col-card-gen { display: none; }
+.col-card.is-gen1.rarity-R .col-card-bow {
+  display: block;
+  top: 2.2cqw;
+  right: 3cqw;
+  width: 23%;
+}
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#8fdcb4"] { fill: #c9b0e4; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#a8e8c6"] { fill: #d3bfe9; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#b7efd2"] { fill: #dccdf0; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#d2f8e4"] { fill: #e7dbf6; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#e9fbf1"] { fill: #efe6fa; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#93dfb7"] { fill: #b79ad8; }
+.col-card.is-gen1.rarity-R .col-card-bow path[stroke="#a184c4"] { stroke: #9d80c8; }
+.col-card.is-gen1.rarity-R .col-card-bow path[stroke="#7cc39b"] { stroke: #a98fd0; }
+.col-card.is-gen1.rarity-R .col-card-sparkles {
+  display: block;
+  z-index: 5;
+}
+.col-card.is-gen1.rarity-R .col-card-foot {
+  position: absolute;
+  right: 6.5cqw;
+  bottom: 5.5cqw;
+  left: auto;
+  margin: 0;
+  display: block;
+}
+.col-card.is-gen1.rarity-R .col-card-name {
+  padding: 1.4cqw 3.2cqw;
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(8px, 4.6cqw, 15px);
+  line-height: 1;
+  color: #fff;
+  background: #4e9e80;
+  border: 1.5px solid #ffffff;
+  border-radius: 1.6cqw;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(10, 50, 35, .22);
+}
+.col-card.is-gen1.rarity-R .col-card-caption { display: none; }
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
