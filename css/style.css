@@ -6819,6 +6819,99 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   inset: 3.6%;
   z-index: 5;
 }
+/* Kerana Ku Suka edition, Tier SSR — the top-tier holographic plate: solid
+   #cce2f2 outer, a pastel rainbow frame, an iridescent panel, full-bleed photo,
+   a holographic die-cut SSR badge with a gold outline, a cream name plate with
+   navy text and a gold sparkle, the blue bow, scattered sparkles plus the gold
+   corner diamonds, and the larger envelope emblem bottom-left. */
+.col-card.is-gen2.rarity-SSR {
+  background: #cce2f2;
+  border-radius: min(12px, 1.34cqw);
+}
+.col-card.is-gen2.rarity-SSR .col-card-top {
+  inset: 3.6%;
+  border: 2.5px solid transparent;
+  border-radius: 3.6cqw;
+  background:
+    linear-gradient(180deg, #fffbfd 0%, #fdf3f8 20%, #f0f7fb 46%, #e2f3fc 72%, #cce9fb 100%) padding-box,
+    linear-gradient(140deg, #ffe2b0 0%, #ffc9da 18%, #dfc6ff 36%, #b9dcff 54%, #b7f0e4 72%, #ffe8b0 88%, #ffc9da 100%) border-box;
+  box-shadow: inset 0 0 0 1.5px #ffffff;
+}
+.col-card.is-gen2.rarity-SSR .col-card-art {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+}
+.col-card.is-gen2.rarity-SSR .col-card-badge {
+  top: 3.2cqw;
+  left: 4.6cqw;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 8.2cqw;
+  line-height: 1;
+  background: linear-gradient(96deg, #ffb0cf 0%, #ffe2a0 26%, #bff2c2 46%, #a5d6ff 66%, #d6b8ff 86%, #ffb0cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke-width: max(1.8px, 1cqw);
+  -webkit-text-stroke-color: #ffffff;
+  paint-order: stroke fill;
+  filter: none;
+}
+.col-card.is-gen2.rarity-SSR .col-card-badge::before {
+  -webkit-text-stroke-width: max(3px, 1.79cqw);
+  -webkit-text-stroke-color: #e9cd9a;
+  -webkit-text-fill-color: #e9cd9a;
+}
+.col-card.is-gen2.rarity-SSR .col-card-foot {
+  right: 6.5cqw;
+  bottom: 5.5cqw;
+}
+.col-card.is-gen2.rarity-SSR .col-card-name {
+  padding: 1.4cqw 3.2cqw;
+  font-weight: 700;
+  font-size: clamp(8px, 4.6cqw, 15px);
+  line-height: 1;
+  color: #1f3c68;
+  background: linear-gradient(180deg, #fdf2dc 0%, #fbe1c6 100%);
+  border: 1.5px solid #e2bd7c;
+  border-radius: 1.6cqw;
+  box-shadow: none;
+  text-shadow: none;
+}
+.col-card.is-gen2.rarity-SSR .col-card-name::before {
+  content: "\2726";
+  color: #d9a743;
+  margin-right: 1.4cqw;
+  font-size: 0.92em;
+}
+.col-card.is-gen2.rarity-SSR .col-card-mail {
+  display: block;
+  left: 2%;
+  bottom: 2.5%;
+  width: 25%;
+  max-width: none;
+  z-index: 7;
+}
+.col-card.is-gen2.rarity-SSR .col-card-bow {
+  display: block;
+  top: 1%;
+  right: 1.5%;
+  width: 26%;
+  max-width: none;
+  z-index: 6;
+}
+.col-card.is-gen2.rarity-SSR .col-card-sparkles {
+  display: block;
+  inset: 0;
+  z-index: 5;
+}
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
