@@ -3742,6 +3742,10 @@ window.KLP48 = window.KLP48 || {};
       if (!target || !target.closest) return;
       const el = target.closest('button, [role="button"], .song-row, .flip-card, .col-card');
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      // Keep the click SFX silent while a pack is ripping open; the rip and the
+      // reveal flourish carry the audio there instead.
+      const ripModal = document.querySelector(".pack-modal");
+      if (ripModal && (ripModal.classList.contains("is-opening") || ripModal.classList.contains("is-burst"))) return;
       unlockAppAudio();
       if (playSfx("uiClickAudio", "touch", 1)) return;
       try {
