@@ -668,12 +668,11 @@ window.KLP48 = window.KLP48 || {};
     showScreen("menu");
     if (!prof.starterPackGiven) {
       prof.starterPackGiven = true;
-      KLP48.Save.earn(50);
       const cards = KLP48.Cards.openPack(10, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
       refreshHeader();
-      openRewardModal({ points: 50, cards: cards }, {
+      openRewardModal({ points: 0, cards: cards }, {
         eyebrow: "STARTER PACK OPENED",
-        sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards and +50 points!",
+        sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards!",
         pack: true
       });
     }
