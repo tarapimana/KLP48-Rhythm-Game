@@ -1978,6 +1978,15 @@ window.KLP48 = window.KLP48 || {};
     return bits.join(" \u00b7 ");
   }
 
+  function mailboxTag(msg) {
+    const cards = mailboxCards(msg);
+    if (cards.length) return cards.length + " PACK" + (cards.length === 1 ? "" : "S");
+    if (msg.diamonds > 0) return "GEMS";
+    if (msg.xp > 0) return "XP";
+    if (msg.points > 0) return "POINTS";
+    return "REWARD";
+  }
+
   function mailboxRowHtml(msg) {
     const meta = MAIL_KINDS[msg.kind] || MAIL_KINDS.event;
     const selected = msg.id === mailSelected;
@@ -1986,8 +1995,9 @@ window.KLP48 = window.KLP48 || {};
         ' data-mail-id="' + escapeHtml(msg.id) + '" role="button" tabindex="0" aria-pressed="' + (selected ? "true" : "false") + '">' +
         '<span class="mail-row-ico" aria-hidden="true"><svg><use href="' + meta.icon + '"/></svg></span>' +
         '<span class="mail-row-copy">' +
-          '<b class="mail-row-title">' + escapeHtml(msg.title) + "</b>" +
-          '<span class="mail-row-meta"><span class="mail-row-kind">' + meta.label + "</span>" +
+          '<span class="mail-row-top"><b class="mail-row-title">' + escapeHtml(msg.title) + '</b>' +
+            '<span class="mail-row-tag">' + mailboxTag(msg) + "</span></span>" +
+          '<span class="mail-row-meta"><span class="mail-row-sender">' + meta.label + "</span>" +
             '<span class="mail-row-summary">' + (mailboxRewardSummary(msg) || "REWARD") + "</span></span>" +
         "</span>" +
         '<time class="mail-row-date" datetime="' + new Date(msg.at || Date.now()).toISOString() + '">' + mailboxDateText(msg.at) + "</time>" +
@@ -2044,8 +2054,9 @@ window.KLP48 = window.KLP48 || {};
             "<h2>" + escapeHtml(msg.title) + "</h2>" +
             '<time datetime="' + new Date(msg.at || Date.now()).toISOString() + '">' + mailboxDateText(msg.at) + "</time>" +
           "</div>" +
-          '<span class="mail-stamp" aria-hidden="true">BINTANG<br>RITMA<br>POST</span>' +
+          '<span class="mail-stamp" aria-hidden="true">KLP48<br>' + mailboxDateText(msg.at).replace(/ \d{4}$/, "") + '<br>AIRMAIL</span>' +
         "</div>" +
+        '<span class="mail-letter-rule" aria-hidden="true"></span>' +
         '<p class="mail-letter-body">' + escapeHtml(body) + "</p>" +
         '<div class="mail-attach">' +
           "<small>ATTACHED REWARD" + (summary ? " \u00b7 " + summary : "") + "</small>" +
