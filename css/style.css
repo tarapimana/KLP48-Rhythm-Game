@@ -7135,14 +7135,14 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   line-height: 1;
   -webkit-text-stroke-width: max(1.8px, 1cqw);
   -webkit-text-stroke-color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
+  -webkit-text-fill-color: #e3f7ee;
   paint-order: stroke fill;
   filter: none;
 }
 .col-card.is-gen1.rarity-B .col-card-badge::before {
   -webkit-text-stroke-width: max(3px, 1.79cqw);
-  -webkit-text-stroke-color: #a9c9b8;
-  -webkit-text-fill-color: #a9c9b8;
+  -webkit-text-stroke-color: #4e9e80;
+  -webkit-text-fill-color: #4e9e80;
 }
 .col-card.is-gen1.rarity-B .col-card-foot {
   position: absolute;
@@ -7171,18 +7171,14 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 .col-card.is-gen1.rarity-B .col-card-sparkles {
   display: none;
 }
-/* Small white 4-point sparkle in the bottom-left corner, over the photo. */
-.col-card.is-gen1.rarity-B .col-card-top::after {
-  content: "";
-  position: absolute;
+/* Tier B only: bring back the envelope emblem in the bottom-left corner. */
+.col-card.is-gen1.rarity-B .col-card-mail {
+  display: block;
   left: 6%;
-  bottom: 6%;
-  width: 11%;
-  aspect-ratio: 1;
-  background: #ffffff;
-  opacity: .92;
-  z-index: 2;
-  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  bottom: 6.5%;
+  width: 16%;
+  max-width: none;
+  z-index: 6;
 }
 /* Green Flash edition, Tier A — mint plate with a white-outer / lilac-inner
    double frame, full-bleed photo, a green-filled die-cut A badge with a white
