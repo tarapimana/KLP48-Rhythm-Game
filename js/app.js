@@ -2315,15 +2315,16 @@ window.KLP48 = window.KLP48 || {};
     const store = missionStore(scope);
     const list = missionsFor(scope);
     const claimed = store.claimed;
-    let done = 0, earned = 0, cards = 0, leftPts = 0;
-    $("missionList").innerHTML = list.map(function (m, i) {
+    let readyCount = 0;
+    $("missionList").innerHTML = list.map(function (m) {
       const value = Math.min(missionMetric(m.metric, scope), m.target);
       const isDone = !!claimed[m.id];
       const ready = !isDone && value >= m.target;
-      if (isDone) { done++; earned += m.reward; cards += m.cards || 1; } else { leftPts += m.reward; }
+      if (ready) readyCount++;
       const pct = isDone ? 100 : (m.target ? Math.round(value / m.target * 100) : 100);
       const frac = isDone ? m.target.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US")
         : value.toLocaleString("en-US") + "/" + m.target.toLocaleString("en-US");
+      const cardCount = m.cards || 1;
       return (
         '<article class="mission-item' + (isDone ? " is-claimed" : ready ? " is-ready" : "") + '">' +
           '<span class="mission-check" aria-hidden="true"><svg><use href="#' + (isDone ? "i-check" : m.icon) + '"/></svg></span>' +
@@ -2332,12 +2333,14 @@ window.KLP48 = window.KLP48 || {};
             "<small>" + m.desc + "</small>" +
             '<div class="mission-progress"><span class="mission-bar"><i style="width:' + pct + '%"></i></span><em>' + frac + "</em></div>" +
           "</div>" +
-          '<span class="mission-reward" aria-label="Reward: ' + m.reward + ' points, ' + m.xp + ' XP, ' + (m.cards || 1) + ' free card' + ((m.cards || 1) === 1 ? "" : "s") + ' and ' + m.diamonds + ' diamonds">' +
-            '<span class="mission-reward-pts"><i>P</i><b>+' + m.reward.toLocaleString("en-US") + "</b><small>PTS</small></span>" +
-            '<span class="mission-reward-xp"><i>XP</i><b>+' + m.xp.toLocaleString("en-US") + "</b><small>XP</small></span>" +
-            '<span class="mission-reward-card"><i><svg aria-hidden="true"><use href="#i-cards"/></svg></i><b>' + (m.cards || 1) + "</b><small>CARD" + ((m.cards || 1) === 1 ? "" : "S") + "</small></span>" +
-            '<span class="mission-reward-gem"><i><svg aria-hidden="true"><use href="#i-diamond"/></svg></i><b>+' + m.diamonds.toLocaleString("en-US") + "</b><small>DMND</small></span>" +
-          "</span>" +
+          '<div class="mission-reward" aria-label="Reward: ' + m.reward + ' points, ' + m.xp + ' XP, ' + cardCount + ' free card' + (cardCount === 1 ? "" : "s") + ' and ' + m.diamonds + ' diamonds">' +
+            '<span class="mission-reward-pts"><i>P</i><b>' + m.reward.toLocaleString("en-US") + "</b><small>PTS</small></span>" +
+            '<span class="mission-reward-extra">' +
+              '<span class="reward-xp"><i>XP</i><b>+' + m.xp.toLocaleString("en-US") + "</b></span>" +
+              '<span class="reward-card"><svg aria-hidden="true"><use href="#i-cards"/></svg><b>' + cardCount + "</b></span>" +
+              '<span class="reward-gem"><svg aria-hidden="true"><use href="#i-diamond"/></svg><b>+' + m.diamonds.toLocaleString("en-US") + "</b></span>" +
+            "</span>" +
+          "</div>" +
           '<button class="mission-claim" type="button" data-mission="' + m.id + '"' + (ready ? "" : " disabled") + ">" +
             (isDone ? "CLAIMED" : ready ? "CLAIM" : "GO") +
           "</button>" +
@@ -2345,26 +2348,20 @@ window.KLP48 = window.KLP48 || {};
       );
     }).join("");
 
-    const total = list.length;
-    $("missionClearBig").textContent = done + "/" + total;
-    $("missionClearBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
-    $("missionStatClaimed").textContent = done + " / " + total;
-    $("missionStatPoints").textContent = "+" + earned.toLocaleString("en-US") + " PTS";
-    $("missionStatCards").textContent = "+" + cards + " CARDS";
-    $("missionLeftPts").textContent = "+" + leftPts.toLocaleString("en-US") + " PTS";
-    $("missionLeftNote").textContent = (total - done) + " TASK" + (total - done === 1 ? "" : "S") + " STILL OPEN";
     $("missionResetIn").textContent = missionResetText();
     const headSmall = $("missionHeadSmall");
     if (headSmall) headSmall.textContent = (scope === "weekly" ? "WEEKLY MISSIONS" : "DAILY MISSIONS") + " \u00b7 KERANA KU SUKA & GREEN FLASH";
-    const headNote = $("missionHeadNote");
-    if (headNote) headNote.textContent = scope === "weekly"
-      ? "Five tasks, refreshed every Monday. Claim each one as it clears."
-      : "Five tasks, refreshed every day. Claim each one as it clears.";
-    const state = $("missionState");
-    state.textContent = done === total
-      ? "ALL " + total + " TASKS CLEARED"
-      : done + "/" + total + " CLAIMED \u2014 COMPLETE TASKS";
-    state.classList.toggle("is-clear", done === total);
+    const helpNote = $("missionHelpNote");
+    if (helpNote && !helpNote.hidden) {
+      helpNote.textContent = scope === "weekly"
+        ? "Five weekly tasks reset on Monday. Claim each one as it clears."
+        : "Five daily tasks reset at midnight. Claim each one as it clears.";
+    }
+    const claimAll = $("missionClaimAllBtn");
+    if (claimAll) {
+      claimAll.disabled = readyCount === 0;
+      claimAll.textContent = readyCount ? "CLAIM ALL (" + readyCount + ")" : "NO TASKS READY";
+    }
     document.querySelectorAll("[data-mission-tab]").forEach(function (btn) {
       const on = btn.dataset.missionTab === scope;
       btn.classList.toggle("is-active", on);
@@ -2405,6 +2402,54 @@ window.KLP48 = window.KLP48 || {};
     openRewardModal({ points: mission.reward, xp: mission.xp || 0, diamonds: mission.diamonds || 0, cards: cards }, {
       eyebrow: "MISSION COMPLETE",
       sub: mission.title + " cleared \u2014 " + rewardLine + "! Free cards come from Kerana Ku Suka or Green Flash."
+    });
+  }
+
+  function claimAllMissions() {
+    const scope = missionScope;
+    const store = missionStore(scope);
+    const ready = missionsFor(scope).filter(function (m) {
+      return !store.claimed[m.id] && missionMetric(m.metric, scope) >= m.target;
+    });
+    if (!ready.length) return;
+    const cards = [];
+    const drawTaken = {};
+    let points = 0, xp = 0, diamonds = 0;
+    ready.forEach(function (mission) {
+      store.claimed[mission.id] = true;
+      const cardCount = mission.cards || 1;
+      const missionCards = [];
+      points += mission.reward;
+      xp += mission.xp || 0;
+      diamonds += mission.diamonds || 0;
+      for (let i = 0; i < cardCount; i++) {
+        const drawn = KLP48.Cards.grantRandom(null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL, drawTaken);
+        missionCards.push(drawn);
+        cards.push(drawn);
+      }
+      const rewardLine = "+" + mission.reward + " points, +" + (mission.xp || 0) + " XP, " +
+        cardCount + " free card" + (cardCount === 1 ? "" : "s") + " and +" + (mission.diamonds || 0) + " diamonds";
+      deliverMailboxMessage({
+        kind: "mission",
+        title: "MISSION \u00b7 " + mission.title,
+        body: mission.desc + " \u2014 cleared for " + rewardLine + ".",
+        points: mission.reward,
+        xp: mission.xp || 0,
+        diamonds: mission.diamonds || 0,
+        cardIds: missionCards.map(function (c) { return c.card.id; }),
+        claimed: true
+      });
+    });
+    KLP48.Save.earn(points);
+    KLP48.Save.earnXp(xp);
+    KLP48.Save.earnDiamonds(diamonds);
+    refreshHeader();
+    renderMissions();
+    openRewardModal({ points: points, xp: xp, diamonds: diamonds, cards: cards }, {
+      eyebrow: "MISSIONS COMPLETE",
+      sub: ready.length + " task" + (ready.length === 1 ? "" : "s") + " cleared \u2014 +" + points.toLocaleString("en-US") +
+        " points, +" + xp.toLocaleString("en-US") + " XP, " + cards.length + " free card" + (cards.length === 1 ? "" : "s") +
+        " and +" + diamonds.toLocaleString("en-US") + " diamonds. Free cards come from Kerana Ku Suka or Green Flash."
     });
   }
 
@@ -3831,6 +3876,14 @@ window.KLP48 = window.KLP48 || {};
       const btn = e.target.closest("[data-mission]");
       if (btn) claimMission(btn.dataset.mission);
     });
+    $("missionHelpBtn").addEventListener("click", function () {
+      const note = $("missionHelpNote");
+      const open = !!note && note.hidden;
+      if (note) note.hidden = !open;
+      this.setAttribute("aria-expanded", open ? "true" : "false");
+      renderMissions();
+    });
+    $("missionClaimAllBtn").addEventListener("click", claimAllMissions);
     document.querySelectorAll("[data-mission-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         missionScope = btn.dataset.missionTab === "weekly" ? "weekly" : "daily";

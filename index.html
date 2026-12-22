@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220df">
+<link rel="stylesheet" href="css/style.css?v=20261220dg">
 </head>
 <body data-screen="title">
 
@@ -1622,31 +1622,17 @@
           </div>
           <div class="mission-head-tools">
             <span class="mission-timer"><svg aria-hidden="true"><use href="#i-clock"/></svg><b id="missionResetIn">--:--:--</b></span>
+            <button class="mission-help" id="missionHelpBtn" type="button" aria-label="Mission help" aria-expanded="false" aria-controls="missionHelpNote">?</button>
+            <button class="mission-close" id="missionCloseBtn" type="button" data-close-modal aria-label="Close missions">&#10005;</button>
           </div>
         </header>
-        <p class="mission-head-note" id="missionHeadNote">Five tasks, refreshed every day. Claim each one as it clears.</p>
-
-        <div class="mission-meta">
-          <span class="mission-meta-clear">
-            <b id="missionClearBig">0/5</b>
-            <span class="mission-clear-bar"><i id="missionClearBar" style="width:0%"></i></span>
-          </span>
-          <span class="mission-meta-left">
-            <b id="missionLeftPts">+0 PTS</b>
-            <span id="missionLeftNote">0 TASKS STILL OPEN</span>
-          </span>
-        </div>
+        <p class="mission-help-note" id="missionHelpNote" hidden>Five tasks refresh at the reset time. Claim each one as it clears.</p>
 
         <div class="mission-list" id="missionList"></div>
 
-        <div class="mission-board-foot">
-          <div class="mission-foot-stats">
-            <div class="stat"><b id="missionStatClaimed">0 / 5</b><small>TASKS CLAIMED</small></div>
-            <div class="stat"><b id="missionStatPoints">+0 PTS</b><small>POINTS EARNED</small></div>
-            <div class="stat"><b id="missionStatCards">+0 CARDS</b><small>CARDS EARNED</small></div>
-          </div>
-          <div class="mission-state" id="missionState">0/5 CLAIMED &mdash; COMPLETE TASKS</div>
-        </div>
+        <footer class="mission-board-foot">
+          <button class="mission-claim-all" id="missionClaimAllBtn" type="button" disabled>NO TASKS READY</button>
+        </footer>
       </div>
     </section>
     </div>
@@ -1656,11 +1642,11 @@
 <audio id="volumePreviewAudio" src="audio/ui-click.mp3?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="bgmAudio" src="audio/bgm.mp3?v=1" loop preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220df"></script>
-<script src="js/charts.js?v=20261220df"></script>
-<script src="js/cards.js?v=20261220df"></script>
-<script src="js/save.js?v=20261220df"></script>
-<script src="js/game.js?v=20261220df"></script>
-<script src="js/app.js?v=20261220df"></script>
+<script src="js/data.js?v=20261220dg"></script>
+<script src="js/charts.js?v=20261220dg"></script>
+<script src="js/cards.js?v=20261220dg"></script>
+<script src="js/save.js?v=20261220dg"></script>
+<script src="js/game.js?v=20261220dg"></script>
+<script src="js/app.js?v=20261220dg"></script>
 </body>
 </html>
