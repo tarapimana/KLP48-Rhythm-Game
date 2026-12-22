@@ -10302,8 +10302,161 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 .feedback span:empty ~ .feedback-combo-label,
 .feedback span:empty ~ b,
 .feedback.f-M .feedback-combo-label { display: none; }
-/* the old floating combo tally now lives inside the judgement callout */
-.stage .combo-wrap { display: none; }
+/* ---------- gameplay redesign v3: navy stage, gold-ring notes, on-stage COMBO ---------- */
+/* Retire the MV / cover backdrop for a flat stylized navy space (pic-2 layout):
+   spotlight beams + particle field behind thin receding lane lines, circular
+   glowing receptors, gold-ring tap tokens and a persistent combo counter. */
+.stage-bg, .stage-video { display: none; }
+.stage-space {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(58% 40% at 50% 6%, rgba(126, 176, 255, 0.20), transparent 62%),
+    radial-gradient(120% 92% at 50% 110%, rgba(74, 42, 128, 0.30), transparent 56%),
+    linear-gradient(180deg, #0a1a38 0%, #0a1730 44%, #050e20 100%);
+}
+/* scattered particle dots drifting over the field */
+.stage-space::before {
+  content: ""; position: absolute; inset: -12% 0 0; opacity: .55;
+  background-image:
+    radial-gradient(2px 2px at 18% 22%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(1.6px 1.6px at 74% 15%, rgba(214,236,255,.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 41% 33%, rgba(255,255,255,.72), transparent 60%),
+    radial-gradient(1.8px 1.8px at 87% 47%, rgba(242,224,255,.72), transparent 60%),
+    radial-gradient(1.4px 1.4px at 12% 58%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.6px 1.6px at 63% 71%, rgba(214,236,255,.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 30% 84%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1.6px 1.6px at 91% 86%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 50% 55%, rgba(255,255,255,.42), transparent 60%);
+  animation: space-drift 15s ease-in-out infinite alternate;
+}
+@keyframes space-drift { to { transform: translateY(4%); } }
+/* faint centered KLP48 watermark */
+.space-mark {
+  position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--display); font-weight: 900; font-style: italic;
+  font-size: clamp(78px, 27vw, 250px); letter-spacing: .05em; line-height: 1;
+  color: rgba(255, 255, 255, 0.05); white-space: nowrap; pointer-events: none;
+}
+/* spotlight beams fanning from the top centre */
+.stage-lights {
+  background:
+    conic-gradient(from 180deg at 50% -8%, transparent 0 40%,
+      rgba(214,232,255,.13) 43%, transparent 46% 54%,
+      rgba(214,232,255,.13) 57%, transparent 60% 100%);
+  animation: light-shift 11s ease-in-out infinite alternate;
+}
+
+/* flat, receding lane field (no 3D trapezoid) */
+.lanes {
+  transform: none;
+  left: var(--road-inset); right: var(--road-inset);
+  top: 96px; bottom: 92px; height: auto;
+  border-left: 0; border-right: 0;
+  background: linear-gradient(180deg,
+    rgba(120, 170, 255, 0) 0%,
+    rgba(120, 170, 255, 0.06) 42%,
+    rgba(120, 170, 255, 0.13) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30% 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30% 100%);
+}
+.lane { border-left: 1px solid rgba(196, 222, 255, 0.16); }
+.lane:first-child { border-left: 0; }
+.lane:last-child { border-right: 0; }
+.hitline { display: none; }
+
+/* tap notes: dark token inside a glowing gold ring */
+.note:not(.note-hold):not(.note-slide)::after {
+  border: 3px solid #f4d27a;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 244, 214, 0.92) 0 12%,
+      #2a2140 26%, #171228 60%, #0d0a1c 78%, rgba(13,10,28,0) 84%);
+  box-shadow: 0 0 16px rgba(244, 200, 96, 0.85), 0 0 32px rgba(217, 165, 58, 0.45),
+    inset 0 0 9px rgba(0, 0, 0, 0.62);
+}
+/* long / slide notes: gold trails */
+.note-hold::after {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .34) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .34) calc(100% - 3px)),
+    linear-gradient(180deg, rgba(217,165,58,0) 0%, rgba(217,165,58,.4) 26%, #f3c762 70%, #a9781f 100%);
+  box-shadow: 0 0 16px rgba(217, 165, 58, .55), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
+}
+.note-slide::after {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .34) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .34) calc(100% - 3px)),
+    linear-gradient(180deg, rgba(244,210,122,0) 0%, rgba(244,210,122,.4) 24%, #f6d376 72%, #b9852a 100%);
+  box-shadow: 0 0 16px rgba(244, 200, 96, .55), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
+}
+/* hold / slide head = gold ring token */
+.note-hold::before,
+.note-slide::before {
+  border: 3px solid #f4d27a;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 244, 214, 0.92) 0 12%,
+      #2a2140 26%, #171228 60%, #0d0a1c 78%, rgba(13,10,28,0) 84%);
+  box-shadow: 0 0 16px rgba(244, 200, 96, 0.85), 0 0 32px rgba(217, 165, 58, 0.45),
+    inset 0 0 9px rgba(0, 0, 0, 0.62);
+}
+.note-hold.holding::before,
+.note-slide.holding::before {
+  border-color: #ffe9ad;
+  background:
+    radial-gradient(circle at 50% 42%, #fffaf0 0 22%, #5a4a78 30%, #322851 58%, #1a1330 76%, rgba(20,14,34,0) 84%);
+  box-shadow: 0 0 20px rgba(255, 226, 150, .95), 0 0 38px rgba(217, 165, 58, .55), inset 0 0 10px rgba(0,0,0,.5);
+}
+
+/* receptors: circular white rings with a soft inner glow, seated low on the field */
+.lane-buttons {
+  left: var(--road-inset); right: var(--road-inset);
+  bottom: 96px; height: 62px; gap: 0; padding-top: 0; align-items: stretch;
+}
+.lane-buttons button::after {
+  left: 18%; right: 18%; top: 50%; bottom: auto; height: 56px; width: auto;
+  transform: translateY(-50%); margin: 0;
+  border: 2.5px solid rgba(255, 255, 255, .95);
+  background: radial-gradient(circle, rgba(122, 172, 255, 0.14) 0 58%, rgba(255, 255, 255, 0.05) 72%, transparent 78%);
+  box-shadow: 0 0 14px rgba(255, 255, 255, .45), 0 0 30px rgba(122, 172, 255, .32), inset 0 0 16px rgba(122, 172, 255, .28);
+}
+.lane-buttons button::before { top: -36px; bottom: -30px; left: 0; right: 0; }
+.lane-buttons button:active::after,
+.lane-buttons button.pressed::after {
+  transform: translateY(-50%) scale(1.1);
+  background: radial-gradient(circle, rgba(244, 210, 122, 0.4) 0 62%, rgba(255, 255, 255, 0.14) 76%, transparent 84%);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .62), 0 0 22px rgba(244, 210, 122, .9), inset 0 0 20px rgba(255, 226, 150, .5);
+}
+/* grey keyboard hints just below the receptor rings */
+.lane-buttons .pad-key { top: calc(100% + 8px); color: rgba(196, 208, 226, 0.6); font-size: 12px; text-shadow: none; }
+/* lane taps light up as a soft gold column instead of a cyan wash */
+.lane.flash { animation: lane-flash-v3 .19s ease-out; }
+@keyframes lane-flash-v3 {
+  0% { background: linear-gradient(180deg, rgba(244, 200, 96, 0), rgba(244, 200, 96, .3)); }
+  100% { background: linear-gradient(180deg, rgba(244, 200, 96, 0), rgba(244, 200, 96, 0)); }
+}
+
+/* on-stage COMBO counter: big glowing gold tally pinned to the right */
+.stage .combo-wrap { display: flex; top: 46%; right: 22px; left: auto; transform: translateY(-50%); align-items: flex-end; text-align: right; }
+.combo-wrap b { font-size: clamp(40px, 6.4vw, 62px); color: #fff; text-shadow: 0 3px 12px rgba(6, 21, 39, .85), 0 0 24px rgba(244, 200, 96, .85); }
+.combo-wrap.hot b { color: #ffe9ad; text-shadow: 0 3px 12px rgba(6, 21, 39, .85), 0 0 30px rgba(244, 200, 96, 1); }
+.combo-wrap span { color: rgba(255, 255, 255, .82); letter-spacing: 2.4px; }
+/* the judgement callout now shows only the hit word (combo moved to the right) */
+.feedback { flex-direction: column; align-items: center; }
+.feedback b, .feedback-combo-label { display: none; }
+.feedback.f-SP span { background-image: linear-gradient(90deg, #fff0c4 0%, #f4d27a 42%, #d9a53a 78%, #fff0c4 100%); }
+
+@media (max-width: 900px) {
+  .lanes { top: 84px; bottom: 78px; }
+  .lane-buttons { bottom: 78px; height: 56px; }
+  .lane-buttons button::after { height: 50px; }
+  .stage .combo-wrap { top: 44%; right: 14px; }
+  .combo-wrap b { font-size: clamp(34px, 8vw, 46px); }
+}
+@media (max-height: 600px) {
+  .stage .combo-wrap { top: 42%; right: 12px; }
+  .combo-wrap b { font-size: 32px; }
+  .lanes { top: 74px; bottom: 70px; }
+  .lane-buttons { bottom: 70px; height: 52px; }
+  .lane-buttons button::after { height: 46px; }
+  .space-mark { font-size: clamp(60px, 18vw, 150px); }
+}
 
 /* ---------- Heavy Rotation live stage theme: green field, pink hit bar ---------- */
 .stage.theme-heavy .stage-bg { opacity: 1; filter: none; transform: none; }
