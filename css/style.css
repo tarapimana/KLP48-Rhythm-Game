@@ -6741,6 +6741,84 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   max-width: none;
   z-index: 7;
 }
+/* Kerana Ku Suka edition, Tier SR — premium gold variant of the Tier R plate:
+   solid #cce2f2 outer, thin gold frame, cream-to-blue gradient panel, full-bleed
+   photo, a gold die-cut SR badge, a gold name plate, the blue bow (top-right) and
+   scattered sparkles re-shown, and the larger envelope emblem bottom-left. */
+.col-card.is-gen2.rarity-SR {
+  background: #cce2f2;
+  border-radius: min(12px, 1.34cqw);
+}
+.col-card.is-gen2.rarity-SR .col-card-top {
+  inset: 3.6%;
+  border: 2px solid #d9b46a;
+  border-radius: 3.6cqw;
+  background: linear-gradient(180deg, #fdf7ea 0%, #eaf3fb 55%, #d6e9f8 100%);
+}
+.col-card.is-gen2.rarity-SR .col-card-art {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+}
+.col-card.is-gen2.rarity-SR .col-card-badge {
+  top: 3.2cqw;
+  left: 4.6cqw;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 11cqw;
+  line-height: 1;
+  -webkit-text-stroke-width: max(1.8px, 1cqw);
+  -webkit-text-stroke-color: #ffffff;
+  -webkit-text-fill-color: #f7ecd4;
+  paint-order: stroke fill;
+}
+.col-card.is-gen2.rarity-SR .col-card-badge::before {
+  -webkit-text-stroke-width: max(3px, 1.79cqw);
+  -webkit-text-stroke-color: #c69a52;
+  -webkit-text-fill-color: #c69a52;
+}
+.col-card.is-gen2.rarity-SR .col-card-foot {
+  right: 6.5cqw;
+  bottom: 5.5cqw;
+}
+.col-card.is-gen2.rarity-SR .col-card-name {
+  padding: 1.4cqw 3.2cqw;
+  font-weight: 700;
+  font-size: clamp(8px, 4.6cqw, 15px);
+  line-height: 1;
+  background: #d9b876;
+  border: 1.5px solid #ffffff;
+  border-radius: 1.6cqw;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(120, 80, 20, .22);
+}
+.col-card.is-gen2.rarity-SR .col-card-mail {
+  display: block;
+  left: 2%;
+  bottom: 2.5%;
+  width: 25%;
+  max-width: none;
+  z-index: 7;
+}
+.col-card.is-gen2.rarity-SR .col-card-bow {
+  display: block;
+  top: 1.5%;
+  right: 2%;
+  width: 22%;
+  max-width: none;
+  z-index: 6;
+}
+.col-card.is-gen2.rarity-SR .col-card-sparkles {
+  display: block;
+  inset: 3.6%;
+  z-index: 5;
+}
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
