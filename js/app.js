@@ -124,6 +124,9 @@ window.KLP48 = window.KLP48 || {};
   let rewardHighQueue = [];
   let rewardHighOpen = false;
   let rewardHighTimer = null;
+  // Optional callback fired when the reward modal is dismissed (used to chain
+  // multi-part pack reveals, e.g. the 20-card starter in two 10-card sessions).
+  let rewardOnClose = null;
   let packStageTimer = null;
   let packStageBurstTimer = null;
   let shopTab = "cards";
@@ -668,14 +671,20 @@ window.KLP48 = window.KLP48 || {};
     showScreen("menu");
     if (!prof.starterPackGiven) {
       prof.starterPackGiven = true;
-      const cards = KLP48.Cards.openPack(10, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
+      // 20 free cards, revealed in two back-to-back 10-card sessions. No points
+      // or diamonds are granted from the starter pack.
+      const all = KLP48.Cards.openPack(20, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
       refreshHeader();
-      openRewardModal({ points: 0, cards: cards }, {
-        eyebrow: "STARTER PACK OPENED",
-        sub: "Free starter pack \u2014 10 Kerana Ku Suka & Green Flash cards!",
-        pack: true,
-        noEyebrow: true
-      });
+      const openStarterBatch = function (batch, part) {
+        openRewardModal({ points: 0, cards: batch }, {
+          eyebrow: "STARTER PACK OPENED",
+          sub: "Free starter pack \u2014 part " + part + " of 2: 10 of your 20 Kerana Ku Suka & Green Flash cards!",
+          pack: true,
+          noEyebrow: true,
+          onClose: part === 1 ? function () { openStarterBatch(all.slice(10), 2); } : null
+        });
+      };
+      openStarterBatch(all.slice(0, 10), 1);
     }
   }
 
@@ -2675,6 +2684,7 @@ window.KLP48 = window.KLP48 || {};
 
   function openRewardModal(result, note) {
     note = note || {};
+    rewardOnClose = typeof note.onClose === "function" ? note.onClose : null;
     packResults = result.cards || [];
     rewardHighQueue = [];
     rewardHighOpen = false;
@@ -2795,6 +2805,11 @@ window.KLP48 = window.KLP48 || {};
     rewardHighQueue = [];
     rewardHighOpen = false;
     $("highTierModal").classList.remove("show");
+    // Fire any chained next batch after the caller has finished dismissing this
+    // modal (the close paths remove `show` synchronously right after this call).
+    const cb = rewardOnClose;
+    rewardOnClose = null;
+    if (cb) setTimeout(cb, 260);
   }
 
   /* ---------- profile: name, oshi and lifetime stats ---------- */

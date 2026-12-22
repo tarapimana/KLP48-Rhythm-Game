@@ -22,7 +22,7 @@ KLP48.Save = (function () {
         nameSet: false, // first-run nickname step completed
         oshi: null,
         favoritePicked: false, // first-run favourite member screen shown once
-        starterPackGiven: false, // free 10-card starter pack after picking the oshi
+        starterPackGiven: false, // free 20-card starter pack (two 10-card sessions) after picking the oshi
         decks: [[], [], [], [], []], // five 5-card unit deck slots
         activeDeck: 0
       }, // player name + favourite member

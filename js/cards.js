@@ -19,10 +19,11 @@ KLP48.Cards = (function () {
     SSR: { id: "SSR", label: "SPECIAL RARE", stars: 5, color: "#e03564", weight: 5,  appeal: [500, 599] }
   };
   // Free pack odds: the daily pack, missions, the starter pack and both free
-  // shop packs. Bottom tiers dominate, SSR is a 1 in 100 dream. Paid shop packs
-  // fall back to the RARITIES weights above, which stay R-heavy with a floor
-  // option for the guaranteed mega pack.
-  const STARTER_WEIGHTS = { C: 46, B: 26, A: 16, R: 8, SR: 3, SSR: 1 };
+  // shop packs. Bottom tiers (C, B, A) dominate heavily and high tiers
+  // (R, SR, SSR) are rare — SSR stays a 1 in 100 dream. Paid shop packs fall
+  // back to the RARITIES weights above, which stay R-heavy with a floor option
+  // for the guaranteed mega pack.
+  const STARTER_WEIGHTS = { C: 60, B: 25, A: 10, R: 3, SR: 1, SSR: 1 };
   // Free pack categories: 2nd generation "Kerana Ku Suka" and 1st generation
   // "Green Flash". Both are obtained for free through the starter pack, daily
   // packs and missions; the shop's daily free pack draws from Kerana Ku Suka.
