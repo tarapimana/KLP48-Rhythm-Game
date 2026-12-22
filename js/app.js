@@ -3077,6 +3077,7 @@ window.KLP48 = window.KLP48 || {};
       paintRange($(id));
     });
     $("saveStatus").textContent = "";
+    setOptionTab("sound");
     $("optionModal").classList.add("show");
   }
 
@@ -3436,8 +3437,30 @@ window.KLP48 = window.KLP48 || {};
     resetCalib();
   }
 
+  function setOptionTab(tab) {
+    const tabs = document.querySelectorAll("#optionTabs .option-tab");
+    if (!tabs.length) return;
+    let found = false;
+    tabs.forEach(function (btn) {
+      const on = btn.getAttribute("data-tab") === tab;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) found = true;
+    });
+    document.querySelectorAll(".option-modal .option-card").forEach(function (card) {
+      card.classList.toggle("is-active", found && card.getAttribute("data-tab") === tab);
+    });
+    const grid = document.querySelector(".option-modal .option-grid");
+    if (grid) grid.scrollTop = 0;
+  }
+
   function bindOptions() {
     bindCalibration();
+    document.querySelectorAll("#optionTabs .option-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setOptionTab(this.getAttribute("data-tab"));
+      });
+    });
     $("noteSpeed").addEventListener("input", function () {
       KLP48.Save.data.settings.noteSpeed = Number(this.value);
       $("noteSpeedValue").textContent = this.value;

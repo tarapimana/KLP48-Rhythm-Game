@@ -4303,6 +4303,38 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   background: #fff;
   box-shadow: 0 6px 14px rgba(9, 30, 52, 0.35), inset 0 0 0 2px rgba(22, 48, 79, 0.32);
 }
+/* mobile tab strip: hidden on desktop, shown under the head on small screens */
+.option-tabs {
+  display: none;
+  flex: none;
+  gap: 6px;
+  padding: 10px 12px 0;
+  background: linear-gradient(180deg, #eaf4fc, #f4fafd);
+  border-bottom: 1px solid rgba(22, 48, 79, 0.1);
+}
+.option-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 4px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 9.5px;
+  letter-spacing: .3px;
+  color: var(--denim-deep);
+  background: #fff;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 0 0 1.5px rgba(29, 63, 110, 0.18);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .12s ease, background .12s ease;
+}
+.option-tab.is-active {
+  color: #fff;
+  background: linear-gradient(150deg, #2a5a8c, var(--denim-deep));
+  box-shadow: inset 0 0 0 1.5px rgba(9, 30, 52, 0.35), 0 3px 8px rgba(22, 48, 79, 0.22);
+}
 .option-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -4568,12 +4600,28 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .option-vol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   .option-pair { flex-direction: column; gap: 10px; }
 }
+/* Phone layouts (narrow portrait OR short landscape) switch the option modal to
+   a tab strip so a single section fills the screen instead of scrolling. */
+@media (max-width: 760px), (max-height: 560px) {
+  .option-modal { max-height: 94svh; }
+  .option-tabs { display: flex; }
+  .option-grid {
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+    overflow-y: hidden;
+  }
+  .option-card { display: none; }
+  .option-card.is-active { display: block; }
+  .option-card-wide { grid-column: auto; }
+}
 @media (max-height: 540px) {
   .option-head { padding: 13px 62px 9px 16px; }
   .option-head h2 { font-size: 19px; margin-top: 1px; }
   .option-head .eyebrow { font-size: 8px; }
   .option-grid { gap: 10px; padding: 12px; }
   .option-card { padding: 13px 14px 13px; }
+  .option-tabs { padding-top: 8px; }
+  .option-tab { padding: 7px 4px; }
 }
 
 /* touch calibration: its own full-screen six-lane stage. The current song's

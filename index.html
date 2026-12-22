@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220fm">
+<link rel="stylesheet" href="css/style.css?v=20261220fn">
 </head>
 <body data-screen="title">
 
@@ -1365,8 +1365,18 @@
       <button class="close-x" data-close-modal aria-label="Close">&#10005;</button>
     </header>
 
+    <nav class="option-tabs" id="optionTabs" role="tablist" aria-label="Settings sections">
+      <button class="option-tab is-active" type="button" role="tab" aria-selected="true" data-tab="sound">SOUND</button>
+      <button class="option-tab" type="button" role="tab" aria-selected="false" data-tab="speed">SPEED</button>
+      <button class="option-tab" type="button" role="tab" aria-selected="false" data-tab="offset">OFFSET</button>
+      <button class="option-tab" type="button" role="tab" aria-selected="false" data-tab="touch">TOUCH</button>
+      <button class="option-tab" type="button" role="tab" aria-selected="false" data-tab="display">DISPLAY</button>
+      <button class="option-tab" type="button" role="tab" aria-selected="false" data-tab="data">DATA</button>
+      <button class="option-tab" type="button" role="tab" aria-selected="false" data-tab="info">INFO</button>
+    </nav>
+
     <div class="option-grid">
-      <section class="option-card option-card-wide">
+      <section class="option-card option-card-wide is-active" data-tab="sound">
         <span class="option-no" aria-hidden="true">01</span>
         <div class="option-title">SOUND VOLUME</div>
         <div class="option-vol-grid">
@@ -1381,28 +1391,28 @@
         </div>
       </section>
 
-      <section class="option-card">
+      <section class="option-card" data-tab="speed">
         <span class="option-no" aria-hidden="true">02</span>
         <label class="option-title" for="noteSpeed">NOTE SPEED <b id="noteSpeedValue">5</b></label>
         <input type="range" id="noteSpeed" min="1" max="10" step="1" value="5">
         <p class="hint">Higher = notes fall faster (timing and score stay the same).</p>
       </section>
 
-      <section class="option-card">
+      <section class="option-card" data-tab="offset">
         <span class="option-no" aria-hidden="true">03</span>
         <label class="option-title" for="audioOffset">AUDIO OFFSET <span class="option-value"><b id="audioOffsetValue">0</b> MS</span></label>
         <input type="range" id="audioOffset" min="-300" max="300" step="5" value="0">
         <p class="hint">Adjust if notes feel early or late compared to the music.</p>
       </section>
 
-      <section class="option-card">
+      <section class="option-card" data-tab="touch">
         <span class="option-no" aria-hidden="true">04</span>
         <div class="option-title">TOUCH CALIBRATION</div>
         <p class="hint">Open the full-screen six-lane test to check every lane, multi-touch and paint latency.</p>
         <button class="option-btn is-solid" id="openCalibBtn" type="button">OPEN CALIBRATION TEST</button>
       </section>
 
-      <section class="option-card">
+      <section class="option-card" data-tab="display">
         <span class="option-no" aria-hidden="true">05</span>
         <div class="option-title">VIBRATION &amp; DISPLAY</div>
         <div class="option-switch">
@@ -1413,7 +1423,7 @@
         <button class="option-btn" id="optionFullscreenBtn">TOGGLE FULLSCREEN</button>
       </section>
 
-      <section class="option-card">
+      <section class="option-card" data-tab="data">
         <span class="option-no" aria-hidden="true">06</span>
         <div class="option-title">SAVE DATA</div>
         <p class="hint">Move your progress to another device: best scores, cards, points, daily streak and settings. Importing replaces the progress on this device.</p>
@@ -1425,7 +1435,7 @@
         <div class="notice option-status" id="saveStatus" role="status"></div>
       </section>
 
-      <section class="option-card option-credits">
+      <section class="option-card option-credits" data-tab="info">
         <span class="option-no" aria-hidden="true">07</span>
         <div class="option-title">CREDITS
           <span class="option-credits-ico" aria-hidden="true"><svg><use href="#i-info"/></svg></span>
@@ -1666,11 +1676,11 @@
 <audio id="cardRevealAudio" src="audio/card-reveal.wav?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="packRipAudio" src="audio/pack-rip.wav?v=1" preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220fm"></script>
-<script src="js/charts.js?v=20261220fm"></script>
-<script src="js/cards.js?v=20261220fm"></script>
-<script src="js/save.js?v=20261220fm"></script>
-<script src="js/game.js?v=20261220fm"></script>
-<script src="js/app.js?v=20261220fm"></script>
+<script src="js/data.js?v=20261220fn"></script>
+<script src="js/charts.js?v=20261220fn"></script>
+<script src="js/cards.js?v=20261220fn"></script>
+<script src="js/save.js?v=20261220fn"></script>
+<script src="js/game.js?v=20261220fn"></script>
+<script src="js/app.js?v=20261220fn"></script>
 </body>
 </html>
