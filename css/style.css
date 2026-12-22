@@ -11710,7 +11710,7 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 2vw, 34px) clamp(16px, 2.6vw, 40px);
   width: min(880px, 100%);
-  margin: clamp(10px, 2vh, 20px) auto clamp(10px, 1.8vh, 18px);
+  margin: clamp(18px, 3.6vh, 40px) auto clamp(18px, 3.4vh, 38px);
 }
 .pack-cards.is-many {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -11894,7 +11894,7 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .pack-eyebrow { font-size: 8.5px; letter-spacing: 1.2px; }
   .pack-sub { font-size: 9px; }
   .pack-close { top: 7px; right: 10px; width: 27px; height: 27px; font-size: 11px; border-width: 1.5px; }
-  .pack-cards { margin: 7px auto 8px; gap: 16px; width: min(560px, 100%); }
+  .pack-cards { margin: 18px auto 20px; gap: 16px; width: min(560px, 100%); }
   .pack-cards .flip-card { max-width: 142px; }
   .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(92px, 22vh)); gap: 8px 10px; }
   .pack-cards.is-many .flip-card { max-width: none; }
