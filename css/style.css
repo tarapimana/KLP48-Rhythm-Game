@@ -46,6 +46,10 @@
   --airmail: repeating-linear-gradient(-45deg,
     var(--heart) 0 12px, #fff 12px 18px,
     var(--denim) 18px 30px, #fff 30px 36px);
+  /* directional chevrons painted along a sweeping long-note ribbon (like the
+     reference slide track): a vertical run of » or « pointing the way to go */
+  --chev-r: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2020'%3E%3Cpath%20d='M7%203L16%2010L7%2017'%20fill='none'%20stroke='%23ffffff'%20stroke-opacity='0.6'%20stroke-width='3.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chev-l: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2020'%3E%3Cpath%20d='M17%203L8%2010L17%2017'%20fill='none'%20stroke='%23ffffff'%20stroke-opacity='0.6'%20stroke-width='3.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; }
@@ -2951,7 +2955,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   top: 0;
   bottom: 0;
   border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255, 95, 138, 0) 0%, rgba(255, 95, 138, 0.35) 28%, var(--heart) 70%, var(--heart-deep) 100%);
+  background:
+    var(--chev, none) center / 20px 24px repeat-y,
+    linear-gradient(180deg, rgba(255, 95, 138, 0) 0%, rgba(255, 95, 138, 0.35) 28%, var(--heart) 70%, var(--heart-deep) 100%);
   box-shadow: 0 0 22px rgba(255, 95, 138, 0.55), inset 2px 0 0 rgba(255, 255, 255, 0.35), inset -2px 0 0 rgba(255, 255, 255, 0.35);
   transform-origin: 50% 100%;
   transform: skewX(var(--sweep-skew, 0deg));
@@ -2995,7 +3001,9 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   top: 0;
   bottom: 0;
   border-radius: 8px;
-  background: linear-gradient(180deg, rgba(217, 165, 58, 0) 0%, rgba(217, 165, 58, 0.32) 24%, var(--gold) 72%, var(--gold-deep) 100%);
+  background:
+    var(--chev, none) center / 20px 24px repeat-y,
+    linear-gradient(180deg, rgba(217, 165, 58, 0) 0%, rgba(217, 165, 58, 0.32) 24%, var(--gold) 72%, var(--gold-deep) 100%);
   box-shadow: 0 0 22px rgba(217, 165, 58, 0.55), inset 2px 0 0 rgba(255, 255, 255, 0.35), inset -2px 0 0 rgba(255, 255, 255, 0.35);
   transform-origin: 50% 100%;
   transform: skewX(var(--sweep-skew, 0deg));
@@ -3022,6 +3030,13 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 }
 .note-slide[data-dir="l"]::before { content: "\2190"; }
 .note-slide.holding::before { background: linear-gradient(180deg, #ffffff 0%, #fff8dc 24%, #f3c762 64%, var(--gold-deep) 100%); }
+/* sweeping long notes: resolve the chevron run for this note's travel direction
+   so the ribbon can paint » or « down its length (used by every theme below) */
+.note { --chev: none; }
+.note[data-dir="r"] { --chev: var(--chev-r); }
+.note[data-dir="l"] { --chev: var(--chev-l); }
+/* widen the long-note ribbon so it reads as a flat track to follow, not a thin beam */
+.note-hold, .note-slide { left: 11%; width: 78%; }
 .hitline {
   position: absolute;
   z-index: 5;
@@ -10492,12 +10507,14 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 /* long / slide notes: gold trails */
 .note-hold::after {
   background:
+    var(--chev, none) center / 20px 24px repeat-y,
     linear-gradient(90deg, rgba(255, 255, 255, .42) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .42) calc(100% - 3px)),
     linear-gradient(180deg, rgba(217, 165, 58, 0) 0%, rgba(217, 165, 58, .42) 26%, #f3c762 70%, #a9781f 100%);
   box-shadow: 0 0 16px rgba(217, 165, 58, .6), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
 }
 .note-slide::after {
   background:
+    var(--chev, none) center / 20px 24px repeat-y,
     linear-gradient(90deg, rgba(255, 255, 255, .42) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .42) calc(100% - 3px)),
     linear-gradient(180deg, rgba(244, 210, 122, 0) 0%, rgba(244, 210, 122, .4) 24%, #f6d376 72%, #b9852a 100%);
   box-shadow: 0 0 16px rgba(244, 200, 96, .6), inset 2px 0 0 rgba(255, 255, 255, .4), inset -2px 0 0 rgba(255, 255, 255, .4);
@@ -10605,11 +10622,13 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .stage.theme-heavy .note-hold::after {
   background:
+    var(--chev, none) center / 20px 24px repeat-y,
     linear-gradient(90deg, rgba(255, 255, 255, .42) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .42) calc(100% - 3px)),
     linear-gradient(180deg, rgba(67, 230, 168, 0) 0%, rgba(67, 230, 168, .42) 26%, #43e6a8 70%, #0f8c62 100%);
 }
 .stage.theme-heavy .note-slide::after {
   background:
+    var(--chev, none) center / 20px 24px repeat-y,
     linear-gradient(90deg, rgba(255, 255, 255, .42) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .42) calc(100% - 3px)),
     linear-gradient(180deg, rgba(120, 255, 220, 0) 0%, rgba(120, 255, 220, .4) 24%, #6bffd0 72%, #14a888 100%);
 }
