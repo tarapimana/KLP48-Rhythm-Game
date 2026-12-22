@@ -193,6 +193,7 @@ window.KLP48 = window.KLP48 || {};
     applyOneVolume("bgmAudio", "bgm", 0.5);
     applyOneVolume("uiClickAudio", "touch", 1);
     applyOneVolume("cardRevealAudio", "touch", 1);
+    applyOneVolume("packRipAudio", "touch", 1);
   }
 
   // Low-latency short-SFX playback. HTMLAudioElement restart (currentTime=0 +
@@ -203,7 +204,7 @@ window.KLP48 = window.KLP48 || {};
   const sfxBuffers = {};
   const sfxGains = {};
   const sfxDecoding = {};
-  const SFX_IDS = ["uiClickAudio", "cardRevealAudio", "volumePreviewAudio"];
+  const SFX_IDS = ["uiClickAudio", "cardRevealAudio", "volumePreviewAudio", "packRipAudio"];
 
   function sfxGain(id) {
     const ctx = soundContext();
@@ -299,6 +300,7 @@ window.KLP48 = window.KLP48 || {};
     routeAudio("uiClickAudio");
     routeAudio("volumePreviewAudio");
     routeAudio("cardRevealAudio");
+    routeAudio("packRipAudio");
     applyAudioVolumes();
     for (let i = 0; i < SFX_IDS.length; i++) ensureSfxBuffer(SFX_IDS[i]);
   }
@@ -322,6 +324,21 @@ window.KLP48 = window.KLP48 || {};
     if (playSfx("cardRevealAudio", "touch", 1)) return;
     routeAudio("cardRevealAudio");
     applyOneVolume("cardRevealAudio", "touch", 1);
+    try {
+      el.currentTime = 0;
+      const played = el.play();
+      if (played && played.catch) played.catch(function () { /* autoplay blocked */ });
+    } catch (err) { /* ignore */ }
+  }
+
+  // The rip flourish plays once when the pack is tapped open (the burst).
+  function playPackRipSound() {
+    const el = $("packRipAudio");
+    if (!el) return;
+    unlockAppAudio();
+    if (playSfx("packRipAudio", "touch", 1)) return;
+    routeAudio("packRipAudio");
+    applyOneVolume("packRipAudio", "touch", 1);
     try {
       el.currentTime = 0;
       const played = el.play();
@@ -2744,6 +2761,7 @@ window.KLP48 = window.KLP48 || {};
     if (!modal || !modal.classList.contains("is-opening") || modal.classList.contains("is-burst")) return;
     if (packStageTimer) { clearTimeout(packStageTimer); packStageTimer = null; }
     modal.classList.add("is-burst");
+    playPackRipSound();
     packStageBurstTimer = setTimeout(finishPackStage, 720);
   }
 
