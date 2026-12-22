@@ -7046,14 +7046,23 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   line-height: 1;
   -webkit-text-stroke-width: max(1.8px, 1cqw);
   -webkit-text-stroke-color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
+  -webkit-text-fill-color: #e6f4ec;
   paint-order: stroke fill;
   filter: none;
 }
 .col-card.is-gen1.rarity-C .col-card-badge::before {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  line-height: 1;
   -webkit-text-stroke-width: max(3px, 1.79cqw);
-  -webkit-text-stroke-color: #a9c9b8;
-  -webkit-text-fill-color: #a9c9b8;
+  -webkit-text-stroke-color: #4f9f70;
+  -webkit-text-fill-color: #4f9f70;
+  paint-order: stroke fill;
 }
 .col-card.is-gen1.rarity-C .col-card-foot {
   position: absolute;
