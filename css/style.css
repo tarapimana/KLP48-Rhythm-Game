@@ -2233,6 +2233,57 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .mission-state { width: 100%; max-width: none; margin: 0; padding: 10px 12px; font-size: 10px; }
 }
 
+/* Phone portrait: fit the whole login passport on screen without scrolling.
+   The 30-cell board goes to 6 columns (5 rows), the reward preview collapses to a
+   compact horizontal strip and the side panel spacing tightens. */
+@media (max-width: 480px) {
+  .modal.daily-modal { gap: 8px; }
+  .daily-board-body { gap: 8px; padding: 8px 8px 10px; }
+  .daily-board-head { padding: 8px 12px; }
+  .daily-head-copy h2 { font-size: 15px; }
+  .daily-passport-head { margin-bottom: 2px; }
+  .daily-cal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .cal-cell { min-height: 46px; padding: 11px 2px 4px; gap: 0; }
+  .cal-ico svg { width: 14px; height: 14px; }
+  .cal-cell b { font-size: 10px; }
+  .cal-cell small { font-size: 5.5px; gap: 1px; letter-spacing: 0; }
+  .cal-cell small svg { width: 6px; height: 6px; }
+  .daily-milestones { gap: 4px; }
+  .ms-card { padding: 11px 2px 5px; }
+  .ms-ico svg { width: 16px; height: 16px; }
+  .ms-card b { font-size: 10px; }
+  .ms-card small { font-size: 6px; }
+  .daily-side { gap: 6px; }
+  .daily-side-head { padding: 7px 10px; }
+  .daily-preview { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 8px 12px; text-align: left; }
+  .daily-preview-ico { width: 34px; height: 34px; margin-bottom: 0; flex: none; }
+  .daily-preview-ico svg { width: 20px; height: 20px; }
+  .daily-preview b { font-size: 17px; }
+  .daily-preview small { font-size: 8px; }
+  .daily-side-boxes { gap: 6px; }
+  .daily-claim { min-height: 40px; font-size: 11px; }
+}
+
+/* Short phones: the milestone strip duplicates rewards already shown in the grid,
+   so drop it and tighten the cells to keep the whole board on screen. Scoped via
+   .daily-modal so it also wins over the generic max-height:560 rules. */
+@media (max-width: 480px) and (max-height: 760px) {
+  .daily-modal .daily-milestones { display: none; }
+  .daily-modal .daily-board-body { gap: 6px; padding: 7px 8px 9px; }
+  .daily-modal .cal-cell { min-height: 42px; padding: 9px 2px 3px; }
+  .daily-modal .cal-ico svg { width: 13px; height: 13px; }
+  .daily-modal .daily-side { gap: 5px; }
+  .daily-modal .daily-claim { min-height: 35px; font-size: 10px; letter-spacing: .4px; }
+  .daily-modal .daily-passport-head b { font-size: 10.5px; }
+  .daily-modal .daily-passport-head span { font-size: 8px; }
+  .daily-modal .daily-board-head { padding-top: 6px; padding-bottom: 6px; }
+  .daily-modal .daily-cal-grid { gap: 3px; }
+  .daily-modal .cal-cell { min-height: 38px; padding: 7px 2px 3px; }
+  .daily-modal .daily-preview { padding: 6px 10px; }
+  .daily-modal .daily-side-head { padding: 6px 10px; }
+  .daily-modal .daily-side-boxes { gap: 5px; }
+}
+
 @media (max-height: 560px) {
   .daily-backdrop { padding: 6px; }
   .daily-board-head { padding-top: 8px; padding-bottom: 8px; }
