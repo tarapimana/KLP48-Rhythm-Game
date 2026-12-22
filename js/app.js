@@ -2737,8 +2737,6 @@ window.KLP48 = window.KLP48 || {};
     if (stage) stage.hidden = true;
     if (packStageTimer) { clearTimeout(packStageTimer); packStageTimer = null; }
     if (packStageBurstTimer) { clearTimeout(packStageBurstTimer); packStageBurstTimer = null; }
-    // Single reveal flourish right after the pack rips open and the grid shows.
-    playCardRevealSound();
   }
 
   function burstPackStage() {
@@ -2820,14 +2818,14 @@ window.KLP48 = window.KLP48 || {};
       $("packStage").hidden = false;
     }
     $("rewardModal").classList.add("show");
-    // Packs without the rip animation (reduced motion) and non-pack card
-    // rewards still get one flourish when the reveal grid appears.
-    if (count > 0 && !wantsPackStage) playCardRevealSound();
   }
 
   function revealPackCard(el, item) {
     if (!el || !item || el.classList.contains("flipped")) return;
     el.classList.add("flipped");
+    // Reveal flourish fires as the card turns face-up (throttled so "reveal all"
+    // plays a single copy instead of one per card).
+    playCardRevealSound();
     el.setAttribute("aria-label", "Revealed " + item.card.name + " " + item.card.rarity);
     if (item.card.rarity === "SSR" && !el.dataset.highShown) {
       el.dataset.highShown = "1";
@@ -3742,6 +3740,8 @@ window.KLP48 = window.KLP48 || {};
       if (!target || !target.closest) return;
       const el = target.closest('button, [role="button"], .song-row, .flip-card, .col-card');
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      // Reveal-grid cards use the card-reveal flourish instead of the click SFX.
+      if (el.closest(".flip-card")) return;
       // Keep the click SFX silent while a pack is ripping open; the rip and the
       // reveal flourish carry the audio there instead.
       const ripModal = document.querySelector(".pack-modal");
