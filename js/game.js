@@ -586,14 +586,22 @@ KLP48.Game = (function () {
   function syncStageVideo() {
     const vid = document.getElementById("stageVideo");
     if (!vid || !vid.dataset.song || vid.paused || vid.readyState < 2) return;
-    const drift = vid.currentTime - audio.currentTime;
-    // Video is only the backdrop: correct large drift, but don't seek every
-    // second (each seek stalls the decoder and stutters slower tablets).
+    const dur = isFinite(vid.duration) ? vid.duration : 0;
+    if (!dur) return;
+    // The backdrop loops, so the music's position maps onto the clip by wrapping
+    // past the video length. Correct against that wrapped position so a short MV
+    // keeps rolling (instead of freezing on its last frame) through the tail and
+    // the post-clear breather. Video is only the backdrop: fix large drift, but
+    // don't seek every second (each seek stalls the decoder and stutters tablets).
+    const expected = audio.currentTime % dur;
+    let drift = vid.currentTime - expected;
+    if (drift > dur / 2) drift -= dur;
+    if (drift < -dur / 2) drift += dur;
     if (Math.abs(drift) > 0.7) {
       const now = performance.now();
       if (now - lastVideoSync > 2000) {
         lastVideoSync = now;
-        try { vid.currentTime = Math.max(0, audio.currentTime); } catch (err) { /* ignore */ }
+        try { vid.currentTime = expected; } catch (err) { /* ignore */ }
       }
     }
   }
