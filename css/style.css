@@ -10407,23 +10407,23 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2.6vw, 30px);
-  width: min(760px, 100%);
+  gap: clamp(16px, 2.8vw, 36px);
+  width: min(820px, 100%);
   margin: clamp(12px, 2.4vh, 24px) auto clamp(12px, 2.2vh, 22px);
 }
 .pack-cards.is-many {
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(8px, 1.2vw, 18px);
-  width: min(1120px, 94vw);
+  gap: clamp(18px, 2.8vw, 42px);
+  width: min(1180px, 94vw);
 }
 .pack-cards .flip-card {
   width: 100%;
-  max-width: 220px;
+  max-width: 210px;
   justify-self: center;
   aspect-ratio: 3 / 4;
   perspective: 1000px;
 }
-.pack-cards.is-many .flip-card { max-width: min(200px, 25vh); }
+.pack-cards.is-many .flip-card { max-width: min(190px, 26vh); }
 .pack-cards .flip-inner { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, .8, .3, 1.1); }
 .pack-cards .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
 .pack-cards .flip-card:hover:not(.flipped) .flip-inner { transform: translateY(-4px); }
@@ -10448,9 +10448,9 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 .pack-cards .flip-back::before {
   content: "";
   position: absolute;
-  inset: 13% 11% 17%;
+  inset: 18% 11% 20%;
   border: 1.5px solid rgba(224, 185, 96, 0.82);
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(6, 19, 40, 0.18);
   box-shadow: inset 0 0 12px rgba(4, 14, 32, 0.35);
   pointer-events: none;
@@ -10464,14 +10464,14 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   opacity: .9;
 }
-.pack-cards .flip-star-a { left: 16%; top: 22%; }
-.pack-cards .flip-star-b { right: 15%; top: 38%; width: 5.5%; }
+.pack-cards .flip-star-a { left: 18%; top: 29%; }
+.pack-cards .flip-star-b { right: 18%; bottom: 31%; width: 5.5%; }
 .pack-cards .flip-seal {
   position: absolute;
   z-index: 1;
   left: 50%;
-  top: 11%;
-  width: 27%;
+  top: 12%;
+  width: 34%;
   height: auto;
   aspect-ratio: 32 / 22;
   transform: translateX(-50%);
@@ -10483,7 +10483,7 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 6.5%;
+  bottom: 7.5%;
   transform: translateX(-50%);
   padding: clamp(2px, 0.55vh, 4px) clamp(7px, 1.2vw, 12px);
   border-radius: 2px;
@@ -10648,10 +10648,10 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .pack-eyebrow { font-size: 8.5px; letter-spacing: 1.2px; }
   .pack-sub { font-size: 9px; }
   .pack-close { top: 7px; right: 10px; width: 27px; height: 27px; font-size: 11px; border-width: 1.5px; }
-  .pack-cards { margin: 7px auto 8px; gap: 16px; width: min(520px, 100%); }
-  .pack-cards .flip-card { max-width: 132px; }
-  .pack-cards.is-many { width: min(900px, 100%); gap: 6px; }
-  .pack-cards.is-many .flip-card { max-width: min(88px, 20.5vh); }
+  .pack-cards { margin: 7px auto 8px; gap: 16px; width: min(560px, 100%); }
+  .pack-cards .flip-card { max-width: 142px; }
+  .pack-cards.is-many { width: min(980px, 100%); gap: 9px; }
+  .pack-cards.is-many .flip-card { max-width: min(82px, 17vh); }
   .pack-cards .flip-back { border-width: 2px; border-radius: 8px; }
   .pack-cards .flip-pill { font-size: 8px; padding: 2px 9px; }
   .pack-note { font-size: 8px; letter-spacing: .8px; margin: 0 0 1px; }
@@ -10675,14 +10675,43 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 
 @media (max-width: 680px) and (orientation: portrait) {
   .pack-modal { padding: calc(14px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
-  .pack-cards { width: 100%; gap: 9px; }
+  .pack-cards { width: 100%; gap: 10px; }
   .pack-cards .flip-card { max-width: 150px; }
-  .pack-cards.is-many { gap: 5px; }
-  .pack-cards.is-many .flip-card { max-width: 78px; }
+  .pack-cards.is-many { gap: 7px; }
+  .pack-cards.is-many .flip-card { max-width: min(76px, 19vh); }
   .high-modal { min-height: min(500px, 82svh); }
   .high-card-wrap .card { width: min(210px, 58vw); }
 }
 
+
+@media (max-height: 460px) {
+  .pack-modal { padding-top: calc(3px + env(safe-area-inset-top)); padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+  .pack-head { gap: 0; }
+  .pack-head h2 { font-size: clamp(14px, 2.1vw, 18px); margin: 0; }
+  .pack-eyebrow { font-size: 7px; letter-spacing: 1px; }
+  .pack-note { font-size: 6.5px; margin: 0; letter-spacing: .6px; }
+  .pack-sub { display: none; }
+  .pack-bonus { margin-top: 2px; gap: 4px; }
+  .pack-bonus-chip { padding: 1px 7px; font-size: 7px; min-height: 18px; }
+  .pack-cards { margin: 3px auto 4px; gap: 6px; }
+  .pack-cards.is-many { gap: 5px; width: min(760px, 100%); }
+  .pack-cards.is-many .flip-card { max-width: min(72px, 26vh); }
+  .pack-cards .flip-back { border-width: 1.5px; border-radius: 7px; }
+  .pack-cards .flip-back::before { inset: 17% 10% 19%; }
+  .pack-cards .flip-pill { font-size: 6px; padding: 1px 5px; bottom: 6%; }
+  .pack-cards .flip-seal { top: 9%; width: 30%; }
+  .pack-reveal-all { min-height: 24px; min-width: 118px; }
+  .pack-reveal-all span { font-size: 8px; letter-spacing: .7px; }
+}
+
+@media (max-height: 380px) {
+  .pack-cards.is-many { width: min(560px, 100%); gap: 4px; }
+  .pack-cards.is-many .flip-card { max-width: min(64px, 19vh); }
+  .pack-cards .flip-back::before { inset: 16% 10% 19%; }
+  .pack-cards .flip-star-a { left: 16%; top: 27%; }
+  .pack-cards .flip-star-b { right: 16%; bottom: 29%; }
+  .pack-cards .flip-pill { font-size: 5.5px; padding: 1px 4px; }
+}
 .high-card-wrap .card .card-stars,
 .high-card-wrap .card .card-rarity { z-index: 2; }
 
