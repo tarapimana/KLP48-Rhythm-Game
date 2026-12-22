@@ -1276,7 +1276,7 @@ window.KLP48 = window.KLP48 || {};
         ? (dressed ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "")
         : (KLP48.Cards.isHigh(card.rarity) ? '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_SVG + "</span>" : "") +
           '<span class="col-card-sparkles" aria-hidden="true">' + SPARKLES_GEN1_SVG + "</span>") +
-      ((gen2 || lined) ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
+      ((gen2 || lined || checked) ? '<span class="col-card-mail" aria-hidden="true">' + MAIL_SVG + "</span>" : "") +
       (bowMarkup ? '<span class="col-card-bow" aria-hidden="true">' + bowMarkup + "</span>" : "") +
       (opts.noFoot ? "" :
         '<span class="col-card-foot">' +
