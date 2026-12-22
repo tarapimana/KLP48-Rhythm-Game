@@ -6676,6 +6676,71 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   max-width: none;
   z-index: 7;
 }
+/* Kerana Ku Suka edition, Tier R — the same premium plate as Tier A (solid
+   #cce2f2 outer, thick white frame, cream-to-blue panel, die-cut badge and a
+   brighter blue name plate) but with a full-bleed photo (no dashed inner guide)
+   and a larger envelope emblem in the bottom-left corner. */
+.col-card.is-gen2.rarity-R {
+  background: #cce2f2;
+  border-radius: min(12px, 1.34cqw);
+}
+.col-card.is-gen2.rarity-R .col-card-top {
+  inset: 3.6%;
+  border: 4px solid #ffffff;
+  border-radius: 3.6cqw;
+  background: linear-gradient(180deg, #fdf7ea 0%, #eaf3fb 55%, #d6e9f8 100%);
+}
+.col-card.is-gen2.rarity-R .col-card-art {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+}
+.col-card.is-gen2.rarity-R .col-card-badge {
+  top: 3.2cqw;
+  left: 4.6cqw;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 14.28cqw;
+  line-height: 1;
+  -webkit-text-stroke-width: max(1.8px, 1cqw);
+  -webkit-text-stroke-color: #ffffff;
+  -webkit-text-fill-color: #e3eef7;
+  paint-order: stroke fill;
+}
+.col-card.is-gen2.rarity-R .col-card-badge::before {
+  -webkit-text-stroke-width: max(3px, 1.79cqw);
+  -webkit-text-stroke-color: #88aecb;
+  -webkit-text-fill-color: #88aecb;
+}
+.col-card.is-gen2.rarity-R .col-card-foot {
+  right: 6.5cqw;
+  bottom: 5.5cqw;
+}
+.col-card.is-gen2.rarity-R .col-card-name {
+  padding: 1.4cqw 3.2cqw;
+  font-weight: 700;
+  font-size: clamp(8px, 4.6cqw, 15px);
+  line-height: 1;
+  background: #5b9bd5;
+  border: 1.5px solid #ffffff;
+  border-radius: 1.6cqw;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(18, 42, 74, .22);
+}
+.col-card.is-gen2.rarity-R .col-card-mail {
+  display: block;
+  left: 2%;
+  bottom: 2.5%;
+  width: 25%;
+  max-width: none;
+  z-index: 7;
+}
 
 .cards-preview { flex: none; width: min(148px, 42%); aspect-ratio: 3 / 4; }
 .cards-preview .col-card-lock svg { width: 26px; height: 26px; padding: 11px; }
