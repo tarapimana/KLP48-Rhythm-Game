@@ -2284,6 +2284,32 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
   .daily-modal .daily-side-boxes { gap: 5px; }
 }
 
+/* Landscape phones: the viewport is wide but very short, so keep the reward side
+   panel BESIDE the grid (instead of stacking it below) and compact the board so
+   the whole passport fits without vertical scrolling. */
+@media (max-height: 540px) {
+  .daily-modal .daily-board-body { grid-template-columns: minmax(0, 1fr) 210px; gap: 10px; padding: 8px 10px 10px; }
+  .daily-modal .daily-side { order: 0; gap: 6px; }
+  .daily-modal .daily-board-head { padding-top: 6px; padding-bottom: 6px; }
+  .daily-modal .daily-head-copy h2 { font-size: 15px; }
+  .daily-modal .daily-head-note { display: none; }
+  .daily-modal .daily-passport-head { margin-bottom: 2px; }
+  .daily-modal .daily-cal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .daily-modal .cal-cell { min-height: 40px; padding: 8px 2px 3px; gap: 0; }
+  .daily-modal .cal-ico svg { width: 13px; height: 13px; }
+  .daily-modal .cal-cell b { font-size: 10px; }
+  .daily-modal .cal-cell small { font-size: 5.5px; gap: 1px; letter-spacing: 0; }
+  .daily-modal .daily-milestones { display: none; }
+  .daily-modal .daily-side-head { padding: 6px 10px; }
+  .daily-modal .daily-preview { flex-direction: row; align-items: center; gap: 8px; padding: 7px 10px; text-align: left; }
+  .daily-modal .daily-preview-ico { width: 30px; height: 30px; margin-bottom: 0; flex: none; }
+  .daily-modal .daily-preview-ico svg { width: 18px; height: 18px; }
+  .daily-modal .daily-preview b { font-size: 15px; }
+  .daily-modal .daily-preview small { font-size: 7.5px; }
+  .daily-modal .daily-side-boxes { gap: 5px; }
+  .daily-modal .daily-claim { min-height: 36px; font-size: 10.5px; letter-spacing: .4px; }
+}
+
 @media (max-height: 560px) {
   .daily-backdrop { padding: 6px; }
   .daily-board-head { padding-top: 8px; padding-bottom: 8px; }
