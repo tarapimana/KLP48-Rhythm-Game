@@ -11516,19 +11516,37 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   0%, 100% { transform: rotate(-1.4deg) scale(1); }
   50% { transform: rotate(1.4deg) scale(1.025); }
 }
-@keyframes pack-burst-out {
-  0% { transform: scale(1); opacity: 1; }
-  35% { transform: scale(1.12) rotate(2deg); opacity: 1; }
-  100% { transform: scale(0.25) rotate(-6deg); opacity: 0; }
-}
 @keyframes pack-rays {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.18); }
   30% { opacity: 0.95; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
 }
+/* Anticipation shake, then the pack face pops open while the top seal tears
+   off and light rays burst out. */
+@keyframes pack-shake {
+  0%, 100% { transform: none; }
+  22% { transform: rotate(-2.2deg) scale(1.04); }
+  50% { transform: rotate(2.4deg) scale(1.06); }
+  78% { transform: rotate(-1.2deg) scale(1.05); }
+}
+@keyframes pack-open-panel {
+  0% { transform: scale(1); opacity: 1; }
+  30% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes pack-rip-top {
+  0% { transform: none; opacity: 1; }
+  18% { transform: translateY(-3%) rotate(-2deg); }
+  100% { transform: translate(150%, -190%) rotate(46deg) scale(0.85); opacity: 0; }
+}
+@keyframes pack-fade { to { opacity: 0; } }
 .pack-modal.is-opening .pack-art { animation: pack-in .32s cubic-bezier(.2, .9, .3, 1.15) both, pack-wait .9s ease-in-out .32s infinite; }
-.pack-modal.is-burst .pack-art { animation: pack-burst-out .48s ease-out both; }
-.pack-modal.is-burst .pack-burst { animation: pack-rays .55s ease-out both; }
+.pack-modal.is-burst .pack-art { animation: pack-shake .22s ease-in-out both; }
+.pack-modal.is-burst .pack-panel { animation: pack-open-panel .52s ease-in .16s both; }
+.pack-modal.is-burst .pack-glint { animation: pack-fade .28s ease-out both; }
+.pack-modal.is-burst .pack-crimp-top { animation: pack-rip-top .6s cubic-bezier(.25, .7, .3, 1) both; }
+.pack-modal.is-burst .pack-crimp-bottom { animation: pack-fade .42s ease-in .16s both; }
+.pack-modal.is-burst .pack-burst { animation: pack-rays .64s ease-out .14s both; }
 .pack-modal.is-burst .pack-stage-hint { opacity: 0; }
 .high-modal { padding: clamp(12px, 2.4vh, 24px) 16px; justify-content: center; gap: clamp(8px, 1.8vh, 16px); min-height: min(600px, 88svh); }
 

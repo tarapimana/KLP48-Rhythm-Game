@@ -2687,7 +2687,7 @@ window.KLP48 = window.KLP48 || {};
     if (!modal || !modal.classList.contains("is-opening") || modal.classList.contains("is-burst")) return;
     if (packStageTimer) { clearTimeout(packStageTimer); packStageTimer = null; }
     modal.classList.add("is-burst");
-    packStageBurstTimer = setTimeout(finishPackStage, 520);
+    packStageBurstTimer = setTimeout(finishPackStage, 720);
   }
 
   function clearPackStage() {
