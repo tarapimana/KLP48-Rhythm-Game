@@ -1243,11 +1243,73 @@ window.KLP48 = window.KLP48 || {};
 
   // C, B and A cards use the paper plate; R, SR and SSR keep the classic
   // framed card with the oversized letter mark and the tinted name plate.
+  // Rounded-rect subpath used to build the concentric frame band.
+  function rrPath(x, y, w, h, r) {
+    return "M" + (x + r) + " " + y +
+      "H" + (x + w - r) + "A" + r + " " + r + " 0 0 1 " + (x + w) + " " + (y + r) +
+      "V" + (y + h - r) + "A" + r + " " + r + " 0 0 1 " + (x + w - r) + " " + (y + h) +
+      "H" + (x + r) + "A" + r + " " + r + " 0 0 1 " + x + " " + (y + h - r) +
+      "V" + (y + r) + "A" + r + " " + r + " 0 0 1 " + (x + r) + " " + y + "Z";
+  }
+
+  // Graduated (1st gen) Tier R frame, authored as ONE responsive SVG overlay
+  // (viewBox 0 0 300 400) on top of a clipped photo layer. Locking every stroke,
+  // corner radius and badge position to the viewBox keeps the proportions exact
+  // at any card size, instead of guessing them from nested HTML boxes.
+  function gen1RCardHtml(card, locked) {
+    const name = locked ? "???" : escapeHtml(card.name.toUpperCase());
+    const gid = "ccg-" + card.id;
+    const band = rrPath(0, 0, 300, 400, 10) + " " + rrPath(18, 18, 264, 364, 9);
+    const sparkle = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
+    const drop = "M0-11C4-3 9 2 9 7.5A9 9 0 1 1-9 7.5C-9 2-4-3 0-11Z";
+    const photo = locked ? "" :
+      '<span class="cc-photo" style="background-image:url(' + card.art + ')"></span>';
+    const windowFill = locked ?
+      '<rect x="18" y="18" width="264" height="364" rx="9" fill="url(#' + gid + ')"/>' : "";
+    const lockIcon = locked ?
+      '<g transform="translate(150 205)" stroke="#7fb89a" stroke-width="7" stroke-linejoin="round" opacity=".9">' +
+        '<rect x="-34" y="-4" width="68" height="52" rx="10" fill="#eaf6ef"/>' +
+        '<path d="M-20 -4V-18a20 20 0 0 1 40 0V-4" fill="none"/></g>' : "";
+    return photo +
+      '<svg class="cc-frame" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">' +
+        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#fdfaf2"/><stop offset="0.5" stop-color="#eef7ef"/>' +
+          '<stop offset="1" stop-color="#d9f2e4"/></linearGradient></defs>' +
+        windowFill +
+        '<path d="' + band + '" fill="#9ee8c4" fill-rule="evenodd"/>' +
+        '<rect x="13" y="13" width="274" height="374" rx="12" fill="none" stroke="#ffffff" stroke-width="4.5"/>' +
+        '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="#c9a6e8" stroke-width="2.5"/>' +
+        lockIcon +
+        '<g transform="translate(28 150) skewX(-12)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="128">' +
+          '<text stroke="#3db57d" stroke-width="15" fill="#3db57d" paint-order="stroke">R</text>' +
+          '<text stroke="#ffffff" stroke-width="8" fill="#ffffff" paint-order="stroke">R</text>' +
+          '<text fill="#8fe3b2">R</text>' +
+        '</g>' +
+        '<g transform="translate(244 56) rotate(10)" stroke="#a98fd0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill">' +
+          '<path d="M-2 3L-14 29L-6 26L-1 8Z" fill="#cfe9df"/>' +
+          '<path d="M2 3L14 29L6 26L1 8Z" fill="#bfe6d2"/>' +
+          '<ellipse cx="-16" cy="-8" rx="17" ry="10" transform="rotate(-34 -16 -8)" fill="#d3bfe9"/>' +
+          '<ellipse cx="16" cy="-8" rx="17" ry="10" transform="rotate(34 16 -8)" fill="#c9b0e4"/>' +
+          '<ellipse cx="0" cy="2" rx="6" ry="7" fill="#efe6fa"/>' +
+        '</g>' +
+        '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
+          '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
+          '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
+          '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
+        '</g>' +
+        '<g>' +
+          '<rect x="196" y="356" width="86" height="28" rx="8" fill="#3db57d" stroke="#ffffff" stroke-width="2.5"/>' +
+          '<text x="239" y="375.5" text-anchor="middle" font-family="var(--body),system-ui,sans-serif" font-weight="800" font-size="17" letter-spacing="1" fill="#ffffff">' + name + '</text>' +
+        '</g>' +
+      '</svg>';
+  }
+
   function colCardHtml(card, locked, opts) {
     opts = opts || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
+    if (!gen2 && card.rarity === "R") return gen1RCardHtml(card, locked);
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     const plain = card.rarity === "C";
