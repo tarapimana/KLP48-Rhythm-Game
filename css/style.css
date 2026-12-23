@@ -11881,11 +11881,9 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 }
 
 .pack-pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 2px 0 6px;
+  /* Pager removed: the reveal grid shows the first batch (10 cards); the rest
+     are still granted and can be checked later in My Cards. */
+  display: none !important;
 }
 .pager-label {
   /* Page counter text hidden; prev/next buttons remain for paging. */
