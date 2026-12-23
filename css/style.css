@@ -6728,7 +6728,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   paint-order: stroke fill;
 }
 .col-card.is-gen2 .col-card-badge::after { content: none; }
-.col-card.is-gen2.rarity-SR .col-card-badge { font-size: 10.8cqw; }
+.col-card.is-gen2.rarity-SR .col-card-badge { font-size: 17cqw; }
 .col-card.is-gen2.rarity-SSR .col-card-badge { font-size: 8.2cqw; }
 .col-card.is-gen2 .col-card-gen,
 .col-card.is-gen2 .col-card-mail,
@@ -7002,7 +7002,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   padding: 0;
   font-style: italic;
   font-weight: 900;
-  font-size: 11cqw;
+  font-size: 17cqw;
   line-height: 1;
   -webkit-text-stroke-width: max(1.8px, 1cqw);
   -webkit-text-stroke-color: #ffffff;
