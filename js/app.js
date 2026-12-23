@@ -722,7 +722,6 @@ window.KLP48 = window.KLP48 || {};
     grid.innerHTML = members.map(function (member) {
       const on = member === favoriteChoice;
       const card = KLP48.Cards.POOL.find(function (c) { return c.name === member; });
-      const gen = favoriteGenOf(member) === "2nd" ? "KLP48 \u00b7 2ND" : "KLP48";
       return (
         '<button class="fav-card' + (on ? " is-selected" : "") + '" type="button" role="radio" aria-checked="' + on + '"' +
         ' data-member="' + escapeHtml(member) + '" aria-label="' + escapeHtml(member) + '">' +
@@ -731,7 +730,7 @@ window.KLP48 = window.KLP48 || {};
             '<span class="fav-card-mono" aria-hidden="true">' + escapeHtml(member.slice(0, 1)) + "</span>" +
             '<span class="fav-card-oshi">OSHI</span>' +
           "</span>" +
-          '<span class="fav-card-foot"><b>' + escapeHtml(member.toUpperCase()) + "</b><small>" + gen + "</small></span>" +
+          '<span class="fav-card-foot"><b>' + escapeHtml(member.toUpperCase()) + "</b></span>" +
         "</button>"
       );
     }).join("");
