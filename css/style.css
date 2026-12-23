@@ -12145,15 +12145,16 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .pack-sub { display: none; }
   .pack-bonus { margin-top: 2px; gap: 4px; }
   .pack-bonus-chip { padding: 1px 7px; font-size: 7px; min-height: 18px; }
-  .pack-cards { margin: 16px auto 18px; gap: 6px; }
-  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(86px, 23vh)); gap: 7px 8px; }
+  .pack-cards { margin: 6px auto 10px; gap: 6px; }
+  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(108px, 27vh)); gap: 8px 10px; }
   .pack-cards.is-many .flip-card { max-width: none; }
   .pack-reveal-all { min-height: 24px; min-width: 118px; }
   .pack-reveal-all span { font-size: 8px; letter-spacing: .7px; }
 }
 
 @media (max-height: 380px) {
-  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(74px, 24vh)); gap: 6px 7px; }
+  .pack-cards { margin: 4px auto 8px; }
+  .pack-cards.is-many { width: auto; justify-content: center; grid-template-columns: repeat(5, min(96px, 26vh)); gap: 7px 9px; }
   .pack-cards.is-many .flip-card { max-width: none; }
 }
 .high-card-wrap .card .card-stars,
