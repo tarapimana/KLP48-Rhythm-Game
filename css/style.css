@@ -10903,9 +10903,22 @@ body[data-screen="prep"] main { width: min(1280px, 100%); padding-top: 12px; }
 .prep-unit-tray .unit-tray-row { padding: 12px 14px; }
 .prep-unit-arrow { width: 38px; height: 58px; }
 .prep-slots {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
   height: clamp(126px, 20vh, 180px);
   max-height: none;
   gap: 10px;
+}
+/* Keep the tray cards portrait (3:4) so the card frame is never squished into
+   a wide box on short landscape viewports; width is derived from the row height. */
+.prep-slots .unit-slot {
+  flex: 0 1 auto;
+  aspect-ratio: 3 / 4;
+  height: 100%;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .prep-unit-tray .unit-slot { border-radius: 10px; }
 .prep-unit-tray .unit-slot { cursor: pointer; }
@@ -11048,7 +11061,31 @@ body[data-screen="prep"] #screen-prep.active { display: flex; flex-direction: co
 
 @media (max-height: 600px) {
   .prep-body { gap: 8px; }
-  .prep-slots { height: clamp(96px, 27vh, 126px); }
+  .prep-slots { height: clamp(104px, 28vh, 145px); }
+}
+/* Very short landscape: keep the whole prep screen on one screen (no scroll)
+   while still showing portrait frames. */
+@media (max-height: 380px) {
+  .prep-body { gap: 4px; padding: 6px 10px 8px; }
+  .prep-unit { gap: 4px; }
+  .prep-stage-main { padding: 6px 10px 8px; gap: 8px; }
+  .prep-record { margin-top: 2px; padding: 6px 8px 4px; }
+  .prep-unit-tray .unit-tray-row { padding: 7px 10px; }
+  .prep-slots { height: clamp(84px, 25vh, 112px); }
+}
+/* Ultra-short landscape (e.g. iPhone SE): tighten the stage card so the tray
+   still fits on one screen without scrolling. */
+@media (max-height: 340px) {
+  .prep-body { gap: 3px; padding: 3px 8px 4px; }
+  .prep-stage-main { padding: 3px 8px 4px; gap: 4px; }
+  .prep-record { margin-top: 1px; padding: 3px 8px 3px; }
+  .prep-jacket { width: 58px; }
+  .prep-song-title { font-size: 15px; }
+  .prep-unit { gap: 3px; }
+  .prep-unit-tray .unit-tray-row { padding: 5px 8px; }
+  .prep-unit-status { padding: 3px 10px; }
+  .prep-unit-arrow { height: 44px; }
+  .prep-slots { height: clamp(60px, 19vh, 84px); }
 }
 
 
