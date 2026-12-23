@@ -1262,8 +1262,8 @@ window.KLP48 = window.KLP48 || {};
     // Size the name pill to its text (right-anchored in the corner) so longer
     // names like "ANN DREA" never overflow the box.
     let nameW = 0;
-    for (let i = 0; i < rawName.length; i++) nameW += rawName.charAt(i) === " " ? 6 : 11.5;
-    const pillW = Math.max(62, Math.round(nameW + 22));
+    for (let i = 0; i < rawName.length; i++) nameW += rawName.charAt(i) === " " ? 5 : 9.8;
+    const pillW = Math.max(50, Math.round(nameW + 18));
     const pillX = 278 - pillW;
     const gid = "ccg-" + card.id;
     const band = rrPath(0, 0, 300, 400, 10) + " " + rrPath(18, 18, 264, 364, 9);
@@ -1305,8 +1305,8 @@ window.KLP48 = window.KLP48 || {};
           '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
         '</g>' +
         '<g>' +
-          '<rect x="' + pillX + '" y="354" width="' + pillW + '" height="28" rx="8" fill="#3db57d" stroke="#ffffff" stroke-width="2.5"/>' +
-          '<text x="' + (pillX + pillW / 2) + '" y="374" text-anchor="middle" font-family="var(--body),system-ui,sans-serif" font-weight="800" font-size="16.5" letter-spacing="0.6" fill="#ffffff">' + name + '</text>' +
+          '<rect x="' + pillX + '" y="359" width="' + pillW + '" height="23" rx="5" fill="#3db57d" stroke="#ffffff" stroke-width="2.2"/>' +
+          '<text x="' + (pillX + pillW / 2) + '" y="375" text-anchor="middle" font-family="var(--body),system-ui,sans-serif" font-weight="700" font-size="14" letter-spacing="0.4" fill="#ffffff">' + name + '</text>' +
         '</g>' +
       '</svg>';
   }
