@@ -1261,7 +1261,10 @@ window.KLP48 = window.KLP48 || {};
   function gen1FrameCardHtml(card, locked) {
     const isSR = card.rarity === "SR";
     const isA = card.rarity === "A";
-    const badgeText = isSR ? "SR" : isA ? "A" : "R";
+    const isB = card.rarity === "B";
+    // A and B share the clean "plain" frame: dashed inner window, no ribbon bow.
+    const isPlain = isA || isB;
+    const badgeText = isSR ? "SR" : isA ? "A" : isB ? "B" : "R";
     const badgeSize = isSR ? 46 : 50;
     const badgeX = isSR ? 13 : 16;
     const badgeY = isSR ? 52 : 54;
@@ -1269,8 +1272,8 @@ window.KLP48 = window.KLP48 || {};
     const badgeFill = isSR ? "#e7c98f" : "#8fe3b2";
     const pillFill = isSR ? "#c9a24f" : "#3db57d";
     const innerStroke = isSR ? "#d9b46a" : "#c9a6e8";
-    const dashed = isA ? '<rect x="34" y="42" width="232" height="316" rx="7" fill="none" stroke="#bfe6d2" stroke-width="2" stroke-dasharray="7 6" opacity="0.9"/>' : "";
-    const bow = isA ? "" : '<g transform="translate(209 15) scale(0.55)">' + bowInner(MINT_BOW) + '</g>';
+    const dashed = isPlain ? '<rect x="34" y="42" width="232" height="316" rx="7" fill="none" stroke="#bfe6d2" stroke-width="2" stroke-dasharray="7 6" opacity="0.9"/>' : "";
+    const bow = isPlain ? "" : '<g transform="translate(209 15) scale(0.55)">' + bowInner(MINT_BOW) + '</g>';
     const rawName = locked ? "???" : card.name.toUpperCase();
     const name = escapeHtml(rawName);
     // Size the name pill to its text (right-anchored in the corner) so longer
@@ -1401,7 +1404,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
-    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A")) return gen1FrameCardHtml(card, locked);
+    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A" || card.rarity === "B")) return gen1FrameCardHtml(card, locked);
     if (!gen2 && card.rarity === "SSR") return gen1SSRCardHtml(card, locked);
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
