@@ -142,7 +142,7 @@ window.KLP48 = window.KLP48 || {};
 
   // Plays on the title/lobby/profile/collection screens; silent on the song
   // select, stage prep, touch calibration and live gameplay screens.
-  const BGM_ALLOWED = { title: 1, nickname: 1, favorite: 1, menu: 1, shop: 1, cards: 1, gallery: 1, carddetail: 1, profile: 1 };
+  const BGM_ALLOWED = { nickname: 1, favorite: 1, menu: 1, shop: 1, cards: 1, gallery: 1, carddetail: 1, profile: 1 };
 
   function introStillShowing() {
     const film = $("introFilm");
@@ -3947,6 +3947,10 @@ window.KLP48 = window.KLP48 || {};
       }, 600));
       const target = afterStartScreen();
       showScreen(target);
+      // BGM is preload="none" so it never competes with the intro on first
+      // paint; warm it up now that the player has committed to entering.
+      const bgm = $("bgmAudio");
+      if (bgm && bgm.load) { try { bgm.load(); } catch (err) { /* ignore */ } }
       // Returning players land straight on the menu: pop the login passport.
       if (target === "menu") scheduleLoginDaily();
     }
