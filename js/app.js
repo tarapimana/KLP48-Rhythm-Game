@@ -648,6 +648,14 @@ window.KLP48 = window.KLP48 || {};
     return prof.favoritePicked ? "menu" : "favorite";
   }
 
+  // The login passport pops on every session. For a returning player it opens
+  // as soon as the menu settles; for a first-timer it is deferred until the
+  // starter pack reveal is dismissed. The delay clears the section loader so
+  // the popup never renders underneath it.
+  function scheduleLoginDaily() {
+    setTimeout(function () { openDaily("checkin"); }, APP_LOAD_TITLE_MS + 260);
+  }
+
   // Landscape pickers fit every card on screen without orphan gaps: pick the
   // column count that gives the largest even-row card layout inside the grid.
   function layoutFavoriteGrid() {
@@ -780,8 +788,12 @@ window.KLP48 = window.KLP48 || {};
         eyebrow: "STARTER PACK OPENED",
         noSub: true,
         pack: true,
-        noEyebrow: true
+        noEyebrow: true,
+        // First play: the passport shows once the starter pack is dismissed.
+        onClose: scheduleLoginDaily
       });
+    } else {
+      scheduleLoginDaily();
     }
   }
 
@@ -3933,7 +3945,10 @@ window.KLP48 = window.KLP48 || {};
         film.hidden = true;
         document.body.classList.remove("intro-on");
       }, 600));
-      showScreen(afterStartScreen());
+      const target = afterStartScreen();
+      showScreen(target);
+      // Returning players land straight on the menu: pop the login passport.
+      if (target === "menu") scheduleLoginDaily();
     }
 
     function run() {
