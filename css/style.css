@@ -7336,7 +7336,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
    Scoped to gen-1 A only. */
 .col-card.is-gen1.rarity-A {
   display: block;
-  background: #cfe9df;
+  background: #9ee8c4;
 }
 .col-card.is-gen1.rarity-A .col-card-top {
   position: absolute;
@@ -7535,8 +7535,8 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 /* SVG-overlay rebuild: the photo is a single clipped layer and the whole frame
    (rings, R badge, bow, sparkle-drop, name pill) is one responsive SVG. The old
    nested-box rules above no longer match this markup. */
-.col-card.is-gen1:is(.rarity-R, .rarity-SR, .rarity-SSR) { background: #9ee8c4; box-shadow: none; }
-.col-card.is-gen1:is(.rarity-R, .rarity-SR, .rarity-SSR) .cc-photo {
+.col-card.is-gen1:is(.rarity-R, .rarity-SR, .rarity-SSR, .rarity-A) { background: #9ee8c4; box-shadow: none; }
+.col-card.is-gen1:is(.rarity-R, .rarity-SR, .rarity-SSR, .rarity-A) .cc-photo {
   position: absolute;
   inset: 0;
   display: block;
@@ -7545,7 +7545,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   background-position: top center;
   background-repeat: no-repeat;
 }
-.col-card.is-gen1:is(.rarity-R, .rarity-SR, .rarity-SSR) .cc-frame {
+.col-card.is-gen1:is(.rarity-R, .rarity-SR, .rarity-SSR, .rarity-A) .cc-frame {
   position: absolute;
   inset: 0;
   width: 100%;

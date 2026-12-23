@@ -1260,7 +1260,8 @@ window.KLP48 = window.KLP48 || {};
   // at any card size, instead of guessing them from nested HTML boxes.
   function gen1FrameCardHtml(card, locked) {
     const isSR = card.rarity === "SR";
-    const badgeText = isSR ? "SR" : "R";
+    const isA = card.rarity === "A";
+    const badgeText = isSR ? "SR" : isA ? "A" : "R";
     const badgeSize = isSR ? 46 : 50;
     const badgeX = isSR ? 13 : 16;
     const badgeY = isSR ? 52 : 54;
@@ -1268,6 +1269,8 @@ window.KLP48 = window.KLP48 || {};
     const badgeFill = isSR ? "#e7c98f" : "#8fe3b2";
     const pillFill = isSR ? "#c9a24f" : "#3db57d";
     const innerStroke = isSR ? "#d9b46a" : "#c9a6e8";
+    const dashed = isA ? '<rect x="34" y="42" width="232" height="316" rx="7" fill="none" stroke="#bfe6d2" stroke-width="2" stroke-dasharray="7 6" opacity="0.9"/>' : "";
+    const bow = isA ? "" : '<g transform="translate(209 15) scale(0.55)">' + bowInner(MINT_BOW) + '</g>';
     const rawName = locked ? "???" : card.name.toUpperCase();
     const name = escapeHtml(rawName);
     // Size the name pill to its text (right-anchored in the corner) so longer
@@ -1297,13 +1300,14 @@ window.KLP48 = window.KLP48 || {};
         '<path d="' + band + '" fill="#9ee8c4" fill-rule="evenodd"/>' +
         '<rect x="13" y="13" width="274" height="374" rx="12" fill="none" stroke="#ffffff" stroke-width="4.5"/>' +
         '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="' + innerStroke + '" stroke-width="2.5"/>' +
+        dashed +
         lockIcon +
         '<g transform="translate(' + badgeX + ' ' + badgeY + ') skewX(-10)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="' + badgeSize + '">' +
           '<text stroke="' + badgeDark + '" stroke-width="6" fill="' + badgeDark + '" paint-order="stroke">' + badgeText + '</text>' +
           '<text stroke="#ffffff" stroke-width="3.2" fill="#ffffff" paint-order="stroke">' + badgeText + '</text>' +
           '<text fill="' + badgeFill + '">' + badgeText + '</text>' +
         '</g>' +
-        '<g transform="translate(209 15) scale(0.55)">' + bowInner(MINT_BOW) + '</g>' +
+        bow +
         '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
           '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
           '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
@@ -1397,7 +1401,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
-    if (!gen2 && (card.rarity === "R" || card.rarity === "SR")) return gen1FrameCardHtml(card, locked);
+    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A")) return gen1FrameCardHtml(card, locked);
     if (!gen2 && card.rarity === "SSR") return gen1SSRCardHtml(card, locked);
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
