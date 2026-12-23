@@ -554,7 +554,7 @@ window.KLP48 = window.KLP48 || {};
     const tabs = $("favGens");
     if (!tabs) return;
     const all = $("favGenAll");
-    if (all) all.textContent = "ALL (" + KLP48.MEMBERS.length + ")";
+    if (all) all.textContent = "ALL";
     tabs.querySelectorAll(".fav-gen").forEach(function (tab) {
       const on = tab.dataset.gen === favoriteGen;
       tab.classList.toggle("is-selected", on);
