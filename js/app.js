@@ -1289,17 +1289,20 @@ window.KLP48 = window.KLP48 || {};
     const drop = "M0-11C4-3 9 2 9 7.5A9 9 0 1 1-9 7.5C-9 2-4-3 0-11Z";
     // Corner decoration differs per tier:
     //  - A: emerald sparkle CLUSTER (large + small + teardrop), per the A reference.
+    //  - R & SR: sage sparkle CLUSTER (same shape as A, sage color), per the R/SR reference.
     //  - B: a single sage sparkle, per the B reference.
     //  - C: none (most minimal tier).
-    const sparkles = isC ? "" : isA ?
-      '<g transform="translate(39 361)" fill="#3ba76f" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round" paint-order="stroke fill">' +
+    const cluster = function (fill) {
+      return '<g transform="translate(39 361)" fill="' + fill + '" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round" paint-order="stroke fill">' +
         '<path d="' + sparkle + '" transform="scale(1.05)"/>' +
         '<path d="' + sparkle + '" transform="translate(16 -11) scale(0.44)"/>' +
         '<path d="' + drop + '" transform="translate(16 11) scale(0.55)"/>' +
-      '</g>' :
+      '</g>';
+    };
+    const sparkles = isC ? "" : isA ? cluster("#3ba76f") : isB ?
       '<g transform="translate(38 364)" fill="#6db591" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">' +
         '<path d="' + sparkle + '" transform="scale(0.79)"/>' +
-      '</g>';
+      '</g>' : cluster("#6db591");
     const photo = locked ? "" :
       '<span class="cc-photo" style="background-image:url(' + card.art + ')"></span>';
     const windowFill = locked ?
