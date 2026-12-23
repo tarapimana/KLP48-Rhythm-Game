@@ -7487,17 +7487,28 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .col-card.is-gen1.rarity-R .col-card-badge::after { content: none; }
 .col-card.is-gen1.rarity-R .col-card-gen { display: none; }
-.col-card.is-gen1.rarity-R .col-card-bow,
-.col-card.is-gen1.rarity-R .col-card-sparkles { display: none; }
-/* Tier R only: bring back the envelope emblem in the bottom-left corner. */
-.col-card.is-gen1.rarity-R .col-card-mail {
+/* Tier R: lilac ribbon bow top-right and the green corner sparkle-drop cluster
+   bottom-left, matching the Green Flash frame. The envelope emblem is dropped in
+   favour of the corner sparkles. */
+.col-card.is-gen1.rarity-R .col-card-bow {
   display: block;
-  left: 6%;
-  bottom: 6.5%;
-  width: 16%;
-  max-width: none;
-  z-index: 6;
+  top: 2.2cqw;
+  right: 3cqw;
+  width: 23%;
 }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#8fdcb4"] { fill: #c9b0e4; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#a8e8c6"] { fill: #d3bfe9; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#b7efd2"] { fill: #dccdf0; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#d2f8e4"] { fill: #e7dbf6; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#e9fbf1"] { fill: #efe6fa; }
+.col-card.is-gen1.rarity-R .col-card-bow path[fill="#93dfb7"] { fill: #b79ad8; }
+.col-card.is-gen1.rarity-R .col-card-bow path[stroke="#a184c4"] { stroke: #9d80c8; }
+.col-card.is-gen1.rarity-R .col-card-bow path[stroke="#7cc39b"] { stroke: #a98fd0; }
+.col-card.is-gen1.rarity-R .col-card-sparkles {
+  display: block;
+  z-index: 5;
+}
+.col-card.is-gen1.rarity-R .col-card-mail { display: none; }
 .col-card.is-gen1.rarity-R .col-card-foot {
   position: absolute;
   right: 6.5cqw;
