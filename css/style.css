@@ -7589,7 +7589,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   height: auto;
   min-width: 0;
   padding: 0;
-  background: linear-gradient(180deg, #fff7e4 0%, #f0d6a2 48%, #c9a24f 100%);
+  background: linear-gradient(180deg, #fffdf6 0%, #f6e7c6 46%, #e7c98f 100%);
   -webkit-background-clip: text;
   background-clip: text;
   border: 0;
@@ -7604,10 +7604,23 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   letter-spacing: -1px;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: max(1.8px, 1cqw);
+  -webkit-text-stroke-width: max(1.4px, 0.7cqw);
   -webkit-text-stroke-color: #ffffff;
   paint-order: stroke fill;
-  filter: drop-shadow(0 0 1px #b8924f) drop-shadow(0 1.2px 0 #b8924f) drop-shadow(1.2px 0 0 #b8924f) drop-shadow(-1.2px 0 0 #b8924f) drop-shadow(0 -1.2px 0 #b8924f);
+  filter: none;
+}
+.col-card.is-gen1.rarity-SR .col-card-badge::before {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  line-height: 1;
+  -webkit-text-fill-color: #c69a52;
+  -webkit-text-stroke: max(3px, 1.7cqw) #c69a52;
+  paint-order: stroke fill;
 }
 .col-card.is-gen1.rarity-SR .col-card-gen { display: none; }
 .col-card.is-gen1.rarity-SR .col-card-bow {
