@@ -1294,7 +1294,7 @@ window.KLP48 = window.KLP48 || {};
           '<text stroke="#ffffff" stroke-width="3.2" fill="#ffffff" paint-order="stroke">R</text>' +
           '<text fill="#8fe3b2">R</text>' +
         '</g>' +
-        '<g transform="translate(209 22) scale(0.55)">' + bowInner(MINT_BOW) + '</g>' +
+        '<g transform="translate(209 15) scale(0.55)">' + bowInner(MINT_BOW) + '</g>' +
         '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
           '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
           '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
