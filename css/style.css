@@ -8109,7 +8109,6 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .unit-slot-foot em {
   flex: none;
-  font-style: normal;
   font-family: var(--display);
   font-style: italic;
   font-weight: 900;
