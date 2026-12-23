@@ -6729,7 +6729,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .col-card.is-gen2 .col-card-badge::after { content: none; }
 .col-card.is-gen2.rarity-SR .col-card-badge { font-size: 17cqw; }
-.col-card.is-gen2.rarity-SSR .col-card-badge { font-size: 8.2cqw; }
+.col-card.is-gen2.rarity-SSR .col-card-badge { font-size: 13cqw; }
 .col-card.is-gen2 .col-card-gen,
 .col-card.is-gen2 .col-card-mail,
 .col-card.is-gen2 .col-card-bow,
@@ -7084,21 +7084,49 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   padding: 0;
   font-style: italic;
   font-weight: 900;
-  font-size: 8.2cqw;
+  font-size: 13cqw;
+  line-height: 1;
+  background: none;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+  -webkit-text-stroke-width: max(2.4px, 1.5cqw);
+  -webkit-text-stroke-color: #ffffff;
+  paint-order: stroke fill;
+  filter: none;
+}
+/* Gold edge sits behind the white body. */
+.col-card.is-gen2.rarity-SSR .col-card-badge::before {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  line-height: 1;
+  -webkit-text-fill-color: #e9cd9a;
+  color: #e9cd9a;
+  -webkit-text-stroke-width: max(4px, 2.7cqw);
+  -webkit-text-stroke-color: #e9cd9a;
+  paint-order: stroke fill;
+}
+/* Holographic gradient painted on top, leaving the white and gold rims showing. */
+.col-card.is-gen2.rarity-SSR .col-card-badge::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font: inherit;
   line-height: 1;
   background: linear-gradient(96deg, #ffb0cf 0%, #ffe2a0 26%, #bff2c2 46%, #a5d6ff 66%, #d6b8ff 86%, #ffb0cf 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: max(1.8px, 1cqw);
-  -webkit-text-stroke-color: #ffffff;
+  color: transparent;
+  -webkit-text-stroke-width: 0;
   paint-order: stroke fill;
-  filter: none;
-}
-.col-card.is-gen2.rarity-SSR .col-card-badge::before {
-  -webkit-text-stroke-width: max(3px, 1.79cqw);
-  -webkit-text-stroke-color: #e9cd9a;
-  -webkit-text-fill-color: #e9cd9a;
 }
 .col-card.is-gen2.rarity-SSR .col-card-foot {
   right: 6.5cqw;
