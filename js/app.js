@@ -1286,9 +1286,17 @@ window.KLP48 = window.KLP48 || {};
     const gid = "ccg-" + card.id;
     const band = rrPath(0, 0, 300, 400, 10) + " " + rrPath(18, 18, 264, 364, 9);
     const sparkle = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
-    // C is the most minimal tier: no corner sparkle at all. A/B show a single
-    // 4-point sparkle (not a cluster) to match the reference frame.
-    const sparkles = isC ? "" :
+    const drop = "M0-11C4-3 9 2 9 7.5A9 9 0 1 1-9 7.5C-9 2-4-3 0-11Z";
+    // Corner decoration differs per tier:
+    //  - A: emerald sparkle CLUSTER (large + small + teardrop), per the A reference.
+    //  - B: a single sage sparkle, per the B reference.
+    //  - C: none (most minimal tier).
+    const sparkles = isC ? "" : isA ?
+      '<g transform="translate(39 361)" fill="#3ba76f" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round" paint-order="stroke fill">' +
+        '<path d="' + sparkle + '" transform="scale(1.05)"/>' +
+        '<path d="' + sparkle + '" transform="translate(16 -11) scale(0.44)"/>' +
+        '<path d="' + drop + '" transform="translate(16 11) scale(0.55)"/>' +
+      '</g>' :
       '<g transform="translate(38 364)" fill="#6db591" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">' +
         '<path d="' + sparkle + '" transform="scale(0.79)"/>' +
       '</g>';
