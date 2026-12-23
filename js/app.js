@@ -775,6 +775,7 @@ window.KLP48 = window.KLP48 || {};
         openRewardModal({ points: 0, cards: batch }, {
           eyebrow: "STARTER PACK OPENED",
           sub: "Free starter pack \u2014 part " + part + " of 2: 10 of your 20 Kerana Ku Suka & Green Flash cards!",
+          noSub: true,
           pack: true,
           noEyebrow: true,
           onClose: part === 1 ? function () { openStarterBatch(all.slice(10), 2); } : null
@@ -2796,10 +2797,17 @@ window.KLP48 = window.KLP48 || {};
         (result.points > 0 ? " \u00b7 +" + result.points + " PTS" : "");
     }
     $("rewardTitle").textContent = "TAP A CARD TO REVEAL";
-    $("rewardSub").textContent = note.sub ||
-      (result.streak > 1
-        ? "Daily pack opened \u2014 " + result.streak + "-day streak" + (result.points > 0 ? " with +" + result.points + " bonus points" : "") + "!"
-        : "Daily pack opened" + (result.points > 0 ? " \u2014 +" + result.points + " points!" : "."));
+    const subEl = $("rewardSub");
+    if (note.noSub) {
+      subEl.textContent = "";
+      subEl.hidden = true;
+    } else {
+      subEl.hidden = false;
+      subEl.textContent = note.sub ||
+        (result.streak > 1
+          ? "Daily pack opened \u2014 " + result.streak + "-day streak" + (result.points > 0 ? " with +" + result.points + " bonus points" : "") + "!"
+          : "Daily pack opened" + (result.points > 0 ? " \u2014 +" + result.points + " points!" : "."));
+    }
     const bonus = $("rewardBonus");
     if (bonus) {
       const chips = [];
