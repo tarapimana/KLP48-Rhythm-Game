@@ -125,8 +125,9 @@ window.KLP48 = window.KLP48 || {};
   let rewardHighOpen = false;
   let rewardPage = 0;
   let rewardRevealed = [];
-  // Show the whole reward set on one page (the modal scrolls); the pager is hidden.
-  const REWARD_PAGE_SIZE = 999;
+  // 10 cards per page; the pager advances to the next batch (e.g. the 20-card
+  // starter pack shows 10, then the remaining 10 on page 2).
+  const REWARD_PAGE_SIZE = 10;
   let rewardHighTimer = null;
   // Optional callback fired when the reward modal is dismissed (used to chain
   // multi-part pack reveals, e.g. the 20-card starter in two 10-card sessions).
@@ -771,8 +772,8 @@ window.KLP48 = window.KLP48 || {};
     showScreen("menu");
     if (!prof.starterPackGiven) {
       prof.starterPackGiven = true;
-      // One 20-card rip. The reveal grid shows all 20 cards on a single scrolling
-      // page (no pager). No points/diamonds are granted.
+      // One 20-card rip. The reveal grid shows 10 cards per page, so the player
+      // pages through all 20 in a single session. No points/diamonds are granted.
       const all = KLP48.Cards.openPack(20, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
       refreshHeader();
       openRewardModal({ points: 0, cards: all }, {
@@ -2999,8 +3000,8 @@ window.KLP48 = window.KLP48 || {};
     $("rewardModal").classList.add("show");
   }
 
-  // Renders the reward grid. The whole pack is shown on one page (the modal
-  // scrolls), so the pager stays hidden even for the 20-card starter pack.
+  // Renders one page of the reward grid (10 cards). Larger packs (the 20-card
+  // starter) page through the rest via the pager within a single rip/reveal session.
   function renderRewardPage() {
     const total = packResults.length;
     const pages = Math.max(1, Math.ceil(total / REWARD_PAGE_SIZE));
