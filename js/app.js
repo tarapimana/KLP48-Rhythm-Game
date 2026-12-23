@@ -48,14 +48,12 @@ window.KLP48 = window.KLP48 || {};
   const SPARKLES_SVG =
     '<svg viewBox="0 0 300 400" aria-hidden="true">' +
       '<g fill="#ffffff" opacity=".8">' +
-        '<path d="' + SPARKLE_D + '" transform="translate(205 68) scale(.9)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(160 58) scale(.45)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(60 98) scale(.6)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(238 132) scale(1)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(68 226) scale(.55)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(232 236) scale(.75)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(112 320) scale(.6)"/>' +
-        '<path d="' + SPARKLE_D + '" transform="translate(226 318) scale(.8)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(218 62) scale(.95)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(231 79) scale(.5)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(66 92) scale(.72)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(54 111) scale(.45)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(232 250) scale(.72)"/>' +
+        '<path d="' + SPARKLE_D + '" transform="translate(58 266) scale(.78)"/>' +
       "</g>" +
       '<g class="sparkles-corner" fill="#f8dfa2" stroke="#cfa356" stroke-width="1.6" stroke-linejoin="round">' +
         '<path d="' + SPARKLE_D + '" transform="translate(14 16) scale(.85)"/>' +
