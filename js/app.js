@@ -1286,13 +1286,11 @@ window.KLP48 = window.KLP48 || {};
     const gid = "ccg-" + card.id;
     const band = rrPath(0, 0, 300, 400, 10) + " " + rrPath(18, 18, 264, 364, 9);
     const sparkle = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
-    const drop = "M0-11C4-3 9 2 9 7.5A9 9 0 1 1-9 7.5C-9 2-4-3 0-11Z";
-    // C is the most minimal tier: no sparkle cluster in the corner either.
+    // C is the most minimal tier: no corner sparkle at all. A/B show a single
+    // 4-point sparkle (not a cluster) to match the reference frame.
     const sparkles = isC ? "" :
-      '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
-        '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
-        '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
-        '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
+      '<g transform="translate(38 364)" fill="#6db591" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">' +
+        '<path d="' + sparkle + '" transform="scale(0.79)"/>' +
       '</g>';
     const photo = locked ? "" :
       '<span class="cc-photo" style="background-image:url(' + card.art + ')"></span>';
