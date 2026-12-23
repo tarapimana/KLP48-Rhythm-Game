@@ -1287,9 +1287,9 @@ window.KLP48 = window.KLP48 || {};
         '<rect x="13" y="13" width="274" height="374" rx="12" fill="none" stroke="#ffffff" stroke-width="4.5"/>' +
         '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="#c9a6e8" stroke-width="2.5"/>' +
         lockIcon +
-        '<g transform="translate(28 150) skewX(-12)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="128">' +
-          '<text stroke="#3db57d" stroke-width="15" fill="#3db57d" paint-order="stroke">R</text>' +
-          '<text stroke="#ffffff" stroke-width="8" fill="#ffffff" paint-order="stroke">R</text>' +
+        '<g transform="translate(16 54) skewX(-10)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="50">' +
+          '<text stroke="#3db57d" stroke-width="6" fill="#3db57d" paint-order="stroke">R</text>' +
+          '<text stroke="#ffffff" stroke-width="3.2" fill="#ffffff" paint-order="stroke">R</text>' +
           '<text fill="#8fe3b2">R</text>' +
         '</g>' +
         '<g transform="translate(244 56) rotate(10)" stroke="#a98fd0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill">' +
