@@ -203,7 +203,7 @@ KLP48.Cards = (function () {
 
   // Big bonus stamped on the passport at these streak days. Also shown on the
   // milestone strip below the board.
-  var DAILY_MILESTONES = {
+  const DAILY_MILESTONES = {
     5: { type: "points", amount: 5000 },
     10: { type: "gems", amount: 200 },
     15: { type: "diamonds", amount: 300 },
@@ -215,12 +215,12 @@ KLP48.Cards = (function () {
   // both read this, so every number shown is a number actually granted.
   function dailyReward(day) {
     day = day < 1 ? 1 : day > 30 ? 30 : Math.floor(day);
-    var r = { day: day, points: dailyPoints(day), gems: 0, diamonds: 0, cards: 3, sr: 0, milestone: null };
+    const r = { day: day, points: dailyPoints(day), gems: 0, diamonds: 0, cards: 3, sr: 0, milestone: null };
     // Sprinkle the secondary currencies so the passport reads as a real mix.
     if (day % 7 === 3) r.gems = 8 + Math.floor(day / 7) * 4;      // 3, 10, 17, 24
     if (day % 7 === 6) r.diamonds = 12 + Math.floor(day / 7) * 6; // 6, 13, 20, 27
     if (day === 30) r.sr = 1;
-    var m = DAILY_MILESTONES[day];
+    const m = DAILY_MILESTONES[day];
     if (m) {
       r.milestone = { type: m.type, amount: m.amount };
       if (m.type === "points") r.points += m.amount;
