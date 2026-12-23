@@ -1316,12 +1316,89 @@ window.KLP48 = window.KLP48 || {};
       '</svg>';
   }
 
+  // Gen-1 SSR: same SVG-overlay band as R/SR, but with a holographic "SSR" badge,
+  // a rainbow inner border, white corner diamonds, scattered panel sparkles and a
+  // cream/gold name pill with a green sparkle prefix and dark-green name.
+  function gen1SSRCardHtml(card, locked) {
+    const rawName = locked ? "???" : card.name.toUpperCase();
+    const name = escapeHtml(rawName);
+    let nameW = 0;
+    for (let i = 0; i < rawName.length; i++) nameW += rawName.charAt(i) === " " ? 5 : 9.8;
+    const pillW = Math.max(72, Math.round(nameW + 40));
+    const pillX = 278 - pillW;
+    const gid = "ccg-" + card.id;
+    const hg = "holo-" + card.id;
+    const rg = "rain-" + card.id;
+    const pg = "pill-" + card.id;
+    const band = rrPath(0, 0, 300, 400, 10) + " " + rrPath(18, 18, 264, 364, 9);
+    const sparkle = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
+    const diamond = "M0-9C1.2-3 3-1.2 9 0C3 1.2 1.2 3 0 9C-1.2 3-3 1.2-9 0C-3-1.2-1.2-3 0-9Z";
+    const drop = "M0-11C4-3 9 2 9 7.5A9 9 0 1 1-9 7.5C-9 2-4-3 0-11Z";
+    const photo = locked ? "" :
+      '<span class="cc-photo" style="background-image:url(' + card.art + ')"></span>';
+    const windowFill = locked ?
+      '<rect x="18" y="18" width="264" height="364" rx="9" fill="url(#' + gid + ')"/>' : "";
+    const lockIcon = locked ?
+      '<g transform="translate(150 205)" stroke="#7fb89a" stroke-width="7" stroke-linejoin="round" opacity=".9">' +
+        '<rect x="-34" y="-4" width="68" height="52" rx="10" fill="#eaf6ef"/>' +
+        '<path d="M-20 -4V-18a20 20 0 0 1 40 0V-4" fill="none"/></g>' : "";
+    const sc = function (x, y, s, o) { return '<path d="' + sparkle + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="#ffffff" opacity="' + o + '"/>'; };
+    const cd = function (x, y) { return '<path d="' + diamond + '" transform="translate(' + x + ' ' + y + ')" fill="#ffffff" stroke="#bfe6d2" stroke-width="1.2" paint-order="stroke fill"/>'; };
+    const scattered =
+      sc(150, 110, 1.0, .8) + sc(210, 150, 0.7, .7) + sc(70, 150, 0.8, .75) +
+      sc(250, 210, 0.9, .7) + sc(55, 230, 0.7, .65) + sc(200, 270, 0.8, .7) +
+      sc(110, 300, 0.7, .65) + sc(245, 320, 0.9, .75);
+    const corners = cd(14, 16) + cd(286, 16) + cd(14, 384) + cd(286, 384);
+    return photo +
+      '<svg class="cc-frame" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#fdfaf2"/><stop offset="0.5" stop-color="#eef7ef"/>' +
+            '<stop offset="1" stop-color="#d9f2e4"/></linearGradient>' +
+          '<linearGradient id="' + hg + '" x1="0" y1="0" x2="1" y2="0.35">' +
+            '<stop offset="0" stop-color="#ffb0cf"/><stop offset="0.26" stop-color="#ffe2a0"/>' +
+            '<stop offset="0.46" stop-color="#bff2c2"/><stop offset="0.66" stop-color="#a5d6ff"/>' +
+            '<stop offset="0.86" stop-color="#d6b8ff"/><stop offset="1" stop-color="#ffb0cf"/></linearGradient>' +
+          '<linearGradient id="' + rg + '" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#f6c9de"/><stop offset="0.24" stop-color="#f0d49a"/>' +
+            '<stop offset="0.48" stop-color="#b9e6cf"/><stop offset="0.72" stop-color="#a5d6ff"/>' +
+            '<stop offset="1" stop-color="#d6b8ff"/></linearGradient>' +
+          '<linearGradient id="' + pg + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#fdf2dc"/><stop offset="1" stop-color="#fbe1c6"/></linearGradient>' +
+        '</defs>' +
+        windowFill +
+        '<path d="' + band + '" fill="#9ee8c4" fill-rule="evenodd"/>' +
+        corners +
+        '<rect x="13" y="13" width="274" height="374" rx="12" fill="none" stroke="#ffffff" stroke-width="4.5"/>' +
+        '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="url(#' + rg + ')" stroke-width="2.6"/>' +
+        lockIcon +
+        scattered +
+        '<g transform="translate(12 50) skewX(-9)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="36">' +
+          '<text stroke="#d8b98a" stroke-width="6" fill="#d8b98a" paint-order="stroke">SSR</text>' +
+          '<text stroke="#ffffff" stroke-width="3" fill="#ffffff" paint-order="stroke">SSR</text>' +
+          '<text fill="url(#' + hg + ')">SSR</text>' +
+        '</g>' +
+        '<g transform="translate(206 14) scale(0.62)">' + bowInner(MINT_BOW) + '</g>' +
+        '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
+          '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
+          '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
+          '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
+        '</g>' +
+        '<g>' +
+          '<rect x="' + pillX + '" y="358" width="' + pillW + '" height="24" rx="6" fill="url(#' + pg + ')" stroke="#e2bd7c" stroke-width="1.8"/>' +
+          '<text x="' + (pillX + 15) + '" y="375" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#3f9e78">&#10022;</text>' +
+          '<text x="' + (pillX + 24) + '" y="375" text-anchor="start" font-family="var(--body),system-ui,sans-serif" font-weight="900" font-size="14" letter-spacing="0.3" fill="#1f5e42">' + name + '</text>' +
+        '</g>' +
+      '</svg>';
+  }
+
   function colCardHtml(card, locked, opts) {
     opts = opts || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
     if (!gen2 && (card.rarity === "R" || card.rarity === "SR")) return gen1FrameCardHtml(card, locked);
+    if (!gen2 && card.rarity === "SSR") return gen1SSRCardHtml(card, locked);
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     const plain = card.rarity === "C";
