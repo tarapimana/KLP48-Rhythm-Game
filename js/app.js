@@ -1262,9 +1262,10 @@ window.KLP48 = window.KLP48 || {};
     const isSR = card.rarity === "SR";
     const isA = card.rarity === "A";
     const isB = card.rarity === "B";
-    // A and B share the clean "plain" frame: dashed inner window, no ribbon bow.
-    const isPlain = isA || isB;
-    const badgeText = isSR ? "SR" : isA ? "A" : isB ? "B" : "R";
+    const isC = card.rarity === "C";
+    // A, B and C share the clean "plain" frame: dashed inner window, no ribbon bow.
+    const isPlain = isA || isB || isC;
+    const badgeText = isSR ? "SR" : isA ? "A" : isB ? "B" : isC ? "C" : "R";
     const badgeSize = isSR ? 46 : 50;
     const badgeX = isSR ? 13 : 16;
     const badgeY = isSR ? 52 : 54;
@@ -1286,6 +1287,13 @@ window.KLP48 = window.KLP48 || {};
     const band = rrPath(0, 0, 300, 400, 10) + " " + rrPath(18, 18, 264, 364, 9);
     const sparkle = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
     const drop = "M0-11C4-3 9 2 9 7.5A9 9 0 1 1-9 7.5C-9 2-4-3 0-11Z";
+    // C is the most minimal tier: no sparkle cluster in the corner either.
+    const sparkles = isC ? "" :
+      '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
+        '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
+        '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
+        '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
+      '</g>';
     const photo = locked ? "" :
       '<span class="cc-photo" style="background-image:url(' + card.art + ')"></span>';
     const windowFill = locked ?
@@ -1311,11 +1319,7 @@ window.KLP48 = window.KLP48 || {};
           '<text fill="' + badgeFill + '">' + badgeText + '</text>' +
         '</g>' +
         bow +
-        '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
-          '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
-          '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
-          '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
-        '</g>' +
+        sparkles +
         '<g>' +
           '<rect x="' + pillX + '" y="359" width="' + pillW + '" height="23" rx="5" fill="' + pillFill + '" stroke="#ffffff" stroke-width="2.2"/>' +
           '<text x="' + (pillX + pillW / 2) + '" y="375" text-anchor="middle" font-family="var(--body),system-ui,sans-serif" font-weight="700" font-size="14" letter-spacing="0.4" fill="#ffffff">' + name + '</text>' +
@@ -1404,7 +1408,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
-    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A" || card.rarity === "B")) return gen1FrameCardHtml(card, locked);
+    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A" || card.rarity === "B" || card.rarity === "C")) return gen1FrameCardHtml(card, locked);
     if (!gen2 && card.rarity === "SSR") return gen1SSRCardHtml(card, locked);
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
