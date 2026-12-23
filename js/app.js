@@ -1258,7 +1258,16 @@ window.KLP48 = window.KLP48 || {};
   // (viewBox 0 0 300 400) on top of a clipped photo layer. Locking every stroke,
   // corner radius and badge position to the viewBox keeps the proportions exact
   // at any card size, instead of guessing them from nested HTML boxes.
-  function gen1RCardHtml(card, locked) {
+  function gen1FrameCardHtml(card, locked) {
+    const isSR = card.rarity === "SR";
+    const badgeText = isSR ? "SR" : "R";
+    const badgeSize = isSR ? 46 : 50;
+    const badgeX = isSR ? 13 : 16;
+    const badgeY = isSR ? 52 : 54;
+    const badgeDark = isSR ? "#b8863b" : "#3db57d";
+    const badgeFill = isSR ? "#e7c98f" : "#8fe3b2";
+    const pillFill = isSR ? "#c9a24f" : "#3db57d";
+    const innerStroke = isSR ? "#d9b46a" : "#c9a6e8";
     const rawName = locked ? "???" : card.name.toUpperCase();
     const name = escapeHtml(rawName);
     // Size the name pill to its text (right-anchored in the corner) so longer
@@ -1287,12 +1296,12 @@ window.KLP48 = window.KLP48 || {};
         windowFill +
         '<path d="' + band + '" fill="#9ee8c4" fill-rule="evenodd"/>' +
         '<rect x="13" y="13" width="274" height="374" rx="12" fill="none" stroke="#ffffff" stroke-width="4.5"/>' +
-        '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="#c9a6e8" stroke-width="2.5"/>' +
+        '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="' + innerStroke + '" stroke-width="2.5"/>' +
         lockIcon +
-        '<g transform="translate(16 54) skewX(-10)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="50">' +
-          '<text stroke="#3db57d" stroke-width="6" fill="#3db57d" paint-order="stroke">R</text>' +
-          '<text stroke="#ffffff" stroke-width="3.2" fill="#ffffff" paint-order="stroke">R</text>' +
-          '<text fill="#8fe3b2">R</text>' +
+        '<g transform="translate(' + badgeX + ' ' + badgeY + ') skewX(-10)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="' + badgeSize + '">' +
+          '<text stroke="' + badgeDark + '" stroke-width="6" fill="' + badgeDark + '" paint-order="stroke">' + badgeText + '</text>' +
+          '<text stroke="#ffffff" stroke-width="3.2" fill="#ffffff" paint-order="stroke">' + badgeText + '</text>' +
+          '<text fill="' + badgeFill + '">' + badgeText + '</text>' +
         '</g>' +
         '<g transform="translate(209 15) scale(0.55)">' + bowInner(MINT_BOW) + '</g>' +
         '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
@@ -1301,7 +1310,7 @@ window.KLP48 = window.KLP48 || {};
           '<path d="' + drop + '" transform="translate(28 18) scale(0.9)" fill="#5bbd86"/>' +
         '</g>' +
         '<g>' +
-          '<rect x="' + pillX + '" y="359" width="' + pillW + '" height="23" rx="5" fill="#3db57d" stroke="#ffffff" stroke-width="2.2"/>' +
+          '<rect x="' + pillX + '" y="359" width="' + pillW + '" height="23" rx="5" fill="' + pillFill + '" stroke="#ffffff" stroke-width="2.2"/>' +
           '<text x="' + (pillX + pillW / 2) + '" y="375" text-anchor="middle" font-family="var(--body),system-ui,sans-serif" font-weight="700" font-size="14" letter-spacing="0.4" fill="#ffffff">' + name + '</text>' +
         '</g>' +
       '</svg>';
@@ -1312,7 +1321,7 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
-    if (!gen2 && card.rarity === "R") return gen1RCardHtml(card, locked);
+    if (!gen2 && (card.rarity === "R" || card.rarity === "SR")) return gen1FrameCardHtml(card, locked);
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     const plain = card.rarity === "C";

@@ -7535,8 +7535,8 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 /* SVG-overlay rebuild: the photo is a single clipped layer and the whole frame
    (rings, R badge, bow, sparkle-drop, name pill) is one responsive SVG. The old
    nested-box rules above no longer match this markup. */
-.col-card.is-gen1.rarity-R { background: #9ee8c4; box-shadow: none; }
-.col-card.is-gen1.rarity-R .cc-photo {
+.col-card.is-gen1:is(.rarity-R, .rarity-SR) { background: #9ee8c4; box-shadow: none; }
+.col-card.is-gen1:is(.rarity-R, .rarity-SR) .cc-photo {
   position: absolute;
   inset: 0;
   display: block;
@@ -7545,7 +7545,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   background-position: top center;
   background-repeat: no-repeat;
 }
-.col-card.is-gen1.rarity-R .cc-frame {
+.col-card.is-gen1:is(.rarity-R, .rarity-SR) .cc-frame {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -7560,7 +7560,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
    pill bottom-right. The generation label is dropped. Scoped to gen-1 SR only. */
 .col-card.is-gen1.rarity-SR {
   display: block;
-  background: #cfe9df;
+  background: #9ee8c4;
 }
 .col-card.is-gen1.rarity-SR .col-card-top {
   position: absolute;
@@ -7892,7 +7892,7 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-content: start; }
 .cards-grid .col-card { cursor: pointer; }
 .cards-grid .col-card:hover { transform: translateY(-2px); }
-.cards-grid .col-card.is-gen1.rarity-SR { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(220, 166, 60, 0.75); }
+.cards-grid .col-card.is-gen1.rarity-SR { box-shadow: none; }
 .cards-grid .col-card.is-gen1.rarity-SSR { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(232, 196, 128, 0.85); }
 .cards-grid .col-card.is-gen1.locked { box-shadow: 0 4px 10px rgba(15, 35, 64, 0.22), 0 0 0 1.5px rgba(120, 160, 210, 0.45); }
 .cards-grid .col-card.selected { box-shadow: 0 0 0 2px #ff8a3c, 0 0 0 4px #ffd35c, 0 6px 16px rgba(0, 0, 0, 0.35); }
