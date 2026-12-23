@@ -11865,6 +11865,9 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   color: #16304f;
   text-transform: uppercase;
 }
+/* Hide the "TAP A CARD TO REVEAL" title across all reward modals
+   (starter, free, premium, mission, daily bonus and gameplay). */
+#rewardTitle { display: none; }
 .pack-note {
   margin: 2px 0 3px;
   font-size: clamp(9px, 1.05vw, 12px);
