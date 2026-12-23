@@ -17,9 +17,8 @@ window.KLP48 = window.KLP48 || {};
   // SSR ornaments: a sky-blue ribbon bow in the corner and a scatter of
   // four-point sparkles (gold on the frame corners, white over the art).
   const SPARKLE_D = "M0-12C1.5-4 4-1.5 12 0C4 1.5 1.5 4 0 12C-1.5 4-4 1.5-12 0C-4-1.5-1.5-4 0-12Z";
-  function bowSvg(c) {
+  function bowInner(c) {
     return (
-      '<svg viewBox="0 0 128 118" aria-hidden="true">' +
         '<path d="M56 58L32 108L52 98L60 114L68 64Z" fill="' + c.a + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
         '<path d="M72 58L96 108L76 98L68 114L60 64Z" fill="' + c.b + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
         '<path d="M61 48C50 26 26 10 10 20C-1 30 4 56 22 62C38 67 53 57 61 48Z" fill="' + c.c + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
@@ -28,13 +27,16 @@ window.KLP48 = window.KLP48 || {};
         '<path d="M24 30C32 24 44 27 52 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
         '<path d="M104 30C96 24 84 27 76 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
         '<path d="M64 66C54 56 44 49 44 39C44 32 50 28 56 28C60 28 63 31 64 34C65 31 68 28 72 28C78 28 84 32 84 39C84 49 74 56 64 66Z" fill="' + c.knot + '" stroke="' + c.stroke + '" stroke-width="3.5" stroke-linejoin="round"/>' +
-        '<path d="M64 56C58 51 52 46 52 40C52 37 55 35 57.5 35C60 35 62 37 64 39C66 37 68 35 70.5 35C73 35 76 37 76 40C76 46 70 51 64 56Z" fill="' + c.knotIn + '"/>' +
-      "</svg>"
+        '<path d="M64 56C58 51 52 46 52 40C52 37 55 35 57.5 35C60 35 62 37 64 39C66 37 68 35 70.5 35C73 35 76 37 76 40C76 46 70 51 64 56Z" fill="' + c.knotIn + '"/>'
     );
+  }
+  function bowSvg(c) {
+    return '<svg viewBox="0 0 128 118" aria-hidden="true">' + bowInner(c) + "</svg>";
   }
   const BOW_SVG = bowSvg({ stroke: "#4f8ec6", a: "#9fd3f5", b: "#b9dff9", c: "#c6e8fc", d: "#dcf1fe", line: "#8ec2e9", knot: "#eef8ff", knotIn: "#a5d5f6" });
   // 1st generation cards: mint & lilac ribbon bow and corner sparkles.
-  const MINT_BOW_SVG = bowSvg({ stroke: "#a184c4", a: "#8fdcb4", b: "#a8e8c6", c: "#b7efd2", d: "#d2f8e4", line: "#7cc39b", knot: "#e9fbf1", knotIn: "#93dfb7" });
+  const MINT_BOW = { stroke: "#a184c4", a: "#8fdcb4", b: "#a8e8c6", c: "#b7efd2", d: "#d2f8e4", line: "#7cc39b", knot: "#e9fbf1", knotIn: "#93dfb7" };
+  const MINT_BOW_SVG = bowSvg(MINT_BOW);
   const SPARKLES_GEN1_SVG =
     '<svg viewBox="0 0 300 400" aria-hidden="true">' +
       '<g fill="#7fdca7" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke fill">' +
@@ -1292,13 +1294,7 @@ window.KLP48 = window.KLP48 || {};
           '<text stroke="#ffffff" stroke-width="3.2" fill="#ffffff" paint-order="stroke">R</text>' +
           '<text fill="#8fe3b2">R</text>' +
         '</g>' +
-        '<g transform="translate(244 56) rotate(10)" stroke="#a98fd0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill">' +
-          '<path d="M-2 3L-14 29L-6 26L-1 8Z" fill="#cfe9df"/>' +
-          '<path d="M2 3L14 29L6 26L1 8Z" fill="#bfe6d2"/>' +
-          '<ellipse cx="-16" cy="-8" rx="17" ry="10" transform="rotate(-34 -16 -8)" fill="#d3bfe9"/>' +
-          '<ellipse cx="16" cy="-8" rx="17" ry="10" transform="rotate(34 16 -8)" fill="#c9b0e4"/>' +
-          '<ellipse cx="0" cy="2" rx="6" ry="7" fill="#efe6fa"/>' +
-        '</g>' +
+        '<g transform="translate(214 34.6) scale(0.52)">' + bowInner(MINT_BOW) + '</g>' +
         '<g transform="translate(48 348)" fill="#7fdca7" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill">' +
           '<path d="' + sparkle + '" transform="scale(1.7)"/>' +
           '<path d="' + sparkle + '" transform="translate(20 -16) scale(0.8)"/>' +
