@@ -13530,6 +13530,30 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .profile-portrait-env { left: -10px; bottom: 24px; width: 46px; height: 34px; }
   .profile-portrait-env > svg { padding: 5px 6px; border-radius: 6px; }
   .profile-portrait-env > i { top: 8px; width: 15px; height: 15px; }
+
+  /* Landscape fit: compact the profile stack so it never needs page-level
+     scrolling on short phones (e.g. iPhone 14 Pro landscape, 852x393). */
+  .profile-sheet { grid-template-columns: minmax(0, 1fr) 150px; gap: 14px; padding: 8px 14px 8px; align-items: start; }
+  .profile-main { gap: 5px; }
+  .profile-head { gap: 9px; }
+  .profile-avatar { width: 38px; height: 38px; font-size: 16px; }
+  .profile-name { font-size: 20px; }
+  .profile-hint { display: none; }
+  .profile-level-line { margin-top: 0; gap: 8px; }
+  .oshi-info h2 { font-size: 26px; }
+  .oshi-rule { margin: 3px 0 3px; }
+  .oshi-flavor { display: none; }
+  .profile-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 4px; padding: 5px 0 4px; }
+  .profile-stats .stat { padding: 1px 7px; }
+  .profile-stats .stat:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+  .profile-actions { gap: 7px; }
+  .profile-change-btn, .profile-clear-btn { min-height: 26px; padding: 4px 12px; font-size: 8px; }
+  .oshi-picker-wrap { padding: 4px 6px 5px; }
+  .oshi-picker-head { display: none; }
+  .oshi-picker { padding: 1px 2px 3px; }
+  .profile-portrait { width: 140px; padding: 5px 5px 6px; }
+  .profile-portrait-art { aspect-ratio: 3 / 3.7; }
+  .profile-portrait-env { left: -8px; bottom: 20px; width: 40px; height: 30px; }
 }
 
 /* ---------- mission rewards: points, XP, free cards and diamonds ---------- */
