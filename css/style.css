@@ -7581,8 +7581,8 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   background-image: linear-gradient(160deg, #fdfaf2 0%, #f5f2e6 45%, #d9f2e4 100%);
 }
 .col-card.is-gen1.rarity-SR .col-card-badge {
-  top: 1.5cqw;
-  left: 2.5cqw;
+  top: 3.2cqw;
+  left: 4.6cqw;
   z-index: 6;
   display: block;
   width: auto;
@@ -7597,17 +7597,17 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   box-shadow: none;
   clip-path: none;
   font-family: "Arial Rounded MT Bold", "Arial Black", var(--body);
-  font-style: normal;
+  font-style: italic;
   font-weight: 900;
-  font-size: 19cqw;
+  font-size: 11cqw;
   line-height: 1;
   letter-spacing: -1px;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: max(2.2px, 1.2cqw);
+  -webkit-text-stroke-width: max(1.8px, 1cqw);
   -webkit-text-stroke-color: #ffffff;
   paint-order: stroke fill;
-  filter: drop-shadow(0 0 1px #b8924f) drop-shadow(0 1.4px 0 #b8924f) drop-shadow(1.4px 0 0 #b8924f) drop-shadow(-1.4px 0 0 #b8924f) drop-shadow(0 -1.4px 0 #b8924f);
+  filter: drop-shadow(0 0 1px #b8924f) drop-shadow(0 1.2px 0 #b8924f) drop-shadow(1.2px 0 0 #b8924f) drop-shadow(-1.2px 0 0 #b8924f) drop-shadow(0 -1.2px 0 #b8924f);
 }
 .col-card.is-gen1.rarity-SR .col-card-gen { display: none; }
 .col-card.is-gen1.rarity-SR .col-card-bow {
