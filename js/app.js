@@ -123,6 +123,9 @@ window.KLP48 = window.KLP48 || {};
   let packResults = [];
   let rewardHighQueue = [];
   let rewardHighOpen = false;
+  let rewardPage = 0;
+  let rewardRevealed = [];
+  const REWARD_PAGE_SIZE = 10;
   let rewardHighTimer = null;
   // Optional callback fired when the reward modal is dismissed (used to chain
   // multi-part pack reveals, e.g. the 20-card starter in two 10-card sessions).
@@ -767,21 +770,16 @@ window.KLP48 = window.KLP48 || {};
     showScreen("menu");
     if (!prof.starterPackGiven) {
       prof.starterPackGiven = true;
-      // 20 free cards, revealed in two back-to-back 10-card sessions. No points
-      // or diamonds are granted from the starter pack.
+      // One 20-card rip. The reveal grid shows 10 cards per page, so the player
+      // pages through all 20 in a single session. No points/diamonds are granted.
       const all = KLP48.Cards.openPack(20, null, KLP48.Cards.STARTER_WEIGHTS, KLP48.Cards.FREE_POOL);
       refreshHeader();
-      const openStarterBatch = function (batch, part) {
-        openRewardModal({ points: 0, cards: batch }, {
-          eyebrow: "STARTER PACK OPENED",
-          sub: "Free starter pack \u2014 part " + part + " of 2: 10 of your 20 Kerana Ku Suka & Green Flash cards!",
-          noSub: true,
-          pack: true,
-          noEyebrow: true,
-          onClose: part === 1 ? function () { openStarterBatch(all.slice(10), 2); } : null
-        });
-      };
-      openStarterBatch(all.slice(0, 10), 1);
+      openRewardModal({ points: 0, cards: all }, {
+        eyebrow: "STARTER PACK OPENED",
+        noSub: true,
+        pack: true,
+        noEyebrow: true
+      });
     }
   }
 
@@ -2781,6 +2779,8 @@ window.KLP48 = window.KLP48 || {};
     note = note || {};
     rewardOnClose = typeof note.onClose === "function" ? note.onClose : null;
     packResults = result.cards || [];
+    rewardPage = 0;
+    rewardRevealed = packResults.map(function () { return false; });
     rewardHighQueue = [];
     rewardHighOpen = false;
     if (rewardHighTimer) { clearTimeout(rewardHighTimer); rewardHighTimer = null; }
@@ -2817,9 +2817,31 @@ window.KLP48 = window.KLP48 || {};
       bonus.innerHTML = chips.join("");
       bonus.hidden = !chips.length;
     }
-    // Big packs get a denser grid so a 10-card mega pack still fits the modal.
-    $("rewardCards").className = "pack-cards" + (count > 6 ? " is-many" : "");
-    $("rewardCards").innerHTML = packResults.map(function (r) {
+    // Big packs are paginated so only 10 cards show per page (the modal fits 10).
+    renderRewardPage();
+    const packModal = document.querySelector(".pack-modal");
+    const wantsPackStage = !!note.pack && count > 0 && packModal &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (wantsPackStage) {
+      packModal.classList.add("is-opening");
+      $("packStage").hidden = false;
+    }
+    $("rewardModal").classList.add("show");
+  }
+
+  // Renders one page of the reward grid. Only REWARD_PAGE_SIZE cards fit the
+  // modal at a time, so larger packs (the 20-card starter pack) page through
+  // them within a single rip/reveal session.
+  function renderRewardPage() {
+    const total = packResults.length;
+    const pages = Math.max(1, Math.ceil(total / REWARD_PAGE_SIZE));
+    if (rewardPage < 0) rewardPage = 0;
+    if (rewardPage > pages - 1) rewardPage = pages - 1;
+    const start = rewardPage * REWARD_PAGE_SIZE;
+    const slice = packResults.slice(start, start + REWARD_PAGE_SIZE);
+    const grid = $("rewardCards");
+    grid.className = "pack-cards" + (slice.length > 6 ? " is-many" : "");
+    grid.innerHTML = slice.map(function (r) {
       return (
         '<button class="flip-card" type="button" aria-label="Reveal card">' +
           '<span class="flip-inner">' +
@@ -2834,23 +2856,34 @@ window.KLP48 = window.KLP48 || {};
         "</button>"
       );
     }).join("");
-    $("rewardCards").querySelectorAll(".flip-card").forEach(function (el, i) {
-      el.addEventListener("click", function () { revealPackCard(el, packResults[i]); });
+    grid.querySelectorAll(".flip-card").forEach(function (el, i) {
+      const gi = start + i;
+      const item = packResults[gi];
+      if (rewardRevealed[gi] && item && item.card) {
+        el.classList.add("flipped");
+        el.setAttribute("aria-label", "Revealed " + item.card.name + " " + item.card.rarity);
+      }
+      el.addEventListener("click", function () { revealPackCard(el, gi); });
     });
-    updatePackFooter();
-    const packModal = document.querySelector(".pack-modal");
-    const wantsPackStage = !!note.pack && count > 0 && packModal &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (wantsPackStage) {
-      packModal.classList.add("is-opening");
-      $("packStage").hidden = false;
+    const pager = $("rewardPager");
+    if (pager) {
+      if (pages > 1) {
+        pager.hidden = false;
+        $("rewardPageLabel").textContent = (rewardPage + 1) + " / " + pages;
+        $("rewardPrev").disabled = rewardPage === 0;
+        $("rewardNext").disabled = rewardPage >= pages - 1;
+      } else {
+        pager.hidden = true;
+      }
     }
-    $("rewardModal").classList.add("show");
+    updatePackFooter();
   }
 
-  function revealPackCard(el, item) {
+  function revealPackCard(el, globalIndex) {
+    const item = packResults[globalIndex];
     if (!el || !item || el.classList.contains("flipped")) return;
     el.classList.add("flipped");
+    rewardRevealed[globalIndex] = true;
     // Reveal flourish fires as the card turns face-up (throttled so "reveal all"
     // plays a single copy instead of one per card).
     playCardRevealSound();
@@ -2870,13 +2903,24 @@ window.KLP48 = window.KLP48 || {};
 
   function updatePackFooter() {
     const cards = $("rewardCards").querySelectorAll(".flip-card");
-    const done = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
+    const pageDone = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
       return c.classList.contains("flipped");
     });
+    const pages = Math.max(1, Math.ceil(packResults.length / REWARD_PAGE_SIZE));
+    const isLastPage = rewardPage >= pages - 1;
     const btn = $("rewardRevealAll");
     if (!btn) return;
-    btn.classList.toggle("is-done", done);
-    btn.querySelector("span").textContent = done ? "AWESOME!" : "SKIP \u00b7 REVEAL ALL";
+    const label = btn.querySelector("span");
+    if (!pageDone) {
+      btn.classList.remove("is-done");
+      label.textContent = "SKIP \u00b7 REVEAL ALL";
+    } else if (!isLastPage) {
+      btn.classList.remove("is-done");
+      label.textContent = "NEXT 10 CARDS \u203A";
+    } else {
+      btn.classList.add("is-done");
+      label.textContent = "AWESOME!";
+    }
   }
 
   function showNextHighTier() {
@@ -4215,16 +4259,26 @@ window.KLP48 = window.KLP48 || {};
     $("packArt").addEventListener("click", burstPackStage);
     $("rewardRevealAll").addEventListener("click", function () {
       const cards = $("rewardCards").querySelectorAll(".flip-card");
-      const allDone = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
+      const pageDone = cards.length > 0 && Array.prototype.every.call(cards, function (c) {
         return c.classList.contains("flipped");
       });
-      if (allDone) {
-        resetRewardOverlays();
-        $("rewardModal").classList.remove("show");
+      const pages = Math.max(1, Math.ceil(packResults.length / REWARD_PAGE_SIZE));
+      if (!pageDone) {
+        const start = rewardPage * REWARD_PAGE_SIZE;
+        Array.prototype.forEach.call(cards, function (el, i) { revealPackCard(el, start + i); });
+        updatePackFooter();
         return;
       }
-      Array.prototype.forEach.call(cards, function (el, i) { revealPackCard(el, packResults[i]); });
-      updatePackFooter();
+      if (rewardPage < pages - 1) { rewardPage++; renderRewardPage(); return; }
+      resetRewardOverlays();
+      $("rewardModal").classList.remove("show");
+    });
+    $("rewardPrev").addEventListener("click", function () {
+      if (rewardPage > 0) { rewardPage--; renderRewardPage(); }
+    });
+    $("rewardNext").addEventListener("click", function () {
+      const pages = Math.max(1, Math.ceil(packResults.length / REWARD_PAGE_SIZE));
+      if (rewardPage < pages - 1) { rewardPage++; renderRewardPage(); }
     });
     $("highTierOkBtn").addEventListener("click", closeHighTier);
 
