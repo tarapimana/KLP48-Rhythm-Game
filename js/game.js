@@ -16,6 +16,11 @@ KLP48.Game = (function () {
   const NOTE_H = 64;
   // Keyboard columns for the six lanes: S D F J K L.
   const LANE_KEYS = ["s", "d", "f", "j", "k", "l"];
+  // Flick notes: a quick directional swipe across the lane scores the note at
+  // full timing; a plain tap still counts but is capped to GOOD, and an arrow
+  // key on desktop flicks the note that is currently armed.
+  const FLICK_DIST = 22; // px of pointer travel that reads as a flick
+  const FLICK_ARROWS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
 
   let audio, lanesEl, feedbackEl, feedbackTextEl, feedbackScoreEl;
   let burstTimer = 0;
@@ -135,7 +140,7 @@ KLP48.Game = (function () {
         const b = padFor(lane);
         if (b) b.classList.add("pressed");
       }
-      hit(lane);
+      hit(lane, e.clientX, e.clientY);
     }
 
     // Lifting one pointer only releases its lane when no other finger is still
@@ -145,6 +150,10 @@ KLP48.Game = (function () {
       if (lane === undefined) return;
       activePointers.delete(pointerId);
       state.laneHeld[lane] = Math.max(0, state.laneHeld[lane] - 1);
+      // A flick that was pressed but never swiped still counts, capped to GOOD.
+      for (const n of state.notes) {
+        if (n.type === "flick" && n.armed && !n.done && n.lane === lane) completeFlick(n, false);
+      }
       let stillHeld = false;
       activePointers.forEach(function (l) { if (l === lane) stillHeld = true; });
       if (stillHeld) return;
@@ -185,6 +194,14 @@ KLP48.Game = (function () {
     function movePointer(pointerId, x, y) {
       const lane = activePointers.get(pointerId);
       if (lane === undefined) return;
+      // A quick directional drag across an armed flick's lane completes it as a
+      // real flick (full timing), even if the finger never leaves the lane.
+      for (const n of state.notes) {
+        if (n.type === "flick" && n.armed && !n.done && n.lane === lane && n.sx != null) {
+          const dx = x - n.sx, dy = y - n.sy;
+          if (dx * dx + dy * dy >= FLICK_DIST * FLICK_DIST) completeFlick(n, true);
+        }
+      }
       const next = laneAt(x, y);
       if (next < 0 || next === lane) return;
       activePointers.set(pointerId, next);
@@ -197,7 +214,7 @@ KLP48.Game = (function () {
       release(lane);
       // Sliding across the lanes should also play the note on each lane the
       // finger crosses, not just the lane it first touched down on.
-      hit(next);
+      hit(next, x, y);
     }
 
     laneEls.forEach(function (lane, i) {
@@ -253,6 +270,14 @@ KLP48.Game = (function () {
         else if (state.paused) { e.preventDefault(); resume(); }
         return;
       }
+      // Desktop flick: an arrow key swipes whichever flick note is armed.
+      if (e.key in FLICK_ARROWS && state.running && !state.paused) {
+        e.preventDefault();
+        for (const n of state.notes) {
+          if (n.type === "flick" && n.armed && !n.done) { completeFlick(n, true); break; }
+        }
+        return;
+      }
       const i = LANE_KEYS.indexOf(e.key.toLowerCase());
       if (i >= 0 && !e.repeat && state.running && !state.paused) {
         e.preventDefault();
@@ -266,6 +291,9 @@ KLP48.Game = (function () {
       if (i >= 0 && !state.paused) {
         state.laneHeld[i] = Math.max(0, state.laneHeld[i] - 1);
         release(i);
+        for (const n of state.notes) {
+          if (n.type === "flick" && n.armed && !n.done && n.lane === i) completeFlick(n, false);
+        }
       }
     });
     // mobile: keep the screen awake while a live is running, and re-acquire
@@ -1001,9 +1029,11 @@ KLP48.Game = (function () {
   function spawnNote(n) {
     if (n.el) return;
     const el = document.createElement("div");
-    el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : "");
+    el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : n.type === "flick" ? " note-flick" : "");
     if ((n.type === "slide" || n.type === "hold") && n.toLane !== n.lane) {
       el.dataset.dir = n.dir > 0 ? "r" : "l";
+    } else if (n.type === "flick") {
+      el.dataset.dir = ["u", "r", "d", "l"][n.dir | 0] || "u";
     }
     laneEls[n.lane].appendChild(el);
     n.el = el;
@@ -1025,6 +1055,7 @@ KLP48.Game = (function () {
         type: n.type || "tap",
         duration: n.duration || 0, dir: n.dir || 0,
         done: false, holding: false, gapAt: 0, pressDiff: Infinity,
+        armed: false, sx: null, sy: null,
         el: null, lastH: 0, skew: ""
       };
     });
@@ -1186,6 +1217,12 @@ KLP48.Game = (function () {
       if (!n.el) spawnNote(n);
       const y = laneH - (toLine / travel) * laneH;
       n.el.style.transform = "translate3d(0," + (y - NOTE_H / 2) + "px,0)";
+      // An armed flick waits for its swipe (or release) instead of auto-missing;
+      // a safety force-completes it if the pointer somehow never lifts.
+      if (n.type === "flick" && n.armed) {
+        if (now > n.time + JUDGE.good + 0.35) completeFlick(n, false);
+        continue;
+      }
       if (toLine < -JUDGE.good) {
         n.done = true;
         state.doneCount++;
@@ -1228,7 +1265,7 @@ KLP48.Game = (function () {
     if (state.health <= 0) failStage();
   }
 
-  function hit(lane) {
+  function hit(lane, x, y) {
     if (!state.running || state.paused) return;
     vibrate(8);
     flashLane(lane);
@@ -1238,6 +1275,7 @@ KLP48.Game = (function () {
     for (const n of state.notes) {
       if (n.done || n.lane !== lane) continue;
       if ((n.type === "hold" || n.type === "slide") && n.holding) continue;
+      if (n.type === "flick" && n.armed) continue;
       const d = Math.abs(n.time - now);
       if (d < diff) { diff = d; target = n; }
     }
@@ -1255,10 +1293,36 @@ KLP48.Game = (function () {
       return;
     }
 
+    // Flick notes arm on press and finish on the swipe (or release), so the
+    // touch-down alone never scores them outright.
+    if (target.type === "flick") {
+      if (!target.el) spawnNote(target);
+      target.armed = true;
+      target.pressDiff = diff;
+      target.sx = (typeof x === "number") ? x : null;
+      target.sy = (typeof y === "number") ? y : null;
+      target.el.classList.add("armed");
+      vibrate(10);
+      return;
+    }
+
     target.done = true;
     state.doneCount++;
     if (target.el) target.el.remove();
     score(target, diff);
+  }
+
+  // Finish an armed flick: a swipe is judged on its own timing, a plain tap or
+  // release is capped to GOOD so flicking is rewarded without being mandatory.
+  function completeFlick(n, viaSwipe) {
+    if (n.done) return;
+    const now = clock();
+    const diff = Math.abs(n.time - now);
+    n.done = true;
+    state.doneCount++;
+    if (n.el) n.el.remove();
+    if (diff > JUDGE.good) { registerMiss(); return; }
+    score(n, viaSwipe ? diff : Math.max(diff, (JUDGE.perfect + JUDGE.good) / 2));
   }
 
   // Releasing the lane early breaks a long note; it then counts as a miss the
