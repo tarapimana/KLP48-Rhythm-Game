@@ -13556,6 +13556,35 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .profile-portrait-env { left: -8px; bottom: 20px; width: 40px; height: 30px; }
 }
 
+/* Very short landscape (e.g. Galaxy S24 landscape, 780x360): trim the profile
+   sheet a little further so it still fits with no page-level scrolling.
+   Height-gated to <=385px so the 393px iPhone 14 Pro layout stays untouched.
+   Profile-only selectors — no game, data or gameplay impact. */
+@media (max-height: 385px) and (min-width: 721px) {
+  body[data-screen="profile"] main { padding: 6px 10px 6px; }
+  .profile-topbar { padding: 4px 10px; }
+  .profile-sheet { gap: 10px; padding: 6px 12px 6px; grid-template-columns: minmax(0, 1fr) 132px; }
+  .profile-main { gap: 4px; }
+  .profile-head { gap: 7px; }
+  .profile-avatar { width: 34px; height: 34px; font-size: 15px; }
+  .profile-name { font-size: 18px; }
+  .profile-level-line { gap: 7px; }
+  .lv-bar.big { width: 96px; height: 5px; }
+  .oshi-info h2 { font-size: 22px; }
+  .oshi-rule { margin: 2px 0 2px; }
+  .oshi-meta { font-size: 7px; }
+  .profile-stats { row-gap: 3px; padding: 3px 0 3px; }
+  .profile-stats .stat b { font-size: 14px; }
+  .profile-stats .stat small { font-size: 5.2px; letter-spacing: 0.5px; }
+  .profile-actions { gap: 6px; }
+  .profile-change-btn, .profile-clear-btn { min-height: 24px; padding: 3px 10px; font-size: 7.5px; }
+  .oshi-picker-wrap { padding: 3px 6px 4px; }
+  .oshi-picker { padding: 1px 2px 2px; }
+  .profile-portrait { width: 128px; padding: 4px 4px 5px; }
+  .profile-portrait-art { aspect-ratio: 3 / 3.3; }
+  .profile-portrait-env { left: -6px; bottom: 16px; width: 34px; height: 26px; }
+}
+
 /* ---------- mission rewards: points, XP, free cards and diamonds ---------- */
 .mission-reward { gap: 8px; padding: 0 2px; }
 .mission-reward-pts, .mission-reward-xp, .mission-reward-card, .mission-reward-gem {
