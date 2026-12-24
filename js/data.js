@@ -99,7 +99,7 @@ KLP48.SONGS = [
     artist: "KLP48",
     single: "6TH SINGLE",
     featured: true,
-    bpm: 108,
+    bpm: 158,        // real tempo of the track — the chart is mapped on this grid
     duration: 80,     // playable cut: 1:20, so the 90s MV covers the run + 10s breather
     clipEnd: 80,      // the rest of the track ships later as a separate song
     audio: "audio/kerana-ku-suka.mp3",
