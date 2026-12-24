@@ -13583,6 +13583,12 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .profile-portrait { width: 128px; padding: 4px 4px 5px; }
   .profile-portrait-art { aspect-ratio: 3 / 3.3; }
   .profile-portrait-env { left: -6px; bottom: 16px; width: 34px; height: 26px; }
+
+  /* Menu/lobby: content ends ~353px, and <main> bottom padding pushes the box a
+     few px past the 360px viewport. Trim the bottom padding only on the shortest
+     landscape so the lobby never page-scrolls. Menu padding only — not the game,
+     data or gameplay, and not the 393px iPhone layout. */
+  body[data-screen="menu"] main { padding-bottom: 5px; }
 }
 
 /* ---------- mission rewards: points, XP, free cards and diamonds ---------- */
