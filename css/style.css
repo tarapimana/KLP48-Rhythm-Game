@@ -14740,3 +14740,12 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
   .mission-claim { min-height: 26px; font-size: 8px; }
   .mission-claim-all { min-height: 26px; font-size: 8.5px; }
 }
+
+/* Desktop / large pointer only: cap the lane road to a centered column so the
+   6 lanes stay a comfortable width instead of stretching edge-to-edge on big
+   monitors. --road-inset feeds .lanes, .hitline and .lane-buttons together, so
+   they stay aligned and centered. Gated to fine pointer + wide viewports so it
+   never touches phone/tablet gameplay (Android/iOS) or its lane geometry. */
+@media (pointer: fine) and (min-width: 1100px) {
+  .game-wrap, .stage { --road-inset: max(6%, calc((100% - 760px) / 2)); }
+}
