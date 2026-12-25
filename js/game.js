@@ -1154,11 +1154,11 @@ KLP48.Game = (function () {
             const pos = n.lane + (n.toLane - n.lane) * frac;
             let onPath = false;
             for (let l = 0; l < laneEls.length; l++) {
-              if (state.laneHeld[l] > 0 && Math.abs(l - pos) <= 0.75) { onPath = true; break; }
+              if (state.laneHeld[l] > 0 && Math.abs(l - pos) <= 1) { onPath = true; break; }
             }
             if (onPath) n.gapAt = 0;
             else if (!n.gapAt) n.gapAt = now;
-            else if (now - n.gapAt > 0.2) {
+            else if (now - n.gapAt > 0.3) {
               n.holding = false;
               n.gapAt = 0;
               n.done = true;
