@@ -6,6 +6,7 @@ window.KLP48 = window.KLP48 || {};
 
 KLP48.Game = (function () {
   const JUDGE = { superPerfect: 0.045, perfect: 0.09, good: 0.19 }; // seconds
+  const HOLD_GRACE = 0.1; // early-lift forgiveness at a hold's tail (seconds)
   // Life drained per missed note, and life regained per clean hit. Harder
   // charts punish misses and give less back, so the meter can actually break.
   const MISS_DAMAGE = { easy: 7, normal: 9, hard: 11 };
@@ -1326,7 +1327,10 @@ KLP48.Game = (function () {
   }
 
   // Releasing the lane early breaks a long note; it then counts as a miss the
-  // moment the head window closes.
+  // moment the head window closes. The last HOLD_GRACE seconds forgive an
+  // early lift: fingers always come off the glass a touch before the ribbon
+  // tail visually lands, and the hand-style reference games use the same
+  // 100ms grace so a hold still feels touchable.
   function release(lane) {
     if (!state.running || state.paused) return;
     const now = clock();
@@ -1335,7 +1339,7 @@ KLP48.Game = (function () {
       // Sweeping long notes are judged by the lane under the head each frame
       // (with a short grace), so dragging off the start lane must not break them.
       if (n.toLane !== undefined && n.toLane !== n.lane) continue;
-      if (now >= n.time + n.duration) { judgeHeld(n); continue; }
+      if (now >= n.time + n.duration - HOLD_GRACE) { judgeHeld(n); continue; }
       n.holding = false;
       if (n.el) n.el.classList.remove("holding");
     }
