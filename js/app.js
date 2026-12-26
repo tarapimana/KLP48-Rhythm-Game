@@ -65,10 +65,15 @@ window.KLP48 = window.KLP48 || {};
   // Shop packs: free one resets daily at midnight, paid ones spend points.
   const SHOP_PACKS = {
     single: { cost: 400, cards: 3, minRarity: null, eyebrow: "SINGLE PACK OPENED", sub: "Three cards from the full roster." },
-    mega: { cost: 1500, cards: 10, minRarity: "SR", eyebrow: "MEGA PACK OPENED", sub: "Ten cards, with an SR or better inside." }
+    mega: { cost: 1500, cards: 10, minRarity: "SR", eyebrow: "MEGA PACK OPENED", sub: "Ten cards, with an SR or better inside." },
+    pack5: { cost: 5000, cards: 5, minRarity: null, eyebrow: "CARD PACK OPENED", sub: "Five cards from the full roster." },
+    pack10: { cost: 10000, cards: 10, minRarity: null, eyebrow: "CARD PACK OPENED", sub: "Ten cards from the full roster." },
+    pack30: { cost: 30000, cards: 30, minRarity: null, eyebrow: "CARD PACK OPENED", sub: "Thirty cards from the full roster." }
   };
+  const DAILY_PTS_GIFT = 2500;
+  const DAILY_DMD_GIFT = 5;
   // Tabs either open their own panel or share the card-pack banner.
-  const SHOP_VIEW_FOR_TAB = { recommended: "cards", free: "free", cards: "cards" };
+  const SHOP_VIEW_FOR_TAB = { recommended: "cards", cards: "cards", free: "free", currency: "currency", special: "special", mystore: "mystore", wallpaper: "wallpaper" };
   let currentScreen = "title";
   let screenReady = false;
   let appLoadTimer = 0;
@@ -2852,6 +2857,7 @@ window.KLP48 = window.KLP48 || {};
     document.querySelectorAll(".shop-view[data-shop-view]").forEach(function (el) {
       el.hidden = el.dataset.shopView !== view;
     });
+    if (view === "wallpaper") renderWallpapers();
     renderShop();
   }
 
@@ -2900,6 +2906,123 @@ window.KLP48 = window.KLP48 || {};
     $("shopMegaMeta").textContent = points < mega.cost
       ? "NEED " + (mega.cost - points).toLocaleString() + " MORE PTS"
       : "10 CARDS \u00b7 1 SR+";
+
+    // Showcase tiers (Card Pack 5 / 10 / 30): price stays on the card, the
+    // button just locks until the wallet can cover it.
+    [["shopPack5Btn", "pack5"], ["shopPack10Btn", "pack10"], ["shopPack30Btn", "pack30"]].forEach(function (pair) {
+      const btn = $(pair[0]);
+      if (!btn) return;
+      const need = points < SHOP_PACKS[pair[1]].cost;
+      btn.disabled = need;
+      btn.classList.toggle("is-locked", need);
+    });
+
+    // Daily gifts: the hero band, the FREE PACK page and the schedule share one
+    // midnight reset per gift.
+    const leftPts = freePackLeft("dailyPtsAt");
+    setDailyClaim("dailyPtsBtn", "dailyPtsText", leftPts);
+    setFreeClaimRow("shopFreePtsBtn", "shopFreePtsText", "freePtsReadyPill", "freePtsSchedStatus", leftPts);
+    const leftDmd = freePackLeft("dailyDmdAt");
+    setDailyClaim("dailyDmdBtn", "dailyDmdText", leftDmd);
+    setFreeClaimRow("shopFreeDmdBtn", "shopFreeDmdText", "freeDmdReadyPill", "freeDmdSchedStatus", leftDmd);
+    setDailyClaim("dailyKeranaBtn", "dailyKeranaText", left);
+
+    // SPECIAL tab mirrors the mega button; CURRENCY / MY STORE show live wallets.
+    const specialBtn = $("shopSpecialMegaBtn");
+    if (specialBtn) {
+      specialBtn.disabled = points < mega.cost;
+      specialBtn.classList.toggle("is-locked", points < mega.cost);
+      const sm = $("shopSpecialMegaMeta");
+      if (sm) sm.textContent = points < mega.cost
+        ? "NEED " + (mega.cost - points).toLocaleString() + " MORE PTS"
+        : "10 CARDS \u00b7 1 SR+";
+    }
+    const curDmd = $("currencyDiamonds");
+    if (curDmd) curDmd.textContent = KLP48.Save.diamonds().toLocaleString();
+    renderStoreSummary();
+  }
+
+  function setDailyClaim(btnId, textId, left) {
+    const btn = $(btnId);
+    if (!btn) return;
+    btn.disabled = left > 0;
+    btn.classList.toggle("is-locked", left > 0);
+    const t = $(textId);
+    if (t) t.textContent = left > 0 ? "CLAIMED \u00b7 " + clockText(left) : "CLAIM FREE";
+  }
+
+  function setFreeClaimRow(btnId, textId, pillId, schedId, left) {
+    const btn = $(btnId);
+    if (btn) {
+      btn.disabled = left > 0;
+      btn.classList.toggle("is-locked", left > 0);
+    }
+    const t = $(textId);
+    if (t) t.textContent = left > 0 ? "NEXT GIFT IN " + clockText(left) : "CLAIM FREE";
+    const pill = $(pillId);
+    if (pill) {
+      pill.textContent = left > 0 ? "NEXT GIFT IN " + clockText(left) : "READY TO CLAIM NOW";
+      pill.classList.toggle("is-locked", left > 0);
+    }
+    const sched = $(schedId);
+    if (sched) {
+      sched.textContent = left > 0 ? clockText(left) : "READY";
+      sched.classList.toggle("is-wait", left > 0);
+    }
+  }
+
+  function renderStoreSummary() {
+    const owned = $("storeOwned");
+    if (!owned) return;
+    const ownedCount = ownedCardCount();
+    const total = KLP48.Cards.POOL.length;
+    owned.textContent = String(ownedCount);
+    const totalEl = $("storeTotal");
+    if (totalEl) totalEl.textContent = String(total);
+    const bar = $("storeBar");
+    if (bar) bar.style.width = Math.round((ownedCount / total) * 100) + "%";
+    const rar = $("storeRar");
+    if (rar) {
+      rar.innerHTML = KLP48.Cards.RARITY_ORDER.map(function (r) {
+        const have = KLP48.Cards.POOL.filter(function (c) {
+          return c.rarity === r && KLP48.Cards.owned(c.id) > 0;
+        }).length;
+        return '<span class="store-rar-chip is-' + r + '"><i>' + r + '</i><b>' + have + "</b></span>";
+      }).join("");
+    }
+  }
+
+  function renderWallpapers() {
+    const grid = $("wallGrid");
+    if (!grid || grid.dataset.built) return;
+    grid.dataset.built = "1";
+    grid.innerHTML = KLP48.Cards.POOL.filter(function (c) {
+      return c.rarity === "C";
+    }).map(function (c) {
+      return '<button class="wall-tile" type="button" data-wall="' + c.name + '">' +
+        '<img src="' + c.art + '" alt="' + c.name + '" loading="lazy">' +
+        "<span>" + c.name + "</span></button>";
+    }).join("");
+  }
+
+  // One free gift per day: stamps the reset timestamp, pays out and shows the
+  // reward sheet (no card art, so the modal switches to a claimed summary).
+  function claimDailyGift(field, kind) {
+    if (freePackLeft(field) > 0) return;
+    KLP48.Save.data.shop[field] = Date.now();
+    KLP48.Save.save();
+    if (kind === "pts") KLP48.Save.earn(DAILY_PTS_GIFT);
+    else KLP48.Save.earnDiamonds(DAILY_DMD_GIFT);
+    refreshHeader();
+    renderShop();
+    openRewardModal(kind === "pts"
+      ? { points: DAILY_PTS_GIFT, cards: [] }
+      : { diamonds: DAILY_DMD_GIFT, cards: [] }, {
+      eyebrow: kind === "pts" ? "DAILY BONUS CLAIMED" : "DAILY GIFT CLAIMED",
+      sub: kind === "pts"
+        ? "+" + DAILY_PTS_GIFT.toLocaleString() + " rhythm points added to your wallet. The next bonus lands after tomorrow's 12:00 AM reset."
+        : "+" + DAILY_DMD_GIFT + " diamonds added to your premium wallet. The next gift lands after tomorrow's 12:00 AM reset."
+    });
   }
 
   function claimFreeShopPack(kind) {
@@ -2976,10 +3099,14 @@ window.KLP48 = window.KLP48 || {};
       eyebrowEl.textContent = "";
     } else {
       eyebrowEl.hidden = false;
-      eyebrowEl.textContent = (note.eyebrow || "DAILY PACK OPENED") + " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") +
-        (result.points > 0 ? " \u00b7 +" + result.points + " PTS" : "");
+      eyebrowEl.textContent = (note.eyebrow || "DAILY PACK OPENED") +
+        (count ? " \u00b7 " + count + " CARD" + (count === 1 ? "" : "S") : "") +
+        (result.points > 0 ? " \u00b7 +" + result.points.toLocaleString() + " PTS" : "");
     }
-    $("rewardTitle").textContent = "TAP A CARD TO REVEAL";
+    $("rewardTitle").textContent = count ? "TAP A CARD TO REVEAL" : "REWARD CLAIMED";
+    // Pure wallet claims have no cards to reveal: drop the skip/reveal footer.
+    const packFoot = $("rewardModal").querySelector(".pack-foot");
+    if (packFoot) packFoot.style.display = count ? "" : "none";
     const subEl = $("rewardSub");
     if (note.noSub) {
       subEl.textContent = "";
@@ -4382,6 +4509,24 @@ window.KLP48 = window.KLP48 || {};
     $("shopFreeGreenBtn").addEventListener("click", function () { claimFreeShopPack("green"); });
     $("shopSingleBtn").addEventListener("click", function () { buyShopPack("single"); });
     $("shopMegaBtn").addEventListener("click", function () { buyShopPack("mega"); });
+    $("shopPack5Btn").addEventListener("click", function () { buyShopPack("pack5"); });
+    $("shopPack10Btn").addEventListener("click", function () { buyShopPack("pack10"); });
+    $("shopPack30Btn").addEventListener("click", function () { buyShopPack("pack30"); });
+    $("shopSpecialMegaBtn").addEventListener("click", function () { buyShopPack("mega"); });
+    $("dailyKeranaBtn").addEventListener("click", function () { claimFreeShopPack("kerana"); });
+    $("dailyPtsBtn").addEventListener("click", function () { claimDailyGift("dailyPtsAt", "pts"); });
+    $("dailyDmdBtn").addEventListener("click", function () { claimDailyGift("dailyDmdAt", "dmd"); });
+    $("shopFreePtsBtn").addEventListener("click", function () { claimDailyGift("dailyPtsAt", "pts"); });
+    $("shopFreeDmdBtn").addEventListener("click", function () { claimDailyGift("dailyDmdAt", "dmd"); });
+    $("currencyGoDailyBtn").addEventListener("click", function () { showShopTab("free"); });
+    $("shopDropBtn").addEventListener("click", function () { showShopTab("special"); });
+    $("shopDiscountBtn").addEventListener("click", function () { showShopTab("special"); });
+    $("storeOpenCardsBtn").addEventListener("click", function () { showScreen("cards"); });
+    $("storeOpenGalleryBtn").addEventListener("click", function () { showScreen("gallery"); });
+    $("wallGrid").addEventListener("click", function (e) {
+      const tile = e.target.closest(".wall-tile");
+      if (tile) showScreen("gallery");
+    });
     document.querySelectorAll(".shop-tab[data-shop-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () { showShopTab(btn.dataset.shopTab); });
     });

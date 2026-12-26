@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/app-icon-512.png?v=1">
 <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/style.css?v=20261220hm">
+<link rel="stylesheet" href="css/style.css?v=20261220hn">
 </head>
 <body data-screen="title">
 
@@ -658,8 +658,16 @@
       <div class="shop-bar">
         <div class="shop-tabs" role="tablist" aria-label="Shop sections">
           <button class="shop-tab" type="button" data-shop-tab="recommended" role="tab" aria-selected="false">RECOMMENDED<i class="shop-tab-new" aria-hidden="true">N</i></button>
-          <button class="shop-tab" type="button" data-shop-tab="free" role="tab" aria-selected="false">FREE PACK<i class="shop-tab-clock" aria-hidden="true"><svg><use href="#i-clock"/></svg></i></button>
           <button class="shop-tab is-active" type="button" data-shop-tab="cards" role="tab" aria-selected="true">CARD PACKS</button>
+          <button class="shop-tab" type="button" data-shop-tab="free" role="tab" aria-selected="false">FREE PACK<i class="shop-tab-clock" aria-hidden="true"><svg><use href="#i-clock"/></svg></i></button>
+          <button class="shop-tab" type="button" data-shop-tab="currency" role="tab" aria-selected="false">CURRENCY</button>
+          <button class="shop-tab" type="button" data-shop-tab="special" role="tab" aria-selected="false">SPECIAL</button>
+          <button class="shop-tab" type="button" data-shop-tab="mystore" role="tab" aria-selected="false">MY STORE</button>
+          <button class="shop-tab" type="button" data-shop-tab="wallpaper" role="tab" aria-selected="false">WALLPAPER</button>
+        </div>
+        <div class="shop-bar-side">
+          <button class="shop-side-btn is-pink" id="shopDiscountBtn" type="button">SPECIAL DISCOUNT</button>
+          <button class="shop-side-btn" id="shopDropBtn" type="button">Drop Rate</button>
         </div>
       </div>
 
@@ -674,6 +682,33 @@
           <p class="shop-lead">Bring a pack to the stage! Collect KLP48 member cards using points earned from songs &amp; daily rewards.</p>
         </div>
         <span class="shop-boost" aria-hidden="true">SR+ Drop Rate Boost!<i>+</i></span>
+
+        <div class="shop-showcase">
+          <button class="show-pack is-red" id="shopPack30Btn" type="button">
+            <span class="show-top"><b>Card Pack 30</b><small>Unlimited</small></span>
+            <span class="show-art" aria-hidden="true">
+              <svg viewBox="0 0 64 58"><path d="M9 20 14 6h36l5 14 4 32H4z" fill="currentColor"/><path d="M22 6h20l2 14H20z" fill="rgba(255,255,255,.28)"/><path d="M32 26l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1z" fill="#fff"/></svg>
+              <i class="show-count">30</i>
+            </span>
+            <span class="show-price"><i class="coin">P</i>30,000</span>
+          </button>
+          <button class="show-pack is-green" id="shopPack10Btn" type="button">
+            <span class="show-top"><b>Card Pack 10</b><small>Unlimited</small></span>
+            <span class="show-art" aria-hidden="true">
+              <svg viewBox="0 0 64 58"><path d="M9 20 14 6h36l5 14 4 32H4z" fill="currentColor"/><path d="M22 6h20l2 14H20z" fill="rgba(255,255,255,.28)"/><path d="M32 26l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1z" fill="#fff"/></svg>
+              <i class="show-count">10</i>
+            </span>
+            <span class="show-price"><i class="coin">P</i>10,000</span>
+          </button>
+          <button class="show-pack is-gold" id="shopPack5Btn" type="button">
+            <span class="show-top"><b>Card Pack 5</b><small>Unlimited</small></span>
+            <span class="show-art" aria-hidden="true">
+              <svg viewBox="0 0 64 58"><path d="M9 20 14 6h36l5 14 4 32H4z" fill="currentColor"/><path d="M22 6h20l2 14H20z" fill="rgba(255,255,255,.28)"/><path d="M32 26l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1z" fill="#fff"/></svg>
+              <i class="show-count">5</i>
+            </span>
+            <span class="show-price"><i class="coin">P</i>5,000</span>
+          </button>
+        </div>
 
         <div class="shop-packs">
           <button class="shop-pack shop-pack-single" id="shopSingleBtn" type="button">
@@ -691,6 +726,32 @@
             </span>
             <span class="shop-pack-price"><i class="coin">P</i>1,500 PTS</span>
           </button>
+        </div>
+      </div>
+
+      <div class="shop-daily">
+        <span class="daily-flag">FREE</span>
+        <div class="daily-head">
+          <small>DAILY POST &middot; ZERO COST</small>
+          <h3 class="daily-title">Daily Free Pack</h3>
+          <p>Once every day &middot; No points needed</p>
+        </div>
+        <div class="daily-grid">
+          <article class="daily-card">
+            <i class="daily-ico is-mail" aria-hidden="true"><svg><use href="#i-mail"/></svg></i>
+            <div class="daily-copy"><b>Daily Card Pack</b><small>3 &middot; 1/ Day</small></div>
+            <button class="gift-btn" id="dailyKeranaBtn" type="button"><span id="dailyKeranaText">CLAIM FREE</span></button>
+          </article>
+          <article class="daily-card">
+            <i class="daily-ico is-coin" aria-hidden="true">R</i>
+            <div class="daily-copy"><b>Bonus Rhythm Pts</b><small>+2.5K &middot; 1/ Day</small></div>
+            <button class="gift-btn" id="dailyPtsBtn" type="button"><span id="dailyPtsText">CLAIM FREE</span></button>
+          </article>
+          <article class="daily-card">
+            <i class="daily-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i>
+            <div class="daily-copy"><b>Diamond Fan Gift</b><small>+5 &middot; 1/ Day</small></div>
+            <button class="gift-btn" id="dailyDmdBtn" type="button"><span id="dailyDmdText">CLAIM FREE</span></button>
+          </article>
         </div>
       </div>
 
@@ -743,15 +804,40 @@
                   </button>
                 </div>
               </article>
+              <article class="free-pack-option is-mini">
+                <div class="free-mini-art" aria-hidden="true"><i class="daily-ico is-coin">R</i></div>
+                <div class="free-pack-copy">
+                  <span class="free-ready" id="freePtsReadyPill">READY TO CLAIM NOW</span>
+                  <h3 class="free-pack-title">Bonus Rhythm Pts</h3>
+                  <p class="free-pack-note">+2,500 points &middot; free daily</p>
+                  <button class="free-claim-btn" id="shopFreePtsBtn" type="button">
+                    <span id="shopFreePtsText">CLAIM FREE</span><i>0 PTS</i>
+                  </button>
+                </div>
+              </article>
+              <article class="free-pack-option is-mini">
+                <div class="free-mini-art" aria-hidden="true"><i class="daily-ico is-diamond"><svg><use href="#i-diamond"/></svg></i></div>
+                <div class="free-pack-copy">
+                  <span class="free-ready" id="freeDmdReadyPill">READY TO CLAIM NOW</span>
+                  <h3 class="free-pack-title">Diamond Fan Gift</h3>
+                  <p class="free-pack-note">+5 diamonds &middot; free daily</p>
+                  <button class="free-claim-btn" id="shopFreeDmdBtn" type="button">
+                    <span id="shopFreeDmdText">CLAIM FREE</span><i>0 PTS</i>
+                  </button>
+                </div>
+              </article>
             </div>
           </div>
           <div class="free-side">
             <section class="free-box">
-              <div class="free-box-head"><h3>Pack contents &amp; odds</h3><span>3 CARDS / PACK</span></div>
+              <div class="free-box-head"><h3>Pack contents &amp; odds</h3><span>ALL PACK TIERS</span></div>
               <div class="free-odds">
-                <div class="free-odd is-r"><i>R</i><b>90%</b><small>Rare</small></div>
-                <div class="free-odd is-sr"><i>SR</i><b>8%</b><small>Super Rare</small></div>
-                <div class="free-odd is-ssr"><i>SSR</i><b>2%</b><small>Special Rare</small></div>
+                <div class="free-odd is-c"><i>C</i><b>7%</b><small>Common</small></div>
+                <div class="free-odd is-b"><i>B</i><b>10%</b><small>Uncommon</small></div>
+                <div class="free-odd is-a"><i>A</i><b>8%</b><small>Advanced</small></div>
+                <div class="free-odd is-r"><i>R</i><b>45%</b><small>Rare</small></div>
+                <div class="free-odd is-sr"><i>SR</i><b>25%</b><small>Super Rare</small></div>
+                <div class="free-odd is-ssr"><i>SSR</i><b>5%</b><small>Special Rare</small></div>
               </div>
             </section>
             <section class="free-box">
@@ -759,6 +845,8 @@
               <div class="free-sched">
                 <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-heart"/></svg>Kerana Ku Suka Free Pack (3 Cards)</span><b id="freeSchedStatus">READY</b></div>
                 <div class="free-sched-row is-green"><span><svg aria-hidden="true"><use href="#i-star"/></svg>Green Flash Free Pack (3 Cards)</span><b id="freeGreenSchedStatus">READY</b></div>
+                <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-bonus"/></svg>Bonus Rhythm Pts (+2,500)</span><b id="freePtsSchedStatus">READY</b></div>
+                <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-diamond"/></svg>Diamond Fan Gift (+5)</span><b id="freeDmdSchedStatus">READY</b></div>
                 <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-clock"/></svg>Next Free Restock</span><b id="freeSchedClock">00:00:00</b></div>
                 <div class="free-sched-row"><span><svg aria-hidden="true"><use href="#i-star"/></svg>Duplicate Cards &mdash; Kept in Collection</span><b>+COPY</b></div>
               </div>
@@ -767,6 +855,97 @@
         </div>
         <div class="shop-foot">
           <span>Free packs reset every day at 12:00 AM — open them anytime to grow your KLP48 card collection!</span>
+          <b>BINTANG RITMA &middot; KLP48</b>
+        </div>
+      </div>
+
+      <div class="shop-view" data-shop-view="currency" role="tabpanel" hidden>
+        <div class="mini-page">
+          <section class="mini-card is-currency">
+            <div class="currency-hero">
+              <span class="shop-pill">DIAMOND WALLET</span>
+              <div class="currency-bal"><i class="currency-gem" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i><b id="currencyDiamonds">0</b><small>DMND</small></div>
+              <p class="currency-note">Diamonds are the premium fan wallet — reserved for special items later on. Nothing here costs real money: every diamond is earned in the game.</p>
+            </div>
+            <div class="currency-rows">
+              <div class="currency-row"><i class="daily-ico is-diamond" aria-hidden="true"><svg><use href="#i-diamond"/></svg></i><div class="currency-copy"><b>Diamond Fan Gift</b><small>+5 diamonds &middot; claim free once a day</small></div><span class="currency-tag">DAILY</span></div>
+              <div class="currency-row"><i class="daily-ico is-mail" aria-hidden="true"><svg><use href="#i-mailbox"/></svg></i><div class="currency-copy"><b>Mailbox Rewards</b><small>Missions, first clears and events send diamonds by mail</small></div><span class="currency-tag">MAIL</span></div>
+              <div class="currency-row"><i class="daily-ico is-coin" aria-hidden="true">P</i><div class="currency-copy"><b>Points vs Diamonds</b><small>Points buy card packs &middot; diamonds save up for premium items</small></div><span class="currency-tag">2 WALLETS</span></div>
+            </div>
+            <button class="gift-btn is-wide" id="currencyGoDailyBtn" type="button">GO TO DAILY GIFTS</button>
+          </section>
+        </div>
+        <div class="shop-foot">
+          <span>Diamonds never expire — check the mailbox after big shows for bonus gems.</span>
+          <b>BINTANG RITMA &middot; KLP48</b>
+        </div>
+      </div>
+
+      <div class="shop-view" data-shop-view="special" role="tabpanel" hidden>
+        <div class="special-layout">
+          <section class="special-mega">
+            <span class="shop-pill">PACK OF THE WEEK</span>
+            <h3 class="special-title">Mega Pack &middot; 10</h3>
+            <p class="special-copy">Ten cards from the full KLP48 roster with an SR or better guaranteed inside — the best points-per-card deal in the shop.</p>
+            <button class="shop-pack shop-pack-mega is-static" id="shopSpecialMegaBtn" type="button">
+              <span class="shop-pack-ribbon">SR+ 1+ GUARANTEED!</span>
+              <span class="shop-pack-head">
+                <b>MEGA PACK &middot; 10</b>
+                <small id="shopSpecialMegaMeta">10 CARDS &middot; 1 SR+</small>
+              </span>
+              <span class="shop-pack-price"><i class="coin">P</i>1,500 PTS</span>
+            </button>
+          </section>
+          <section class="special-odds">
+            <div class="free-box-head"><h3>Drop rate table</h3><span>EVERY PAID PACK</span></div>
+            <div class="free-odds">
+              <div class="free-odd is-c"><i>C</i><b>7%</b><small>Common</small></div>
+              <div class="free-odd is-b"><i>B</i><b>10%</b><small>Uncommon</small></div>
+              <div class="free-odd is-a"><i>A</i><b>8%</b><small>Advanced</small></div>
+              <div class="free-odd is-r"><i>R</i><b>45%</b><small>Rare</small></div>
+              <div class="free-odd is-sr"><i>SR</i><b>25%</b><small>Super Rare</small></div>
+              <div class="free-odd is-ssr"><i>SSR</i><b>5%</b><small>Special Rare</small></div>
+            </div>
+            <p class="special-note">The MEGA PACK re-rolls until at least one SR+ is inside. Daily free packs use a starter-weighted mix from the Kerana Ku Suka and Green Flash pools.</p>
+          </section>
+        </div>
+        <div class="shop-foot">
+          <span>Odds shown are the exact weights used by the pack opener — no fine print.</span>
+          <b>BINTANG RITMA &middot; KLP48</b>
+        </div>
+      </div>
+
+      <div class="shop-view" data-shop-view="mystore" role="tabpanel" hidden>
+        <div class="mini-page">
+          <section class="mini-card is-store">
+            <span class="shop-pill">MY COLLECTION</span>
+            <div class="store-count"><b id="storeOwned">0</b><small>OF <span id="storeTotal">120</span> CARDS</small></div>
+            <div class="store-bar"><i id="storeBar"></i></div>
+            <div class="store-rar" id="storeRar"></div>
+            <div class="store-btns">
+              <button class="gift-btn is-wide" id="storeOpenCardsBtn" type="button">OPEN MY CARDS</button>
+              <button class="gift-btn is-wide is-ghost" id="storeOpenGalleryBtn" type="button">BROWSE FULL ROSTER</button>
+            </div>
+          </section>
+        </div>
+        <div class="shop-foot">
+          <span>Duplicate cards are kept — feed them to the Card Studio to power up your favorites.</span>
+          <b>BINTANG RITMA &middot; KLP48</b>
+        </div>
+      </div>
+
+      <div class="shop-view" data-shop-view="wallpaper" role="tabpanel" hidden>
+        <div class="mini-page is-wide">
+          <section class="mini-card is-wall">
+            <div class="wall-head">
+              <span class="shop-pill">STAGE WALLPAPERS</span>
+              <p>Member stills from the Kerana Ku Suka era. Tap a member to see their cards in the gallery.</p>
+            </div>
+            <div class="wall-grid" id="wallGrid"></div>
+          </section>
+        </div>
+        <div class="shop-foot">
+          <span>More eras and stage backdrops arrive with future single releases.</span>
           <b>BINTANG RITMA &middot; KLP48</b>
         </div>
       </div>
@@ -1695,11 +1874,11 @@
 <audio id="cardRevealAudio" src="audio/card-reveal.wav?v=1" preload="auto" aria-hidden="true"></audio>
 <audio id="packRipAudio" src="audio/pack-rip.wav?v=1" preload="auto" aria-hidden="true"></audio>
 
-<script src="js/data.js?v=20261220hm" defer></script>
-<script src="js/charts.js?v=20261220hm" defer></script>
-<script src="js/cards.js?v=20261220hm" defer></script>
-<script src="js/save.js?v=20261220hm" defer></script>
-<script src="js/game.js?v=20261220hm" defer></script>
-<script src="js/app.js?v=20261220hm" defer></script>
+<script src="js/data.js?v=20261220hn" defer></script>
+<script src="js/charts.js?v=20261220hn" defer></script>
+<script src="js/cards.js?v=20261220hn" defer></script>
+<script src="js/save.js?v=20261220hn" defer></script>
+<script src="js/game.js?v=20261220hn" defer></script>
+<script src="js/app.js?v=20261220hn" defer></script>
 </body>
 </html>

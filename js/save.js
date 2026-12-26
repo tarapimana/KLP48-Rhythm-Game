@@ -41,7 +41,7 @@ KLP48.Save = (function () {
         best: 0
       },
       daily: { lastClaim: null, streak: 0, totalClaims: 0 },
-      shop: { freeAt: 0, freeGreenAt: 0 }, // ms timestamps of the last free shop packs
+      shop: { freeAt: 0, freeGreenAt: 0, dailyPtsAt: 0, dailyDmdAt: 0 }, // ms timestamps of the last free shop packs and daily gifts
       mailbox: { seq: 0, messages: [] }, // reward mail from daily bonus, missions and events
       settings: {
         noteSpeed: 5, vibration: true, audioOffset: 0,
@@ -564,6 +564,20 @@ KLP48.Save = (function () {
           errors.push('"shop.freeGreenAt" is invalid.');
         } else {
           clean.shop.freeGreenAt = clampInt(src.shop.freeGreenAt, 0, Date.now() + 864e5);
+        }
+      }
+      if (src.shop.dailyPtsAt != null) {
+        if (typeof src.shop.dailyPtsAt !== "number" || !isFinite(src.shop.dailyPtsAt) || src.shop.dailyPtsAt < 0) {
+          errors.push('"shop.dailyPtsAt" is invalid.');
+        } else {
+          clean.shop.dailyPtsAt = clampInt(src.shop.dailyPtsAt, 0, Date.now() + 864e5);
+        }
+      }
+      if (src.shop.dailyDmdAt != null) {
+        if (typeof src.shop.dailyDmdAt !== "number" || !isFinite(src.shop.dailyDmdAt) || src.shop.dailyDmdAt < 0) {
+          errors.push('"shop.dailyDmdAt" is invalid.');
+        } else {
+          clean.shop.dailyDmdAt = clampInt(src.shop.dailyDmdAt, 0, Date.now() + 864e5);
         }
       }
     }
