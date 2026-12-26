@@ -73,7 +73,7 @@ window.KLP48 = window.KLP48 || {};
   const DAILY_PTS_GIFT = 2500;
   const DAILY_DMD_GIFT = 5;
   // Tabs either open their own panel or share the card-pack banner.
-  const SHOP_VIEW_FOR_TAB = { recommended: "cards", cards: "cards", free: "free", currency: "currency", special: "special", mystore: "mystore", wallpaper: "wallpaper" };
+  const SHOP_VIEW_FOR_TAB = { recommended: "cards", cards: "cards", free: "free", currency: "currency", special: "special", mystore: "mystore" };
   let currentScreen = "title";
   let screenReady = false;
   let appLoadTimer = 0;
@@ -2857,7 +2857,6 @@ window.KLP48 = window.KLP48 || {};
     document.querySelectorAll(".shop-view[data-shop-view]").forEach(function (el) {
       el.hidden = el.dataset.shopView !== view;
     });
-    if (view === "wallpaper") renderWallpapers();
     renderShop();
   }
 
@@ -2990,19 +2989,6 @@ window.KLP48 = window.KLP48 || {};
         return '<span class="store-rar-chip is-' + r + '"><i>' + r + '</i><b>' + have + "</b></span>";
       }).join("");
     }
-  }
-
-  function renderWallpapers() {
-    const grid = $("wallGrid");
-    if (!grid || grid.dataset.built) return;
-    grid.dataset.built = "1";
-    grid.innerHTML = KLP48.Cards.POOL.filter(function (c) {
-      return c.rarity === "C";
-    }).map(function (c) {
-      return '<button class="wall-tile" type="button" data-wall="' + c.name + '">' +
-        '<img src="' + c.art + '" alt="' + c.name + '" loading="lazy">' +
-        "<span>" + c.name + "</span></button>";
-    }).join("");
   }
 
   // One free gift per day: stamps the reset timestamp, pays out and shows the
@@ -4523,10 +4509,6 @@ window.KLP48 = window.KLP48 || {};
     $("shopDiscountBtn").addEventListener("click", function () { showShopTab("special"); });
     $("storeOpenCardsBtn").addEventListener("click", function () { showScreen("cards"); });
     $("storeOpenGalleryBtn").addEventListener("click", function () { showScreen("gallery"); });
-    $("wallGrid").addEventListener("click", function (e) {
-      const tile = e.target.closest(".wall-tile");
-      if (tile) showScreen("gallery");
-    });
     document.querySelectorAll(".shop-tab[data-shop-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () { showShopTab(btn.dataset.shopTab); });
     });

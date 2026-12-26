@@ -9926,7 +9926,6 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   background: linear-gradient(180deg, #f4faff, #e9f4ff);
   box-shadow: inset 0 0 0 2.5px #14264a;
 }
-.mini-card.is-wall { width: 100%; }
 .currency-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .currency-bal { display: flex; align-items: baseline; gap: 8px; }
 .currency-gem {
@@ -10032,39 +10031,6 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 .store-btns { display: flex; gap: 10px; margin-top: 16px; }
 .store-btns .gift-btn { margin-left: 0; flex: 1; }
 
-.wall-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 12px; }
-.wall-head p { margin: 0; font-size: 10px; color: var(--ink-2); }
-.wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.wall-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(22, 48, 79, 0.3), 0 4px 10px rgba(10, 22, 45, 0.1);
-  cursor: pointer;
-  transition: transform .15s ease;
-}
-.wall-tile:hover { transform: translateY(-2px); }
-.wall-tile img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
-.wall-tile span {
-  padding: 5px 6px;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: .3px;
-  color: #16294a;
-  background: #f4f9ff;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Phone portrait / narrow: showcase and daily band stack under the hero copy. */
 @media (max-width: 900px) {
   .shop-bar { gap: 8px; }
@@ -10122,8 +10088,6 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   .shop-pack.is-static { width: min(230px, 100%); }
   .special-odds { padding: 8px 10px 10px; }
   .store-count b { font-size: 28px; }
-  .wall-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 7px; }
-  .wall-tile span { font-size: 8px; padding: 3px 4px; }
 }
 
 /* ---------- profile: fan ID with name, oshi and lifetime stats ---------- */
