@@ -130,7 +130,7 @@ KLP48.SONGS = [
     id: "green-flash",
     title: "Green Flash",
     artist: "KLP48",
-    single: "2ND SINGLE",
+    single: "5TH SINGLE",
     bpm: 192,        // real tempo of the track — the chart is mapped on this grid
     duration: 108,    // playable cut: 1:48, trimmed from the uploaded master
     clipEnd: 108,
