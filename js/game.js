@@ -269,14 +269,21 @@ KLP48.Game = (function () {
         release(i);
       }
     });
-    // mobile: keep the screen awake while a live is running, and re-acquire
-    // the lock if the tab is backgrounded and brought back mid-song
+    // mobile: keep the screen awake while a live is running, re-acquire the
+    // lock on return, and pause the stage if the app is backgrounded so the
+    // track never keeps playing after the player leaves.
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && state.running && !state.paused) requestWakeLock();
+      if (document.visibilityState === "visible") {
+        if (state.running && !state.paused) requestWakeLock();
+      } else if (state.running && !state.paused) {
+        pause();
+      }
     });
     document.addEventListener("pointerdown", ensureAudio, { passive: true });
     document.addEventListener("keydown", ensureAudio);
-    window.addEventListener("pagehide", function () { if (state.running) stop(); });
+    window.addEventListener("pagehide", function () {
+      if (state.running || !audio.paused) stop();
+    });
   }
 
   // Screen Wake Lock (where supported); harmless no-op elsewhere.

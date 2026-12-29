@@ -373,14 +373,36 @@ window.KLP48 = window.KLP48 || {};
     }
   }
 
-  document.addEventListener("visibilitychange", syncBgm);
+  // Backgrounding the app silences the standby preview (and intro sound) so
+  // song-select music never keeps playing after the player leaves the game.
+  function silenceScreenAudio() {
+    const preview = $("previewAudio");
+    if (preview && !preview.paused) { try { preview.pause(); } catch (err) { /* ignore */ } }
+    const intro = $("introAudio");
+    if (intro && !intro.paused) { try { intro.pause(); } catch (err) { /* ignore */ } }
+    const introVideo = $("introVideo");
+    if (introVideo && !introVideo.paused) { try { introVideo.pause(); } catch (err) { /* ignore */ } }
+  }
+  document.addEventListener("visibilitychange", function () {
+    syncBgm();
+    if (document.visibilityState === "hidden") silenceScreenAudio();
+    else if (currentScreen === "library" || currentScreen === "prep") startPreview(currentSong());
+  });
+  window.addEventListener("pagehide", function () {
+    stopPreview();
+    silenceScreenAudio();
+    ["bgmAudio", "songAudio"].forEach(function (id) {
+      const el = $(id);
+      if (el && !el.paused) { try { el.pause(); } catch (err) { /* ignore */ } }
+    });
+  });
   document.addEventListener("pointerdown", syncBgm, true);
   document.addEventListener("keydown", syncBgm, true);
 
   /* ---------- navigation ---------- */
 
   function applyScreen(name) {
-    if (currentScreen === "game" && name !== "game" && KLP48.Game.isRunning()) KLP48.Game.stop();
+    if (currentScreen === "game" && name !== "game") KLP48.Game.stop();
     if (currentScreen === "calibration" && name !== "calibration") stopCalibRun();
     currentScreen = name;
     document.body.dataset.screen = name;
