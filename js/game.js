@@ -1003,13 +1003,70 @@ KLP48.Game = (function () {
     if (n.el) return;
     const el = document.createElement("div");
     el.className = "note" + (n.type === "hold" ? " note-hold" : n.type === "slide" ? " note-slide" : "");
-    if ((n.type === "slide" || n.type === "hold") && n.toLane !== n.lane) {
+    if (n.type === "slide") buildSlideTrail(el, n);
+    if (n.type === "hold" && n.toLane !== n.lane) {
       el.dataset.dir = n.dir > 0 ? "r" : "l";
     }
     laneEls[n.lane].appendChild(el);
     n.el = el;
     n.lastH = 0;
-    n.skew = "";
+  }
+
+  // Slide notes are drawn as a translucent gold track with a rounded pill
+  // head and a double-chevron at the lane-change bend. The box spans every
+  // lane between start and destination so the path can bend in lane space.
+  function buildSlideTrail(el, n) {
+    const diff = n.toLane - n.lane;
+    const minIdx = Math.min(0, diff);
+    const maxIdx = Math.max(0, diff);
+    const span = maxIdx - minIdx + 1;
+    el.style.left = (minIdx * 100) + "%";
+    el.style.width = (span * 100) + "%";
+    if (diff !== 0) el.dataset.dir = n.dir > 0 ? "r" : "l";
+
+    const startPct = ((0 - minIdx + 0.5) / span) * 100;
+    const endPct = ((diff - minIdx + 0.5) / span) * 100;
+    const hw = ((0.64 / span) * 100) / 2;
+    const yLow = 58, yHigh = 38;
+    const p = function (x, y) { return x.toFixed(2) + " " + y; };
+    const d = [
+      "M" + p(startPct - hw, 100),
+      "L" + p(startPct - hw, yLow),
+      "L" + p(endPct - hw, yHigh),
+      "L" + p(endPct - hw, 0),
+      "L" + p(endPct + hw, 0),
+      "L" + p(endPct + hw, yHigh),
+      "L" + p(startPct + hw, yLow),
+      "L" + p(startPct + hw, 100),
+      "Z"
+    ].join(" ");
+    el.style.setProperty("--head-x", startPct.toFixed(2) + "%");
+    el.style.setProperty("--head-w", (((0.78 / span) * 100)).toFixed(2) + "%");
+    el.style.setProperty("--arrow-x", ((startPct + endPct) / 2).toFixed(2) + "%");
+    el.style.setProperty("--arrow-y", ((yLow + yHigh) / 2).toFixed(2) + "%");
+
+    const NS = "http://www.w3.org/2000/svg";
+    const wrap = document.createElement("div");
+    wrap.className = "slide-trail";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "slide-body");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.appendChild(path);
+    wrap.appendChild(svg);
+
+    const arrows = document.createElementNS(NS, "svg");
+    arrows.setAttribute("class", "slide-arrows");
+    arrows.setAttribute("viewBox", "0 0 46 30");
+    arrows.setAttribute("preserveAspectRatio", "none");
+    arrows.innerHTML =
+      '<polyline points="16,4 5,15 16,26"/><polyline points="38,4 27,15 38,26"/>' +
+      '<polyline class="w" points="15,4 4,15 15,26"/><polyline class="w" points="37,4 26,15 37,26"/>';
+    wrap.appendChild(arrows);
+    el.appendChild(wrap);
   }
 
   async function start(song, difficulty) {
@@ -1026,12 +1083,12 @@ KLP48.Game = (function () {
         type: n.type || "tap",
         duration: n.duration || 0, dir: n.dir || 0,
         done: false, holding: false, gapAt: 0, pressDiff: Infinity,
-        el: null, lastH: 0, skew: ""
+        el: null, lastH: 0
       };
     });
 
     laneEls.forEach(function (l) { l.replaceChildren(); });
-    state.notes.forEach(function (n) { n.el = null; n.lastH = 0; n.skew = ""; });
+    state.notes.forEach(function (n) { n.el = null; n.lastH = 0; });
 
     stageBackdrop(song, difficulty);
     updateStageBonus(song, difficulty);
@@ -1170,17 +1227,6 @@ KLP48.Game = (function () {
           n.el.style.height = height + "px";
         }
         n.el.style.transform = "translate3d(0," + (headY + NOTE_H / 2 - height) + "px,0)";
-        if (sweeping) {
-          // Slant the ribbon so its tail reaches the destination lane at the
-          // exact moment the tail crosses the line.
-          const laneW = (state.laneW || lanesEl.clientWidth) / (laneEls.length || 4);
-          const dx = (n.toLane - n.lane) * laneW;
-          const skew = (Math.atan2(-dx, height) * 180 / Math.PI).toFixed(2) + "deg";
-          if (skew !== n.skew) {
-            n.skew = skew;
-            n.el.style.setProperty("--sweep-skew", skew);
-          }
-        }
         continue;
       }
       if (toLine > horizon) continue;

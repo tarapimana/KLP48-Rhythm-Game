@@ -15124,3 +15124,75 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 @media (pointer: fine) and (min-width: 1100px) {
   .game-wrap, .stage { --road-inset: max(6%, calc((100% - 760px) / 2)); }
 }
+
+/* ---------- slide notes: bent translucent gold track + pill head + chevrons ---------- */
+#stage .note-slide { z-index: 2; }
+#stage .note-slide::after { display: none; }
+#stage .note-slide::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: var(--head-x, 50%);
+  right: auto;
+  bottom: calc(var(--note-h) / 2 - 15px);
+  width: var(--head-w, 78%);
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  border: 2px solid #fff1b5;
+  background: linear-gradient(180deg, #fff6cf 0%, #f8dc84 42%, #eec351 100%);
+  box-shadow: 0 0 14px rgba(247, 214, 120, .55), inset 0 3px 0 rgba(255, 255, 255, .85), inset 0 -5px 8px rgba(150, 105, 20, .25);
+  clip-path: none;
+  font-size: 0;
+  color: transparent;
+  text-shadow: none;
+}
+#stage .note-slide.holding::before {
+  border-color: #fffbe6;
+  background: linear-gradient(180deg, #fffbe3 0%, #ffe69a 46%, #f6d066 100%);
+  box-shadow: 0 0 18px rgba(255, 230, 150, .75), inset 0 3px 0 rgba(255, 255, 255, .95), inset 0 -5px 8px rgba(150, 105, 20, .2);
+}
+#stage .note-slide .slide-trail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc(var(--note-h) / 2);
+  pointer-events: none;
+}
+#stage .note-slide .slide-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#stage .note-slide .slide-body path {
+  fill: rgba(232, 196, 104, .32);
+  stroke: #f5d877;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#stage .note-slide .slide-arrows {
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  top: var(--arrow-y, 48%);
+  width: 54px;
+  height: 92px;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+#stage .note-slide[data-dir="r"] .slide-arrows {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+#stage .note-slide .slide-arrows polyline {
+  fill: none;
+  stroke: #2a2415;
+  stroke-width: 8.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#stage .note-slide .slide-arrows polyline.w {
+  stroke: #ffffff;
+  stroke-width: 4.8;
+}
