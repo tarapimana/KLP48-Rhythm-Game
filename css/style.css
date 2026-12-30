@@ -4245,25 +4245,28 @@ body[data-screen="title"] main { display: flex; flex-direction: column; padding-
 .flip-logo { font-family: var(--script); font-weight: 900; letter-spacing: 2px; color: #fff; font-size: 15px; }
 .flip-front { transform: rotateY(180deg); }
 .flip-front .card, .flip-front .col-card { width: 100%; height: 100%; aspect-ratio: auto; }
-/* Keep the NEW badge clear of the rarity pill and the star count. */
-.pack-cards .flip-front .new-tag { left: auto; right: 5%; top: 50%; transform: translateY(-50%) rotate(-4deg); }
+/* NEW tag: a small straight pill tucked into the top-right frame edge.
+   Cards whose corner holds a ribbon bow tuck it in just left of the bow. */
 .new-tag {
   position: absolute;
   top: 6px;
-  left: 6px;
-  z-index: 2;
-  font-family: var(--display);
-  font-style: italic;
+  right: 6px;
+  left: auto;
+  z-index: 3;
+  font-family: var(--body);
+  font-style: normal;
   font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-  padding: 4px 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  padding: 3px 9px;
   color: #fff;
-  background: var(--heart-deep);
+  background: #127a5c;
   border-radius: 999px;
-  transform: rotate(-4deg);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  transform: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
 }
+.new-tag.is-left-of-bow { right: 31%; }
 
 /* ---------- settings modal: numbered option board ---------- */
 .option-modal {
@@ -6073,6 +6076,25 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   box-shadow: 0 1px 3px rgba(20, 50, 90, 0.2);
 }
 .col-card-lock { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; }
+/* Collection NEW marker: same small pill as the reveal tag, sized to the card. */
+.col-card-new {
+  position: absolute;
+  top: 1.6%;
+  right: 2%;
+  z-index: 6;
+  padding: 2cqw 4.4cqw;
+  border-radius: 999px;
+  background: #127a5c;
+  color: #fff;
+  font-family: var(--body);
+  font-size: clamp(5.5px, 4.2cqw, 9px);
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.3;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.col-card-new.is-left-of-bow { right: 31%; }
 .col-card-lock svg {
   width: 18px;
   height: 18px;
@@ -12332,7 +12354,8 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 .pack-cards .flip-front { transform: rotateY(180deg); }
 .pack-cards .flip-front .card, .pack-cards .flip-front .col-card { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 12px; }
 .pack-cards .flip-front .card .card-name { font-size: clamp(10px, 1.1vw, 13px); }
-.pack-cards .new-tag { top: 7px; left: 7px; font-size: clamp(7px, 0.85vw, 9px); padding: 3px 8px; }
+.pack-cards .new-tag { top: 6px; right: 6px; left: auto; font-size: clamp(7px, 0.85vw, 9px); padding: 3px 8px; }
+.pack-cards .new-tag.is-left-of-bow { right: 31%; }
 
 .pack-foot { position: relative; z-index: 1; display: flex; justify-content: center; }
 .pack-reveal-all,
@@ -12442,15 +12465,16 @@ body[data-screen="nickname"] #screen-nickname.active { display: flex; flex-direc
 .high-card-wrap .new-tag,
 .high-card-wrap .high-new {
   position: absolute;
-  z-index: 3;
-  top: -10px;
-  right: -12px;
+  z-index: 6;
+  top: 8px;
+  right: 8px;
   left: auto;
   font-size: clamp(9px, 1.1vw, 13px);
-  padding: 5px 11px;
-  transform: rotate(3deg);
-  border: 1.5px solid #fff;
+  padding: 4px 11px;
+  transform: none;
+  border: 0;
 }
+.high-card-wrap .new-tag.is-left-of-bow { right: 31%; }
 .high-ok {
   position: relative;
   z-index: 1;

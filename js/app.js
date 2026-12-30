@@ -1273,6 +1273,13 @@ window.KLP48 = window.KLP48 || {};
     return card.gen === "2nd Generation" ? " is-gen2" : " is-gen1";
   }
 
+  // Ribbon bow sits in the top-right corner on these cards, so the NEW tab
+  // tucks in just left of it instead.
+  function hasCornerBow(card) {
+    if (card.gen === "2nd Generation") return card.rarity === "SR" || card.rarity === "SSR";
+    return card.rarity === "R" || card.rarity === "SR" || card.rarity === "SSR";
+  }
+
   // C wears the plain plate, B the striped one, A the checked one; R and
   // above stay classic.
   function plateClassOf(card) {
@@ -1456,8 +1463,11 @@ window.KLP48 = window.KLP48 || {};
     const rarity = KLP48.Cards.RARITIES[card.rarity];
     const stars = "\u2605".repeat(rarity.stars);
     const gen2 = card.gen === "2nd Generation";
-    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A" || card.rarity === "B" || card.rarity === "C")) return gen1FrameCardHtml(card, locked);
-    if (!gen2 && card.rarity === "SSR") return gen1SSRCardHtml(card, locked);
+    const newTag = opts.isNew
+      ? '<span class="col-card-new' + (hasCornerBow(card) ? " is-left-of-bow" : "") + '">NEW</span>'
+      : "";
+    if (!gen2 && (card.rarity === "R" || card.rarity === "SR" || card.rarity === "A" || card.rarity === "B" || card.rarity === "C")) return gen1FrameCardHtml(card, locked) + newTag;
+    if (!gen2 && card.rarity === "SSR") return gen1SSRCardHtml(card, locked) + newTag;
     const dressed = gen2 && KLP48.Cards.isHigh(card.rarity);
     const bowMarkup = gen2 ? (dressed ? BOW_SVG : "") : MINT_BOW_SVG;
     const plain = card.rarity === "C";
@@ -1495,7 +1505,7 @@ window.KLP48 = window.KLP48 || {};
         '<b class="col-card-name">' + (locked ? "???" : escapeHtml(card.name.toUpperCase())) + "</b>" +
         '<span class="col-card-stars">' + stars + "</span>" +
       "</span>")
-    );
+    ) + newTag;
   }
 
   // Stage bonus shown in the selected-card panel, computed from the real
@@ -2111,7 +2121,7 @@ window.KLP48 = window.KLP48 || {};
       const locked = !view.gallery && count === 0;
       return (
         '<button class="col-card rarity-' + c.rarity + genClassOf(c) + (plateClassOf(c)) + (locked ? " locked" : "") + '" type="button" data-card="' + c.id + '">' +
-          colCardHtml(c, locked) +
+          colCardHtml(c, locked, { isNew: !locked && KLP48.Cards.isNew(c.id) }) +
         "</button>"
       );
     }).join("") : '<p class="cards-empty">' +
@@ -2149,6 +2159,7 @@ window.KLP48 = window.KLP48 || {};
     const card = KLP48.Cards.get(cardId);
     if (!card) return;
     const count = KLP48.Cards.owned(card.id);
+    if (count > 0) KLP48.Cards.markSeen(card.id);
     const gallery = cardViews[viewKey || "cards"].gallery;
     const locked = !gallery && count === 0;
     const rarity = KLP48.Cards.RARITIES[card.rarity];
@@ -2465,6 +2476,7 @@ window.KLP48 = window.KLP48 || {};
       if (!card) return;
       const isNew = KLP48.Cards.owned(cardId) === 0 && !seen[cardId];
       KLP48.Save.data.cards[cardId] = KLP48.Cards.owned(cardId) + 1;
+      if (isNew) KLP48.Cards.markNew(cardId);
       seen[cardId] = true;
       cards.push({ card: card, isNew: isNew });
     });
@@ -3167,7 +3179,7 @@ window.KLP48 = window.KLP48 || {};
             "</span>" +
             '<span class="flip-face flip-front">' +
               '<span class="col-card rarity-' + r.card.rarity + genClassOf(r.card) + plateClassOf(r.card) + '">' + colCardHtml(r.card, false) + "</span>" +
-              (r.isNew ? '<span class="new-tag">NEW!</span>' : "") +
+              (r.isNew ? '<span class="new-tag' + (hasCornerBow(r.card) ? " is-left-of-bow" : "") + '">NEW</span>' : "") +
             "</span>" +
           "</span>" +
         "</button>"
@@ -3252,7 +3264,7 @@ window.KLP48 = window.KLP48 || {};
     rewardHighOpen = true;
     $("highTierCard").innerHTML =
       '<span class="col-card rarity-' + card.rarity + genClassOf(card) + plateClassOf(card) + '">' + colCardHtml(card, false) + "</span>" +
-      (item.isNew ? '<span class="new-tag high-new">NEW!</span>' : "");
+      (item.isNew ? '<span class="new-tag high-new' + (hasCornerBow(card) ? " is-left-of-bow" : "") + '">NEW</span>' : "");
     $("highTierCard").setAttribute("aria-label", card.name + " " + card.rarity + " card");
     $("highTierModal").classList.add("show");
   }

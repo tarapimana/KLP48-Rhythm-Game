@@ -103,6 +103,23 @@ KLP48.Cards = (function () {
     return KLP48.Save.data.cards[id] || 0;
   }
 
+  // Freshly pulled cards keep a NEW marker until their detail is opened once.
+  function isNew(id) {
+    return !!(KLP48.Save.data.newCards && KLP48.Save.data.newCards[id]) && owned(id) > 0;
+  }
+
+  function markSeen(id) {
+    if (!isNew(id)) return false;
+    delete KLP48.Save.data.newCards[id];
+    KLP48.Save.save();
+    return true;
+  }
+
+  function markNew(id) {
+    const newCards = KLP48.Save.data.newCards || (KLP48.Save.data.newCards = {});
+    newCards[id] = true;
+  }
+
   function pickWeightedRarity(weights) {
     const roll = Math.random() * 100;
     let acc = 0;
@@ -153,6 +170,7 @@ KLP48.Cards = (function () {
     }
     const isNew = owned(card.id) === 0;
     KLP48.Save.data.cards[card.id] = owned(card.id) + 1;
+    if (isNew) markNew(card.id);
     KLP48.Save.save();
     return { card: card, isNew: isNew };
   }
@@ -381,6 +399,7 @@ KLP48.Cards = (function () {
     KLP48.Save.data.cards[id] = owned(id) - 1;
     if (KLP48.Save.data.cards[id] <= 0) delete KLP48.Save.data.cards[id];
     KLP48.Save.data.cards[next.id] = owned(next.id) + 1;
+    if (!wasOwned) markNew(next.id);
     const stars = KLP48.Save.data.cardStars || (KLP48.Save.data.cardStars = {});
     delete stars[id];
     if (!wasOwned) delete stars[next.id];
@@ -427,6 +446,9 @@ KLP48.Cards = (function () {
     GREEN_POOL: GREEN_POOL,
     get: get,
     owned: owned,
+    isNew: isNew,
+    markSeen: markSeen,
+    markNew: markNew,
     grantRandom: grantRandom,
     openPack: openPack,
     isHigh: isHigh,

@@ -17,6 +17,7 @@ KLP48.Save = (function () {
       cards: {},        // { cardId: copyCount }
       cardStars: {},    // { cardId: 0..5 } stars earned in the card studio
       cardLocks: {},    // { cardId: true } locked cards stay out of materials
+      newCards: {},     // { cardId: true } freshly pulled cards until their detail is viewed
       profile: {
         name: "KLP48 FAN",
         nameSet: false, // first-run nickname step completed
@@ -90,6 +91,16 @@ KLP48.Save = (function () {
   }
 
   function sanitizeLocks(src, cards) {
+    const out = {};
+    if (!isObj(src)) return out;
+    for (const id of Object.keys(src)) {
+      if (src[id] === true && cards[id] > 0) out[id] = true;
+    }
+    return out;
+  }
+
+  // The NEW marker only sticks to owned, known cards.
+  function sanitizeNew(src, cards) {
     const out = {};
     if (!isObj(src)) return out;
     for (const id of Object.keys(src)) {
@@ -213,6 +224,7 @@ KLP48.Save = (function () {
           data.cards = parsed.cards && typeof parsed.cards === "object" ? knownCards(parsed.cards) : {};
           data.cardStars = sanitizeStars(parsed.cardStars, data.cards);
           data.cardLocks = sanitizeLocks(parsed.cardLocks, data.cards);
+          data.newCards = sanitizeNew(parsed.newCards, data.cards);
           data.profile.decks = normalizeDecks(data.profile.decks, data.cards);
           data.profile.activeDeck = typeof data.profile.activeDeck === "number" && isFinite(data.profile.activeDeck) &&
             data.profile.activeDeck >= 0 && data.profile.activeDeck < 5 ? Math.floor(data.profile.activeDeck) : 0;
