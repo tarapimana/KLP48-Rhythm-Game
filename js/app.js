@@ -1349,15 +1349,23 @@ window.KLP48 = window.KLP48 || {};
       '<g transform="translate(38 364)" fill="#6db591" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">' +
         '<path d="' + sparkle + '" transform="scale(0.79)"/>' +
       '</g>' : cluster("#6db591");
+    // On unlocked plain cards the dashed window sits on a back layer under the
+    // cutout portrait, so it never draws across hair or clothes.
+    const dashesBehind = isPlain && !locked;
+    const backWindow = dashesBehind ?
+      '<svg class="cc-frame cc-back" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">' +
+        '<rect x="18" y="18" width="264" height="364" rx="9" fill="#f1f8f2"/>' +
+        dashed +
+      '</svg>' : "";
     const photo = locked ? "" :
-      '<span class="cc-photo" style="background-image:url(' + card.art + ')"></span>';
+      '<span class="cc-photo" style="background-image:url(' + card.art + ')' + (dashesBehind ? ';background-color:transparent' : '') + '"></span>';
     const windowFill = locked ?
       '<rect x="18" y="18" width="264" height="364" rx="9" fill="url(#' + gid + ')"/>' : "";
     const lockIcon = locked ?
       '<g transform="translate(150 205)" stroke="#7fb89a" stroke-width="7" stroke-linejoin="round" opacity=".9">' +
         '<rect x="-34" y="-4" width="68" height="52" rx="10" fill="#eaf6ef"/>' +
         '<path d="M-20 -4V-18a20 20 0 0 1 40 0V-4" fill="none"/></g>' : "";
-    return photo +
+    return backWindow + photo +
       '<svg class="cc-frame" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">' +
         '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0" stop-color="#fdfaf2"/><stop offset="0.5" stop-color="#eef7ef"/>' +
@@ -1366,7 +1374,7 @@ window.KLP48 = window.KLP48 || {};
         '<path d="' + band + '" fill="#9ee8c4" fill-rule="evenodd"/>' +
         '<rect x="13" y="13" width="274" height="374" rx="12" fill="none" stroke="#ffffff" stroke-width="4.5"/>' +
         '<rect x="18" y="18" width="264" height="364" rx="9" fill="none" stroke="' + innerStroke + '" stroke-width="2.5"/>' +
-        dashed +
+        (dashesBehind ? "" : dashed) +
         lockIcon +
         '<g transform="translate(' + badgeX + ' ' + badgeY + ') skewX(-10)" font-family="\'Arial Black\',\'Arial Rounded MT Bold\',sans-serif" font-weight="900" font-size="' + badgeSize + '">' +
           '<text stroke="' + badgeDark + '" stroke-width="6" fill="' + badgeDark + '" paint-order="stroke">' + badgeText + '</text>' +
