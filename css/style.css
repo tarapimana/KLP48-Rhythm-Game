@@ -6880,9 +6880,20 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
 }
 .col-card.is-gen2.rarity-A .col-card-art {
   inset: 6cqw;
-  border: 1.5px dashed #c3d3e1;
+  border: 0;
   border-radius: 2.4cqw;
   background-color: transparent;
+}
+/* Dashed photo guide sits on a layer below the cutout portrait, so hair and
+   outfit cover the dots instead of the dots drawing over them. */
+.col-card.is-gen2.rarity-A .col-card-top::before {
+  content: "";
+  position: absolute;
+  inset: 6cqw;
+  display: block;
+  pointer-events: none;
+  border: 1.5px dashed #c3d3e1;
+  border-radius: 2.4cqw;
 }
 .col-card.is-gen2.rarity-A .col-card-badge {
   top: 3.2cqw;
