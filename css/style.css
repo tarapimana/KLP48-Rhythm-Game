@@ -6918,17 +6918,19 @@ body[data-screen="carddetail"] #screen-carddetail.active { display: flex; flex: 
   -webkit-text-fill-color: #88aecb;
 }
 .col-card.is-gen2.rarity-A .col-card-foot {
-  right: 6.5cqw;
-  bottom: 5.5cqw;
+  right: 7.33cqw;
+  bottom: 6cqw;
 }
+/* Name plate follows the gen-1 Amanda frame proportions: compact pill tucked
+   against the dashed window's bottom-right corner, scaled with the card. */
 .col-card.is-gen2.rarity-A .col-card-name {
-  padding: 1.4cqw 3.2cqw;
+  padding: 0.55cqw 3cqw;
   font-weight: 700;
-  font-size: clamp(8px, 4.6cqw, 15px);
-  line-height: 1;
+  font-size: clamp(4px, 4.67cqw, 14px);
+  line-height: 1.2;
   background: #5b9bd5;
-  border: 1.5px solid #ffffff;
-  border-radius: 1.6cqw;
+  border: clamp(0.75px, 0.73cqw, 1.5px) solid #ffffff;
+  border-radius: 1.67cqw;
   box-shadow: none;
   text-shadow: 0 1px 3px rgba(18, 42, 74, .22);
 }
